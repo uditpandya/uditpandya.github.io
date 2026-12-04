@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Udit Pandya</title>
+  <link>https://uditpandya.github.io/</link>
+  <description>Writing on privacy, data, AI, and trust by design.</description>
+  <language>en-us</language>
+  <item>
+    <title>Trust by Design</title>
+    <link>https://uditpandya.github.io/writing/trust-by-design/</link>
+    <guid>https://uditpandya.github.io/writing/trust-by-design/</guid>
+    <pubDate>Fri, 04 Dec 2026 12:00:00 -0500</pubDate>
+    <description>The four steps I use to build privacy and data products people can rely on.</description>
+  </item>
+</channel>
+</rss>
