@@ -13,7 +13,7 @@
   if (!input || !list) return;
 
   var docs = [];
-  fetch("/search.json")
+  fetch("/search.json?v=2")
     .then(function (r) { return r.json(); })
     .then(function (d) { docs = d; run(); })
     .catch(function () { list.innerHTML = '<li class="muted">Search is unavailable right now.</li>'; });
