@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When RSA-2048 Falls: What It Means for Privacy · Udit Pandya</title>
+<meta name="description" content="RSA-2048 hasn't been broken, but the data we encrypt today may outlive it. What that means for privacy teams.">
+<link rel="canonical" href="https://uditpandya.github.io/writing/rsa-2048-and-privacy/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="When RSA-2048 Falls: What It Means for Privacy · Udit Pandya">
+<meta property="og:description" content="RSA-2048 hasn't been broken, but the data we encrypt today may outlive it. What that means for privacy teams.">
+<meta property="og:url" content="https://uditpandya.github.io/writing/rsa-2048-and-privacy/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=2">
+<script src="/assets/site.js?v=3" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <nav><a href="/">Home</a><a href="/writing/" aria-current="page">Writing</a><a href="/work/">Work</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+<article class="post">
+  <p class="tag"><time datetime="2026-12-06">December 6, 2026</time></p>
+  <h1>When RSA-2048 Falls: What It Means for Privacy</h1>
+  <p>RSA-2048 has not been broken. As of this week, no quantum computer comes close to factoring a 2,048-bit key, and the largest machines publicly reported are orders of magnitude too small. But privacy teams should stop treating that fact as reassurance. The question that matters for privacy is not when the first key falls. It is how long the data we encrypt today needs to stay secret.</p>
+
+<h2>The estimates keep shrinking</h2>
+<p>In 2019, the best published estimate said breaking RSA-2048 would take about 20 million noisy qubits running for eight hours. In 2025, Craig Gidney at Google showed it could be done with <a href="https://arxiv.org/abs/2505.15917">fewer than a million noisy qubits in under a week</a>. In 2026, new papers pushed the numbers lower again under different hardware assumptions, including a not yet peer-reviewed proposal for a neutral-atom machine that would need around 100,000 qubits and about three months. Today's largest systems range from about a hundred to a few thousand physical qubits, so the gap is still wide. It is closing faster than most roadmaps assumed.</p>
+
+<h2>Why this is a privacy problem today</h2>
+<p>Encrypted traffic can be recorded now and decrypted later, once the tools exist. Security people call this harvest now, decrypt later. The data most worth harvesting is exactly the data privacy programs exist to protect: health records, genetic and biometric data, government identifiers, financial history, and anything about children. A password expires. A diagnosis, a fingerprint, or a Social Security number does not.</p>
+<p>A simple test helps here. Add how long a piece of data must stay confidential to how long it will take your organization to migrate its cryptography. If that total is longer than the time until a capable quantum computer exists, the data is already exposed. It just hasn't been read yet. For a lot of personal data, the first number alone runs for decades.</p>
+
+<h2>What actually breaks</h2>
+<p>A capable quantum computer would break the public-key cryptography behind RSA and elliptic curves. That covers the key exchange that protects data in transit, the signatures that prove who sent something and that it hasn't changed, and the key wrapping that protects many encrypted backups. Symmetric encryption such as AES-256 holds up far better. Data at rest isn't automatically safe, though, because the keys that unlock it often travel or sit behind exactly the public-key schemes that would fail.</p>
+<p>For privacy, that has some consequences that don't get enough attention:</p>
+<ul>
+  <li><strong>Breach notification safe harbors weaken.</strong> GDPR and most US state breach laws relax notification duties when stolen data was encrypted. That premise gets shakier for long-lived data protected by quantum-vulnerable keys, and regulators may start to ask how the data was encrypted, not just whether it was.</li>
+  <li><strong>"Reasonable security" moves.</strong> Federal guidance now sets deadlines. NIST's final transition report, published in October 2026, deprecates RSA and elliptic-curve algorithms after 2030 and disallows them after 2035, at every key size. Courts and regulators tend to treat published guidance like this as the benchmark for what a careful organization should have done.</li>
+  <li><strong>Proof gets weaker.</strong> Consent records, audit trails, and signed agreements depend on digital signatures. If signatures can be forged, the record that a person agreed to something, or that a request was honored, becomes harder to defend.</li>
+</ul>
+
+<h2>This week's news, read carefully</h2>
+<p>On December 2, the Office of the National Cyber Director, the NSA, and CISA issued a joint statement saying frontier AI developers had disclosed discoveries that affect the security of some cryptography in use today. The agencies said this is not an immediate and widespread threat and urged faster upgrades. A group of major technology companies separately called for migrating to the NIST post-quantum standards as soon as possible. Press reports indicate the disclosures do not concern RSA. One related result, published by Anthropic, describes theoretical attacks on the lattice problems behind the new post-quantum standards. Its authors and outside cryptographers say it is not practical against the standardized parameter sets.</p>
+<p>The lesson isn't panic. It is that cryptography is not a one-time choice. The algorithms we migrate to will need to be revisited too, so the ability to change algorithms quickly matters as much as any single algorithm.</p>
+
+<h2>What privacy teams can do now</h2>
+<p>This maps closely to how I think about building trust into systems.</p>
+<ul>
+  <li><strong>Define.</strong> Know where personal data lives, how it moves, and which cryptography protects it at each step. Rank it by how long it has to stay confidential, not just by how sensitive it is today.</li>
+  <li><strong>Enforce.</strong> Minimize. Data you never collect or have already deleted cannot be decrypted later, so retention and deletion schedules are now part of your cryptographic defense. Prioritize post-quantum or hybrid key exchange for the long-lived sensitive data that moves over networks, and put post-quantum roadmaps into vendor contracts.</li>
+  <li><strong>Instrument.</strong> Add cryptography to your data map, so every system holding personal data records what protects it and when that will change. Build for agility so swapping an algorithm is a configuration change, not a rebuild.</li>
+  <li><strong>Measure.</strong> Track the share of sensitive data flows on post-quantum protection, the amount of data held past its retention date, and the vendors without a migration plan. Report it the way you report any other privacy risk.</li>
+</ul>
+<p>The day RSA-2048 falls will make headlines. For privacy, the deciding moment is earlier and quieter: it is every day sensitive data moves over the network under keys that won't last as long as the data does.</p>
+
+<p class="muted">Sources: <a href="https://arxiv.org/abs/2505.15917">Gidney, How to factor 2048 bit RSA integers with less than a million noisy qubits (2025)</a> · <a href="https://physicsworld.com/a/new-findings-shorten-the-road-to-cryptographically-relevant-quantum-computers/">Physics World on 2026 resource estimates</a> · <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/">Cloud Security Alliance on NIST IR 8547</a> · <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">Joint statement from ONCD, NSA, and CISA</a> · <a href="https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/">Trail of Bits on the lattice results</a></p>
+</article>
+<p><a href="/writing/">← All writing</a></p>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>

@@ -6,6 +6,13 @@
   <description>Writing on privacy, data, AI, and trust by design.</description>
   <language>en-us</language>
   <item>
+    <title>When RSA-2048 Falls: What It Means for Privacy</title>
+    <link>https://uditpandya.github.io/writing/rsa-2048-and-privacy/</link>
+    <guid>https://uditpandya.github.io/writing/rsa-2048-and-privacy/</guid>
+    <pubDate>Sun, 06 Dec 2026 12:00:00 -0500</pubDate>
+    <description>RSA-2048 hasn&#x27;t been broken, but the data we encrypt today may outlive it. What that means for privacy teams.</description>
+  </item>
+  <item>
     <title>Trust by Design</title>
     <link>https://uditpandya.github.io/writing/trust-by-design/</link>
     <guid>https://uditpandya.github.io/writing/trust-by-design/</guid>
