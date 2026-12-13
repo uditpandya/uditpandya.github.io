@@ -45,8 +45,8 @@ header.site .wrap {
 }
 .brand { font-weight: 700; font-size: 20px; color: var(--fg); letter-spacing: -0.01em; }
 .brand span { color: var(--accent); }
-nav a { color: var(--muted); margin-left: 18px; font-size: 15px; }
-nav a:first-child { margin-left: 0; }
+nav { display: flex; flex-wrap: wrap; column-gap: 18px; row-gap: 6px; }
+nav a { color: var(--muted); font-size: 15px; }
 nav a[aria-current="page"] { color: var(--fg); font-weight: 600; }
 
 main { padding: 40px 0 56px; }
