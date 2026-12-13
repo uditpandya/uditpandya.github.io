@@ -450,10 +450,12 @@ function buildHeart(host, model) {
         q.applyQuaternion(plaxQ); lo.min(q); hi.max(q);
       }
     });
-    plaxPos = lo.clone().add(hi).multiplyScalar(0.5).negate();
-    plaxPos.z = -hi.z;   // the cut face sits where the whole heart's middle would be
-    var half = Math.max((hi.y - lo.y) / 2, (hi.x - lo.x) / 2 / 1.15);
-    cutDist = Math.max(6, half / 0.315 * 1.3);
+    // centre on the valves, between the mitral ring, the aortic valve and the middle of the left ventricle,
+    // close enough that the leaflets and the leak read clearly; the apex may run off the bottom
+    var mid = ann.clone().multiplyScalar(0.45).add(av.clone().multiplyScalar(0.2)).add(lvC.clone().multiplyScalar(0.35)).applyQuaternion(plaxQ);
+    plaxPos = new THREE.Vector3(-mid.x, -mid.y, -hi.z);   // the cut face sits where the whole heart's middle would be
+    var half = Math.min(Math.max((hi.y - lo.y) / 2, (hi.x - lo.x) / 2 / 1.15), 1.95);
+    cutDist = Math.max(5, half / 0.315 * 1.15);
 
     var lb = M.labels;
     labs.LV = S.label("LV", heart, function () { return vec(lb.LV); });
@@ -481,8 +483,9 @@ function buildHeart(host, model) {
         pc.x += G.mvP.rest[j * 3] * ww; pc.y += G.mvP.rest[j * 3 + 1] * ww; pc.z += G.mvP.rest[j * 3 + 2] * ww; pw += ww;
       }
       pc.multiplyScalar(1 / (pw || 1));
-      labs.bulge = S.label("Bulging leaflet", heart, function () { return pc.clone().addScaledVector(dax, 0.6 * st.sev + 0.1); }, function () { return cut && st.sev > 0.35; });
-      labs.leak = S.label("Leak", heart, function () { return coapt.clone().addScaledVector(jetDir, 0.6 + 0.8 * st.mrN); }, function () { return jet.visible && st.mrN > 0.25; });
+      var away = pc.clone().sub(ann); away.addScaledVector(dax, -away.dot(dax)).normalize();
+      labs.bulge = S.label("Bulging leaflet", heart, function () { return pc.clone().addScaledVector(dax, 0.35 * st.sev).addScaledVector(away, 0.55); }, function () { return cut && st.sev > 0.35; });
+      labs.leak = S.label("Leak", heart, function () { return coapt.clone().addScaledVector(jetDir, 0.9 + 1.6 * st.mrN); }, function () { return jet.visible && st.mrN > 0.25; });
     }
     status.remove();
     ready = true;
@@ -637,8 +640,8 @@ function buildHeart(host, model) {
     scaleAbout(G.ra, centroid(G.ra, P0), 1 - 0.03 * b.atr);
     // the jet shows while the valve is shut
     jet.visible = kind === "mvp" && st.mrN > 0.06 && b.sys > 0.02 && !V.repaired;
-    jetMat.opacity = 0.6 * sm(b.sys * 3);
-    jet.scale.set(0.12 + 0.36 * st.mrN, 0.4 + 1.3 * st.mrN, 0.12 + 0.36 * st.mrN);
+    jetMat.opacity = 0.75 * sm(b.sys * 3);
+    jet.scale.set(0.16 + 0.5 * st.mrN, 0.5 + 1.9 * st.mrN, 0.16 + 0.5 * st.mrN);
     // view: the long-axis cut for the valve, the whole heart from the front otherwise
     if (cut) { heart.quaternion.copy(plaxQ); heart.position.copy(plaxPos); }
     else { heart.quaternion.identity(); heart.position.set(0, -0.15, 0); }
