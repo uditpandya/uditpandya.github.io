@@ -316,11 +316,15 @@ function tissueShader(sh) {
     .replace("#include <begin_vertex>", "#include <begin_vertex>\nvObjP = transformed;");
   sh.fragmentShader = sh.fragmentShader
     .replace("#include <common>", "#include <common>\n" + TISSUE_GLSL)
-    .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + uMottle * (2.0 * tFbm(vObjP * 0.9) - 1.0);")
+    .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + uMottle * (2.0 * tFbm(vObjP * 0.9) - 1.0);\n" +
+      "if (!gl_FrontFacing) diffuseColor.rgb *= 0.6;")
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" +
-      "{ float th = tGrain(vObjP * uFreq) * 0.025 * uBump; normal = tPerturb(-vViewPosition, normal, vec2(dFdx(th), dFdy(th)), faceDirection); }")
+      "{ float th = tGrain(vObjP * uFreq) * 0.05 * uBump; normal = tPerturb(-vViewPosition, normal, vec2(dFdx(th), dFdy(th)), faceDirection); }")
     .replace("#include <clearcoat_normal_fragment_begin>", "#include <clearcoat_normal_fragment_begin>\n" +
-      "#ifdef USE_CLEARCOAT\nclearcoatNormal = normalize(mix(clearcoatNormal, normal, 0.7));\n#endif");
+      "#ifdef USE_CLEARCOAT\nclearcoatNormal = normalize(mix(clearcoatNormal, normal, 0.9));\n#endif")
+    // the inside of a cut wall is muscle seen end on: darker and without the wet film
+    .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n" +
+      "#ifdef USE_CLEARCOAT\nif (!gl_FrontFacing) material.clearcoat *= 0.3;\n#endif");
 }
 function tissue(color, o) {
   o = o || {};
@@ -332,8 +336,8 @@ function tissue(color, o) {
     clippingPlanes: o.clip || null
   });
   m.userData.bump = o.bump != null ? o.bump : 1;
-  m.userData.freq = o.freq || 5.5;
-  m.userData.mottle = o.mottle != null ? o.mottle : 0.1;
+  m.userData.freq = o.freq || 6.5;
+  m.userData.mottle = o.mottle != null ? o.mottle : 0.14;
   m.onBeforeCompile = tissueShader;
   m.customProgramCacheKey = function () { return "tissue1"; };
   return m;
@@ -359,7 +363,7 @@ function studioLight(S) {
     pm.dispose();
   } catch (e) { /* no reflections; the lamps still light the model */ }
   S.renderer.toneMapping = THREE.NeutralToneMapping;
-  S.renderer.toneMappingExposure = 1.05;
+  S.renderer.toneMappingExposure = 0.95;
   S.hemi.intensity = 0.55;
   S.key.intensity = 2.3;
   S.rim.color.set(0xffe2da); S.rim.intensity = 1.1;
@@ -433,16 +437,16 @@ function buildHeart(host, model) {
 
   // Natural tones, as on a real heart: deep red muscle, the great vessels in the same tissue, the veins darker.
   // Disease shows the way it does on tissue: starved muscle turns dusky, dying muscle pale, scar whitish.
-  var MUSCLE = srgb(150, 38, 34), MUSCLE_IN = srgb(118, 28, 28);
+  var MUSCLE = srgb(138, 40, 34), MUSCLE_IN = srgb(108, 30, 28);
   var ISCH = srgb(84, 36, 58), DEADG = srgb(184, 150, 128), SCAR = srgb(222, 208, 196);
   var ARTERY = srgb(178, 40, 34), STARVED = srgb(74, 32, 50);
   var LEAF = srgb(232, 212, 190), PROLAPSE = srgb(226, 170, 92);
   var LOOK = {
-    vent: { vc: true }, la: { c: srgb(146, 40, 36) }, pv: { c: srgb(138, 38, 36) },
-    ra: { c: srgb(142, 40, 38) }, cava: { c: srgb(112, 32, 38), bump: 0.5 }, ao: { c: srgb(160, 46, 40), bump: 0.5 },
-    pa: { c: srgb(150, 44, 40), bump: 0.5 }, cor: { vc: true, bump: 0.25, r: 0.35 }, cv: { c: srgb(96, 26, 32), bump: 0.25, r: 0.35 },
+    vent: { vc: true }, la: { c: srgb(134, 40, 36) }, pv: { c: srgb(128, 38, 36) },
+    ra: { c: srgb(132, 40, 38) }, cava: { c: srgb(104, 32, 38), bump: 0.5 }, ao: { c: srgb(146, 46, 40), bump: 0.5 },
+    pa: { c: srgb(138, 44, 40), bump: 0.5 }, cor: { vc: true, bump: 0.25, r: 0.35 }, cv: { c: srgb(96, 26, 32), bump: 0.25, r: 0.35 },
     mvA: { c: LEAF, r: 0.4, bump: 0.3, sheen: 0.1 }, mvP: { vc: true, r: 0.4, bump: 0.3, sheen: 0.1 },
-    pap: { c: srgb(138, 34, 32) }, aov: { c: LEAF, r: 0.4, bump: 0.3, sheen: 0.1 }
+    pap: { c: srgb(126, 34, 32) }, aov: { c: LEAF, r: 0.4, bump: 0.3, sheen: 0.1 }
   };
   var MOVES = { vent: 1, cor: 1, cv: 1, pap: 1, mvA: 1, mvP: 1 };
 
