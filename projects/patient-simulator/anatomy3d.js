@@ -906,9 +906,9 @@ function buildGut(host, model) {
       S.kick();
     }, false);
     S.label("Stomach", gut, function () { return vec(M.labels.Stomach); });
-    S.label("Duodenum", gut, function () { return vec(M.labels.Duodenum).add(tmp.set(-0.9, 0.2, 0.4)); });
+    S.label("Duodenum", gut, function () { return vec(M.labels.Duodenum).add(tmp.set(-0.9, 0.55, 0.4)); });
     S.label("SMA", gut, function () { return mg.O.clone().addScaledVector(mg.K, 0.5).add(tmp.set(0.7, 0, 0.6)); }, function () { return (V.twist || 0) < 0.2; });
-    S.label("Twist around the SMA and SMV", gut, function () { return mg.O.clone().addScaledVector(mg.K, 0.6).add(tmp.set(0.2, 0, 0.8)); }, function () { return (V.twist || 0) >= 0.2; });
+    S.label("Twist around the SMA and SMV", gut, function () { return mg.O.clone().addScaledVector(mg.K, 0.6).add(tmp.set(0.2, -0.45, 0.8)); }, function () { return (V.twist || 0) >= 0.2; });
     S.label("Small bowel", gut, function () { return vec(M.labels.SmallBowel).add(tmp.set(0, 0.4, 0.6)); });
     S.label("Colon", gut, function () { return vec(M.labels.DescColon).add(tmp.set(0.4, 0, 0.3)); });
   }
@@ -1069,7 +1069,7 @@ function buildGut(host, model) {
     });
     it.lead = new THREE.Vector3();
     S.label("Small bowel", gut, function () { return sbPosed(it.Ls * 0.22); });
-    S.label("Ileum", gut, function () { return sbPosed(1.4).add(tmp.set(0.3, -0.3, 0.4)); });
+    S.label("Ileum", gut, function () { return sbPosed(it.len + 1.4).add(tmp.set(0.3, -0.3, 0.4)); });
     S.label("Telescoped ileum", gut, function () { return it.lead.clone().add(tmp.set(0.6, 0, 0.4)); }, function () { return it.len > 0.4; });
     S.label("Colon", gut, function () { return vec(M.labels.DescColon).add(tmp.set(0.3, 0, 0.3)); });
     S.label("Cecum", gut, function () { return vec(M.labels.Cecum).add(tmp.set(-0.5, -0.3, 0.4)); });
