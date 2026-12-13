@@ -3,7 +3,8 @@
  * Copyright 2026 Udit Pandya. Licensed under the Apache License, Version 2.0.
  * Uses three.js (MIT license, see vendor/three.LICENSE).
  *
- * Every model is a teaching schematic built from simple shapes, not an anatomical scan.
+ * The heart is a real anatomical model, BodyParts3D (CC BY 4.0, see models/heart/ATTRIBUTION.md).
+ * The bowel models are still teaching schematics built from simple shapes.
  * build(host, model) returns { svg, update(view, extra), dispose() }, the same shape as the 2D renderers,
  * so the app can swap between them. When WebGL is missing, the app keeps the 2D drawings.
  */
@@ -286,324 +287,372 @@ Stage.prototype.dispose = function () {
 };
 
 // ------------------------------------------------------------ heart
-// Left ventricle profile: a thick-walled bullet, base at y = 0.9, apex at y = -2.3.
-var BASE_Y = 0.9;
-function rOut(y) {
-  var t = (y + 2.3) / 3.2;
-  var r = 1.2 * Math.pow(Math.sin(Math.min(1, t * 1.55) * Math.PI / 2), 0.75);
-  if (t > 0.82) r *= 1 - (t - 0.82) * 0.7;
-  return Math.max(0.001, r);
+// The heart is a real anatomical model: BodyParts3D, an adult male heart built from MRI (TARO) and refined
+// by anatomists, from The Database Center for Life Science, CC BY 4.0. models/heart/ATTRIBUTION.md lists
+// the source and every change. The disease is drawn on that heart at run time: the blocked LAD, the muscle
+// it feeds, the mitral leaflet that bulges back, and the leak.
+var HEART_JSON = new URL("./models/heart/heart.json", import.meta.url).href;
+var HEART_BIN = new URL("./models/heart/heart.bin", import.meta.url).href;
+var heartData = null;
+function loadHeart() {
+  if (!heartData) {
+    heartData = Promise.all([
+      fetch(HEART_JSON).then(function (r) { if (!r.ok) throw new Error("heart.json " + r.status); return r.json(); }),
+      fetch(HEART_BIN).then(function (r) { if (!r.ok) throw new Error("heart.bin " + r.status); return r.arrayBuffer(); })
+    ]).then(function (res) {
+      var M = res[0], buf = res[1], nv = M.counts.vertices, ni = M.counts.indices, o = 0;
+      var D = { M: M };
+      D.pos = new Float32Array(buf, 0, nv * 3); o = nv * 12;
+      D.idx = new Uint16Array(buf, o, ni); o += ni * 2;
+      D.nrm = new Int8Array(buf, o, nv * 3); o += nv * 3;
+      D.terr = new Uint8Array(buf, o, nv); o += nv;
+      D.tag = new Uint8Array(buf, o, nv);
+      return D;
+    });
+    heartData.catch(function () { heartData = null; });
+  }
+  return heartData;
 }
-function rIn(y) { return Math.max(0.001, (rOut(y) - 0.3) * sm((y + 1.95) / 0.55)); }
-// The LAD runs down the front groove between the ventricles. Its territory: front wall, front septum, apex.
-var GX = -0.55, GZ = 0.835;
-function terrW(x, y, z) {
-  var r = Math.hypot(x, z);
-  var ang = r < 1e-4 ? 0 : Math.acos(clamp((x * GX + z * GZ) / r, -1, 1));
-  var wa = sm(1 - ang / 1.35), wy = 1 - 0.5 * sm((y - 0.3) / 0.6), wap = sm((-1.35 - y) / 0.6);
-  return Math.max(wa * wy, wap);
-}
-function lvDeform(x, y, z, w, inner, st, out, o) {
-  var m = 1 + (st.mT - 1) * w;
-  var sq = st.sys * 0.12 * m * (inner ? 1.7 : 1);
-  var bulge = st.sys * 0.07 * w * st.bulge;
-  var sc = st.dil * (1 - sq + bulge);
-  out[o] = x * sc;
-  out[o + 1] = BASE_Y - (BASE_Y - y) * st.dil * (1 - st.sys * 0.08 * (0.4 + 0.6 * m));
-  out[o + 2] = z * sc;
+// which look each part takes
+function heartClass(p) {
+  if (p.group === "la") return /Wall/.test(p.name) ? "la" : "pv";
+  if (p.group === "ra") return /Wall/.test(p.name) ? "ra" : "cava";
+  return p.group;
 }
 
 function buildHeart(host, model) {
   var S = new Stage(host, model);
   var kind = model.id;
-  S.dist = 9.2; S.resize();
+  S.dist = 10.4; S.resize();
   var heart = new THREE.Group();
-  heart.rotation.z = 0.55;
-  heart.position.set(-0.2, -0.35, 0);
-  heart.scale.setScalar(0.88);
   S.root.add(heart);
 
   var cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6);
-  var cutLocal = new THREE.Plane(new THREE.Vector3(0, 0, -1), -0.2);
+  var cutLocal = new THREE.Plane();
   var clip = [cutPlane];
   var cut = kind === "mvp";
 
-  var MUSCLE = srgb(178, 58, 62), MUSCLE_IN = srgb(128, 36, 44), ATRIUM = srgb(190, 84, 86);
-  var ISCH = srgb(108, 92, 214), DEADG = srgb(118, 114, 126), SCAR = srgb(158, 152, 158);
+  var MUSCLE = srgb(168, 58, 56), MUSCLE_IN = srgb(132, 40, 44);
+  var ISCH = srgb(108, 92, 214), DEADG = srgb(118, 114, 126), SCAR = srgb(176, 168, 164);
+  var ARTERY = srgb(214, 44, 44), STARVED = srgb(118, 96, 122);
+  var LEAF = srgb(238, 222, 198), PROLAPSE = srgb(232, 164, 64);
+  var LOOK = {
+    vent: { vc: true }, la: { c: srgb(184, 86, 84) }, pv: { c: srgb(196, 72, 70) },
+    ra: { c: srgb(184, 86, 84) }, cava: { c: srgb(86, 96, 170) }, ao: { c: srgb(198, 70, 66) },
+    pa: { c: srgb(98, 104, 182) }, cor: { vc: true }, cv: { c: srgb(78, 92, 176) },
+    mvA: { c: srgb(238, 222, 198), r: 0.45 }, mvP: { vc: true, r: 0.45 },
+    pap: { c: srgb(150, 46, 50) }, aov: { c: srgb(238, 222, 198), r: 0.45 }
+  };
+  var MOVES = { vent: 1, cor: 1, cv: 1, pap: 1, mvA: 1, mvP: 1 };
 
-  // left ventricle
-  var prof = [], nOut = 44, nIn = 36;
-  for (var i = 0; i < nOut; i++) { var y = lerp(-2.3, BASE_Y, i / (nOut - 1)); prof.push(new THREE.Vector2(rOut(y), y)); }
-  for (i = 0; i < nIn; i++) { y = lerp(BASE_Y, -1.95, i / (nIn - 1)); prof.push(new THREE.Vector2(rIn(y), y)); }
-  var nP = prof.length;
-  var lvGeo = new THREE.LatheGeometry(prof, 64);
-  var rest = lvGeo.attributes.position.array.slice();
-  var nV = rest.length / 3;
-  var W = new Float32Array(nV), INNER = new Uint8Array(nV);
-  for (var k = 0; k < nV; k++) {
-    INNER[k] = (k % nP) >= nOut ? 1 : 0;
-    W[k] = terrW(rest[k * 3], rest[k * 3 + 1], rest[k * 3 + 2]);
-  }
-  lvGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nV * 3), 3));
-  var lvMat = mat(0xffffff, { vertexColors: true, clippingPlanes: clip, roughness: 0.5 });
-  var lv = new THREE.Mesh(lvGeo, lvMat);
-  var lvG = new THREE.Group();
-  lvG.position.set(0.35, 0, -0.25);
-  lvG.add(lv);
-  heart.add(lvG);
+  var status = document.createElement("p");
+  status.className = "a3-status";
+  status.textContent = "Loading the heart model…";
+  S.wrap.appendChild(status);
+  var credit = document.createElement("p");
+  credit.className = "a3-credit";
+  credit.innerHTML = 'Heart model: <a href="' + new URL("./models/heart/ATTRIBUTION.md", import.meta.url).href +
+    '">BodyParts3D</a>, © The Database Center for Life Science, ' +
+    '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: heart parts selected, re-encoded, and disease drawn on top.';
+  S.host.appendChild(credit);
 
-  // right ventricle, atria and great vessels
-  var rv = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), mat(MUSCLE, { clippingPlanes: clip }));
-  rv.position.set(-0.75, -0.3, 0.35); rv.scale.set(1.0, 1.45, 0.72);
-  var rvBase = rv.scale.clone();
-  heart.add(rv);
-  var laMat = mat(ATRIUM, { clippingPlanes: clip });
-  var la = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), laMat);
-  la.position.set(0.6, 1.5, -0.8); var laBase = new THREE.Vector3(0.72, 0.58, 0.6);
-  heart.add(la);
-  var ra = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), mat(ATRIUM, { clippingPlanes: clip }));
-  ra.position.set(-1.05, 1.25, 0.0); var raBase = new THREE.Vector3(0.66, 0.72, 0.62);
-  ra.scale.copy(raBase);
-  heart.add(ra);
-  var aorta = new Tube(curveOf([[0.15, 0.8, -0.1], [0.05, 1.8, 0.0], [0.1, 2.55, -0.15], [0.6, 2.95, -0.55], [1.05, 2.6, -1.0], [1.1, 1.5, -1.15]]), 60, 18, flat(0.27), mat(srgb(196, 78, 76), { clippingPlanes: clip }));
-  var pa = new Tube(curveOf([[-0.45, 0.85, 0.6], [-0.25, 1.7, 0.6], [0.25, 2.2, 0.35], [0.7, 2.25, 0.0]]), 40, 16, flat(0.24), mat(srgb(110, 104, 176), { clippingPlanes: clip }));
-  var svc = new Tube(curveOf([[-1.1, 1.7, -0.05], [-1.12, 2.4, -0.1], [-1.1, 3.0, -0.15]]), 20, 14, flat(0.19), mat(srgb(96, 100, 168), { clippingPlanes: clip }));
-  heart.add(aorta.mesh, pa.mesh, svc.mesh);
+  var V = {}, hr = 72, phase = 0, rate = 1, ready = false;
+  var st = { sys: 0, mT: 1, bulge: 0, dil: 0, la: 0, af: false, mrN: 0, sev: 0 };
+  var G = {}, A = {}, clot, stent, jet, jetMat, ring, ringMat, jetDir, coapt, plaxQ, plaxPos, labs = {};
+  var apex, lax, L, lvC, ann, dax, cutDist = 10.4;
+  function frame() { var d = cut ? cutDist : 10.4; if (S.dist !== d) { S.dist = d; S.resize(); } }
 
-  // the LAD, in the left ventricle's frame so it rides on the beating wall
-  function grooveCurve(lift) {
-    var pts = [[-0.62, 1.05, 0.62]];
-    [0.75, 0.35, -0.1, -0.6, -1.1, -1.55, -1.9, -2.15].forEach(function (yy) {
-      var r = rOut(yy) + lift; pts.push([GX * r, yy, GZ * r]);
-    });
-    pts.push([0.05, -2.36, 0.12], [-GX * 0.35, -2.25, -GZ * 0.35]);
-    return curveOf(pts);
-  }
-  var ladCurve = grooveCurve(0.1);
-  // the artery sits in a strip of pale fat in the groove, which also makes it easy to pick out
-  var fat = new Tube(grooveCurve(0.0), 80, 12, taper(0.17, 0.08), mat(srgb(226, 196, 128), { roughness: 0.7, clippingPlanes: clip }));
-  lvG.add(fat.mesh);
-  var CLOT_U = 0.2;
-  var ladProxCurve = new THREE.CatmullRomCurve3(sampleCurve(ladCurve, 0, CLOT_U, 12), false, "centripetal");
-  var ladDistCurve = new THREE.CatmullRomCurve3(sampleCurve(ladCurve, CLOT_U, 1, 40), false, "centripetal");
-  var ARTERY = srgb(214, 52, 52), STARVED = srgb(120, 96, 120);
-  var ladProx = new Tube(ladProxCurve, 16, 10, flat(0.085), mat(ARTERY, { clippingPlanes: clip }));
-  var ladDistMat = mat(ARTERY.clone(), { clippingPlanes: clip });
-  var ladDist = new Tube(ladDistCurve, 70, 10, taper(0.085, 0.04), ladDistMat);
-  lvG.add(ladProx.mesh, ladDist.mesh);
-  var clotRest = ladCurve.getPointAt(CLOT_U);
-  var clot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), mat(srgb(70, 16, 22), { roughness: 0.8 }));
-  clot.scale.set(1, 1.4, 1);
-  var stent = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.42, 12, 5, true), new THREE.MeshStandardMaterial({ color: 0xd8dde3, metalness: 0.8, roughness: 0.3, wireframe: true }));
-  var tan = ladCurve.getTangentAt(CLOT_U);
-  stent.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
-  lvG.add(clot, stent);
+  function vec(a) { return new THREE.Vector3(a[0], a[1], a[2]); }
 
-  // mitral valve: two leaflets, chordae to two papillary muscles, the leak jet, and the repair ring
-  var valve = new THREE.Group();
-  valve.position.set(0, BASE_Y, 0);
-  lvG.add(valve);
-  var VR = 0.62, PHI_A = Math.atan2(0.954, -0.3), SPAN_A = 1.15;
-  var NU = 14, NVv = 7;
-  function leafGeo() {
-    var g = new THREE.BufferGeometry();
-    var idx = [];
-    for (var a = 0; a < NU; a++) for (var b = 0; b < NVv; b++) {
-      var q = a * (NVv + 1) + b, r2 = q + NVv + 1;
-      idx.push(q, r2, q + 1, r2, r2 + 1, q + 1);
-    }
-    g.setIndex(idx);
-    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((NU + 1) * (NVv + 1) * 3), 3));
-    return g;
-  }
-  var leafMat = mat(srgb(240, 222, 196), { roughness: 0.45 });
-  var antLeaf = new THREE.Mesh(leafGeo(), leafMat), postLeaf = new THREE.Mesh(leafGeo(), leafMat);
-  valve.add(antLeaf, postLeaf);
-  var latDir = new THREE.Vector3(Math.cos(PHI_A - Math.PI / 2), 0, Math.sin(PHI_A - Math.PI / 2));
-  var pap = [latDir.clone().multiplyScalar(0.5 * VR).setY(-1.4), latDir.clone().multiplyScalar(-0.5 * VR).setY(-1.4)];
-  pap.forEach(function (tip) {
-    var c = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 14), mat(MUSCLE_IN));
-    c.position.copy(tip).setY(tip.y - 0.27);
-    valve.add(c);
-  });
-  var CH = [0.15, 0.38, 0.62, 0.85];
-  var chordGeo = new THREE.BufferGeometry();
-  chordGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(CH.length * 2 * 2 * 3), 3));
-  var chords = new THREE.LineSegments(chordGeo, new THREE.LineBasicMaterial({ color: 0xf2e6d2 }));
-  valve.add(chords);
-  var jetDir = new THREE.Vector3(0.2, 0.55, -0.5).normalize();
-  var jetGeo = new THREE.ConeGeometry(1, 1, 28, 1, true);
-  jetGeo.rotateX(Math.PI); jetGeo.translate(0, 0.5, 0);
-  var jetMat = new THREE.MeshStandardMaterial({ color: srgb(70, 140, 255), emissive: srgb(30, 70, 170), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  var jet = new THREE.Mesh(jetGeo, jetMat);
-  jet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jetDir);
-  valve.add(jet);
-  var ring = new THREE.Mesh(new THREE.TorusGeometry(VR * 1.03, 0.05, 10, 48), new THREE.MeshStandardMaterial({ color: 0xe6e9ee, metalness: 0.6, roughness: 0.3 }));
-  ring.rotation.x = Math.PI / 2;
-  valve.add(ring);
-
-  var V = {}, hr = 72, phase = 0, rate = 1;
-  var st = { sys: 0, dil: 1, mT: 1, bulge: 0 };
-  var leaf = { o: 1, sev: 0, gap: 0 };
-  var tmp = new Float32Array(3);
-
-  function leafPoint(phi, u, v, post, out, o) {
-    var rc = 0.1 * VR + (post ? leaf.gap * VR * 0.5 : 0), yc = -0.32;
-    var ro = 0.82 * VR, yo = post ? -0.72 : -0.98;
-    var rE = lerp(rc, ro, leaf.o), yE = lerp(yc, yo, leaf.o);
-    var r = VR + (rE - VR) * v, yy = yE * v - 0.07 * Math.sin(Math.PI * v) * (1 - leaf.o);
-    if (post) {
-      var bil = (1 - leaf.o) * leaf.sev * Math.sin(Math.PI * u);
-      yy += bil * (0.62 * Math.sin(Math.PI * v) + 0.42 * v);
-      r -= bil * 0.12 * VR * v;
-    }
-    out[o] = r * Math.cos(phi); out[o + 1] = yy; out[o + 2] = r * Math.sin(phi);
-  }
-  function writeLeaf(mesh, phi0, phi1, post) {
-    var P = mesh.geometry.attributes.position.array, q = 0;
-    for (var a = 0; a <= NU; a++) for (var b = 0; b <= NVv; b++) {
-      leafPoint(lerp(phi0, phi1, a / NU), a / NU, b / NVv, post, P, q); q += 3;
-    }
-    mesh.geometry.attributes.position.needsUpdate = true;
-    mesh.geometry.computeVertexNormals();
-    mesh.geometry.computeBoundingSphere();
-  }
-  function writeValve() {
-    var a0 = PHI_A - SPAN_A, a1 = PHI_A + SPAN_A, p0 = a1, p1 = a0 + TAU;
-    writeLeaf(antLeaf, a0, a1, false);
-    writeLeaf(postLeaf, p0, p1, true);
-    var C = chordGeo.attributes.position.array, q = 0, pt = new Float32Array(3);
-    [[a0, a1, false], [p0, p1, true]].forEach(function (L) {
-      CH.forEach(function (u) {
-        leafPoint(lerp(L[0], L[1], u), u, 1, L[2], pt, 0);
-        var tip = (pt[0] * latDir.x + pt[2] * latDir.z) >= 0 ? pap[0] : pap[1];
-        C[q++] = pt[0]; C[q++] = pt[1]; C[q++] = pt[2];
-        C[q++] = tip.x; C[q++] = tip.y; C[q++] = tip.z;
+  loadHeart().then(function (D) {
+    if (!S.alive) return;
+    var M = D.M;
+    apex = vec(M.axis.apex); lax = vec(M.axis.dir); L = M.axis.length; lvC = vec(M.lvCenter);
+    ann = vec(M.mitral.center); dax = vec(M.mitral.toAtrium);
+    // merge the parts of each class into one mesh
+    var byClass = {};
+    M.parts.forEach(function (p) { var c = heartClass(p); (byClass[c] = byClass[c] || []).push(p); });
+    Object.keys(byClass).forEach(function (c) {
+      var ps = byClass[c], nv = 0, ni = 0;
+      ps.forEach(function (p) { nv += p.vn; ni += p.iN; });
+      var pos = new Float32Array(nv * 3), nrm = new Int8Array(nv * 3), terr = new Float32Array(nv), tag = new Uint8Array(nv), idx = new Uint32Array(ni);
+      var v = 0, i = 0;
+      ps.forEach(function (p) {
+        pos.set(D.pos.subarray(p.v0 * 3, (p.v0 + p.vn) * 3), v * 3);
+        nrm.set(D.nrm.subarray(p.v0 * 3, (p.v0 + p.vn) * 3), v * 3);
+        for (var k = 0; k < p.vn; k++) { terr[v + k] = D.terr[p.v0 + k] / 255; tag[v + k] = D.tag[p.v0 + k]; }
+        for (k = 0; k < p.iN; k++) idx[i + k] = D.idx[p.i0 + k] + v;
+        v += p.vn; i += p.iN;
       });
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3, true));
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
+      var look = LOOK[c] || { c: MUSCLE };
+      if (look.vc) g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+      g.computeBoundingSphere();
+      g.boundingSphere.radius *= 1.3;
+      var m = new THREE.Mesh(g, mat(look.vc ? 0xffffff : look.c, { vertexColors: !!look.vc, roughness: look.r || 0.6, clippingPlanes: clip }));
+      m.frustumCulled = false;
+      heart.add(m);
+      G[c] = { mesh: m, geo: g, rest: pos.slice(), terr: terr, tag: tag, nv: nv };
     });
-    chordGeo.attributes.position.needsUpdate = true;
-    chordGeo.computeBoundingSphere();
+
+    // the clot and the stent sit on the LAD, at the place the export marked
+    var cAt = vec(M.clot.at), cDir = vec(M.clot.dir), cR = M.clot.radius;
+    clot = new THREE.Mesh(new THREE.SphereGeometry(cR * 1.35, 20, 14), mat(srgb(64, 14, 20), { roughness: 0.8 }));
+    clot.scale.set(1, 2.2, 1);
+    clot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cDir);
+    clot.position.copy(cAt);
+    stent = new THREE.Mesh(new THREE.CylinderGeometry(cR * 1.25, cR * 1.25, cR * 6, 12, 6, true),
+      new THREE.MeshStandardMaterial({ color: 0xd8dde3, metalness: 0.8, roughness: 0.3, wireframe: true }));
+    stent.quaternion.copy(clot.quaternion);
+    stent.position.copy(cAt);
+    heart.add(clot, stent);
+
+    // the mitral leak: a jet thrown back into the left atrium, away from the bulging back leaflet
+    var cA = new THREE.Vector3(), cP = new THREE.Vector3();
+    centroid(G.mvA, cA); centroid(G.mvP, cP);
+    var ap = cA.clone().sub(cP); ap.addScaledVector(dax, -ap.dot(dax)).normalize();
+    jetDir = dax.clone().addScaledVector(ap, 0.45).normalize();
+    coapt = ann.clone().addScaledVector(dax, -0.22);
+    var jg = new THREE.ConeGeometry(1, 1, 28, 1, true);
+    jg.rotateX(Math.PI); jg.translate(0, 0.5, 0);
+    jetMat = new THREE.MeshStandardMaterial({ color: srgb(70, 140, 255), emissive: srgb(30, 70, 170), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    jet = new THREE.Mesh(jg, jetMat);
+    jet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jetDir);
+    jet.position.copy(coapt);
+    heart.add(jet);
+    // the ring of the valve: a faint line to judge the bulge against, and the repair band after surgery
+    ringMat = new THREE.MeshStandardMaterial({ color: 0xe6e9ee, metalness: 0.6, roughness: 0.3, transparent: true, opacity: 0.35 });
+    ring = new THREE.Mesh(new THREE.TorusGeometry(M.mitral.ringRadius * 1.05, 0.03, 10, 56), ringMat);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dax);
+    ring.position.copy(ann);
+    heart.add(ring);
+
+    // long-axis cut, as in an echo's long-axis view: through the apex, the mitral valve and the aortic valve
+    var av = new THREE.Vector3(); centroid(G.aov, av);
+    var n = new THREE.Vector3().subVectors(ann, apex).cross(new THREE.Vector3().subVectors(av, apex)).normalize();
+    if (n.x + n.z < 0) n.negate();
+    cutLocal.set(n.clone().negate(), n.dot(ann));
+    // turn the heart so the cut faces the viewer, base up and to the left
+    var y = lax.clone().addScaledVector(n, -lax.dot(n)).normalize(), x = new THREE.Vector3().crossVectors(y, n);
+    var B = new THREE.Matrix4().makeBasis(x, y, n).transpose();
+    var Rz = new THREE.Matrix4().makeRotationZ(0.6);
+    plaxQ = new THREE.Quaternion().setFromRotationMatrix(Rz.multiply(B));
+    // frame what stays after the cut: the box around the kept half of the heart, turned to face the viewer
+    var lo = new THREE.Vector3(1e9, 1e9, 1e9), hi = new THREE.Vector3(-1e9, -1e9, -1e9), q = new THREE.Vector3();
+    ["vent", "la", "ao", "aov", "mvA", "mvP", "pap"].forEach(function (c) {
+      var g = G[c]; if (!g) return;
+      for (var k = 0; k < g.nv; k += 2) {
+        q.set(g.rest[k * 3], g.rest[k * 3 + 1], g.rest[k * 3 + 2]);
+        if (cutLocal.distanceToPoint(q) < 0) continue;
+        q.applyQuaternion(plaxQ); lo.min(q); hi.max(q);
+      }
+    });
+    plaxPos = lo.clone().add(hi).multiplyScalar(0.5).negate();
+    plaxPos.z = -hi.z;   // the cut face sits where the whole heart's middle would be
+    var half = Math.max((hi.y - lo.y) / 2, (hi.x - lo.x) / 2 / 1.15);
+    cutDist = Math.max(6, half / 0.315 * 1.3);
+
+    var lb = M.labels;
+    labs.LV = S.label("LV", heart, function () { return vec(lb.LV); });
+    labs.RV = S.label("RV", heart, function () { return vec(lb.RV); }, function () { return !cut; });
+    labs.LA = S.label("LA", heart, function () { return vec(lb.LA); });
+    labs.RA = S.label("RA", heart, function () { return vec(lb.RA); }, function () { return !cut; });
+    labs.Ao = S.label("Aorta", heart, function () { return cut ? av.clone().lerp(vec(lb.Aorta), 0.3) : vec(lb.Aorta); });
+    labs.PA = S.label("Pulmonary artery", heart, function () { return vec(lb.PA); }, function () { return !cut; });
+    if (kind === "lad") {
+      labs.LAD = S.label("LAD", heart, function () { return vec(lb.LAD); });
+      labs.clot = S.label("Clot", clot, function () { return new THREE.Vector3(0.35, 0, 0); }, function () { return clot.visible; });
+      labs.stent = S.label("Stent", stent, function () { return new THREE.Vector3(0.35, 0, 0); }, function () { return stent.visible; });
+      var tp = G.vent.rest, best = -1, bw = 0;
+      for (var k = 0; k < G.vent.nv; k++) {   // a point well inside the territory, on the front surface
+        var s = G.vent.terr[k] * (tp[k * 3 + 2] > 0.5 ? 1 : 0) * (G.vent.tag[k] ? 0 : 1) - Math.abs(new THREE.Vector3(tp[k * 3], tp[k * 3 + 1], tp[k * 3 + 2]).sub(apex).dot(lax) - L * 0.35) * 0.3;
+        if (s > bw) { bw = s; best = k; }
+      }
+      var terrPt = best >= 0 ? new THREE.Vector3(tp[best * 3], tp[best * 3 + 1], tp[best * 3 + 2]).multiplyScalar(1.04) : apex.clone();
+      labs.terr = S.label("", heart, function () { return terrPt; }, function () { return !!labs.terr.el.textContent; });
+    } else {
+      labs.mv = S.label("Mitral valve", heart, function () { return ann.clone().addScaledVector(dax, -0.55); }, function () { return cut; });
+      var pc = new THREE.Vector3(), pw = 0;
+      for (var j = 0; j < G.mvP.nv; j++) {   // the middle of the bulging part of the back leaflet
+        var ww = G.mvP.tag[j] / 255; ww *= ww * ww;
+        pc.x += G.mvP.rest[j * 3] * ww; pc.y += G.mvP.rest[j * 3 + 1] * ww; pc.z += G.mvP.rest[j * 3 + 2] * ww; pw += ww;
+      }
+      pc.multiplyScalar(1 / (pw || 1));
+      labs.bulge = S.label("Bulging leaflet", heart, function () { return pc.clone().addScaledVector(dax, 0.6 * st.sev + 0.1); }, function () { return cut && st.sev > 0.35; });
+      labs.leak = S.label("Leak", heart, function () { return coapt.clone().addScaledVector(jetDir, 0.6 + 0.8 * st.mrN); }, function () { return jet.visible && st.mrN > 0.25; });
+    }
+    status.remove();
+    ready = true;
+    frame();
+    apply();
+    S.kick();
+  }).catch(function () {
+    status.textContent = "The heart model could not load. The flat diagrams still work.";
+  });
+
+  function centroid(g, out) {
+    out.set(0, 0, 0);
+    for (var k = 0; k < g.nv; k++) { out.x += g.rest[k * 3]; out.y += g.rest[k * 3 + 1]; out.z += g.rest[k * 3 + 2]; }
+    return out.multiplyScalar(1 / g.nv);
   }
 
-  function paintLV() {
-    var col = lvGeo.attributes.color.array, c = new THREE.Color(), tgt = new THREE.Color();
+  function paint() {
+    var g = G.vent, col = g.geo.attributes.color.array, c = new THREE.Color(), tgt = new THREE.Color();
     var dead = V.dead || 0, isch = kind === "lad" && V.ischemic;
-    for (var k2 = 0; k2 < nV; k2++) {
-      var inner = INNER[k2], base = inner ? MUSCLE_IN : MUSCLE, w = kind === "lad" ? W[k2] : 0, amt = 0;
+    for (var k = 0; k < g.nv; k++) {
+      var inner = g.tag[k], base = inner ? MUSCLE_IN : MUSCLE, w = kind === "lad" ? g.terr[k] : 0, amt = 0;
       c.copy(base);
-      if (w > 0.001) {
+      if (w > 0.004) {
         // Cell death starts at the inner wall and spreads outward.
         var dl = inner ? clamp(dead * 1.7, 0, 1) : clamp((dead - 0.25) / 0.65, 0, 1);
-        if (isch) { tgt.copy(ISCH).lerp(DEADG, sm(dl)); amt = 0.92; }
-        else if (dead > 0.04) { tgt.copy(base).lerp(SCAR, sm(dl * 1.4)); amt = 0.92; }
+        if (isch) { tgt.copy(ISCH).lerp(DEADG, sm(dl)); amt = 0.9; }
+        else if (dead > 0.04) { tgt.copy(base).lerp(SCAR, sm(dl * 1.4)); amt = 0.9; }
         if (amt) c.lerp(tgt, w * amt);
       }
-      col[k2 * 3] = c.r; col[k2 * 3 + 1] = c.g; col[k2 * 3 + 2] = c.b;
+      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
     }
-    lvGeo.attributes.color.needsUpdate = true;
+    g.geo.attributes.color.needsUpdate = true;
+    var cg = G.cor, cc = cg.geo.attributes.color.array, starve = kind === "lad" && !!V.occluded;
+    for (k = 0; k < cg.nv; k++) {
+      c.copy(starve && cg.tag[k] ? STARVED : ARTERY);
+      cc[k * 3] = c.r; cc[k * 3 + 1] = c.g; cc[k * 3 + 2] = c.b;
+    }
+    cg.geo.attributes.color.needsUpdate = true;
+    // the back leaflet that bulges is tinted amber, more for a worse bulge
+    var mg = G.mvP, mc = mg.geo.attributes.color.array;
+    for (k = 0; k < mg.nv; k++) {
+      c.copy(LEAF).lerp(PROLAPSE, clamp(st.sev * 1.3 * mg.tag[k] / 255, 0, 0.85));
+      mc[k * 3] = c.r; mc[k * 3 + 1] = c.g; mc[k * 3 + 2] = c.b;
+    }
+    mg.geo.attributes.color.needsUpdate = true;
   }
 
   function apply() {
+    if (!ready) return;
     if (kind === "lad") {
-      var dead = V.dead || 0, motion = clamp(V.motion || 0, 0, 1);
+      var dead = V.dead || 0, motion = clamp(V.motion == null ? 1 : V.motion, 0, 1);
       st.mT = motion;
       st.bulge = motion < 0.3 ? ramp(dead, 0.3, 0.8) : 0;
-      st.dil = 1 + 0.08 * ramp(dead, 0.3, 0.9) * (motion < 0.5 ? 1 : 0.5);
+      st.dil = 0.05 * ramp(dead, 0.3, 0.9) * (motion < 0.5 ? 1 : 0.5);
       clot.visible = !!V.occluded;
       stent.visible = !!V.reperfused;
-      ladDistMat.color.copy(V.occluded ? STARVED : ARTERY);
-      leaf.sev = 0; leaf.gap = 0; ring.visible = false;
-      la.userData.s = 1; la.userData.af = false;
-      V.mrN = 0;
+      // the left atrium's ear lies over the start of the LAD; see through it so the clot or stent shows
+      var see = clot.visible || stent.visible, lm = G.la.mesh.material;
+      lm.transparent = see; lm.opacity = see ? 0.4 : 1; lm.depthWrite = !see; lm.needsUpdate = true;
+      st.sev = 0; st.la = 0; st.af = false; st.mrN = 0;
+      ring.visible = false;
     } else {
-      st.mT = 1; st.bulge = 0; st.dil = 1 + (V.lv || 0);
+      st.mT = 1; st.bulge = 0; st.dil = 0.6 * (V.lv || 0);
       clot.visible = false; stent.visible = false;
-      ladDistMat.color.copy(ARTERY);
-      var mrN = clamp((V.mr || 0) / 3.4, 0, 1);
-      V.mrN = mrN;
-      leaf.sev = V.repaired ? 0 : 0.35 + 0.65 * mrN;
-      leaf.gap = V.repaired ? 0 : sm(((V.mr || 0) - 1.2) / 2);
-      ring.visible = !!V.repaired;
-      la.userData.s = 1 + (V.la || 0); la.userData.af = !!V.af;
+      st.mrN = clamp((V.mr || 0) / 3.4, 0, 1);
+      st.sev = V.repaired ? 0 : 0.3 + 0.7 * st.mrN;
+      st.la = 0.6 * (V.la || 0); st.af = !!V.af;
+      ring.visible = true;
+      ringMat.opacity = V.repaired ? 1 : 0.35;
+      ringMat.transparent = !V.repaired;
+      ring.scale.set(V.repaired ? 0.92 : 1, V.repaired ? 0.92 : 1, V.repaired ? 2.2 : 1);
     }
-    paintLV();
+    if (labs.terr) {
+      var d = V.dead || 0;
+      labs.terr.el.textContent = V.ischemic ? (d < 0.15 ? "Starved muscle" : "Dying muscle") : (d > 0.04 ? "Scar" : "");
+    }
+    paint();
   }
 
   function beat(dt, anim) {
     if (anim) {
       phase += dt * hr / 60 * rate;
-      if (phase >= 1) { phase -= 1; rate = la.userData.af ? 0.65 + Math.random() * 0.8 : 1; }
+      if (phase >= 1) { phase -= 1; rate = st.af ? 0.65 + Math.random() * 0.8 : 1; }
     }
     var sys = 0, atr = 0;
     if (!anim) sys = 1; // a still frame shows peak squeeze, when the valve and the wall tell the most
     else {
       if (phase > 0.12 && phase < 0.47) sys = Math.sin(Math.PI * (phase - 0.12) / 0.35);
-      if (la.userData.af) atr = 0.1 * (0.5 + 0.5 * Math.sin(S.time * 41));
+      if (st.af) atr = 0.12 * (0.5 + 0.5 * Math.sin(S.time * 41));
       else if (phase < 0.12) atr = Math.sin(Math.PI * phase / 0.12);
     }
     return { sys: sys, atr: atr };
   }
 
+  // The ventricles squeeze toward the long axis and shorten a little. The base, where the atria and great
+  // vessels join, stays put. Muscle that has lost its blood moves less, and dead muscle can bulge out.
+  var P0 = new THREE.Vector3();
+  function ventField(g, sys) {
+    var R = g.rest, P = g.geo.attributes.position.array, T = g.terr, inner = g.tag, isVent = g === G.vent;
+    var ax = apex.x, ay = apex.y, az = apex.z, lx = lax.x, ly = lax.y, lz = lax.z;
+    for (var k = 0; k < g.nv; k++) {
+      var x = R[k * 3] - ax, y = R[k * 3 + 1] - ay, z = R[k * 3 + 2] - az;
+      var h = x * lx + y * ly + z * lz;
+      var rx = x - h * lx, ry = y - h * ly, rz = z - h * lz;
+      var tp = sm((0.93 * L - h) / (0.33 * L));
+      var w = T[k];
+      var a = sys * (isVent && inner[k] ? 0.1 : 0.06) * tp * (1 - w * (1 - st.mT));
+      a -= sys * 0.06 * st.bulge * w * tp;
+      var sr = (1 - a) * (1 + st.dil * tp), sh = 1 - 0.02 * sys * tp;
+      P[k * 3] = ax + h * sh * lx + rx * sr;
+      P[k * 3 + 1] = ay + h * sh * ly + ry * sr;
+      P[k * 3 + 2] = az + h * sh * lz + rz * sr;
+    }
+  }
+  // the back leaflet bulges into the atrium while the valve is shut; both leaflets swing open in diastole
+  function leaflets(g, sys, post) {
+    var R = g.rest, P = g.geo.attributes.position.array, W = g.tag;
+    var shut = clamp(sys * 3, 0, 1), open = 1 - clamp(sys * 5, 0, 1);
+    var bil = post ? st.sev * 0.6 * shut : 0;
+    for (var k = 0; k < g.nv; k++) {
+      var w = W[k] / 255;
+      if (w < 0.004) continue;
+      var x = R[k * 3] - ann.x, y = R[k * 3 + 1] - ann.y, z = R[k * 3 + 2] - ann.z;
+      var h = x * dax.x + y * dax.y + z * dax.z;
+      var rx = x - h * dax.x, ry = y - h * dax.y, rz = z - h * dax.z, rl = Math.sqrt(rx * rx + ry * ry + rz * rz) || 1;
+      var out = 0.1 * open * w / rl, up = bil * w - 0.08 * open * w;
+      P[k * 3] += rx * out + dax.x * up;
+      P[k * 3 + 1] += ry * out + dax.y * up;
+      P[k * 3 + 2] += rz * out + dax.z * up;
+    }
+  }
+  function scaleAbout(g, c, s) {
+    var R = g.rest, P = g.geo.attributes.position.array;
+    for (var k = 0; k < g.nv * 3; k += 3) {
+      P[k] = c.x + (R[k] - c.x) * s; P[k + 1] = c.y + (R[k + 1] - c.y) * s; P[k + 2] = c.z + (R[k + 2] - c.z) * s;
+    }
+    g.geo.attributes.position.needsUpdate = true;
+  }
+
   S.step = function (time, dt, anim) {
+    if (!ready) return;
     var b = beat(dt, anim);
     st.sys = b.sys;
-    // left ventricle
-    var P = lvGeo.attributes.position.array;
-    for (var k2 = 0; k2 < nV; k2++) lvDeform(rest[k2 * 3], rest[k2 * 3 + 1], rest[k2 * 3 + 2], W[k2], INNER[k2], st, P, k2 * 3);
-    lvGeo.attributes.position.needsUpdate = true;
-    lvGeo.computeBoundingSphere();
-    // the LAD rides on the wall
-    [fat, ladProx, ladDist].forEach(function (T) {
-      var TC = T.TC, C = T.C;
-      for (var q = 0; q < T.nV; q++) {
-        lvDeform(C[q * 3], C[q * 3 + 1], C[q * 3 + 2], terrW(C[q * 3], C[q * 3 + 1], C[q * 3 + 2]), 0, st, TC, q * 3);
-      }
-      T.write(0);
-    });
-    lvDeform(clotRest.x, clotRest.y, clotRest.z, terrW(clotRest.x, clotRest.y, clotRest.z), 0, st, tmp, 0);
-    clot.position.set(tmp[0], tmp[1], tmp[2]);
-    stent.position.copy(clot.position);
-    // other chambers
-    rv.scale.copy(rvBase).multiplyScalar(1 - 0.07 * st.sys);
-    var ls = la.userData.s || 1;
-    la.scale.copy(laBase).multiplyScalar(ls * (1 - 0.09 * b.atr));
-    ra.scale.copy(raBase).multiplyScalar(1 - 0.09 * b.atr);
-    // valve: shut in systole, open in diastole
-    valve.scale.setScalar(st.dil);
-    leaf.o = 1 - clamp(st.sys * 5, 0, 1);
-    writeValve();
-    var mrN = V.mrN || 0;
-    jet.visible = mrN > 0.06 && st.sys > 0.02;
-    jetMat.opacity = 0.62 * sm(st.sys * 3);
-    jet.scale.set(0.1 + 0.42 * mrN, 0.35 + 1.15 * mrN, 0.1 + 0.42 * mrN);
-    // cutaway follows the model as it turns
-    laMat.transparent = cut; laMat.opacity = cut ? 0.4 : 1; laMat.depthWrite = !cut;
+    for (var c in MOVES) { ventField(G[c], b.sys); }
+    leaflets(G.mvA, b.sys, false);
+    leaflets(G.mvP, b.sys, true);
+    for (c in MOVES) G[c].geo.attributes.position.needsUpdate = true;
+    // the left atrium grows away from the valve when it is stretched, and gives its small squeeze before each beat
+    var la = (1 + st.la) * (1 - 0.04 * b.atr);
+    scaleAbout(G.la, ann, la); scaleAbout(G.pv, ann, la);
+    P0.set(0, 0, 0);
+    scaleAbout(G.ra, centroid(G.ra, P0), 1 - 0.03 * b.atr);
+    // the jet shows while the valve is shut
+    jet.visible = kind === "mvp" && st.mrN > 0.06 && b.sys > 0.02 && !V.repaired;
+    jetMat.opacity = 0.6 * sm(b.sys * 3);
+    jet.scale.set(0.12 + 0.36 * st.mrN, 0.4 + 1.3 * st.mrN, 0.12 + 0.36 * st.mrN);
+    // view: the long-axis cut for the valve, the whole heart from the front otherwise
+    if (cut) { heart.quaternion.copy(plaxQ); heart.position.copy(plaxPos); }
+    else { heart.quaternion.identity(); heart.position.set(0, -0.15, 0); }
     if (cut) { S.root.updateMatrixWorld(); cutPlane.copy(cutLocal).applyMatrix4(heart.matrixWorld); }
     else cutPlane.set(new THREE.Vector3(0, 0, -1), 1e6);
   };
 
-  var cutBtn = S.button(cut ? "Close the cutaway" : "Cut away the front", function () {
+  var cutBtn = S.button(cut ? "Show the whole heart" : "Cut along the long axis", function () {
     cut = !cut;
-    cutBtn.textContent = cut ? "Close the cutaway" : "Cut away the front";
+    cutBtn.textContent = cut ? "Show the whole heart" : "Cut along the long axis";
     cutBtn.setAttribute("aria-pressed", cut ? "true" : "false");
+    if (ready) frame();
     S.kick();
   }, cut);
-
-  S.label("LV", lvG, function () { return new THREE.Vector3(1.05, -0.7, -0.75); });
-  S.label("RV", heart, function () { return new THREE.Vector3(-1.45, -0.8, 0.55); });
-  S.label("LA", heart, function () { return new THREE.Vector3(0.6 + 0.75 * (la.userData.s || 1), 1.85, -0.8); });
-  S.label("Aorta", heart, function () { return new THREE.Vector3(0.0, 2.95, 0.0); });
-  S.label("LAD", lvG, function () { var r = rOut(-0.35) + 0.32; return new THREE.Vector3(GX * r, -0.35, GZ * r); });
-  if (kind === "lad") {
-    S.label("Clot", clot, function () { return new THREE.Vector3(-0.32, 0.12, 0.2); }, function () { return clot.visible; });
-    S.label("Stent", stent, function () { return new THREE.Vector3(-0.3, 0, 0.2); }, function () { return stent.visible; });
-    var terrLab = S.label("", lvG, function () { var r = rOut(-1.0) + 0.1; return new THREE.Vector3(GX * r * 0.2 + 0.25, -1.45, GZ * r); },
-      function () { return !!terrLab.el.textContent; });
-  } else {
-    S.label("Mitral valve", valve, function () { return new THREE.Vector3(0.55, 0.32, 0.55); }, function () { return cut; });
-    S.label("Leak", valve, function () { return jetDir.clone().multiplyScalar(0.5 + 1.1 * (V.mrN || 0)).add(new THREE.Vector3(0.25, 0, 0)); },
-      function () { return jet.visible && (V.mrN || 0) > 0.25; });
-  }
 
   return {
     svg: S.canvas,
@@ -611,15 +660,12 @@ function buildHeart(host, model) {
       V = Object.assign({}, v);
       hr = (extra && extra.hr) || 72;
       apply();
-      if (terrLab) {
-        var d = V.dead || 0;
-        terrLab.el.textContent = V.ischemic ? (d < 0.15 ? "Starved muscle" : "Dying muscle") : (d > 0.04 ? "Scar" : "");
-      }
       S.kick();
     },
-    dispose: function () { S.dispose(); }
+    dispose: function () { credit.remove(); S.dispose(); }
   };
 }
+
 function sampleCurve(c, u0, u1, n) {
   var out = [];
   for (var i = 0; i <= n; i++) out.push(c.getPointAt(lerp(u0, u1, i / n)));

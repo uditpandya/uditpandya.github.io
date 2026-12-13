@@ -266,3 +266,6 @@ body.no-motion .ecg-sweep { display: none; }
   .diff tbody th { width: 30%; }
 }
 .a-heart .a-label.a-dark { fill: #3a1218; }
+.a3-status { position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
+.a3-credit { margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.a3-credit a { color: inherit; }
