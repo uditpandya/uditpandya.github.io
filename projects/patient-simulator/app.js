@@ -197,7 +197,7 @@
     if (!active.length) u.why.appendChild(h("li", "muted", "Nothing is moving yet at this time."));
     active.forEach(function (a) {
       var li = h("li");
-      li.appendChild(h("strong", null, a.from + " \u2192 " + a.to.charAt(0).toLowerCase() + a.to.slice(1) + ": "));
+      li.appendChild(h("strong", null, a.from + " \u2192 " + (/^[A-Z][a-z]/.test(a.to) ? a.to.charAt(0).toLowerCase() + a.to.slice(1) : a.to) + ": "));
       li.appendChild(document.createTextNode(a.why + "."));
       u.why.appendChild(li);
     });

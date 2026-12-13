@@ -375,7 +375,8 @@
     if (scenario.treatAt != null && scenario.treatAt >= clock.toTime(0) && scenario.treatAt <= clock.toTime(1)) {
       var tx = xy(clock.toPos(scenario.treatAt), 0)[0];
       el("path", { d: "M" + tx + "," + T + " L" + tx + "," + (H - B), "class": "c-treat" }, s);
-      txt(s, tx + 3, T + 8, "treated", "c-tick c-treat-label", "start");
+      var nearEnd = tx > W - 60;
+      txt(s, nearEnd ? tx - 3 : tx + 3, T + 8, "treated", "c-tick c-treat-label", nearEnd ? "end" : "start");
     }
     var cursor = el("path", { "class": "c-cursor" }, s);
     title.textContent = model.lab.metric.label + " over time" + (ghost ? ", with the untreated course dashed" : "");
