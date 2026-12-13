@@ -79,10 +79,15 @@ function Tube(curve, nAlong, nAround, rFn, material) {
 }
 // Bend the centerline with fn(x, y, z, outVector). Radial directions follow the same map.
 Tube.prototype.xform = function (fn) {
-  var C = this.C, R = this.R, TC = this.TC, TR = this.TR, o = new THREE.Vector3(), o2 = new THREE.Vector3(), e = 0.02;
+  var C = this.C, R = this.R, TC = this.TC, TR = this.TR, o = new THREE.Vector3(), o2 = new THREE.Vector3(), q = new THREE.Quaternion(), e = 0.02;
   for (var k = 0; k < this.nV; k++) {
     var x = C[k * 3], y = C[k * 3 + 1], z = C[k * 3 + 2];
-    if (fn) {
+    if (fn && fn.rot) {
+      // twists are rotations: turn each ring rigidly with its center so it stays round
+      fn(x, y, z, o);
+      fn.rot(x, y, z, q);
+      o2.set(R[k * 3], R[k * 3 + 1], R[k * 3 + 2]).applyQuaternion(q);
+    } else if (fn) {
       fn(x, y, z, o);
       fn(x + R[k * 3] * e, y + R[k * 3 + 1] * e, z + R[k * 3 + 2] * e, o2);
       o2.sub(o).normalize();
@@ -366,19 +371,25 @@ function buildHeart(host, model) {
   heart.add(aorta.mesh, pa.mesh, svc.mesh);
 
   // the LAD, in the left ventricle's frame so it rides on the beating wall
-  var ladPts = [[-0.62, 1.05, 0.62]];
-  [0.75, 0.35, -0.1, -0.6, -1.1, -1.55, -1.9, -2.15].forEach(function (yy) {
-    var r = rOut(yy) + 0.06; ladPts.push([GX * r, yy, GZ * r]);
-  });
-  ladPts.push([0.05, -2.36, 0.12], [-GX * 0.35, -2.25, -GZ * 0.35]);
-  var ladCurve = curveOf(ladPts);
+  function grooveCurve(lift) {
+    var pts = [[-0.62, 1.05, 0.62]];
+    [0.75, 0.35, -0.1, -0.6, -1.1, -1.55, -1.9, -2.15].forEach(function (yy) {
+      var r = rOut(yy) + lift; pts.push([GX * r, yy, GZ * r]);
+    });
+    pts.push([0.05, -2.36, 0.12], [-GX * 0.35, -2.25, -GZ * 0.35]);
+    return curveOf(pts);
+  }
+  var ladCurve = grooveCurve(0.1);
+  // the artery sits in a strip of pale fat in the groove, which also makes it easy to pick out
+  var fat = new Tube(grooveCurve(0.0), 80, 12, taper(0.17, 0.08), mat(srgb(226, 196, 128), { roughness: 0.7, clippingPlanes: clip }));
+  lvG.add(fat.mesh);
   var CLOT_U = 0.2;
   var ladProxCurve = new THREE.CatmullRomCurve3(sampleCurve(ladCurve, 0, CLOT_U, 12), false, "centripetal");
   var ladDistCurve = new THREE.CatmullRomCurve3(sampleCurve(ladCurve, CLOT_U, 1, 40), false, "centripetal");
   var ARTERY = srgb(214, 52, 52), STARVED = srgb(120, 96, 120);
-  var ladProx = new Tube(ladProxCurve, 16, 10, flat(0.07), mat(ARTERY, { clippingPlanes: clip }));
+  var ladProx = new Tube(ladProxCurve, 16, 10, flat(0.085), mat(ARTERY, { clippingPlanes: clip }));
   var ladDistMat = mat(ARTERY.clone(), { clippingPlanes: clip });
-  var ladDist = new Tube(ladDistCurve, 70, 10, taper(0.07, 0.035), ladDistMat);
+  var ladDist = new Tube(ladDistCurve, 70, 10, taper(0.085, 0.04), ladDistMat);
   lvG.add(ladProx.mesh, ladDist.mesh);
   var clotRest = ladCurve.getPointAt(CLOT_U);
   var clot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), mat(srgb(70, 16, 22), { roughness: 0.8 }));
@@ -542,7 +553,7 @@ function buildHeart(host, model) {
     lvGeo.attributes.position.needsUpdate = true;
     lvGeo.computeBoundingSphere();
     // the LAD rides on the wall
-    [ladProx, ladDist].forEach(function (T) {
+    [fat, ladProx, ladDist].forEach(function (T) {
       var TC = T.TC, C = T.C;
       for (var q = 0; q < T.nV; q++) {
         lvDeform(C[q * 3], C[q * 3 + 1], C[q * 3 + 2], terrW(C[q * 3], C[q * 3 + 1], C[q * 3 + 2]), 0, st, TC, q * 3);
@@ -655,8 +666,10 @@ function buildMidgut(host, model) {
     var a = -tw * 3 * Math.PI * sm((0.55 - y) / 1.05), c = Math.cos(a), s = Math.sin(a);
     out.set(x * c - z * s, y, x * s + z * c);
   }
+  var UP = new THREE.Vector3(0, 1, 0);
+  twistFn.rot = function (x, y, z, q) { q.setFromAxisAngle(UP, tw * 3 * Math.PI * sm((0.55 - y) / 1.05)); };
   var duod = new Tube(curveOf([[0.38, 1.6, 0.18], [0.0, 1.78, 0.22], [-0.38, 1.42, 0.25], [-0.42, 0.9, 0.25], [-0.3, 0.55, 0.2], [-0.28, 0.15, 0.18], [-0.3, -0.25, 0.18], [-0.45, -0.62, 0.2]]),
-    60, 14, flat(0.17), bowelMat);
+    260, 14, flat(0.17), bowelMat);
   var sma = new Tube(curveOf([[0.0, 1.45, -0.65], [0.08, 0.95, -0.2], [0.11, 0.55, 0.0], [0.11, 0.1, 0.0], [0.1, -0.35, 0.0], [0.05, -0.7, 0.0]]), 50, 10, flat(0.075), mat(SMA_C, { roughness: 0.35 }));
   var smv = new Tube(curveOf([[-0.05, -0.7, 0.08], [-0.12, -0.35, 0.08], [-0.13, 0.1, 0.08], [-0.13, 0.55, 0.08], [-0.1, 1.0, -0.2], [0.2, 1.35, -0.45]]), 50, 10, flat(0.085), mat(SMV_C, { roughness: 0.35 }));
   gut.add(duod.mesh, sma.mesh, smv.mesh);
@@ -679,7 +692,7 @@ function buildMidgut(host, model) {
     }
     var last = pts[pts.length - 1];
     pts.push([last[0] * 0.6, last[1] + 0.25, -0.55], [0.32, -0.75, -0.35], [0.3, -0.3, -0.2], [0.3, 0.25, -0.18], [0.32, 0.58, -0.05]);
-    bundle = new Tube(curveOf(pts), 60 * rows + 80, 14, flat(0.17), bowelMat);
+    bundle = new Tube(curveOf(pts), 240 * rows + 400, 14, flat(0.17), bowelMat);
     ileum = new Tube(curveOf([[0.32, 0.58, -0.05], [0.45, 0.62, 0.15], [0.55, 0.6, 0.3]]), 12, 14, flat(0.17), bowelMat);
     bundle.waves = 9 * rows / 6 + 3;
     // arteries fanning from the stalk to the loops
@@ -738,12 +751,17 @@ function sigmoidCurve(dist) {
 }
 function sigmoidTwist(tw) {
   var q = new THREE.Quaternion(), p = new THREE.Vector3();
-  return function (x, y, z, out) {
+  var fn = function (x, y, z, out) {
     p.set(x, y, z).sub(SIG_M);
     var s = p.dot(SIG_AX);
     q.setFromAxisAngle(SIG_AX, tw * TAU * sm((s - 0.05) / 0.45));
     out.copy(p.applyQuaternion(q)).add(SIG_M);
   };
+  fn.rot = function (x, y, z, qo) {
+    var s = (x - SIG_M.x) * SIG_AX.x + (y - SIG_M.y) * SIG_AX.y + (z - SIG_M.z) * SIG_AX.z;
+    qo.setFromAxisAngle(SIG_AX, tw * TAU * sm((s - 0.05) / 0.45));
+  };
+  return fn;
 }
 
 function buildSigmoid(host, model, opts) {

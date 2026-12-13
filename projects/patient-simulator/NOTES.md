@@ -28,7 +28,7 @@ The export is JSON shaped loosely like FHIR R4: one Patient, one Condition (ICD-
 
 ## Known limits
 
-- The anatomy drawings are schematics, not to scale.
+- The anatomy drawings and 3D models are teaching models, not to scale and not built from imaging. They show where things sit and how they move relative to each other, such as the bowel turning around its blood supply or the leaflet billowing back into the atrium.
 - The models describe one typical course. Real patients vary far more.
 - The cause graph shows the main textbook chain, not every pathway.
 - The prediction record stays in the browser and is scored by hand.

@@ -10,6 +10,7 @@ A browser-only lab for comparing two conditions side by side on one clock. Live 
 - **Side by side.** Two panes share one clock. Each pane shows animated anatomy (and an ECG strip for heart conditions), vitals, a timeline, the key measure over time, and a cause graph that explains which changes travel together and why.
 - **What-if timing.** Each condition has timing scenarios, such as treatment at hour 6 or never. The question box can create a custom time.
 - **Synthetic cohorts.** Seeded, rule-based patients exported as JSON shaped loosely like FHIR R4.
+- **3D models.** On browsers that support WebGL, the heart, the twisted midgut, the sigmoid loop and the telescoping bowel are shown as 3D models you can turn by dragging or with the arrow keys. The heart beats at the simulated heart rate and shows the starved and dying muscle, the clot, the leaking valve and the repair. "Show flat diagrams" switches back to the 2D drawings, which also load on any browser without WebGL. With reduced motion on, the models hold still.
 - **Prediction record.** Each run can log its forecast with a timestamp, to be scored later against a real outcome. Stored in the browser only.
 
 ## Files
@@ -20,6 +21,8 @@ A browser-only lab for comparing two conditions side by side on one clock. Live 
 | `sim-core.js` | Engine: clock, random numbers, question parser, cohort generator, FHIR-shaped export |
 | `conditions/*.js` | One data file per condition |
 | `anatomy.js` | SVG anatomy, ECG strip, charts and cause graph |
+| `anatomy3d.js` | 3D models of the heart and bowel, built with three.js |
+| `vendor/three.min.js` | three.js r187, bundled into one file (MIT license, see `vendor/three.LICENSE`) |
 | `app.js` | Page wiring |
 | `NOTES.md` | Modeling notes and general sources |
 
@@ -35,4 +38,4 @@ Copy a file in `conditions/`, change its `id`, `label`, `keywords`, `diff`, `lab
 
 ## License
 
-Apache License 2.0. See `LICENSE` in this folder.
+Apache License 2.0. See `LICENSE` in this folder. The bundled copy of three.js is under the MIT license, kept in `vendor/three.LICENSE`.
