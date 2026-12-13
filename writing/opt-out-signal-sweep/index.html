@@ -16,7 +16,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/udit.jpg">
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css?v=2">
+<link rel="stylesheet" href="/assets/style.css?v=3">
 <script src="/assets/site.js?v=3" defer></script>
 </head>
 <body>
@@ -48,6 +48,54 @@
   <li><strong>Nobody tells the partners.</strong> The website stops sharing, but data already sent to vendors and ad platforms keeps flowing because the opt-out was never passed downstream.</li>
 </ul>
 <p>Each of these can sit behind a privacy policy that is accurate, well written, and completely ineffective.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 380" role="img" aria-labelledby="fig-gpc-title fig-gpc-desc">
+    <title id="fig-gpc-title">Where an opt-out signal gets dropped, and what honoring it looks like</title>
+    <desc id="fig-gpc-desc">Two page-load paths side by side. Where it breaks: the Global Privacy Control signal arrives, ad and analytics tags load first, data leaves the page, and the opt-out is checked too late. What good looks like: the signal arrives, the opt-out is checked first in the tag manager and on the server, tags stay off so no data leaves, and the choice is logged, tied to the person, and passed to vendors.</desc>
+    <defs>
+      <marker id="fig-gpc-arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-warn" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="fig-gpc-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-accent" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+    <text class="t-title t-warn" x="115" y="18" text-anchor="middle">Where it breaks</text>
+    <text class="t-title t-accent" x="365" y="18" text-anchor="middle">What good looks like</text>
+
+    <rect class="box" x="10" y="34" width="210" height="56" rx="8"/>
+    <text class="t-title" x="24" y="58">GPC signal arrives</text>
+    <text class="t-small" x="24" y="78">with the page request</text>
+    <path class="line-warn" d="M115,94 L115,116" marker-end="url(#fig-gpc-arrow-w)"/>
+    <rect class="box" x="10" y="120" width="210" height="56" rx="8"/>
+    <text class="t-title" x="24" y="144">Tags load first</text>
+    <text class="t-small" x="24" y="164">ad and analytics tags fire</text>
+    <path class="line-warn" d="M115,180 L115,202" marker-end="url(#fig-gpc-arrow-w)"/>
+    <rect class="box-warn" x="10" y="206" width="210" height="56" rx="8"/>
+    <text class="t-title t-warn" x="24" y="230">Data leaves the page</text>
+    <text class="t-small" x="24" y="250">sent to third parties</text>
+    <path class="line-warn" d="M115,266 L115,288" marker-end="url(#fig-gpc-arrow-w)"/>
+    <rect class="box" x="10" y="292" width="210" height="56" rx="8"/>
+    <text class="t-title" x="24" y="316">Opt-out checked</text>
+    <text class="t-small" x="24" y="336">too late to stop it</text>
+
+    <rect class="box" x="260" y="34" width="210" height="56" rx="8"/>
+    <text class="t-title" x="274" y="58">GPC signal arrives</text>
+    <text class="t-small" x="274" y="78">with the page request</text>
+    <path class="line-accent" d="M365,94 L365,116" marker-end="url(#fig-gpc-arrow-a)"/>
+    <rect class="box-accent" x="260" y="120" width="210" height="56" rx="8"/>
+    <text class="t-title t-accent" x="274" y="144">Opt-out checked first</text>
+    <text class="t-small" x="274" y="164">in tag manager and server</text>
+    <path class="line-accent" d="M365,180 L365,202" marker-end="url(#fig-gpc-arrow-a)"/>
+    <rect class="box" x="260" y="206" width="210" height="56" rx="8"/>
+    <text class="t-title" x="274" y="230">Tags stay off</text>
+    <text class="t-small" x="274" y="250">no data leaves the page</text>
+    <path class="line-accent" d="M365,266 L365,288" marker-end="url(#fig-gpc-arrow-a)"/>
+    <rect class="box" x="260" y="292" width="210" height="76" rx="8"/>
+    <text class="t-title" x="274" y="316">Choice recorded</text>
+    <text class="t-small" x="274" y="336">logged, tied to the person,</text>
+    <text class="t-small" x="274" y="354">and passed to vendors</text>
+  </svg>
+  <figcaption>The same page load, two outcomes. When tags run before anything checks the signal, the opt-out arrives after the data is gone. Checking first, then recording the choice and passing it downstream, is what makes the signal count.</figcaption>
+</figure>
+
 
 <h2>What good looks like</h2>
 <p>I think about this the same way I think about any trust problem.</p>

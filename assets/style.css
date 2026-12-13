@@ -4,6 +4,8 @@
   --muted: #6b6b6b;
   --rule: #e6e6e6;
   --accent: #1f4fd1;
+  --warn: #b4441c;
+  --panel: #f5f6f8;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
 }
@@ -14,6 +16,8 @@
     --muted: #9a9a96;
     --rule: #2a2b2d;
     --accent: #8fb0ff;
+    --warn: #f0a07a;
+    --panel: #1b1c1e;
   }
 }
 * { box-sizing: border-box; }
@@ -102,3 +106,29 @@ footer.site a { margin-right: 14px; }
 .post h1 { margin-top: 4px; }
 .post h2 { border-top: 0; padding-top: 0; margin-top: 32px; }
 .post p { margin: 0 0 18px; }
+
+/* figures */
+.fig { margin: 28px auto 30px; max-width: 560px; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fig figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.fig text { font-family: var(--sans); fill: var(--fg); }
+.fig .t-strong { font-weight: 700; font-size: 17px; }
+.fig .t-body { font-size: 14px; }
+.fig .t-small { font-size: 13px; fill: var(--muted); }
+.fig .t-num { font-family: var(--mono); font-size: 13px; fill: var(--accent); }
+.fig .t-warn { fill: var(--warn); font-weight: 600; }
+.fig .t-accent { fill: var(--accent); font-weight: 600; }
+.fig .box { fill: var(--panel); stroke: var(--rule); stroke-width: 1.5; }
+.fig .box-accent { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+.fig .box-warn { fill: var(--panel); stroke: var(--warn); stroke-width: 1.5; }
+.fig .line { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.fig .line-accent { stroke: var(--accent); stroke-width: 2; fill: none; }
+.fig .line-warn { stroke: var(--warn); stroke-width: 2; fill: none; }
+.fig .dash { stroke-dasharray: 5 5; }
+.fig .fill-muted { fill: var(--muted); opacity: 0.45; }
+.fig .fill-accent { fill: var(--accent); }
+.fig .fill-warn { fill: var(--warn); }
+.fig .head-muted { fill: var(--muted); }
+.fig .head-accent { fill: var(--accent); }
+.fig .head-warn { fill: var(--warn); }
+.fig .t-title { font-weight: 700; font-size: 15px; }

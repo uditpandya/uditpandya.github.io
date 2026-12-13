@@ -16,7 +16,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/udit.jpg">
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css?v=2">
+<link rel="stylesheet" href="/assets/style.css?v=3">
 <script src="/assets/site.js?v=3" defer></script>
 </head>
 <body>
@@ -34,6 +34,46 @@
   <p>Most trust problems in software are not caused by bad intent. They come from systems that were never told what they promised. A consent banner records a choice, but nothing downstream knows about it. A retention policy lives in a document, but the data lives forever. The gap between what a company says and what its systems do is where trust breaks.</p>
 
 <p>I have spent my career in that gap, across healthcare platforms, enterprise data governance, privacy software, and statewide data programs. The approach I keep coming back to has four steps.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 300" role="img" aria-labelledby="fig-trust-title fig-trust-desc">
+    <title id="fig-trust-title">The four steps of trust by design</title>
+    <desc id="fig-trust-desc">A cycle of four steps. Define: name owners, flows, and what was promised. Enforce: make the right outcome the default path. Instrument: leave a record anyone can follow. Measure: judge by what changed, not by activity. Measuring leads back to defining.</desc>
+    <defs>
+      <marker id="fig-trust-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-accent" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+    <rect class="box" x="1" y="1" width="208" height="110" rx="10"/>
+    <text class="t-num" x="18" y="28">01</text>
+    <text class="t-strong" x="18" y="54">Define</text>
+    <text class="t-body" x="18" y="78">Name owners, flows,</text>
+    <text class="t-body" x="18" y="97">and what was promised</text>
+
+    <rect class="box" x="271" y="1" width="208" height="110" rx="10"/>
+    <text class="t-num" x="288" y="28">02</text>
+    <text class="t-strong" x="288" y="54">Enforce</text>
+    <text class="t-body" x="288" y="78">Make the right outcome</text>
+    <text class="t-body" x="288" y="97">the default path</text>
+
+    <rect class="box" x="271" y="189" width="208" height="110" rx="10"/>
+    <text class="t-num" x="288" y="216">03</text>
+    <text class="t-strong" x="288" y="242">Instrument</text>
+    <text class="t-body" x="288" y="266">Leave a record anyone</text>
+    <text class="t-body" x="288" y="285">can follow</text>
+
+    <rect class="box" x="1" y="189" width="208" height="110" rx="10"/>
+    <text class="t-num" x="18" y="216">04</text>
+    <text class="t-strong" x="18" y="242">Measure</text>
+    <text class="t-body" x="18" y="266">Judge by what changed,</text>
+    <text class="t-body" x="18" y="285">not by activity</text>
+
+    <path class="line-accent" d="M216,56 L263,56" marker-end="url(#fig-trust-arrow)"/>
+    <path class="line-accent" d="M375,118 L375,181" marker-end="url(#fig-trust-arrow)"/>
+    <path class="line-accent" d="M264,244 L217,244" marker-end="url(#fig-trust-arrow)"/>
+    <path class="line-accent" d="M105,182 L105,119" marker-end="url(#fig-trust-arrow)"/>
+  </svg>
+  <figcaption>The four steps, in order. What you measure shapes what you define next.</figcaption>
+</figure>
+
 
 <h2>1. Define the primitives</h2>
 <p>Before building anything, name the things that matter: who owns this data, what it is, where it flows, and what was promised about it. If those answers are fuzzy, every feature built on top inherits the fuzziness. Clear primitives make the rest of the work tractable.</p>
