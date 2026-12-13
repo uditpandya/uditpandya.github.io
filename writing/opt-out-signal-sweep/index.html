@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Signal Is the Request: What the Multistate Opt-Out Sweep Means · Udit Pandya</title>
+<meta name="description" content="Nine regulators are checking whether websites honor Global Privacy Control. Most failures are plumbing, not policy.">
+<link rel="canonical" href="https://uditpandya.github.io/writing/opt-out-signal-sweep/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Signal Is the Request: What the Multistate Opt-Out Sweep Means · Udit Pandya">
+<meta property="og:description" content="Nine regulators are checking whether websites honor Global Privacy Control. Most failures are plumbing, not policy.">
+<meta property="og:url" content="https://uditpandya.github.io/writing/opt-out-signal-sweep/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=2">
+<script src="/assets/site.js?v=3" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <nav><a href="/">Home</a><a href="/writing/" aria-current="page">Writing</a><a href="/work/">Work</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+<article class="post">
+  <p class="tag"><time datetime="2026-12-12">December 12, 2026</time></p>
+  <h1>The Signal Is the Request: What the Multistate Opt-Out Sweep Means</h1>
+  <p>This week, nine privacy regulators across eight states announced a joint, bipartisan sweep of businesses that ignore opt-out preference signals. California's privacy agency and the attorneys general of California, Connecticut, Delaware, Maryland, Minnesota, New Jersey, New Hampshire, and Oregon, working together as the Consortium of Privacy Regulators, are sending letters to companies whose websites don't appear to honor signals like Global Privacy Control. It builds on a smaller sweep by California, Colorado, and Connecticut in 2025.</p>
+
+<p>The headline is coordination. The more useful lesson is about where companies actually fail.</p>
+
+<h2>A signal is a request</h2>
+<p>Global Privacy Control is a setting in a browser or extension that tells every website a person visits: do not sell or share my personal information. Under California's law and a growing number of other state laws, that signal counts as a valid opt-out request. The person doesn't have to find a link, fill out a form, or create an account. The browser has already asked.</p>
+<p>That changes the scale of the problem. A missed webform is one complaint. A missed signal repeats on every page load for every person who has it turned on. California's privacy agency has said that each visit where the signal isn't honored is a separate violation, and per-violation penalties rise in 2027. On January 1, California's Opt Me Out Act also starts requiring browsers to offer a built-in setting that sends the signal. The number of people sending it is about to grow, whether or not they've ever heard of it.</p>
+
+<h2>Most failures are plumbing, not policy</h2>
+<p>Very few companies decide to ignore opt-outs. They fail because the decision never reaches the systems that do the selling and sharing. The pattern shows up again and again:</p>
+<ul>
+  <li><strong>The signal arrives, the tags fire anyway.</strong> Advertising and analytics scripts load before anything checks whether the visitor opted out, so data leaves the page in the first second.</li>
+  <li><strong>The form doesn't touch the trackers.</strong> A "Do Not Sell" form updates a record in one system while third-party pixels keep running on the website. California's 2025 settlement with Tractor Supply described exactly this: a form that left people believing they had opted out while tracking continued.</li>
+  <li><strong>The choice doesn't follow the person.</strong> A visitor who signs in on another device, or comes back next week, is treated as new. The opt-out lived in a browser cookie, not in a record tied to the person.</li>
+  <li><strong>Nobody tells the partners.</strong> The website stops sharing, but data already sent to vendors and ad platforms keeps flowing because the opt-out was never passed downstream.</li>
+</ul>
+<p>Each of these can sit behind a privacy policy that is accurate, well written, and completely ineffective.</p>
+
+<h2>What good looks like</h2>
+<p>I think about this the same way I think about any trust problem.</p>
+<ul>
+  <li><strong>Define.</strong> Be specific about what counts as selling or sharing on your properties. That means an inventory of every tag, pixel, SDK, and server-side integration, and which of them send personal information to a third party.</li>
+  <li><strong>Enforce.</strong> Check for the signal before anything loads, not after. Treat an opt-out as a gate in the tag manager and on the server, so the default for a signaling visitor is that the data never leaves. When someone is signed in, attach the choice to their record so it follows them.</li>
+  <li><strong>Instrument.</strong> Record that the signal was received and what the systems did with it. If a regulator's letter arrives, the answer shouldn't be "we believe we honor it." It should be a log that shows it.</li>
+  <li><strong>Measure.</strong> Test your own sites with the signal turned on, regularly, and watch what actually leaves the browser. The Tractor Supply settlement required quarterly scans of the company's digital properties. That's a reasonable baseline for anyone.</li>
+</ul>
+
+<h2>Why this matters beyond the letters</h2>
+<p>Regulators chose opt-out signals for a coordinated sweep because they are easy to test from the outside. Anyone can turn on the signal, load a page, and see whether tracking calls still go out. There's no ambiguity to argue about and no need for a subpoena to find the first violation.</p>
+<p>That should shape how companies think about consent generally. A person's choice is only real if the system honors it automatically, every time, without the person having to repeat themselves. Opt-out signals are the first place regulators are checking that at scale. They won't be the last.</p>
+
+<p class="muted">Sources: <a href="https://www.ag.state.mn.us/Office/Communications/2026/12/10_Data-Privacy.asp">Minnesota Attorney General announcement</a> · <a href="https://news.delaware.gov/2026/12/10/ag-jennings-nationwide-partners-announce-new-bipartisan-privacy-protection-for-consumers-privacy-control-rights/">Delaware Attorney General announcement</a> · <a href="https://natlawreview.com/article/nine-privacy-regulators-collaborate-global-privacy-control-signal-enforcement">National Law Review summary of the sweep</a> · <a href="https://www.whitecase.com/insight-alert/california-privacy-protection-agency-issues-record-135-million-fine-against-tractor">White &amp; Case on the Tractor Supply settlement</a> · <a href="https://www.goodwinlaw.com/en/insights/publications/2025/09/alerts-technology-dpc-multistate-privacy-enforcement-sweep">Goodwin on the 2025 multistate sweep</a></p>
+</article>
+<p><a href="/writing/">← All writing</a></p>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
