@@ -226,6 +226,18 @@
 .about-sec ul { padding-left: 20px; }
 .about-sec li { margin: 6px 0; }
 
+/* 3D models */
+.pane-anat.is-3d { max-width: none; }
+.a3 { position: relative; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--panel, transparent); }
+.a3-canvas { display: block; width: 100%; touch-action: pan-y; cursor: grab; }
+.a3-canvas:active { cursor: grabbing; }
+.a3-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.a3-labels { position: absolute; inset: 0; pointer-events: none; }
+.a3-label { position: absolute; left: 0; top: 0; padding: 1px 6px; border-radius: 4px; font: 600 12px/1.4 var(--sans); color: var(--fg); background: var(--bg); border: 1px solid var(--rule); white-space: nowrap; }
+.a3-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.a3-hint { flex: 1 1 200px; font-size: 13px; color: var(--muted); }
+.a3-btn { font-size: 13px; padding: 4px 10px; }
+
 /* motion */
 @keyframes peri { to { stroke-dashoffset: -36; } }
 @keyframes spin { from { transform: rotate(var(--twist, 0deg)); } to { transform: rotate(calc(var(--twist, 0deg) + 360deg)); } }

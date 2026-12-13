@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css?v=4">
-<link rel="stylesheet" href="sim.css?v=1">
+<link rel="stylesheet" href="sim.css?v=2">
 <script src="../../assets/site.js?v=3" defer></script>
 <script src="sim-core.js?v=1" defer></script>
 <script src="conditions/intussusception.js?v=1" defer></script>
@@ -23,7 +23,8 @@
 <script src="conditions/lad-occlusion.js?v=1" defer></script>
 <script src="conditions/mitral-valve-prolapse.js?v=1" defer></script>
 <script src="anatomy.js?v=2" defer></script>
-<script src="app.js?v=2" defer></script>
+<script src="app.js?v=3" defer></script>
+<script type="module" src="anatomy3d.js?v=1"></script>
 </head>
 <body class="sim-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -69,6 +70,7 @@
         <button id="reset" class="btn" type="button">Back to onset</button>
         <p class="clock-now">Time since onset: <strong id="clockTime">Onset</strong></p>
         <button id="motion" class="btn btn-quiet" type="button" aria-pressed="false">Turn animation off</button>
+        <button id="view3d" class="btn btn-quiet" type="button" hidden>Show flat diagrams</button>
       </div>
       <label for="clock" class="sr-only">Time since onset</label>
       <input id="clock" class="clock-range" type="range" min="0" max="1000" step="1" value="0">

@@ -60,8 +60,36 @@
 
   // ------------------------------------------------------------ panes
   var ui = [];
+  // 3D models where WebGL works; the flat diagrams stay as the fallback and as a choice.
+  var use3d = true;
+  try { if (window.localStorage && localStorage.getItem("sim-view") === "flat") use3d = false; } catch (e) { /* storage blocked */ }
+  function has3d(m) { return !!(window.SimAnatomy3D && window.SimAnatomy3D.supports(m)); }
+  function makeAnat(u, m) {
+    if (u.anat && u.anat.dispose) u.anat.dispose();
+    u.fig.innerHTML = "";
+    u.anat = null;
+    if (use3d && has3d(m)) {
+      try { u.anat = window.SimAnatomy3D.build(u.fig, m); } catch (e) { u.anat = null; }
+    }
+    u.fig.classList.toggle("is-3d", !!u.anat);
+    if (!u.anat) { u.fig.innerHTML = ""; u.anat = A.build(u.fig, m); }
+  }
+  function rebuildAnatomy() {
+    if (!ui[0] || !ui[1]) { syncViewBtn(); return; }
+    ui.forEach(function (u, i) { if (u) makeAnat(u, model(app.panes[i].model)); });
+    syncViewBtn();
+    render();
+  }
+  function syncViewBtn() {
+    var b = $("view3d");
+    if (!b) return;
+    var any = app.panes.some(function (p) { return has3d(model(p.model)); });
+    b.hidden = !any;
+    b.textContent = use3d ? "Show flat diagrams" : "Show 3D models";
+  }
   function buildPane(i) {
     var p = app.panes[i], m = model(p.model), host = $("pane" + p.key);
+    if (ui[i] && ui[i].anat && ui[i].anat.dispose) ui[i].anat.dispose();
     host.innerHTML = "";
     var u = { host: host };
     var head = h("div", "pane-head");
@@ -99,9 +127,9 @@
     det.appendChild(h("p", null, m.mechanism));
     host.appendChild(det);
 
-    var fig = h("div", "pane-anat");
-    host.appendChild(fig);
-    u.anat = A.build(fig, m);
+    u.fig = h("div", "pane-anat");
+    host.appendChild(u.fig);
+    makeAnat(u, m);
     if (m.lab.anatomy === "heart") {
       var ecgHost = h("div", "pane-ecg");
       host.appendChild(ecgHost);
@@ -457,6 +485,12 @@
       $("motion").setAttribute("aria-pressed", off ? "true" : "false");
       $("motion").textContent = off ? "Turn animation on" : "Turn animation off";
     });
+    $("view3d").addEventListener("click", function () {
+      use3d = !use3d;
+      try { localStorage.setItem("sim-view", use3d ? "3d" : "flat"); } catch (e) { /* storage blocked */ }
+      rebuildAnatomy();
+    });
+    document.addEventListener("sim3d:ready", rebuildAnatomy);
     if (reduceMotion) {
       document.body.classList.add("no-motion");
       $("motion").setAttribute("aria-pressed", "true");
@@ -479,6 +513,7 @@
     ask(start, { quiet: true, keepHash: !m });
     drawCohort();
     drawPreds();
+    syncViewBtn();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
