@@ -152,9 +152,9 @@ function Stage(host, model) {
   this.renderer.localClippingEnabled = true;
   this.scene = new THREE.Scene();
   this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  this.scene.add(new THREE.HemisphereLight(0xfff4ee, 0x40303a, 1.4));
-  var key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(3, 4, 6); this.scene.add(key);
-  var rim = new THREE.DirectionalLight(0xbfd4ff, 0.9); rim.position.set(-4, 1, -5); this.scene.add(rim);
+  this.hemi = new THREE.HemisphereLight(0xfff4ee, 0x40303a, 1.4); this.scene.add(this.hemi);
+  var key = this.key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(3, 4, 6); this.scene.add(key);
+  var rim = this.rim = new THREE.DirectionalLight(0xbfd4ff, 0.9); rim.position.set(-4, 1, -5); this.scene.add(rim);
   this.root = new THREE.Group();
   this.scene.add(this.root);
   this.yaw = this.yaw0 = 0; this.pitch = this.pitch0 = 0;
@@ -281,10 +281,108 @@ Stage.prototype.dispose = function () {
     if (o.geometry) o.geometry.dispose();
     if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.dispose(); });
   });
+  if (this.envTex) this.envTex.dispose();
   this.renderer.dispose();
   if (this.renderer.forceContextLoss) this.renderer.forceContextLoss();
   this.host.innerHTML = "";
 };
+
+// ------------------------------------------------------------ wet tissue
+// Living tissue is wet: a glossy film over muscle with a fine, uneven grain. The grain and a faint mottling
+// are drawn in the shader from the model's own coordinates, so they move with the beating wall.
+var TISSUE_GLSL = [
+  "varying vec3 vObjP;",
+  "uniform float uBump; uniform float uFreq; uniform float uMottle;",
+  "float tHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }",
+  "float tNoise(vec3 x) {",
+  "  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);",
+  "  return mix(mix(mix(tHash(i), tHash(i + vec3(1, 0, 0)), f.x), mix(tHash(i + vec3(0, 1, 0)), tHash(i + vec3(1, 1, 0)), f.x), f.y),",
+  "             mix(mix(tHash(i + vec3(0, 0, 1)), tHash(i + vec3(1, 0, 1)), f.x), mix(tHash(i + vec3(0, 1, 1)), tHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);",
+  "}",
+  "float tFbm(vec3 p) { return 0.5 * tNoise(p) + 0.3 * tNoise(p * 2.03 + 3.1) + 0.2 * tNoise(p * 4.01 + 7.7); }",
+  "float tGrain(vec3 p) { float r = 1.0 - abs(2.0 * tNoise(p) - 1.0); return 0.55 * r * r + 0.3 * tNoise(p * 2.7 + 5.0) + 0.15 * tNoise(p * 6.1 + 1.3); }",
+  "vec3 tPerturb(vec3 sp, vec3 sn, vec2 dh, float fd) {",
+  "  vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp));",
+  "  vec3 r1 = cross(sy, sn), r2 = cross(sn, sx);",
+  "  float det = dot(sx, r1) * fd;",
+  "  return normalize(abs(det) * sn - sign(det) * (dh.x * r1 + dh.y * r2));",
+  "}"
+].join("\n");
+function tissueShader(sh) {
+  var u = this.userData;
+  sh.uniforms.uBump = { value: u.bump }; sh.uniforms.uFreq = { value: u.freq }; sh.uniforms.uMottle = { value: u.mottle };
+  sh.vertexShader = sh.vertexShader
+    .replace("#include <common>", "#include <common>\nvarying vec3 vObjP;")
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvObjP = transformed;");
+  sh.fragmentShader = sh.fragmentShader
+    .replace("#include <common>", "#include <common>\n" + TISSUE_GLSL)
+    .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + uMottle * (2.0 * tFbm(vObjP * 0.9) - 1.0);")
+    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" +
+      "{ float th = tGrain(vObjP * uFreq) * 0.025 * uBump; normal = tPerturb(-vViewPosition, normal, vec2(dFdx(th), dFdy(th)), faceDirection); }")
+    .replace("#include <clearcoat_normal_fragment_begin>", "#include <clearcoat_normal_fragment_begin>\n" +
+      "#ifdef USE_CLEARCOAT\nclearcoatNormal = normalize(mix(clearcoatNormal, normal, 0.7));\n#endif");
+}
+function tissue(color, o) {
+  o = o || {};
+  var m = new THREE.MeshPhysicalMaterial({
+    color: color, vertexColors: !!o.vc, metalness: 0, side: THREE.DoubleSide,
+    roughness: o.r != null ? o.r : 0.45,
+    clearcoat: o.cc != null ? o.cc : 0.8, clearcoatRoughness: o.ccr != null ? o.ccr : 0.16,
+    sheen: o.sheen != null ? o.sheen : 0.35, sheenRoughness: 0.5, sheenColor: srgb(255, 150, 140),
+    clippingPlanes: o.clip || null
+  });
+  m.userData.bump = o.bump != null ? o.bump : 1;
+  m.userData.freq = o.freq || 5.5;
+  m.userData.mottle = o.mottle != null ? o.mottle : 0.1;
+  m.onBeforeCompile = tissueShader;
+  m.customProgramCacheKey = function () { return "tissue1"; };
+  return m;
+}
+// A soft studio built in code and turned into reflections: a large softbox above and in front, a strip
+// to the left, a dim warm bounce below. Without it a glossy surface has nothing to reflect.
+function studioLight(S) {
+  try {
+    var pm = new THREE.PMREMGenerator(S.renderer), sc = new THREE.Scene(), junk = [];
+    function add(geo, color, pos) {
+      var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide }));
+      if (pos) { m.position.set(pos[0], pos[1], pos[2]); m.lookAt(0, 0, 0); }
+      sc.add(m); junk.push(m);
+    }
+    add(new THREE.SphereGeometry(20, 24, 12), new THREE.Color(0.05, 0.04, 0.04));
+    add(new THREE.PlaneGeometry(8, 5), new THREE.Color(7, 6.8, 6.5), [3, 7, 8]);
+    add(new THREE.PlaneGeometry(3, 9), new THREE.Color(3, 3, 3), [-9, 1, 3]);
+    add(new THREE.PlaneGeometry(6, 3), new THREE.Color(2.2, 2.2, 2.4), [-2, 4, -9]);
+    add(new THREE.PlaneGeometry(10, 10), new THREE.Color(0.5, 0.3, 0.28), [0, -9, 2]);
+    S.envTex = pm.fromScene(sc, 0.03).texture;
+    S.scene.environment = S.envTex;
+    junk.forEach(function (m) { m.geometry.dispose(); m.material.dispose(); });
+    pm.dispose();
+  } catch (e) { /* no reflections; the lamps still light the model */ }
+  S.renderer.toneMapping = THREE.NeutralToneMapping;
+  S.renderer.toneMappingExposure = 1.05;
+  S.hemi.intensity = 0.55;
+  S.key.intensity = 2.3;
+  S.rim.color.set(0xffe2da); S.rim.intensity = 1.1;
+}
+// The exported normals are stored in 8 bits and follow every facet. Recompute them from the surface and
+// average each with its neighbours once, so glossy light runs smoothly over the muscle.
+function smoothNormals(g) {
+  g.deleteAttribute("normal");
+  g.computeVertexNormals();
+  var n = g.attributes.normal.array, idx = g.index.array, acc = new Float32Array(n.length);
+  for (var t = 0; t < idx.length; t += 3) {
+    var a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    for (var j = 0; j < 3; j++) {
+      var s = n[a + j] + n[b + j] + n[c + j];
+      acc[a + j] += s; acc[b + j] += s; acc[c + j] += s;
+    }
+  }
+  for (var k = 0; k < n.length; k += 3) {
+    var x = acc[k], y = acc[k + 1], z = acc[k + 2], l = Math.sqrt(x * x + y * y + z * z);
+    if (l > 1e-6) { n[k] = x / l; n[k + 1] = y / l; n[k + 2] = z / l; }
+  }
+  g.attributes.normal.needsUpdate = true;
+}
 
 // ------------------------------------------------------------ heart
 // The heart is a real anatomical model: BodyParts3D, an adult male heart built from MRI (TARO) and refined
@@ -323,6 +421,7 @@ function heartClass(p) {
 function buildHeart(host, model) {
   var S = new Stage(host, model);
   var kind = model.id;
+  studioLight(S);
   S.dist = 10.4; S.resize();
   var heart = new THREE.Group();
   S.root.add(heart);
@@ -332,16 +431,18 @@ function buildHeart(host, model) {
   var clip = [cutPlane];
   var cut = kind === "mvp";
 
-  var MUSCLE = srgb(168, 58, 56), MUSCLE_IN = srgb(132, 40, 44);
-  var ISCH = srgb(108, 92, 214), DEADG = srgb(118, 114, 126), SCAR = srgb(176, 168, 164);
-  var ARTERY = srgb(214, 44, 44), STARVED = srgb(118, 96, 122);
-  var LEAF = srgb(238, 222, 198), PROLAPSE = srgb(232, 164, 64);
+  // Natural tones, as on a real heart: deep red muscle, the great vessels in the same tissue, the veins darker.
+  // Disease shows the way it does on tissue: starved muscle turns dusky, dying muscle pale, scar whitish.
+  var MUSCLE = srgb(150, 38, 34), MUSCLE_IN = srgb(118, 28, 28);
+  var ISCH = srgb(84, 36, 58), DEADG = srgb(184, 150, 128), SCAR = srgb(222, 208, 196);
+  var ARTERY = srgb(178, 40, 34), STARVED = srgb(74, 32, 50);
+  var LEAF = srgb(232, 212, 190), PROLAPSE = srgb(226, 170, 92);
   var LOOK = {
-    vent: { vc: true }, la: { c: srgb(184, 86, 84) }, pv: { c: srgb(196, 72, 70) },
-    ra: { c: srgb(184, 86, 84) }, cava: { c: srgb(86, 96, 170) }, ao: { c: srgb(198, 70, 66) },
-    pa: { c: srgb(98, 104, 182) }, cor: { vc: true }, cv: { c: srgb(78, 92, 176) },
-    mvA: { c: srgb(238, 222, 198), r: 0.45 }, mvP: { vc: true, r: 0.45 },
-    pap: { c: srgb(150, 46, 50) }, aov: { c: srgb(238, 222, 198), r: 0.45 }
+    vent: { vc: true }, la: { c: srgb(146, 40, 36) }, pv: { c: srgb(138, 38, 36) },
+    ra: { c: srgb(142, 40, 38) }, cava: { c: srgb(112, 32, 38), bump: 0.5 }, ao: { c: srgb(160, 46, 40), bump: 0.5 },
+    pa: { c: srgb(150, 44, 40), bump: 0.5 }, cor: { vc: true, bump: 0.25, r: 0.35 }, cv: { c: srgb(96, 26, 32), bump: 0.25, r: 0.35 },
+    mvA: { c: LEAF, r: 0.4, bump: 0.3, sheen: 0.1 }, mvP: { vc: true, r: 0.4, bump: 0.3, sheen: 0.1 },
+    pap: { c: srgb(138, 34, 32) }, aov: { c: LEAF, r: 0.4, bump: 0.3, sheen: 0.1 }
   };
   var MOVES = { vent: 1, cor: 1, cv: 1, pap: 1, mvA: 1, mvP: 1 };
 
@@ -388,11 +489,12 @@ function buildHeart(host, model) {
       g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3, true));
       g.setIndex(new THREE.BufferAttribute(idx, 1));
+      smoothNormals(g);
       var look = LOOK[c] || { c: MUSCLE };
       if (look.vc) g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
       g.computeBoundingSphere();
       g.boundingSphere.radius *= 1.3;
-      var m = new THREE.Mesh(g, mat(look.vc ? 0xffffff : look.c, { vertexColors: !!look.vc, roughness: look.r || 0.6, clippingPlanes: clip }));
+      var m = new THREE.Mesh(g, tissue(look.vc ? 0xffffff : look.c, { vc: look.vc, r: look.r, bump: look.bump, sheen: look.sheen, clip: clip }));
       m.frustumCulled = false;
       heart.add(m);
       G[c] = { mesh: m, geo: g, rest: pos.slice(), terr: terr, tag: tag, nv: nv };
@@ -400,7 +502,7 @@ function buildHeart(host, model) {
 
     // the clot and the stent sit on the LAD, at the place the export marked
     var cAt = vec(M.clot.at), cDir = vec(M.clot.dir), cR = M.clot.radius;
-    clot = new THREE.Mesh(new THREE.SphereGeometry(cR * 1.35, 20, 14), mat(srgb(64, 14, 20), { roughness: 0.8 }));
+    clot = new THREE.Mesh(new THREE.SphereGeometry(cR * 1.35, 24, 16), tissue(srgb(58, 12, 16), { r: 0.5, bump: 0.6, sheen: 0 }));
     clot.scale.set(1, 2.2, 1);
     clot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cDir);
     clot.position.copy(cAt);
