@@ -438,7 +438,7 @@ function buildHeart(host, model) {
   // Natural tones, as on a real heart: deep red muscle, the great vessels in the same tissue, the veins darker.
   // Disease shows the way it does on tissue: starved muscle turns dusky, dying muscle pale, scar whitish.
   var MUSCLE = srgb(138, 40, 34), MUSCLE_IN = srgb(108, 30, 28);
-  var ISCH = srgb(84, 36, 58), DEADG = srgb(184, 150, 128), SCAR = srgb(222, 208, 196);
+  var ISCH = srgb(84, 36, 58), DEADG = srgb(166, 116, 96), SCAR = srgb(222, 208, 196);
   var ARTERY = srgb(178, 40, 34), STARVED = srgb(74, 32, 50);
   var LEAF = srgb(232, 212, 190), PROLAPSE = srgb(226, 170, 92);
   var LOOK = {
