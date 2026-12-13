@@ -4,7 +4,7 @@
  * Uses three.js (MIT license, see vendor/three.LICENSE).
  *
  * The heart is a real anatomical model, BodyParts3D (CC BY 4.0, see models/heart/ATTRIBUTION.md).
- * The bowel models are still teaching schematics built from simple shapes.
+ * The bowel is a real anatomical model too, BodyParts3D (CC BY 4.0, see models/gut/ATTRIBUTION.md).
  * build(host, model) returns { svg, update(view, extra), dispose() }, the same shape as the 2D renderers,
  * so the app can swap between them. When WebGL is missing, the app keeps the 2D drawings.
  */
@@ -15,16 +15,7 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function sm(x) { var u = clamp(x, 0, 1); return u * u * (3 - 2 * u); }
 function ramp(x, a, b) { return sm((x - a) / (b - a)); }
 function lerp(a, b, u) { return a + (b - a) * u; }
-function v3(a) { return new THREE.Vector3(a[0], a[1], a[2]); }
 function srgb(r, g, b) { return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); }
-
-// Tissue color by blood flow, matching the 2D drawings: healthy pink, then dusky, then dark.
-var PINK = srgb(226, 132, 138), DUSKY = srgb(146, 88, 128), DARK = srgb(66, 44, 58);
-function perfColor(p, out) {
-  var k = 1 - clamp(p, 0, 1);
-  out = out || new THREE.Color();
-  return k < 0.5 ? out.copy(PINK).lerp(DUSKY, k / 0.5) : out.copy(DUSKY).lerp(DARK, (k - 0.5) / 0.5);
-}
 
 var SUPPORTED = { lad: 1, mvp: 1, midgut: 1, sigmoid: 1, intussusception: 1 };
 var glOk = null;
@@ -36,88 +27,6 @@ function webglAvailable() {
   } catch (e) { glOk = false; }
   return glOk;
 }
-
-function mat(color, extra) {
-  var o = { color: color, roughness: 0.55, metalness: 0, side: THREE.DoubleSide };
-  if (extra) for (var k in extra) o[k] = extra[k];
-  return new THREE.MeshStandardMaterial(o);
-}
-function curveOf(pts) { return new THREE.CatmullRomCurve3(pts.map(v3), false, "centripetal"); }
-
-// ------------------------------------------------------------ tubes
-// A tube whose centerline can be bent by a transform (a twist) and whose radius can ripple (peristalsis).
-function Tube(curve, nAlong, nAround, rFn, material) {
-  var frames = curve.computeFrenetFrames(nAlong, false);
-  var nV = (nAlong + 1) * (nAround + 1);
-  var C = new Float32Array(nV * 3), R = new Float32Array(nV * 3), B = new Float32Array(nV), A = new Float32Array(nV);
-  var p = new THREE.Vector3(), k = 0;
-  for (var i = 0; i <= nAlong; i++) {
-    var u = i / nAlong;
-    curve.getPointAt(u, p);
-    var N = frames.normals[i], Bn = frames.binormals[i], r = rFn(u);
-    for (var j = 0; j <= nAround; j++) {
-      var a = j / nAround * TAU, c = Math.cos(a), s = Math.sin(a);
-      C[k * 3] = p.x; C[k * 3 + 1] = p.y; C[k * 3 + 2] = p.z;
-      R[k * 3] = c * N.x + s * Bn.x; R[k * 3 + 1] = c * N.y + s * Bn.y; R[k * 3 + 2] = c * N.z + s * Bn.z;
-      B[k] = r; A[k] = u; k++;
-    }
-  }
-  var idx = [];
-  for (i = 0; i < nAlong; i++) for (j = 0; j < nAround; j++) {
-    var q = i * (nAround + 1) + j, b = q + nAround + 1;
-    idx.push(q, b, q + 1, b, b + 1, q + 1);
-  }
-  var geo = new THREE.BufferGeometry();
-  geo.setIndex(idx);
-  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(nV * 3), 3));
-  geo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(nV * 3), 3));
-  this.mesh = new THREE.Mesh(geo, material);
-  this.C = C; this.R = R; this.B = B; this.A = A; this.nV = nV;
-  this.TC = C.slice(); this.TR = R.slice();
-  this.amp = 0; this.waves = 6; this.speed = 0.35;
-  this.curve = curve;
-  this.write(0);
-}
-// Bend the centerline with fn(x, y, z, outVector). Radial directions follow the same map.
-Tube.prototype.xform = function (fn) {
-  var C = this.C, R = this.R, TC = this.TC, TR = this.TR, o = new THREE.Vector3(), o2 = new THREE.Vector3(), q = new THREE.Quaternion(), e = 0.02;
-  for (var k = 0; k < this.nV; k++) {
-    var x = C[k * 3], y = C[k * 3 + 1], z = C[k * 3 + 2];
-    if (fn && fn.rot) {
-      // twists are rotations: turn each ring rigidly with its center so it stays round
-      fn(x, y, z, o);
-      fn.rot(x, y, z, q);
-      o2.set(R[k * 3], R[k * 3 + 1], R[k * 3 + 2]).applyQuaternion(q);
-    } else if (fn) {
-      fn(x, y, z, o);
-      fn(x + R[k * 3] * e, y + R[k * 3 + 1] * e, z + R[k * 3 + 2] * e, o2);
-      o2.sub(o).normalize();
-    } else { o.set(x, y, z); o2.set(R[k * 3], R[k * 3 + 1], R[k * 3 + 2]); }
-    TC[k * 3] = o.x; TC[k * 3 + 1] = o.y; TC[k * 3 + 2] = o.z;
-    TR[k * 3] = o2.x; TR[k * 3 + 1] = o2.y; TR[k * 3 + 2] = o2.z;
-  }
-};
-Tube.prototype.write = function (time) {
-  var pos = this.mesh.geometry.attributes.position, nor = this.mesh.geometry.attributes.normal;
-  var P = pos.array, Nn = nor.array, TC = this.TC, TR = this.TR, B = this.B, A = this.A;
-  var amp = this.amp, w = this.waves * TAU, sp = this.speed * TAU;
-  for (var k = 0; k < this.nV; k++) {
-    var r = B[k] * (amp ? 1 + amp * Math.sin(A[k] * w - time * sp) : 1);
-    for (var d = 0; d < 3; d++) { P[k * 3 + d] = TC[k * 3 + d] + TR[k * 3 + d] * r; Nn[k * 3 + d] = TR[k * 3 + d]; }
-  }
-  pos.needsUpdate = true; nor.needsUpdate = true;
-  this.mesh.geometry.computeBoundingSphere();
-};
-Tube.prototype.pointAt = function (u, fn) {
-  var p = this.curve.getPointAt(clamp(u, 0, 1)), o = new THREE.Vector3();
-  if (fn) { fn(p.x, p.y, p.z, o); return o; }
-  return p;
-};
-Tube.prototype.dispose = function () { this.mesh.geometry.dispose(); };
-
-function haustra(r, n, depth) { return function (u) { return r * (1 + (depth || 0.1) * Math.sin(u * n * TAU)); }; }
-function flat(r) { return function () { return r; }; }
-function taper(r0, r1) { return function (u) { return lerp(r0, r1, u); }; }
 
 // ------------------------------------------------------------ shared scene shell
 function Stage(host, model) {
@@ -775,269 +684,491 @@ function buildHeart(host, model) {
   };
 }
 
-function sampleCurve(c, u0, u1, n) {
-  var out = [];
-  for (var i = 0; i <= n; i++) out.push(c.getPointAt(lerp(u0, u1, i / n)));
-  return out;
-}
-
 // ------------------------------------------------------------ bowel
-var BOWEL = srgb(226, 150, 146), COLON = srgb(214, 160, 140), STOMACH = srgb(222, 144, 140);
-var SMA_C = srgb(212, 46, 46), SMV_C = srgb(64, 92, 200);
-
-// The colon in its usual place: right side, across the top, left side, then the sigmoid.
-function colonFrame() {
-  return curveOf([[-1.72, -1.55, 0.1], [-1.8, -0.4, 0.05], [-1.8, 1.1, 0.0], [-1.45, 1.72, 0.1], [-0.5, 1.35, 0.35], [0.5, 1.4, 0.35],
-    [1.55, 1.85, 0.0], [1.9, 0.9, -0.05], [1.92, -0.6, 0.0], [1.55, -1.45, 0.1]]);
+// The bowel is a real anatomical model too: BodyParts3D, from The Database Center for Life Science, CC BY 4.0.
+// It holds the stomach, the duodenum, the small bowel in 55 pieces laid end to end, the colon, the mesentery
+// and the mesenteric vessels; models/gut/ATTRIBUTION.md lists the source and every change. Each vertex also
+// carries the middle of its tube and its distance along the bowel, so the disease can be drawn by moving the
+// real surface: the midgut winds around its artery, the sigmoid swells and twists on its neck, and the end of
+// the small bowel slides into the colon.
+var GUT_JSON = new URL("./models/gut/gut.json", import.meta.url).href;
+var GUT_BIN = new URL("./models/gut/gut.bin", import.meta.url).href;
+var gutData = null;
+function loadGut() {
+  if (!gutData) {
+    gutData = Promise.all([
+      fetch(GUT_JSON).then(function (r) { if (!r.ok) throw new Error("gut.json " + r.status); return r.json(); }),
+      fetch(GUT_BIN).then(function (r) { if (!r.ok) throw new Error("gut.bin " + r.status); return r.arrayBuffer(); })
+    ]).then(function (res) {
+      var M = res[0], buf = res[1], nv = M.counts.vertices, ni = M.counts.indices, o = 0;
+      var D = { M: M };
+      D.pos = new Float32Array(buf, 0, nv * 3); o = nv * 12;
+      D.ctr = new Float32Array(buf, o, nv * 3); o += nv * 12;
+      D.s = new Float32Array(buf, o, nv); o += nv * 4;
+      D.idx = new Uint16Array(buf, o, ni); o += ni * 2;
+      D.tw = new Uint8Array(buf, o, nv); o += nv;
+      D.isch = new Uint8Array(buf, o, nv); o += nv;
+      D.sig = new Uint8Array(buf, o, nv);
+      return D;
+    });
+    gutData.catch(function () { gutData = null; });
+  }
+  return gutData;
 }
 
-function gutStage(host, model) {
+// Natural tones, as the bowel looks in the abdomen: salmon small bowel, a greyer colon, yellow mesenteric fat,
+// red arteries and dark veins. Starved bowel turns dusky, then dark.
+var GUT_LOOK = {
+  stomach: { c: srgb(196, 116, 104) }, duo: { c: srgb(206, 134, 110) }, sb: { c: srgb(212, 128, 112) },
+  app: { c: srgb(198, 136, 116) }, asc: { c: srgb(192, 138, 116) }, trans: { c: srgb(192, 138, 116) },
+  desc: { c: srgb(192, 138, 116) }, rect: { c: srgb(180, 118, 104) },
+  mes: { c: srgb(228, 192, 124), r: 0.4, bump: 0.6, sheen: 0.15, mottle: 0.22 },
+  art: { c: srgb(178, 40, 34), r: 0.35, bump: 0.25 }, vein: { c: srgb(82, 50, 88), r: 0.35, bump: 0.25 }
+};
+var DUSKY_T = srgb(116, 56, 80), DARK_T = srgb(46, 24, 32);
+function starve(base, perf, w, out) {
+  var k = (1 - clamp(perf, 0, 1)) * w;
+  return k < 0.5 ? out.copy(base).lerp(DUSKY_T, k / 0.5) : out.copy(DUSKY_T).lerp(DARK_T, (k - 0.5) / 0.5);
+}
+var GUT_SHOW = {
+  midgut: ["stomach", "duo", "sb", "app", "asc", "trans", "desc", "rect", "mes", "art", "vein"],
+  sigmoid: ["duo", "app", "asc", "trans", "desc", "rect", "art", "vein"],
+  intussusception: ["sb", "app", "asc", "trans", "desc", "rect", "art", "vein"]
+};
+var GUT_MOVES = { duo: 0.07, sb: 0.07, app: 0.03, asc: 0.035, trans: 0.035, desc: 0.035, rect: 0.02 };
+
+// A centerline with distances along it and a frame at each point that turns as little as possible.
+function Line(pts, S) {
+  var n = pts.length, i;
+  this.p = pts; this.S = S; this.n = n;
+  this.T = []; this.N = []; this.B = [];
+  for (i = 0; i < n; i++) {
+    var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    this.T.push(b.clone().sub(a).normalize());
+  }
+  var t0 = this.T[0], up = Math.abs(t0.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  this.transport(new THREE.Vector3().crossVectors(t0, up).normalize());
+}
+Line.prototype.transport = function (n0, nEnd) {
+  var n = this.n, N = n0.clone(), q = new THREE.Quaternion(), i;
+  this.N = [N.clone()]; this.B = [new THREE.Vector3().crossVectors(this.T[0], N)];
+  for (i = 1; i < n; i++) {
+    q.setFromUnitVectors(this.T[i - 1], this.T[i]);
+    N.applyQuaternion(q);
+    N.addScaledVector(this.T[i], -N.dot(this.T[i])).normalize();
+    this.N.push(N.clone());
+    this.B.push(new THREE.Vector3().crossVectors(this.T[i], N));
+  }
+  if (nEnd) {
+    // spread the leftover turn along the line so the last frame matches nEnd
+    var T = this.T[n - 1], a = this.N[n - 1], b = nEnd.clone().addScaledVector(T, -nEnd.dot(T)).normalize();
+    var ang = Math.atan2(new THREE.Vector3().crossVectors(a, b).dot(T), a.dot(b));
+    for (i = 0; i < n; i++) {
+      q.setFromAxisAngle(this.T[i], ang * i / (n - 1));
+      this.N[i].applyQuaternion(q); this.B[i].crossVectors(this.T[i], this.N[i]);
+    }
+  }
+};
+Line.prototype.find = function (s) {
+  var S = this.S, lo = 0, hi = this.n - 1;
+  if (s <= S[0]) return { i: 0, f: 0 };
+  if (s >= S[hi]) return { i: hi - 1, f: 1 };
+  while (hi - lo > 1) { var m = (lo + hi) >> 1; if (S[m] <= s) lo = m; else hi = m; }
+  return { i: lo, f: (s - S[lo]) / Math.max(1e-9, S[lo + 1] - S[lo]) };
+};
+Line.prototype.at = function (s, out) { var k = this.find(s); return out.copy(this.p[k.i]).lerp(this.p[k.i + 1], k.f); };
+Line.prototype.frame = function (s, T, N, B) {
+  var k = this.find(s);
+  T.copy(this.T[k.i]).lerp(this.T[k.i + 1], k.f).normalize();
+  N.copy(this.N[k.i]).lerp(this.N[k.i + 1], k.f);
+  N.addScaledVector(T, -N.dot(T)).normalize();
+  B.crossVectors(T, N);
+};
+function lineFrom(L) { return new Line(L.line.map(function (a) { return new THREE.Vector3(a[0], a[1], a[2]); }), L.s); }
+
+function buildGut(host, model) {
+  var kind = model.id;
   var S = new Stage(host, model);
+  studioLight(S);
+  S.pitch = S.pitch0 = 0; S.yaw = S.yaw0 = 0;
   S.dist = 9.6; S.resize();
   var gut = new THREE.Group();
-  gut.position.set(0, 0.15, 0);
   S.root.add(gut);
-  return { S: S, gut: gut };
-}
-function peri(T, perf, motion) {
-  // Healthy bowel squeezes in waves. Starved bowel goes still.
-  T.amp = motion ? 0.075 * ramp(perf, 0.3, 0.8) : 0;
-}
+  var status = document.createElement("p");
+  status.className = "a3-status";
+  status.textContent = "Loading the bowel model…";
+  S.wrap.appendChild(status);
+  var credit = document.createElement("p");
+  credit.className = "a3-credit";
+  credit.innerHTML = 'Bowel model: <a href="' + new URL("./models/gut/ATTRIBUTION.md", import.meta.url).href +
+    '">BodyParts3D</a>, © The Database Center for Life Science, ' +
+    '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: bowel parts selected, re-encoded, and disease drawn on top.';
+  S.host.appendChild(credit);
 
-function buildMidgut(host, model) {
-  var o = gutStage(host, model), S = o.S, gut = o.gut, V = {};
-  var bowelMat = mat(BOWEL.clone(), { roughness: 0.45 });
-  var stomach = new Tube(curveOf([[1.35, 2.45, -0.1], [1.5, 1.9, 0.0], [1.2, 1.35, 0.12], [0.7, 1.35, 0.18], [0.38, 1.6, 0.18]]), 40, 20,
-    function (u) { return lerp(0.46, 0.17, sm(u * 1.1)); }, mat(STOMACH, { roughness: 0.45 }));
-  var colon = new Tube(curveOf([[0.72, 0.62, 0.3], [1.3, 0.9, 0.2], [1.85, 0.5, 0.0], [1.98, -0.6, -0.1], [1.85, -1.7, -0.1], [1.25, -2.45, 0.0], [0.4, -2.55, 0.1], [0.1, -3.0, 0.0]]),
-    120, 16, haustra(0.29, 22), mat(COLON, { roughness: 0.5 }));
-  var cecum = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 18), mat(COLON, { roughness: 0.5 }));
-  cecum.position.set(0.62, 0.55, 0.32);
-  gut.add(stomach.mesh, colon.mesh, cecum);
+  var V = {}, ready = false, dirty = true, C = {}, M, sbLine, colLine;
+  var tmp = new THREE.Vector3(), tT = new THREE.Vector3(), tN = new THREE.Vector3(), tB = new THREE.Vector3();
+  var nT = new THREE.Vector3(), nN = new THREE.Vector3(), nB = new THREE.Vector3(), q0 = new THREE.Vector3(), col = new THREE.Color();
+  function vec(a) { return new THREE.Vector3(a[0], a[1], a[2]); }
+  function perf() { return V.perfusion == null ? 1 : V.perfusion; }
 
-  // twist: everything below the narrow mesenteric stalk turns around the superior mesenteric vessels
-  var tw = 0;
-  function twistFn(x, y, z, out) {
-    var a = -tw * 3 * Math.PI * sm((0.55 - y) / 1.05), c = Math.cos(a), s = Math.sin(a);
-    out.set(x * c - z * s, y, x * s + z * c);
+  // rotate point i of arrays P and Cc about the line through O along unit K by angle a
+  function rot(P, i, O, K, a) {
+    var x = P[i] - O.x, y = P[i + 1] - O.y, z = P[i + 2] - O.z, c = Math.cos(a), s = Math.sin(a);
+    var d = (K.x * x + K.y * y + K.z * z) * (1 - c);
+    P[i] = O.x + x * c + (K.y * z - K.z * y) * s + K.x * d;
+    P[i + 1] = O.y + y * c + (K.z * x - K.x * z) * s + K.y * d;
+    P[i + 2] = O.z + z * c + (K.x * y - K.y * x) * s + K.z * d;
   }
-  var UP = new THREE.Vector3(0, 1, 0);
-  twistFn.rot = function (x, y, z, q) { q.setFromAxisAngle(UP, tw * 3 * Math.PI * sm((0.55 - y) / 1.05)); };
-  var duod = new Tube(curveOf([[0.38, 1.6, 0.18], [0.0, 1.78, 0.22], [-0.38, 1.42, 0.25], [-0.42, 0.9, 0.25], [-0.3, 0.55, 0.2], [-0.28, 0.15, 0.18], [-0.3, -0.25, 0.18], [-0.45, -0.62, 0.2]]),
-    260, 14, flat(0.17), bowelMat);
-  var sma = new Tube(curveOf([[0.0, 1.45, -0.65], [0.08, 0.95, -0.2], [0.11, 0.55, 0.0], [0.11, 0.1, 0.0], [0.1, -0.35, 0.0], [0.05, -0.7, 0.0]]), 50, 10, flat(0.075), mat(SMA_C, { roughness: 0.35 }));
-  var smv = new Tube(curveOf([[-0.05, -0.7, 0.08], [-0.12, -0.35, 0.08], [-0.13, 0.1, 0.08], [-0.13, 0.55, 0.08], [-0.1, 1.0, -0.2], [0.2, 1.35, -0.45]]), 50, 10, flat(0.085), mat(SMV_C, { roughness: 0.35 }));
-  gut.add(duod.mesh, sma.mesh, smv.mesh);
 
-  // small bowel loops; a resection removes length, so the bowel is rebuilt shorter
-  var bundle = null, ileum = null, branches = [], builtRes = -1;
-  function buildBowel(res) {
-    if (bundle) { gut.remove(bundle.mesh); bundle.dispose(); }
-    if (ileum) { gut.remove(ileum.mesh); ileum.dispose(); }
-    branches.forEach(function (b) { gut.remove(b.mesh); b.dispose(); });
-    branches = [];
-    var rows = Math.max(2, Math.round(6 * (1 - res)));
-    var pts = [[-0.45, -0.62, 0.2], [-0.9, -0.85, 0.3]];
-    for (var r = 0; r < rows; r++) {
-      var yy = -0.95 - r * 0.3, dir = r % 2 ? -1 : 1;
-      for (var s = 0; s <= 4; s++) {
-        var x = dir * lerp(-1.35, 1.2, s / 4);
-        pts.push([x, yy - (s % 2 ? 0.12 : 0), (s + r) % 2 ? 0.38 : -0.1]);
+  loadGut().then(function (D) {
+    if (!S.alive) return;
+    M = D.M;
+    var show = GUT_SHOW[kind], byClass = {};
+    M.parts.forEach(function (p) { if (show.indexOf(p.group) >= 0) (byClass[p.group] = byClass[p.group] || []).push(p); });
+    var lo = new THREE.Vector3(1e9, 1e9, 1e9), hi = new THREE.Vector3(-1e9, -1e9, -1e9);
+    Object.keys(byClass).forEach(function (c) {
+      var list = byClass[c], nv = 0, ni = 0;
+      list.forEach(function (p) { nv += p.vn; ni += p.iN; });
+      var P0 = new Float32Array(nv * 3), C0 = new Float32Array(nv * 3), Sa = new Float32Array(nv);
+      var tw = new Float32Array(nv), isch = new Float32Array(nv), sig = new Float32Array(nv), ord = new Int16Array(nv);
+      var idx = new Uint16Array(ni), vo = 0, io = 0;
+      list.forEach(function (p) {
+        P0.set(D.pos.subarray(p.v0 * 3, (p.v0 + p.vn) * 3), vo * 3);
+        C0.set(D.ctr.subarray(p.v0 * 3, (p.v0 + p.vn) * 3), vo * 3);
+        Sa.set(D.s.subarray(p.v0, p.v0 + p.vn), vo);
+        for (var k = 0; k < p.vn; k++) {
+          tw[vo + k] = D.tw[p.v0 + k] / 255; isch[vo + k] = D.isch[p.v0 + k] / 255; sig[vo + k] = D.sig[p.v0 + k] / 255;
+          ord[vo + k] = p.order == null ? -1 : p.order;
+        }
+        for (var t = 0; t < p.iN; t++) idx[io + t] = D.idx[p.i0 + t] + vo;
+        vo += p.vn; io += p.iN;
+      });
+      for (var i = 0; i < nv; i++) {
+        if (c === "art" || c === "vein") continue;
+        lo.min(tmp.set(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2])); hi.max(tmp);
       }
-    }
-    var last = pts[pts.length - 1];
-    pts.push([last[0] * 0.6, last[1] + 0.25, -0.55], [0.32, -0.75, -0.35], [0.3, -0.3, -0.2], [0.3, 0.25, -0.18], [0.32, 0.58, -0.05]);
-    bundle = new Tube(curveOf(pts), 240 * rows + 400, 14, flat(0.17), bowelMat);
-    ileum = new Tube(curveOf([[0.32, 0.58, -0.05], [0.45, 0.62, 0.15], [0.55, 0.6, 0.3]]), 12, 14, flat(0.17), bowelMat);
-    bundle.waves = 9 * rows / 6 + 3;
-    // arteries fanning from the stalk to the loops
-    [0.2, 0.38, 0.56, 0.74].forEach(function (u) {
-      var p = bundle.pointAt(u * (pts.length - 6) / (pts.length - 1));
-      var b = new Tube(curveOf([[0.05, -0.68, 0.0], [p.x * 0.5, lerp(-0.68, p.y, 0.6), p.z * 0.3 - 0.15], [p.x, p.y, p.z]]), 16, 6, flat(0.03), sma.mesh.material);
-      branches.push(b);
-      gut.add(b.mesh);
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(P0), 3));
+      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
+      var look = GUT_LOOK[c];
+      var m = tissue(0xffffff, { vc: true, r: look.r, bump: look.bump, sheen: look.sheen, mottle: look.mottle, freq: 9 });
+      var mesh = new THREE.Mesh(g, m);
+      gut.add(mesh);
+      C[c] = { mesh: mesh, g: g, P0: P0, C0: C0, S: Sa, tw: tw, isch: isch, sig: sig, ord: ord, idx: idx,
+        Pp: new Float32Array(P0), Cp: new Float32Array(C0), n: nv, base: look.c, w: new Float32Array(nv), cut: -1 };
     });
-    gut.add(bundle.mesh, ileum.mesh);
-    builtRes = res;
-  }
-  function apply() {
-    var res = V.resected || 0;
-    if (res !== builtRes) buildBowel(res);
-    tw = V.twist || 0;
-    [duod, sma, smv, bundle].concat(branches).forEach(function (T) { T.xform(twistFn); });
-    perfColor(V.perfusion == null ? 1 : V.perfusion, bowelMat.color);
-  }
-  S.step = function (time, dt, anim) {
-    var perf = V.perfusion == null ? 1 : V.perfusion;
-    [duod, bundle, ileum].forEach(function (T) { peri(T, perf, anim); T.write(time); });
-    peri(colon, 1, anim); colon.amp *= 0.5; colon.write(time);
-    stomach.amp = anim ? 0.03 : 0; stomach.write(time);
-    [sma, smv].concat(branches).forEach(function (T) { T.write(0); });
-  };
-  buildBowel(0);
-  S.label("Stomach", gut, function () { return new THREE.Vector3(1.55, 2.5, 0.2); });
-  S.label("Duodenum", gut, function () { return new THREE.Vector3(-0.85, 1.3, 0.3); });
-  S.label("SMA", gut, function () { var o2 = new THREE.Vector3(); twistFn(0.4, 0.95, 0.1, o2); return o2; }, function () { return tw < 0.2; });
-  S.label("Twist around the SMA and SMV", gut, function () { return new THREE.Vector3(0.75, 0.05, 0.3); }, function () { return tw >= 0.2; });
-  S.label("Small bowel", gut, function () { return new THREE.Vector3(-1.55, -2.05, 0.3); });
-  S.label("Colon", gut, function () { return new THREE.Vector3(2.35, -0.6, 0.0); });
-  return {
-    svg: S.canvas,
-    update: function (v) { V = Object.assign({}, v); apply(); S.kick(); },
-    dispose: function () { S.dispose(); }
-  };
-}
+    // frame the parts in view
+    var ctr = lo.clone().add(hi).multiplyScalar(0.5), size = hi.clone().sub(lo);
+    var k = 5.4 / Math.max(size.y, size.x * 1.1);
+    gut.scale.setScalar(k);
+    gut.position.copy(ctr).multiplyScalar(-k);
+    if (kind === "sigmoid") gut.position.y -= 0.35;
+    sbLine = lineFrom(M.smallBowel); colLine = lineFrom(M.colon);
+    if (kind === "midgut") setupMidgut();
+    if (kind === "sigmoid") setupSigmoid();
+    if (kind === "intussusception") setupIntus();
+    status.remove();
+    ready = true;
+    apply();
+    S.kick();
+  }).catch(function () {
+    if (!S.alive) return;
+    status.textContent = "The bowel model could not be loaded. The drawing above still shows each change.";
+  });
 
-// Sigmoid loop: an inverted U on a narrow base. Distension swells it; the twist winds its neck.
-var SIG_A = new THREE.Vector3(1.35, -1.55, 0.1), SIG_B = new THREE.Vector3(0.55, -1.7, 0.1);
-var SIG_M = SIG_A.clone().add(SIG_B).multiplyScalar(0.5);
-var SIG_AX = new THREE.Vector3(-0.42, 1, 0).normalize();
-var SIG_LAT = new THREE.Vector3(1, 0.42, 0).normalize();
-function sigmoidCurve(dist) {
-  var Lp = 1.25 + 1.7 * dist, Wd = 0.42 + 0.75 * dist, pts = [SIG_A.clone()];
-  function at(s, l, z) { return SIG_M.clone().addScaledVector(SIG_AX, s).addScaledVector(SIG_LAT, l).setZ(SIG_M.z + z); }
-  pts.push(at(0.38, 0.24, 0.05));
-  for (var i = 0; i <= 10; i++) {
-    var th = lerp(0.12, Math.PI - 0.12, i / 10);
-    pts.push(at(0.4 + (Lp - 0.4) * Math.sin(th), Wd * Math.cos(th), 0.25 * Math.sin(th)));
+  // ---------- midgut volvulus: the small bowel turns on its narrow root, winding the mesentery and its
+  // artery and vein into a whirl. One full turn, so the loops sit where they were and the whirl and the
+  // colour tell the story.
+  var mg = {};
+  var MG_TURN = 2 * Math.PI;
+  function setupMidgut() {
+    mg.O = vec(M.midgut.origin); mg.K = vec(M.midgut.axis).normalize();
+    // the transverse colon lies over the root; see through it
+    var tm = C.trans.mesh.material; tm.transparent = true; tm.opacity = 0.45; tm.depthWrite = false;
+    // which piece of small bowel each mesentery point belongs to, so a resection takes both
+    var sb = C.sb, me = C.mes;
+    me.near = new Int16Array(me.n);
+    for (var i = 0; i < me.n; i++) {
+      var best = 1e9, bo = -1;
+      for (var j = 0; j < sb.n; j += 3) {
+        var dx = me.P0[i * 3] - sb.P0[j * 3], dy = me.P0[i * 3 + 1] - sb.P0[j * 3 + 1], dz = me.P0[i * 3 + 2] - sb.P0[j * 3 + 2];
+        var d = dx * dx + dy * dy + dz * dz;
+        if (d < best) { best = d; bo = sb.ord[j]; }
+      }
+      me.near[i] = bo;
+    }
+    var back = false, backBtn = S.button("Turn to the back", function () {
+      back = !back;
+      S.yaw = S.yaw0 = back ? Math.PI : 0; S.pitch = S.pitch0 = 0;
+      backBtn.textContent = back ? "Turn to the front" : "Turn to the back";
+      backBtn.setAttribute("aria-pressed", back ? "true" : "false");
+      S.kick();
+    }, false);
+    S.label("Stomach", gut, function () { return vec(M.labels.Stomach); });
+    S.label("Duodenum", gut, function () { return vec(M.labels.Duodenum).add(tmp.set(-0.9, 0.2, 0.4)); });
+    S.label("SMA", gut, function () { return mg.O.clone().addScaledVector(mg.K, 0.5).add(tmp.set(0.7, 0, 0.6)); }, function () { return (V.twist || 0) < 0.2; });
+    S.label("Twist around the SMA and SMV", gut, function () { return mg.O.clone().addScaledVector(mg.K, 0.6).add(tmp.set(0.2, 0, 0.8)); }, function () { return (V.twist || 0) >= 0.2; });
+    S.label("Small bowel", gut, function () { return vec(M.labels.SmallBowel).add(tmp.set(0, 0.4, 0.6)); });
+    S.label("Colon", gut, function () { return vec(M.labels.DescColon).add(tmp.set(0.4, 0, 0.3)); });
   }
-  pts.push(at(0.38, -0.24, 0.05), SIG_B.clone());
-  return new THREE.CatmullRomCurve3(pts, false, "centripetal");
-}
-function sigmoidTwist(tw) {
-  var q = new THREE.Quaternion(), p = new THREE.Vector3();
-  var fn = function (x, y, z, out) {
-    p.set(x, y, z).sub(SIG_M);
-    var s = p.dot(SIG_AX);
-    q.setFromAxisAngle(SIG_AX, tw * TAU * sm((s - 0.05) / 0.45));
-    out.copy(p.applyQuaternion(q)).add(SIG_M);
-  };
-  fn.rot = function (x, y, z, qo) {
-    var s = (x - SIG_M.x) * SIG_AX.x + (y - SIG_M.y) * SIG_AX.y + (z - SIG_M.z) * SIG_AX.z;
-    qo.setFromAxisAngle(SIG_AX, tw * TAU * sm((s - 0.05) / 0.45));
-  };
-  return fn;
-}
-
-function buildSigmoid(host, model, opts) {
-  var o = gutStage(host, model), S = o.S, gut = o.gut, V = {};
-  var intus = opts && opts.intus;
-  var colonMat = mat(COLON.clone(), { roughness: 0.5 });
-  if (intus) { colonMat.transparent = true; colonMat.opacity = 0.42; colonMat.depthWrite = false; }
-  var frameCurve = colonFrame();
-  var frame = null, telBuilt = -1;
-  var cecum = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), colonMat);
-  cecum.position.set(-1.68, -1.65, 0.1);
-  var rectum = new Tube(curveOf([[0.55, -1.7, 0.1], [0.35, -2.3, 0.0], [0.25, -2.95, -0.05]]), 24, 16, flat(0.27), colonMat);
-  gut.add(cecum, rectum.mesh);
-  var loopMat = mat(COLON.clone(), { roughness: 0.42 });
-  var loop = null, vessel = null, distBuilt = -1, twistNow = 0;
-
-  function buildFrame(tel) {
-    if (frame) { gut.remove(frame.mesh); frame.dispose(); }
-    // In intussusception the colon swells around the telescoped bowel inside it.
-    var span = tel * 0.45, base = haustra(0.27, 24);
-    frame = new Tube(frameCurve, 160, 18, function (u) {
-      var r = base(u);
-      if (span > 0.01) r += 0.1 * sm(u / 0.03) * (1 - sm((u - 0.06 - span) / 0.05));
-      return r;
-    }, colonMat);
-    gut.add(frame.mesh);
-    telBuilt = tel;
+  function twistRoot(P, i, tw, w) {
+    var O = mg.O, K = mg.K;
+    var x = P[i] - O.x, y = P[i + 1] - O.y, z = P[i + 2] - O.z, h = x * K.x + y * K.y + z * K.z;
+    // the twisted root draws in tight, and the packet below it bunches up a little
+    var pinch = 1 - tw * w * (0.35 * ramp(h, -0.1, 0.4) * (1 - ramp(h, 1.2, 1.9)) + 0.08 * ramp(h, 1.2, 1.9));
+    var rx = x - K.x * h, ry = y - K.y * h, rz = z - K.z * h;
+    P[i] = O.x + K.x * h + rx * pinch; P[i + 1] = O.y + K.y * h + ry * pinch; P[i + 2] = O.z + K.z * h + rz * pinch;
+    rot(P, i, O, K, MG_TURN * tw * w * ramp(h, 0.05, 1.7));
   }
-  function buildLoop(dist) {
-    if (loop) { gut.remove(loop.mesh); loop.dispose(); }
-    if (vessel) { gut.remove(vessel.mesh); vessel.dispose(); }
-    var c = sigmoidCurve(dist), r0 = 0.24 * (1 + 1.7 * dist), hd = 0.1 * (1 - dist);
-    loop = new Tube(c, 120, 20, function (u) {
-      var neck = Math.min(sm(u / 0.14), sm((1 - u) / 0.14));
-      return lerp(0.25, r0, neck) * (1 + hd * Math.sin(u * 16 * TAU));
-    }, loopMat);
-    var vPts = [new THREE.Vector3(0.95, -2.3, -0.3), SIG_M.clone().setZ(-0.1)];
-    for (var i = 1; i <= 4; i++) vPts.push(SIG_M.clone().addScaledVector(SIG_AX, i * 0.22 * (1.25 + 1.7 * dist)).addScaledVector(SIG_LAT, 0.09).setZ(-0.08));
-    vessel = new Tube(new THREE.CatmullRomCurve3(vPts, false, "centripetal"), 40, 8, flat(0.055), mat(SMA_C, { roughness: 0.35 }));
-    gut.add(loop.mesh, vessel.mesh);
-    distBuilt = dist;
-  }
-
-  // intussusception: the ileum slides into the cecum and up the colon
-  var ileumMat = mat(BOWEL.clone(), { roughness: 0.45 }), inner = null, innerTip = null, innerV = [];
-  var VALVE = new THREE.Vector3(-1.45, -1.3, 0.15);
-  var ileum = null, small = null;
-  if (intus) {
-    ileum = new Tube(curveOf([[0.35, -0.95, 0.35], [-0.35, -1.35, 0.35], [-1.05, -1.4, 0.25], [-1.45, -1.3, 0.15]]), 40, 14, flat(0.16), ileumMat);
-    var spts = [[0.35, -0.95, 0.35]];
-    for (var r = 0; r < 3; r++) for (var s = 0; s <= 3; s++) spts.push([(r % 2 ? 1 : -1) * lerp(0.95, -0.95, s / 3), -0.7 + r * 0.42, (s + r) % 2 ? 0.3 : -0.15]);
-    small = new Tube(curveOf(spts.reverse()), 160, 12, flat(0.15), mat(BOWEL.clone(), { roughness: 0.45 }));
-    gut.add(ileum.mesh, small.mesh);
-  }
-  function buildInner(tel) {
-    if (inner) { gut.remove(inner.mesh); inner.dispose(); }
-    if (innerTip) { gut.remove(innerTip); innerTip.geometry.dispose(); }
-    innerV.forEach(function (t) { gut.remove(t.mesh); t.dispose(); });
-    inner = null; innerTip = null; innerV = [];
-    if (tel < 0.02) return;
-    var span = tel * 0.45, pts = [VALVE.clone()];
-    for (var i = 1; i <= 14; i++) pts.push(frameCurve.getPointAt(0.06 + span * i / 14));
-    var c = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-    inner = new Tube(c, 80, 14, flat(0.17), ileumMat);
-    innerTip = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), ileumMat);
-    innerTip.position.copy(pts[pts.length - 1]);
-    // its blood vessels are dragged in with it and squeezed
-    [[0.07, SMA_C], [-0.07, SMV_C]].forEach(function (d) {
-      var vp = sampleCurve(c, 0, 0.96, 20).map(function (p) { return p.clone().add(new THREE.Vector3(0, 0, 0.19 + d[0])); });
-      var t = new Tube(new THREE.CatmullRomCurve3(vp, false, "centripetal"), 40, 6, flat(0.028), mat(d[1], { roughness: 0.35 }));
-      innerV.push(t); gut.add(t.mesh);
+  function deformMidgut() {
+    var tw = clamp(V.twist || 0, 0, 1), pf = perf();
+    var res = clamp(V.resected || 0, 0, 1), cutN = Math.round(res * 55), cut0 = Math.round(30 - cutN / 2);
+    Object.keys(C).forEach(function (c) {
+      var X = C[c], colon = c === "asc" || c === "trans" || c === "desc" || c === "rect";
+      for (var i = 0; i < X.n; i++) {
+        var w = colon ? 0 : X.tw[i];
+        if (tw && w > 0) { twistRoot(X.Pp, i * 3, tw, w); twistRoot(X.Cp, i * 3, tw, w); }
+        X.w[i] = c === "mes" ? 0.35 * X.isch[i] : X.isch[i];
+      }
+      if (c === "sb" || c === "mes") {
+        var cutKey = cutN ? cut0 * 100 + cutN : 0;
+        if (cutKey !== X.cut) {
+          var o = c === "sb" ? X.ord : X.near;
+          hideTris(X, cutN ? function (v) { return o[v] >= cut0 && o[v] < cut0 + cutN; } : null);
+          X.cut = cutKey;
+        }
+      }
     });
-    gut.add(inner.mesh, innerTip);
+    return pf;
+  }
+  // drop every triangle that touches a vertex the test picks
+  function hideTris(X, gone) {
+    var keep = [], src = X.idx;
+    for (var t = 0; t < src.length; t += 3) {
+      if (gone && (gone(src[t]) || gone(src[t + 1]) || gone(src[t + 2]))) continue;
+      keep.push(src[t], src[t + 1], src[t + 2]);
+    }
+    X.g.setIndex(new THREE.BufferAttribute(new Uint16Array(keep), 1));
+  }
+
+  // ---------- sigmoid volvulus: the loop fills with gas, rises out of the pelvis as an upside-down U on a
+  // narrow stalk, and the two limbs of the stalk wind around each other.
+  var sg = {};
+  function sigW(s) { return ramp(s, sg.s0, sg.s0 + 0.6) * (1 - ramp(s, sg.s1 - 0.6, sg.s1)); }
+  function setupSigmoid() {
+    sg.s0 = M.sigmoid.s0; sg.s1 = M.sigmoid.s1;
+    var L = colLine;
+    sg.i0 = L.find(sg.s0).i; sg.i1 = Math.min(L.n - 1, L.find(sg.s1).i + 1);
+    sg.top = vec(M.sigmoid.middle); sg.neck = vec(M.sigmoid.middle);
+    // vessels in the sigmoid mesentery follow the nearest point of the colon
+    ["art", "vein"].forEach(function (c) {
+      var X = C[c];
+      for (var i = 0; i < X.n; i++) {
+        if (!X.sig[i]) continue;
+        var best = 1e9, bs = 0;
+        for (var j = sg.i0; j <= sg.i1; j++) {
+          var d = L.p[j].distanceToSquared(tmp.set(X.P0[i * 3], X.P0[i * 3 + 1], X.P0[i * 3 + 2]));
+          if (d < best) { best = d; bs = L.S[j]; }
+        }
+        X.S[i] = bs;
+      }
+    });
+    S.label("Sigmoid colon", gut, function () { return sg.top.clone().add(tmp.set(0.3, 0.2, 0.5)); }, function () { return !V.resected; });
+    S.label("Twisted neck", gut, function () { return sg.neck.clone().add(tmp.set(-0.9, 0, 0.5)); },
+      function () { return (V.twist || 0) > 0.2 && !V.resected; });
+    S.label("Rectum", gut, function () { return vec(M.labels.Rectum).add(tmp.set(-0.6, -0.2, 0.5)); });
+    S.label("Colon", gut, function () { return vec(M.labels.Colon).add(tmp.set(-0.3, 0, 0.3)); });
+  }
+  // the shape the sigmoid takes: base, stalk, loop, stalk, base; returned as points spaced by length
+  function sigmoidPath(b0, b1, dist) {
+    var up = new THREE.Vector3(-0.3, 1, 0.25).normalize();
+    var lat = b0.clone().sub(b1); lat.addScaledVector(up, -lat.dot(up)).normalize();
+    var gap = 0.2, Ls = lerp(0.35, 0.55, dist), W = lerp(0.75, 1.15, dist), Hh = lerp(0.95, 1.75, dist);
+    var N0 = b1.clone().lerp(b0, 0.4).addScaledVector(up, 0.25), T = N0.clone().addScaledVector(up, Ls);
+    var del = Math.asin(gap / W), Cc = T.clone().addScaledVector(up, Hh * Math.cos(del));
+    var pts = [], marks = [];
+    function seg(a, b, n) { for (var i = 0; i < n; i++) pts.push(a.clone().lerp(b, i / n)); }
+    var nl = N0.clone().addScaledVector(lat, gap), nr = N0.clone().addScaledVector(lat, -gap);
+    var tl = T.clone().addScaledVector(lat, gap), tr = T.clone().addScaledVector(lat, -gap);
+    seg(b0, nl, 12); marks.push(pts.length); seg(nl, tl, 10); marks.push(pts.length);
+    for (var k = 0; k < 80; k++) {
+      var th = -Math.PI / 2 + del + (2 * Math.PI - 2 * del) * k / 80;
+      pts.push(Cc.clone().addScaledVector(lat, W * Math.cos(th)).addScaledVector(up, Hh * Math.sin(th)));
+    }
+    marks.push(pts.length); seg(tr, nr, 10); marks.push(pts.length); seg(nr, b1, 12); pts.push(b1.clone());
+    var len = [0];
+    for (var i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    var tot = len[len.length - 1];
+    return { pts: pts, len: len, tot: tot, up: up, neck: N0, top: Cc.clone().addScaledVector(up, Hh),
+      f: marks.map(function (m) { return len[m] / tot; }) };
+  }
+  function pathAt(P, u, out) {
+    var x = u * P.tot, len = P.len, lo = 0, hi = len.length - 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (len[m] <= x) lo = m; else hi = m; }
+    return out.copy(P.pts[lo]).lerp(P.pts[hi], (x - len[lo]) / Math.max(1e-9, len[hi] - len[lo]));
+  }
+  function deformSigmoid() {
+    var dist = clamp(V.distension || 0, 0, 1), tw = clamp(V.twist || 0, 0, 1), L = colLine, i0 = sg.i0, i1 = sg.i1, i;
+    var P = sigmoidPath(L.p[i0], L.p[i1], dist);
+    var e = sm(clamp(dist * 1.6 + 0.45 * tw, 0, 1)), S0 = L.S[i0], S1 = L.S[i1];
+    function uOf(s) { return clamp((s - S0) / (S1 - S0), 0, 1); }
+    var pts = [], Sv = [];
+    for (i = i0; i <= i1; i++) pts.push(L.p[i].clone().lerp(pathAt(P, uOf(L.S[i]), tmp), e)), Sv.push(L.S[i]);
+    var NL = new Line(pts, Sv);
+    NL.T[0].copy(L.T[i0]); NL.T[NL.n - 1].copy(L.T[i1]);
+    NL.transport(L.N[i0].clone(), L.N[i1].clone());
+    var f = P.f;
+    function twW(u) { return ramp(u, f[0], f[1]) * (1 - ramp(u, f[2], f[3])); }
+    sg.neck = L.p[i0].clone().lerp(L.p[i1], 0.5).lerp(P.neck.clone().addScaledVector(P.up, 0.2), e);
+    sg.top = NL.at((S0 + S1) / 2, new THREE.Vector3());
+    var Kx = P.up, Oo = P.neck, ang = tw * TAU * e, R = 1 + 0.8 * dist, pf = perf();
+    Object.keys(C).forEach(function (c) {
+      var X = C[c], tube = c !== "art" && c !== "vein";
+      for (var j = 0; j < X.n; j++) {
+        var w = tube ? sigW(X.S[j]) : X.sig[j];
+        X.w[j] = tube ? w : 0;
+        if (!(w > 0) || (tube && c !== "desc" && c !== "rect")) continue;
+        var s = X.S[j];
+        L.frame(s, tT, tN, tB); NL.frame(s, nT, nN, nB);
+        L.at(s, q0); NL.at(s, tmp);
+        var rr = tube ? lerp(1, R, w) : 1, ww = tube ? 1 : w;
+        for (var which = 0; which < 2; which++) {
+          var A = which ? X.C0 : X.P0, D = which ? X.Cp : X.Pp;
+          var ox = A[j * 3] - q0.x, oy = A[j * 3 + 1] - q0.y, oz = A[j * 3 + 2] - q0.z;
+          var a = ox * tN.x + oy * tN.y + oz * tN.z, b = ox * tB.x + oy * tB.y + oz * tB.z, t = ox * tT.x + oy * tT.y + oz * tT.z;
+          D[j * 3] = lerp(A[j * 3], tmp.x + rr * (a * nN.x + b * nB.x) + t * nT.x, ww);
+          D[j * 3 + 1] = lerp(A[j * 3 + 1], tmp.y + rr * (a * nN.y + b * nB.y) + t * nT.y, ww);
+          D[j * 3 + 2] = lerp(A[j * 3 + 2], tmp.z + rr * (a * nN.z + b * nB.z) + t * nT.z, ww);
+          if (ang) rot(D, j * 3, Oo, Kx, ang * w * twW(uOf(s)));
+        }
+      }
+      // After the sigmoid is removed the ends are joined: hide the loop and its vessels. While the loop is
+      // stretched and twisted, its vessels run inside the twisted mesentery, so they are hidden then too.
+      var cutKey = V.resected ? 2 : (!tube && e > 0.3 ? 1 : 0);
+      if ((c === "desc" || c === "rect" || !tube) && cutKey !== X.cut) {
+        hideTris(X, cutKey ? function (v) { return tube ? (cutKey === 2 && sigW(X.S[v]) > 0.5) : X.sig[v] > 0.3; } : null);
+        X.cut = cutKey;
+      }
+    });
+    return pf;
+  }
+
+  // ---------- intussusception: the end of the ileum slides through the valve into the cecum and up the
+  // colon, dragging its blood vessels in with it. Only the last stretch of small bowel is shown, so the
+  // colon can be seen through.
+  var it = {};
+  var IT_FIRST = 38;
+  function setupIntus() {
+    it.Ls = M.smallBowel.length; it.valveS = M.colon.valveS;
+    it.max = (M.colon.cecumEnd - it.valveS) + 1.2;
+    it.Lm = 3.0; it.len = 0;
+    hideTris(C.sb, function (v) { return C.sb.ord[v] < IT_FIRST; });
+    ["asc", "trans"].forEach(function (c) {
+      var m = C[c].mesh.material; m.transparent = true; m.opacity = 0.4; m.depthWrite = false;
+    });
+    it.lead = new THREE.Vector3();
+    S.label("Small bowel", gut, function () { return sbPosed(it.Ls * 0.22); });
+    S.label("Ileum", gut, function () { return sbPosed(1.4).add(tmp.set(0.3, -0.3, 0.4)); });
+    S.label("Telescoped ileum", gut, function () { return it.lead.clone().add(tmp.set(0.6, 0, 0.4)); }, function () { return it.len > 0.4; });
+    S.label("Colon", gut, function () { return vec(M.labels.DescColon).add(tmp.set(0.3, 0, 0.3)); });
+    S.label("Cecum", gut, function () { return vec(M.labels.Cecum).add(tmp.set(-0.5, -0.3, 0.4)); });
+  }
+  // where the small bowel a distance d from its end sits now
+  function sbPosed(d) {
+    var ell = it.len, Lm = it.Lm, out = new THREE.Vector3();
+    if (d >= ell + Lm || ell <= 0) return sbLine.at(it.Ls - d, out);
+    if (d >= ell) return sbLine.at(it.Ls - (d - ell) * (ell + Lm) / Lm, out);
+    return colLine.at(it.valveS + (ell - d), out);
+  }
+  function deformIntus() {
+    var tel = V.resected ? 0 : clamp(V.telescope || 0, 0, 1), ell = tel * it.max, Ls = it.Ls, Lm = it.Lm, pf = perf();
+    it.len = ell;
+    colLine.at(it.valveS + ell, it.lead);
+    var sbEnd = sbLine.at(Ls, new THREE.Vector3());
+    Object.keys(C).forEach(function (c) {
+      var X = C[c], j;
+      for (j = 0; j < X.n; j++) X.w[j] = 0;
+      if (c === "sb" && ell > 0) {
+        for (j = 0; j < X.n; j++) {
+          var s = X.S[j], d = Ls - s;
+          if (d >= ell + Lm) continue;
+          X.w[j] = 1 - ramp(d, ell, ell + 1.5);
+          sbLine.frame(s, tT, tN, tB); sbLine.at(s, q0);
+          var inside = d < ell, rr = inside ? 0.92 : 1;
+          if (inside) {
+            var sc = it.valveS + (ell - d);
+            colLine.frame(sc, nT, nN, nB); colLine.at(sc, tmp);
+            tmp.lerp(sbEnd, 1 - sm((ell - d) / 0.8));
+          } else {
+            var d2 = (d - ell) * (ell + Lm) / Lm;
+            sbLine.frame(Ls - d2, nT, nN, nB); sbLine.at(Ls - d2, tmp);
+          }
+          var Q = tmp.clone();
+          [X.P0, X.C0].forEach(function (A, which) {
+            var ox = A[j * 3] - q0.x, oy = A[j * 3 + 1] - q0.y, oz = A[j * 3 + 2] - q0.z;
+            var a = ox * tN.x + oy * tN.y + oz * tN.z, b = ox * tB.x + oy * tB.y + oz * tB.z, t = ox * tT.x + oy * tT.y + oz * tT.z;
+            var D = which ? X.Cp : X.Pp;
+            D[j * 3] = Q.x + rr * (a * nN.x + b * nB.x) + t * nT.x;
+            D[j * 3 + 1] = Q.y + rr * (a * nN.y + b * nB.y) + t * nT.y;
+            D[j * 3 + 2] = Q.z + rr * (a * nN.z + b * nB.z) + t * nT.z;
+          });
+        }
+      }
+      if ((c === "asc" || c === "trans") && ell > 0) {
+        // the colon swells around the bowel inside it
+        var grow = 0.24 * sm(ell / 0.6);
+        for (j = 0; j < X.n; j++) {
+          var sv = X.S[j], wv = ramp(sv, it.valveS - 0.6, it.valveS) * (1 - ramp(sv, it.valveS + ell, it.valveS + ell + 0.6));
+          if (!(wv > 0)) continue;
+          var f = 1 + grow * wv;
+          for (var k = 0; k < 3; k++) X.Pp[j * 3 + k] = X.Cp[j * 3 + k] + (X.Pp[j * 3 + k] - X.Cp[j * 3 + k]) * f;
+        }
+      }
+    });
+    return pf;
   }
 
   function apply() {
-    var resected = !!V.resected;
-    if (intus) {
-      var tel = Math.round(clamp(V.telescope || 0, 0, 1) * 40) / 40;
-      if (resected) tel = 0;
-      if (tel !== telBuilt) { buildFrame(tel); buildInner(tel); }
-      perfColor(V.perfusion == null ? 1 : V.perfusion, ileumMat.color);
-      if (distBuilt < 0) buildLoop(0.05);
-      loop.xform(null); vessel.xform(null);
-    } else {
-      if (telBuilt < 0) buildFrame(0);
-      var dist = Math.round(clamp(V.distension || 0, 0, 1) * 20) / 20;
-      if (dist !== distBuilt) buildLoop(dist);
-      twistNow = V.twist || 0;
-      var fn = sigmoidTwist(twistNow);
-      loop.xform(fn); vessel.xform(fn);
-      perfColor(V.perfusion == null ? 1 : V.perfusion, loopMat.color);
-      loop.mesh.visible = vessel.mesh.visible = !resected;
-    }
+    if (!ready) return;
+    Object.keys(C).forEach(function (c) { C[c].Pp.set(C[c].P0); C[c].Cp.set(C[c].C0); });
+    var pf = kind === "midgut" ? deformMidgut() : kind === "sigmoid" ? deformSigmoid() : deformIntus();
+    Object.keys(C).forEach(function (c) {
+      var X = C[c], pa = X.g.attributes.position, ca = X.g.attributes.color;
+      pa.array.set(X.Pp); pa.needsUpdate = true;
+      for (var i = 0; i < X.n; i++) {
+        starve(X.base, pf, X.w[i], col);
+        ca.array[i * 3] = col.r; ca.array[i * 3 + 1] = col.g; ca.array[i * 3 + 2] = col.b;
+      }
+      ca.needsUpdate = true;
+      smoothNormals(X.g);
+      X.g.computeBoundingSphere();
+    });
+    dirty = true;
   }
+
+  // Healthy bowel squeezes in rings that travel along it. Starved bowel goes still, and so does a loop
+  // stretched tight with gas.
   S.step = function (time, dt, anim) {
-    if (!loop) return;
-    var perf = V.perfusion == null ? 1 : V.perfusion;
-    peri(frame, 1, anim); frame.amp *= 0.5; frame.write(time);
-    peri(loop, intus ? 1 : perf, anim); loop.amp *= intus ? 0.5 : 1;
-    if (!intus && (V.distension || 0) > 0.4) loop.amp = 0; // a closed, stretched loop cannot squeeze
-    loop.write(time); vessel.write(0); rectum.write(0);
-    if (intus) {
-      peri(small, 1, anim); small.write(time);
-      peri(ileum, perf, anim); ileum.write(time);
-      if (inner) { inner.write(0); innerV.forEach(function (t) { t.write(0); }); }
-    }
+    if (!ready || (!anim && !dirty)) return;
+    var pf = perf(), still = 1 - ramp(pf, 0.3, 0.8);
+    var tight = kind === "sigmoid" ? ramp(V.distension || 0, 0.25, 0.5) : 0;
+    Object.keys(C).forEach(function (c) {
+      var amp = GUT_MOVES[c];
+      if (!amp) return;
+      var X = C[c], pa = X.g.attributes.position, A = pa.array, P = X.Pp, Cc = X.Cp, slow = c === "sb" || c === "duo" ? 1 : 0.45;
+      if (!anim) { A.set(P); pa.needsUpdate = true; return; }
+      for (var i = 0; i < X.n; i++) {
+        var w = kind === "sigmoid" ? (c === "desc" || c === "rect" ? sigW(X.S[i]) : 0) : X.w[i];
+        var k = amp * (1 - w * Math.max(still, tight));
+        var ph = Math.sin(X.S[i] * TAU / 1.8 - time * 2.2 * slow), f = ph > 0 ? -k * ph * ph * ph * ph : 0;
+        for (var j = 0; j < 3; j++) A[i * 3 + j] = P[i * 3 + j] + (P[i * 3 + j] - Cc[i * 3 + j]) * f;
+      }
+      pa.needsUpdate = true;
+    });
+    dirty = false;
   };
-  buildFrame(0);
-  if (intus) {
-    S.label("Small bowel", gut, function () { return new THREE.Vector3(0.0, 0.35, 0.4); });
-    S.label("Ileum", gut, function () { return new THREE.Vector3(-0.55, -1.75, 0.35); });
-    S.label("Telescoped ileum", gut, function () { return innerTip.position.clone().add(new THREE.Vector3(0.55, 0.15, 0.3)); }, function () { return !!innerTip; });
-    S.label("Colon", gut, function () { return new THREE.Vector3(2.3, 0.2, 0.0); });
-    S.label("Cecum", gut, function () { return new THREE.Vector3(-2.2, -2.0, 0.1); });
-  } else {
-    S.label("Sigmoid colon", gut, function () { return SIG_M.clone().addScaledVector(SIG_AX, 1.3 + 1.7 * Math.max(0, distBuilt)).setZ(0.4); }, function () { return loop && loop.mesh.visible; });
-    S.label("Twisted neck", gut, function () { return SIG_M.clone().addScaledVector(SIG_LAT, 0.75).addScaledVector(SIG_AX, 0.2); }, function () { return twistNow > 0.2 && loop.mesh.visible; });
-    S.label("Rectum", gut, function () { return new THREE.Vector3(0.85, -2.75, 0.1); });
-    S.label("Colon", gut, function () { return new THREE.Vector3(-2.3, 0.3, 0.0); });
-  }
+
   return {
     svg: S.canvas,
     update: function (v) { V = Object.assign({}, v); apply(); S.kick(); },
@@ -1048,9 +1179,7 @@ function buildSigmoid(host, model, opts) {
 function build(host, model) {
   var k = model.id;
   if (k === "lad" || k === "mvp") return buildHeart(host, model);
-  if (k === "midgut") return buildMidgut(host, model);
-  if (k === "sigmoid") return buildSigmoid(host, model);
-  return buildSigmoid(host, model, { intus: true });
+  return buildGut(host, model);
 }
 
 window.SimAnatomy3D = {

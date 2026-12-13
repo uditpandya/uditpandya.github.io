@@ -29,7 +29,8 @@ The export is JSON shaped loosely like FHIR R4: one Patient, one Condition (ICD-
 ## Known limits
 
 - The 3D heart is built from BodyParts3D, a model made from scans of one adult body, so its shapes and sizes are real. The disease on top of it is drawn by rules: the starved and dead muscle follows the LAD territory, and the leaflet bulge, the leak and the beat are simplified motions, not a simulation of blood flow or tissue mechanics.
-- The flat drawings and the 3D bowel models are teaching models, not to scale and not built from imaging. They show where things sit and how they move relative to each other, such as the bowel turning around its blood supply.
+- The 3D bowel is also built from BodyParts3D. The twist, the swelling and the telescoping are drawn on top by rules: the amount of turn, how far the loop swells and how far the ileum slides in are set by the scenario, not worked out from tissue mechanics.
+- The flat drawings are teaching models, not to scale and not built from imaging. They show where things sit and how they move relative to each other, such as the bowel turning around its blood supply.
 - The models describe one typical course. Real patients vary far more.
 - The cause graph shows the main textbook chain, not every pathway.
 - The prediction record stays in the browser and is scored by hand.
