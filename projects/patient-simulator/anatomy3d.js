@@ -1317,6 +1317,30 @@ var BODY_URLS = {
   f: new URL("./models/body/anatomy-female.glb", import.meta.url).href
 };
 var bodyCache = {};
+// The larynx mesh in the source carries a few loose cartilage pieces far below the neck,
+// which show as flat strips across the chest. Drop the triangles below the largest
+// vertical gap when that part is small (under 10% of the vertices).
+function trimStrays(geo) {
+  var pos = geo.attributes.position, idx = geo.index;
+  if (!pos || !idx || pos.count < 100) return;
+  var ys = new Float32Array(pos.count), i;
+  for (i = 0; i < pos.count; i++) ys[i] = pos.getY(i);
+  ys.sort();
+  var range = ys[ys.length - 1] - ys[0], best = 0, at = 0;
+  for (i = 1; i < ys.length; i++) { var g = ys[i] - ys[i - 1]; if (g > best) { best = g; at = i; } }
+  if (!(range > 0) || best / range < 0.2 || at / ys.length > 0.1) return;
+  var cut = (ys[at] + ys[at - 1]) / 2, keep = [];
+  for (i = 0; i < idx.count; i += 3) {
+    var a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+    if (pos.getY(a) > cut && pos.getY(b) > cut && pos.getY(c) > cut) keep.push(a, b, c);
+  }
+  geo.setIndex(keep);
+  // bounds from the kept vertices only (three's own bounds read every vertex, used or not)
+  var box = new THREE.Box3(), v = new THREE.Vector3();
+  for (i = 0; i < keep.length; i++) box.expandByPoint(v.fromBufferAttribute(pos, keep[i]));
+  geo.boundingBox = box;
+  geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+}
 function loadBody(sex, onProgress) {
   var c = bodyCache[sex];
   if (!c) {
@@ -1325,7 +1349,13 @@ function loadBody(sex, onProgress) {
     loader.setMeshoptDecoder(MeshoptDecoder);
     c.p = new Promise(function (res, rej) {
       loader.load(BODY_URLS[sex], function (g) {
-        g.scene.traverse(function (o) { if (o.geometry) { o.geometry.userData.shared = true; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); } });
+        g.scene.traverse(function (o) {
+          if (!o.geometry) return;
+          if (/^larynx/.test(o.name)) trimStrays(o.geometry);
+          o.geometry.userData.shared = true;
+          if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+          if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        });
         res(g.scene);
       }, function (e) {
         var f = e && e.total ? e.loaded / e.total : 0;
