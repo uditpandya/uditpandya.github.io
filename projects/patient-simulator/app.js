@@ -444,7 +444,9 @@
     var q = app.libQ.trim().toLowerCase(), list = filtered(), wrap = $("cards");
     if (q) list = list.filter(function (id) {
       var m = model(id);
-      return (m.label + " " + blurbOf(m) + " " + (m.keywords || []).join(" ")).toLowerCase().indexOf(q) > -1;
+      var hay = [m.label, blurbOf(m), (m.keywords || []).join(" "), m.organ, m.region, m.mechanism, systemLabel(systemOf(m))]
+        .filter(function (x) { return typeof x === "string"; }).join(" ").toLowerCase();
+      return hay.indexOf(q) > -1;
     });
     wrap.innerHTML = "";
     list.forEach(function (id) {
