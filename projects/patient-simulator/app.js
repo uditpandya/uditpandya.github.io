@@ -729,6 +729,7 @@
     wrap.appendChild(h("p", "pred-score", list.length
       ? list.length + " saved, " + scored.length + " scored" + (scored.length ? ", " + Math.round(100 * hits / scored.length) + "% matched the outcome" : "") + "."
       : "Nothing saved yet."));
+    $("clearPreds").hidden = !list.length;
     if (!list.length) return;
     var ol = h("ol", "preds");
     list.forEach(function (p) {
