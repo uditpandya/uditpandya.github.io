@@ -1523,6 +1523,7 @@ function buildBody(host, model) {
         if (r === "whole" || r === "skin") { m = parts.heart || m; at = m.userData.center.clone(); }
         S.label(REGION_NAMES[r] || r, m, function () { return at; });
       });
+      host.__a3 = { stage: S, parts: parts, groups: groupOf }; // for checking the scene from the console
       status.remove();
       ready = true;
       frame(false);
