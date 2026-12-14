@@ -478,6 +478,7 @@ body.no-motion .ecg-sweep { display: none; }
   .chips { flex-wrap: nowrap; }
 }
 @media (max-width: 767px) {
+  .a3-hint { display: none; }
   .hero { padding-top: var(--s-16); padding-bottom: var(--s-8); }
   .hero h1, .display { font-size: var(--fs-40); line-height: var(--lh-40); letter-spacing: var(--track-40); }
   .hero-sub, .intro { font-size: var(--fs-16); line-height: var(--lh-16); letter-spacing: var(--track-16); }

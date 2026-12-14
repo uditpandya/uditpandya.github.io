@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../../assets/style.css?v=4">
 <link rel="preload" href="fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css?v=2">
-<link rel="stylesheet" href="sim.css?v=8">
+<link rel="stylesheet" href="sim.css?v=9">
 <script src="../../assets/site.js?v=3" defer></script>
 <script src="sim-core.js?v=2" defer></script>
 <script src="conditions/lad-occlusion.js?v=2" defer></script>
@@ -36,7 +36,7 @@
 <script src="conditions/library/children.js?v=1" defer></script>
 <script src="conditions/library/blood.js?v=1" defer></script>
 <script src="anatomy.js?v=3" defer></script>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
 <script type="module" src="anatomy3d.js?v=17"></script>
 </head>
@@ -56,7 +56,7 @@
     <form id="askForm" class="ask" role="search" autocomplete="off">
       <label for="q" class="sr-only">Find a condition</label>
       <svg class="ask-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
-      <input id="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList" spellcheck="false" placeholder="Search conditions, like sepsis or stroke">
+      <input id="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList" spellcheck="false" placeholder="Search conditions">
       <button class="ask-go" type="submit" aria-label="Open the best match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></button>
       <ul id="qList" class="ask-list" role="listbox" aria-label="Matching conditions" hidden></ul>
     </form>

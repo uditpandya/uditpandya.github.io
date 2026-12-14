@@ -660,7 +660,7 @@
   function init() {
     buildLibrary();
     Array.prototype.forEach.call(document.querySelectorAll(".js-count"), function (n) { n.textContent = String(LIB.length); });
-    $("q").placeholder = "Search " + LIB.length + " conditions, like sepsis or stroke";
+    $("q").placeholder = "Search " + LIB.length + " conditions";
     initTabs();
 
     $("askForm").addEventListener("submit", function (e) {
