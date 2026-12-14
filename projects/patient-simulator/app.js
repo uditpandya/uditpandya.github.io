@@ -144,6 +144,8 @@
       mon.appendChild(u.ecgText);
       host.appendChild(mon);
       u.ecg = A.buildEcg(ecgHost);
+      var es = ecgHost.querySelector("svg");
+      if (es) es.setAttribute("preserveAspectRatio", "none");
     }
     u.vitals = h("ul", "readout");
     u.vitals.setAttribute("aria-label", "Vital signs and markers");
