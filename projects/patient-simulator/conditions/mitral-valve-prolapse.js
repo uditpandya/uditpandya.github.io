@@ -34,6 +34,8 @@
     id: "mvp",
     label: "Mitral valve prolapse",
     organ: "heart",
+    system: "heart",
+    regions: ["heart"],
     keywords: ["mitral valve prolapse", "\\bmvp\\b", "prolapse", "mitral"],
     codes: [{ code: "I34.1", display: "Nonrheumatic mitral (valve) prolapse" }],
     region: "Mitral valve, between the left atrium and left ventricle",

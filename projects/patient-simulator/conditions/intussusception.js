@@ -36,6 +36,8 @@
     id: "intussusception",
     label: "Intussusception",
     organ: "gut",
+    system: "children",
+    regions: ["smallbowel", "colon"],
     keywords: ["intus+us+ce?ption", "intussus", "telescop"],
     codes: [{ code: "K56.1", display: "Intussusception" }],
     region: "Ileocecal region, right side of the abdomen",

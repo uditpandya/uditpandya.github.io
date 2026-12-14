@@ -31,6 +31,8 @@
     id: "sigmoid",
     label: "Sigmoid volvulus",
     organ: "gut",
+    system: "gut",
+    regions: ["colon"],
     keywords: ["sigmoid"],
     codes: [{ code: "K56.2", display: "Volvulus" }],
     region: "Sigmoid colon, lower left abdomen",
