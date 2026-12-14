@@ -258,7 +258,10 @@
     if (v.spo2 != null) chip(vl, "Oxygen", v.spo2 + "%");
     if (v.temp != null) chip(vl, "Temperature", v.temp + " °C");
     (st.markers || []).forEach(function (mk) { if (mk.label !== m.lab.metric.label) chip(vl, mk.label, mk.value, "rd-marker"); });
-    chip(vl, m.lab.metric.label, st.metric + (m.lab.metric.unit || ""), "rd-metric");
+    // the headline number takes a colour only for how far it has moved toward harm from onset
+    var mx = m.lab.metric.max, m0 = m.lab.state(app.clock.toTime(0), sc).metric, wl = m0 >= mx * 0.9;
+    var off = wl ? (m0 - st.metric) / (m0 || 1) : (st.metric - m0) / ((mx - m0) || 1);
+    chip(vl, m.lab.metric.label, st.metric + (m.lab.metric.unit || ""), "rd-metric" + (off >= 0.5 ? " is-harm" : off >= 0.2 ? " is-warn" : ""));
 
     ui.chart.update(app.clock.toPos(t));
     var lastPast = -1;

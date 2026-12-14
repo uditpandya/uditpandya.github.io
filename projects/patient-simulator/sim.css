@@ -173,7 +173,8 @@ body.sim-page footer.site { border-top-color: var(--line-1); color: var(--text-3
 .rd-v { display: block; font-family: var(--font-display); font-variation-settings: var(--opsz-display); font-size: var(--fs-28); line-height: var(--lh-28); letter-spacing: var(--track-28); font-weight: var(--w-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rd-u { font-family: var(--font-text); font-variation-settings: var(--opsz-text); font-size: var(--fs-14); font-weight: var(--w-medium); color: var(--text-3); margin-left: var(--s-1); letter-spacing: 0; }
 .rd-k { display: block; margin-bottom: var(--s-1); font-size: var(--fs-12); line-height: var(--lh-12); letter-spacing: var(--track-12); color: var(--text-3); }
-.rd-marker .rd-v { color: var(--warn); }
+.rd-metric.is-warn .rd-v { color: var(--warn); }
+.rd-metric.is-harm .rd-v { color: var(--harm); }
 .rd-metric { grid-column: 1 / -1; padding-top: var(--s-4); border-top: var(--bw-1) solid var(--line-1); }
 .rd-metric .rd-v { font-size: var(--fs-40); line-height: var(--lh-40); letter-spacing: var(--track-40); }
 .rd-metric .rd-k { white-space: normal; }
