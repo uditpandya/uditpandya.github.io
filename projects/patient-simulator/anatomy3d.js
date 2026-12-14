@@ -50,10 +50,10 @@ function Stage(host, model) {
   this.bar.className = "a3-bar";
   var hint = document.createElement("span");
   hint.className = "a3-hint";
-  hint.textContent = "Drag, or focus it and use the arrow keys, to turn the model.";
+  hint.textContent = "Drag or use the arrow keys to turn";
   this.bar.appendChild(hint);
   this.resetBtn = this.button("Reset view", function () { self.yaw = self.yaw0; self.pitch = self.pitch0; self.kick(); });
-  host.appendChild(this.bar);
+  this.wrap.appendChild(this.bar);
   this.canvas = canvas;
 
   this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
@@ -142,7 +142,7 @@ Stage.prototype.kick = function () {
 };
 Stage.prototype.resize = function () {
   var w = this.wrap.clientWidth || 340;
-  var h = Math.round(clamp(w * 0.9, 260, 340));
+  var h = Math.round(clamp(w * 0.86, 300, 520));
   this.renderer.setSize(w, h, false);
   this.canvas.style.width = "100%";
   this.canvas.style.height = h + "px";
