@@ -732,6 +732,8 @@
     drawChips();
     drawCards();
     if (!fromHash()) open(DEFAULT_ID, { keepHash: true });
+    // a link to another condition on this page, or a typed address, changes only the hash
+    window.addEventListener("hashchange", function () { fromHash(); });
     drawCohort();
     drawPreds();
   }
