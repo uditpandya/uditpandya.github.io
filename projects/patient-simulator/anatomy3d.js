@@ -142,7 +142,7 @@ Stage.prototype.kick = function () {
 };
 Stage.prototype.resize = function () {
   var w = this.wrap.clientWidth || 340;
-  var h = Math.round(clamp(w * 0.86, 300, 520));
+  var h = Math.round(clamp(w * 0.78, 280, 440));
   this.renderer.setSize(w, h, false);
   this.canvas.style.width = "100%";
   this.canvas.style.height = h + "px";
