@@ -556,3 +556,7 @@ body.no-motion .ecg-sweep { display: none; }
   .ask-opt-sys { display: none; }
 }
 .ask { position: relative; }
+.transport { transition: opacity 0.25s, transform 0.25s; }
+.transport.is-away { opacity: 0; transform: translateY(12px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .transport { transition: none; } }
+.transport.is-away:focus-within { opacity: 1; transform: none; pointer-events: auto; }

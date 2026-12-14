@@ -712,6 +712,18 @@
       if (window.confirm("Clear every saved forecast in this browser?")) { savePreds([]); drawPreds(); }
     });
 
+    // Keep the floating clock out of the way until the stage is mostly on screen.
+    var solo = document.querySelector(".solo"), bar = document.querySelector(".transport");
+    if (solo && bar) {
+      var pending = false;
+      var place = function () {
+        pending = false;
+        bar.classList.toggle("is-away", solo.getBoundingClientRect().top > window.innerHeight * 0.5);
+      };
+      window.addEventListener("scroll", function () { if (!pending) { pending = true; requestAnimationFrame(place); } }, { passive: true });
+      window.addEventListener("resize", place);
+      place();
+    }
     drawChips();
     drawCards();
     if (!fromHash()) open(DEFAULT_ID, { keepHash: true });

@@ -296,21 +296,39 @@
     adrenals: [[89, 178, 4, 3], [111, 178, 4, 3]], kidneys: [[88, 188, 6, 9], [112, 188, 6, 9]],
     smallbowel: [[100, 204, 15, 13]], colon: [[100, 202, 24, 20]], appendix: [[84, 218, 4, 5]],
     bladder: [[100, 236, 8, 6]], uterus: [[100, 228, 8, 7]], ovaries: [[88, 230, 4, 3], [112, 230, 4, 3]], testes: [[100, 262, 7, 5]],
-    legs: [[89, 330, 9, 60], [111, 330, 9, 60]], arms: [[64, 190, 6, 52], [136, 190, 6, 52]]
+    legs: [[89, 330, 8, 62], [111, 330, 8, 62]], arms: [[54, 190, 5, 52], [146, 190, 5, 52]]
   };
   var WHOLE = { blood: 1, arteries: 1, veins: 1, muscles: 1, skin: 1, bones: 1, whole: 1 };
   var REGION_WORDS = {
     smallbowel: "small bowel", pulmonary: "lung arteries", whole: "whole body", spine: "spinal cord", airway: "airway",
     blood: "blood", bones: "bones", muscles: "muscles", skin: "skin", arteries: "arteries", veins: "veins"
   };
+  // Right half of the body outline from the crown of the head down to the inner thigh, mirrored for the left.
+  var HALF = [
+    [112, 10, 118, 20, 118, 32], [118, 46, 112, 54, 108, 57], [107, 66], [122, 70, 136, 72, 141, 80],
+    [146, 88, 147, 110, 148, 130], [150, 170, 154, 210, 155, 250], [156, 262, 150, 266, 147, 262],
+    [144, 230, 140, 180, 137, 140], [136, 125, 134, 112, 132, 104], [132, 150, 128, 180, 126, 210],
+    [128, 230, 128, 245, 126, 258], [124, 300, 122, 360, 120, 408], [104, 410], [104, 360, 103, 300, 101, 256], [100, 254]
+  ];
+  function bodyOutline() {
+    var pts = [[100, 10]], d = "M100,10";
+    HALF.forEach(function (seg) {
+      d += seg.length === 2 ? " L" + seg[0] + "," + seg[1] : " C" + seg.join(",");
+      pts.push(seg.slice(-2));
+    });
+    var mx = function (x) { return 200 - x; };
+    for (var k = HALF.length - 1; k >= 0; k--) {
+      var seg = HALF[k], to = pts[k];
+      d += seg.length === 2 ? " L" + mx(to[0]) + "," + to[1]
+        : " C" + mx(seg[2]) + "," + seg[3] + "," + mx(seg[0]) + "," + seg[1] + "," + mx(to[0]) + "," + to[1];
+    }
+    return d + " Z";
+  }
   function buildBodyFlat(host, model) {
     var regions = model.regions || [];
     var s = svgRoot(host, model.label, "0 0 200 420");
     s.classList.add("a-bodyflat");
-    var outline = "M100,10 c10,0 16,9 16,21 c0,12 -6,21 -10,24 l0,7 c14,4 30,8 36,16 c5,8 6,30 8,52 c2,26 4,52 4,76 l-9,2 " +
-      "c-2,-24 -6,-50 -9,-72 c-1,20 0,44 0,60 c2,34 6,84 4,140 l-16,0 c-2,-44 -6,-90 -10,-120 c-4,30 -8,76 -10,120 l-16,0 " +
-      "c-2,-56 2,-106 4,-140 c0,-16 1,-40 0,-60 c-3,22 -7,48 -9,72 l-9,-2 c0,-24 2,-50 4,-76 c2,-22 3,-44 8,-52 c6,-8 22,-12 36,-16 " +
-      "l0,-7 c-4,-3 -10,-12 -10,-24 c0,-12 6,-21 16,-21 z";
+    var outline = bodyOutline();
     var body = el("path", { d: outline, "class": "a-silhouette" }, s);
     var lit = [], whole = false;
     regions.forEach(function (r) {
