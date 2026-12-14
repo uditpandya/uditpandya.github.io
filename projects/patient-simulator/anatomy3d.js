@@ -1515,8 +1515,8 @@ function buildBody(host, model) {
         } else {
           // the rest of the body: solid, so nothing sorts wrongly, but dimmed and greyed behind the disease
           var dim = base.clone(), l = dim.r * 0.3 + dim.g * 0.55 + dim.b * 0.15;
-          dim.lerp(new THREE.Color(l, l, l), 0.6).multiplyScalar(0.3);
-          mat = new THREE.MeshStandardMaterial({ color: dim, roughness: 0.6, metalness: 0 });
+          dim.lerp(new THREE.Color(l, l, l), 0.6).multiplyScalar(0.17);
+          mat = new THREE.MeshStandardMaterial({ color: dim, roughness: 0.7, metalness: 0 });
           base = dim;
         }
         if (mat) mesh.material = mat;
