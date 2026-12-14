@@ -515,7 +515,21 @@
 
   // ------------------------------------------------------------ export
   var C = S.Cohort;
-  var BYTES = { patients: { csv: 430, json: 700, fhir: 3300 }, timeline: { csv: 2250, json: 3600, fhir: 3600 } };
+  // Size estimate: build a small sample with the same choices and scale it up.
+  var SAMPLE = 40, JSON_FLAT = 0.8, sizeCache = {};
+  function estimate(spec, kind, format) {
+    var s = {}; for (var k in spec) s[k] = spec[k];
+    s.count = SAMPLE;
+    var key = JSON.stringify([s, kind, format]);
+    if (!(key in sizeCache)) {
+      try { var f = C.exportFile(s, kind, format); sizeCache[key] = f.patients ? [f.body.length / f.patients, f.rows / f.patients] : [0, 0]; }
+      catch (e) { sizeCache[key] = [0, 0]; }
+    }
+    var per = sizeCache[key][0];
+    // JSON with more than 2,000 rows is written without indentation, so it is smaller per row.
+    if (format === "json" && sizeCache[key][1] * spec.count > 2000) per *= JSON_FLAT;
+    return per * spec.count;
+  }
   var ex = { conditions: null };
   function fillScope() {
     var sel = $("exScope"), keep = sel.value, m = model(app.id);
@@ -577,9 +591,9 @@
     reads.innerHTML = "";
     if (spec.prompt) { reads.appendChild(h("strong", null, "Reads as: ")); reads.appendChild(document.createTextNode(readsAs(spec, kind))); }
     if (none) { $("exSize").textContent = ""; return; }
-    var b = BYTES[kind], fmt = $("exFhir").checked && fhirOk ? "fhir" : "json";
+    var fmt = $("exFhir").checked && fhirOk ? "fhir" : "json";
     var size = kind === "summary" ? "One row for each of " + pl.ids.length + " conditions"
-      : "About " + fmtBytes(spec.count * b.csv) + " as CSV, " + fmtBytes(spec.count * b[fmt]) + " as " + (fmt === "fhir" ? "FHIR" : "JSON");
+      : "About " + fmtBytes(estimate(spec, kind, "csv")) + " as CSV, " + fmtBytes(estimate(spec, kind, fmt)) + " as " + (fmt === "fhir" ? "FHIR" : "JSON");
     $("exSize").textContent = size + ".";
   }
   function onPrompt() {
