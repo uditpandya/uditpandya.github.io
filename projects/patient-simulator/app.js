@@ -633,6 +633,7 @@
     if (narrow.matches && !syncLayout.done) pickTab($("tab-vitals"));
     else if (!narrow.matches && cur && cur.id === "tab-vitals") pickTab($("tab-time"));
     syncLayout.done = narrow.matches;
+    $("q").placeholder = narrow.matches && window.innerWidth < 768 ? "Search" : "Search " + LIB.length + " conditions";
   }
 
   // ------------------------------------------------------------ clock
@@ -791,7 +792,6 @@
   function init() {
     buildLibrary();
     Array.prototype.forEach.call(document.querySelectorAll(".js-count"), function (n) { n.textContent = String(LIB.length); });
-    $("q").placeholder = "Search " + LIB.length + " conditions";
     initTabs();
     initDialogs();
 
