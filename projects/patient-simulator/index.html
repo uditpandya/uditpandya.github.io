@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Synthetic patient simulator · Udit Pandya</title>
-<meta name="description" content="103 life-threatening conditions on real 3D anatomy. Pick one and watch it unfold hour by hour, treated and untreated, with live vitals, a timeline and the chain of cause and effect. Synthetic data only.">
+<meta name="description" content="103 life-threatening conditions on real 3D anatomy. Pick one and watch it unfold hour by hour, treated and untreated, with live vitals, a timeline and the chain of cause and effect. Export 1,000 synthetic patient records as CSV or JSON.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/patient-simulator/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Synthetic patient simulator · Udit Pandya">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../../assets/style.css?v=4">
 <link rel="preload" href="fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css?v=2">
-<link rel="stylesheet" href="sim.css?v=10">
+<link rel="stylesheet" href="sim.css?v=12">
 <script src="../../assets/site.js?v=3" defer></script>
 <script src="sim-core.js?v=2" defer></script>
 <script src="conditions/lad-occlusion.js?v=2" defer></script>
@@ -35,74 +35,66 @@
 <script src="conditions/library/women.js?v=1" defer></script>
 <script src="conditions/library/children.js?v=1" defer></script>
 <script src="conditions/library/blood.js?v=1" defer></script>
+<script src="cohort.js?v=1" defer></script>
 <script src="anatomy.js?v=3" defer></script>
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=16" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
 <script type="module" src="anatomy3d.js?v=18"></script>
 </head>
 <body class="sim-page">
-<a class="skip" href="#main">Skip to content</a>
-<header class="site"><div class="wrap">
-  <a class="brand" href="../../">udit<span>.</span></a>
-  <a class="search-link" href="../../search/" title="Search (Ctrl or Cmd K)">/search/</a>
-  <nav><a href="../../">Home</a><a href="../../writing/">Writing</a><a href="../../work/">Work</a><a href="../" aria-current="page">Projects</a><a href="../../mentoring/">Mentoring</a><a href="../../about/">About</a></nav>
-</div></header>
-
-<main id="main" class="sim">
-  <section class="hero" aria-labelledby="heroH">
-    <p class="eyebrow">Patient Simulator</p>
-    <h1 id="heroH">Watch a disease unfold.</h1>
-    <p class="hero-sub"><span class="js-count">103</span> life-threatening conditions on real human anatomy. Pick one, press play, and see each hour with care and without it.</p>
+<a class="skip" href="#stage">Skip to the simulator</a>
+<div class="app">
+  <header class="bar">
+    <div class="bar-id">
+      <a class="brand" href="../../" aria-label="Udit Pandya, home">udit<span>.</span></a>
+      <span class="bar-title">Patient Simulator</span>
+    </div>
     <form id="askForm" class="ask" role="search" autocomplete="off">
       <label for="q" class="sr-only">Find a condition</label>
       <svg class="ask-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
       <input id="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList" spellcheck="false" placeholder="Search conditions">
-      <button class="ask-go" type="submit" aria-label="Open the best match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></button>
+      <kbd class="ask-key" aria-hidden="true">/</kbd>
       <ul id="qList" class="ask-list" role="listbox" aria-label="Matching conditions" hidden></ul>
+      <p id="answer" class="ask-answer" role="status" hidden></p>
     </form>
-    <div class="suggest" aria-label="Popular conditions">
-      <button type="button" class="pill" data-open="septic-shock">Septic shock</button>
-      <button type="button" class="pill" data-open="ischemic-stroke">Stroke</button>
-      <button type="button" class="pill" data-open="lad">Heart attack</button>
-      <button type="button" class="pill" data-open="aortic-dissection">Aortic dissection</button>
-      <button type="button" class="pill" data-open="anaphylaxis">Anaphylaxis</button>
-      <button type="button" class="pill" data-open="dka">Diabetic ketoacidosis</button>
+    <div class="bar-actions">
+      <button id="browseBtn" class="btn btn-secondary btn-bar" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.2"/></svg>
+        <span class="btn-text">All <span class="js-count">103</span></span>
+      </button>
+      <button id="aboutBtn" class="icon-btn icon-btn-quiet" type="button" aria-haspopup="dialog" aria-label="About this simulator" title="About">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.4v.1"/></svg>
+      </button>
+      <button id="exportBtn" class="btn btn-primary btn-bar" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6 8.8l4 4 4-4M4 15.5h12"/></svg>
+        <span class="btn-text">Export data</span>
+      </button>
     </div>
-    <div id="answer" class="answer" aria-live="polite"></div>
-  </section>
+  </header>
 
-  <section id="lab" class="studio" aria-labelledby="condTitle">
-    <header class="studio-head">
-      <div class="studio-id">
-        <p id="condSys" class="studio-sys"></p>
-        <h2 id="condTitle" class="studio-title"></h2>
-        <p id="condBlurb" class="studio-blurb"></p>
-      </div>
-      <div class="studio-nav">
-        <button id="prevCond" class="icon-btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
-        <span id="condPos" class="studio-pos"></span>
-        <button id="nextCond" class="icon-btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
-      </div>
-    </header>
+  <main id="stage" class="stage" aria-labelledby="condTitle">
+    <section class="stage-main">
+      <header class="cond">
+        <div class="cond-id">
+          <p id="condSys" class="cond-sys"></p>
+          <h1 id="condTitle" class="cond-title"></h1>
+          <p id="condBlurb" class="cond-blurb"></p>
+        </div>
+        <div class="cond-nav">
+          <button id="prevCond" class="icon-btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+          <span id="condPos" class="cond-pos"></span>
+          <button id="nextCond" class="icon-btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+        </div>
+      </header>
 
-    <div class="studio-grid">
       <div class="view">
         <p id="stageNow" class="view-now" aria-live="polite"></p>
+        <div class="view-tools">
+          <button id="view3d" class="a3-btn" type="button" hidden>Flat diagram</button>
+          <button id="motion" class="a3-btn" type="button" aria-pressed="false">Pause motion</button>
+        </div>
         <div id="fig" class="fig"></div>
       </div>
-
-      <aside class="monitor" aria-label="Patient monitor">
-        <div class="field-group">
-          <label class="field-label" for="scenario">What if</label>
-          <div class="select-wrap"><select id="scenario" class="select"></select></div>
-        </div>
-        <p id="patient" class="monitor-patient"></p>
-        <ul id="vitals" class="vitals" aria-label="Vital signs and markers"></ul>
-        <div id="ecgBox" class="ecg-box" hidden>
-          <div id="ecg" class="ecg-screen"></div>
-          <p id="ecgText" class="ecg-text"></p>
-        </div>
-      </aside>
 
       <div class="transport" role="group" aria-label="Clock">
         <button id="play" class="play" type="button" aria-pressed="false" aria-label="Play">
@@ -120,89 +112,123 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4"/><path d="M4 3.5v3.2h3.2"/></svg>
         </button>
       </div>
-    </div>
+    </section>
 
-    <div class="prefs">
-      <p class="prefs-note">Synthetic data for education and product testing. Not medical advice.</p>
-      <div class="prefs-btns">
-        <button id="motion" class="text-btn" type="button" aria-pressed="false">Pause animation</button>
-        <button id="view3d" class="text-btn" type="button" hidden>Show flat diagram</button>
+    <aside class="side" aria-label="Patient monitor and details">
+      <div class="tabs" role="tablist" aria-label="Details">
+        <button role="tab" id="tab-vitals" aria-controls="p-vitals" aria-selected="false" tabindex="-1">Vitals</button>
+        <button role="tab" id="tab-time" aria-controls="p-time" aria-selected="true">Timeline</button>
+        <button role="tab" id="tab-trend" aria-controls="p-trend" aria-selected="false" tabindex="-1">Trend</button>
+        <button role="tab" id="tab-cause" aria-controls="p-cause" aria-selected="false" tabindex="-1">Cause</button>
+        <button role="tab" id="tab-facts" aria-controls="p-facts" aria-selected="false" tabindex="-1">Facts</button>
+      </div>
+      <section id="p-vitals" class="monitor" role="tabpanel" aria-labelledby="tab-vitals" aria-label="Patient monitor">
+        <div class="mon-top">
+          <div class="field-group">
+            <label class="field-label" for="scenario">What if</label>
+            <div class="select-wrap"><select id="scenario" class="select"></select></div>
+          </div>
+          <p id="patient" class="monitor-patient"></p>
+        </div>
+        <ul id="vitals" class="vitals" aria-label="Vital signs and markers"></ul>
+        <div id="ecgBox" class="ecg-box" hidden>
+          <div id="ecg" class="ecg-screen"></div>
+          <p id="ecgText" class="ecg-text"></p>
+        </div>
+      </section>
+      <div class="panels">
+        <div id="p-time" class="panel" role="tabpanel" aria-labelledby="tab-time" tabindex="0"><div id="time" class="col"></div></div>
+        <div id="p-trend" class="panel" role="tabpanel" aria-labelledby="tab-trend" tabindex="0" hidden><div id="trend" class="col"></div></div>
+        <div id="p-cause" class="panel" role="tabpanel" aria-labelledby="tab-cause" tabindex="0" hidden><div id="cause" class="col"></div></div>
+        <div id="p-facts" class="panel" role="tabpanel" aria-labelledby="tab-facts" tabindex="0" hidden><div id="facts" class="col"></div></div>
+      </div>
+      <p class="side-note">Synthetic data for education and product testing. Not medical advice.</p>
+    </aside>
+  </main>
+</div>
+
+<dialog id="browseDlg" class="dlg dlg-browse" aria-labelledby="browseH">
+  <div class="dlg-head">
+    <h2 id="browseH" class="dlg-title">All <span class="js-count">103</span> conditions</h2>
+    <button class="icon-btn icon-btn-quiet dlg-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+  </div>
+  <div class="dlg-tools">
+    <label for="libQ" class="sr-only">Filter conditions</label>
+    <input id="libQ" class="input" type="search" placeholder="Filter by name" autocomplete="off" spellcheck="false">
+    <div class="chips-wrap"><div id="chips" class="chips" role="group" aria-label="Filter by body system"></div></div>
+  </div>
+  <div class="dlg-body">
+    <p id="libCount" class="lib-count" aria-live="polite"></p>
+    <ul id="cards" class="lib-list"></ul>
+  </div>
+</dialog>
+
+<dialog id="exportDlg" class="dlg dlg-export" aria-labelledby="exportH" aria-describedby="exportSub">
+  <form id="exForm" class="dlg-form" method="dialog" novalidate>
+    <div class="dlg-head">
+      <div>
+        <h2 id="exportH" class="dlg-title">Export synthetic patients</h2>
+        <p id="exportSub" class="dlg-sub">Describe the data, pick from the options, or both. It is ready as it is.</p>
+      </div>
+      <button class="icon-btn icon-btn-quiet dlg-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+    </div>
+    <div class="dlg-body">
+      <label class="field-label" for="exPrompt">Describe it <span class="opt">optional</span></label>
+      <textarea id="exPrompt" class="input textarea" rows="2" spellcheck="false" placeholder="1,000 women over 65 with sepsis or stroke, treated late"></textarea>
+      <p id="exReads" class="ex-reads" aria-live="polite"></p>
+      <div class="ex-grid">
+        <div class="field ex-wide"><label class="field-label" for="exScope">Conditions</label><div class="select-wrap"><select id="exScope" class="select"></select></div></div>
+        <div class="field ex-wide"><label class="field-label" for="exKind">Data</label><div class="select-wrap"><select id="exKind" class="select">
+          <option value="patients">Patient records: one row per patient</option>
+          <option value="timeline">Vitals over time: 9 rows per patient</option>
+          <option value="summary">Cohort summary: one row per condition</option>
+        </select></div></div>
+        <div class="field"><label class="field-label" for="exCount">Patients</label><input id="exCount" class="input" type="number" inputmode="numeric" min="1" max="10000" step="1" value="1000"></div>
+        <div class="field"><label class="field-label" for="exAge">Ages</label><div class="select-wrap"><select id="exAge" class="select">
+          <option value="any">Any age</option><option value="newborn">Newborns</option><option value="child">Children, 0 to 17</option><option value="adult">Adults, 18 to 64</option><option value="older">Adults, 65 and over</option>
+        </select></div></div>
+        <div class="field"><label class="field-label" for="exSex">Sex</label><div class="select-wrap"><select id="exSex" class="select">
+          <option value="any">Any</option><option value="female">Female</option><option value="male">Male</option>
+        </select></div></div>
+        <div class="field"><label class="field-label" for="exCare">Treatment</label><div class="select-wrap"><select id="exCare" class="select">
+          <option value="mixed">Mixed timing</option><option value="early">Treated early</option><option value="late">Treated late</option><option value="never">Never treated</option>
+        </select></div></div>
+        <div class="field"><label class="field-label" for="exSeed">Seed</label><input id="exSeed" class="input" type="number" inputmode="numeric" step="1" value="1"></div>
+        <label class="check"><input id="exFhir" type="checkbox"><span>JSON as a FHIR R4 bundle</span></label>
+      </div>
+      <p id="exNote" class="ex-note" aria-live="polite"></p>
+    </div>
+    <div class="dlg-foot">
+      <p id="exSize" class="ex-size"></p>
+      <div class="dlg-btns">
+        <button id="exJson" class="btn btn-secondary" type="button">Download JSON</button>
+        <button id="exCsv" class="btn btn-primary" type="button">Download CSV</button>
       </div>
     </div>
+  </form>
+</dialog>
 
-    <div class="detail">
-      <h2 class="sr-only">Details</h2>
-      <div class="tabs-wrap"><div class="tabs" role="tablist" aria-label="Details">
-        <button role="tab" id="tab-over" aria-controls="p-over" aria-selected="true">Overview</button>
-        <button role="tab" id="tab-time" aria-controls="p-time" aria-selected="false" tabindex="-1">Timeline</button>
-        <button role="tab" id="tab-trend" aria-controls="p-trend" aria-selected="false" tabindex="-1">Trend</button>
-        <button role="tab" id="tab-cause" aria-controls="p-cause" aria-selected="false" tabindex="-1">Cause and effect</button>
-        <button role="tab" id="tab-facts" aria-controls="p-facts" aria-selected="false" tabindex="-1">Key facts</button>
-      </div></div>
-      <div id="p-over" class="panel" role="tabpanel" aria-labelledby="tab-over" tabindex="0"><div id="over" class="col"></div></div>
-      <div id="p-time" class="panel" role="tabpanel" aria-labelledby="tab-time" tabindex="0" hidden><div id="time" class="col"></div></div>
-      <div id="p-trend" class="panel" role="tabpanel" aria-labelledby="tab-trend" tabindex="0" hidden><div id="trend" class="col"></div></div>
-      <div id="p-cause" class="panel" role="tabpanel" aria-labelledby="tab-cause" tabindex="0" hidden><div id="cause" class="col"></div></div>
-      <div id="p-facts" class="panel" role="tabpanel" aria-labelledby="tab-facts" tabindex="0" hidden><div id="facts" class="col"></div></div>
-    </div>
-  </section>
-
-  <section id="library" class="section" aria-labelledby="libH">
-    <p class="eyebrow">The library</p>
-    <h2 id="libH" class="display">Every condition, one at a time.</h2>
-    <p class="intro"><span class="js-count">103</span> emergencies across ten body systems. Each has its own anatomy, vital signs, timeline and treatment what-ifs.</p>
-    <div class="chips-wrap"><div id="chips" class="chips" role="group" aria-label="Filter by body system"></div></div>
-    <p id="libCount" class="lib-count" aria-live="polite"></p>
-    <ul id="cards" class="cards"></ul>
-    <button id="moreCards" class="btn btn-secondary more" type="button" hidden></button>
-  </section>
-
-  <section class="section" aria-labelledby="predH">
-    <p class="eyebrow">Beyond one run</p>
-    <h2 id="predH" class="display">Keep score.</h2>
-    <p class="intro">Save what a run forecasts. When you later learn how a comparable case went, mark it matched or not, and the simulator keeps its own track record. It stays in this browser.</p>
-    <div class="card">
-      <div id="predBtns" class="pred-log"></div>
-      <div id="predOut"></div>
-      <button id="clearPreds" class="text-btn" type="button">Clear the record</button>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="toolsH">
-    <h2 id="toolsH" class="display">Turn a question into a cohort.</h2>
-    <p class="intro">Describe a group of patients in plain words. Each one is drawn from rule-based ranges, so the same seed always gives the same patients. Export it as FHIR-shaped JSON.</p>
-    <div class="card">
-      <form class="cohort-form" onsubmit="return false">
-        <label for="cohortQ" class="sr-only">Describe the patients</label>
-        <input id="cohortQ" class="input grow" type="text" value="20 patients with intussusception or midgut volvulus">
-        <label for="seed" class="seed-label">Seed</label>
-        <input id="seed" class="input seed" type="number" value="7" inputmode="numeric">
-        <button id="genBtn" class="btn btn-primary" type="button">Generate</button>
-        <button id="exportBtn" class="btn btn-secondary" type="button" disabled>Export JSON</button>
-      </form>
-      <div id="cohortOut"></div>
-      <p class="fine">Cohorts cover the three bowel conditions for now. Shaped loosely like FHIR R4 Patient, Condition and Observation, with every resource tagged as synthetic.</p>
-    </div>
-  </section>
-
-  <section class="section how" aria-labelledby="aboutH">
-    <h2 id="aboutH" class="display">How it works.</h2>
-    <div class="tiles">
-      <div class="tile"><h3>Rules, not a language model</h3><p>Each condition is a short data file: its untreated course, what treatment does and when, its timeline and its chain of cause and effect.</p></div>
-      <div class="tile"><h3>Real anatomy</h3><p>Male and female bodies built from scanned anatomy, at true size in metres, plus close-up heart and bowel models. Disease is shown on the organs it reaches.</p></div>
-      <div class="tile"><h3>Private by design</h3><p>Everything runs in your browser. No account, no server, and nothing you type leaves the page.</p></div>
-    </div>
+<dialog id="aboutDlg" class="dlg dlg-about" aria-labelledby="aboutH">
+  <div class="dlg-head">
+    <h2 id="aboutH" class="dlg-title">About the simulator</h2>
+    <button class="icon-btn icon-btn-quiet dlg-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+  </div>
+  <div class="dlg-body prose">
+    <p><span class="js-count">103</span> life-threatening conditions on real human anatomy. Pick one, press play, and watch each hour with care and without it. Export as many as 10,000 synthetic patients built from the same models.</p>
+    <h3>How it works</h3>
+    <p>Each condition is a short data file: its untreated course, what treatment does and when, its timeline and its chain of cause and effect. Rules, not a language model. Everything runs in your browser, with no account and no server, and nothing you type leaves the page.</p>
+    <h3>Keep score</h3>
+    <p>Save what a run forecasts. When you later learn how a comparable case went, mark it matched or not, and the simulator keeps its own track record in this browser.</p>
+    <div id="predBtns" class="pred-log"></div>
+    <div id="predOut"></div>
+    <button id="clearPreds" class="text-btn" type="button">Clear the record</button>
+    <h3>Sources and credits</h3>
     <p class="fine">Sources and modeling notes are in <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/NOTES.md">NOTES.md</a>. Code is under the <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/LICENSE">Apache License 2.0</a>.</p>
     <p class="fine">Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Modified by <a href="https://github.com/MervinR07/open-anatomy-3d">open-anatomy-3d</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and changed here: materials, lighting and disease drawn on top. Heart and bowel close-ups: BodyParts3D, CC BY 4.0. Studio lighting: a Poly Haven HDRI, CC0. Type: Inter, SIL Open Font License. Details in the <a href="models/body/ATTRIBUTION.md">body</a>, <a href="models/heart/ATTRIBUTION.md">heart</a> and <a href="models/gut/ATTRIBUTION.md">bowel</a> notes.</p>
     <p class="fine disclaimer" role="note">Synthetic data for education and product testing. Not medical advice, not for diagnosis or treatment, and not real patients. Timings are simulator settings, not published estimates.</p>
-  </section>
-  <noscript><p class="fine">The simulator needs JavaScript to run.</p></noscript>
-</main>
-
-<footer class="site"><div class="wrap">
-  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
-  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="../../feed.xml">RSS</a></p>
-  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
-</div></footer>
+    <p class="fine"><a href="../../">uditpandya.github.io</a> · © Udit Pandya 2026</p>
+  </div>
+</dialog>
+<noscript><p class="fine">The simulator needs JavaScript to run.</p></noscript>
 </body>
 </html>
