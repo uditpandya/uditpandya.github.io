@@ -20,6 +20,7 @@ The model files are not modified. At run time the simulator:
 - Colours each structure, gives the organs a disease touches a glossy tissue material, and dims the rest. It darkens and lights those organs to show how much harm has been done and cools them as treatment works.
 - Hides the muscles, the smaller vessels and the nerves unless a condition involves them, and draws the skeleton and the skin as faint shells.
 - Scales the heart and the lungs in time with the simulated heart rate and breathing.
+- Leaves out a small cluster of stray triangles in the larynx mesh that sits well below the larynx and showed as strips across the chest. Only the larynx is trimmed this way.
 - Adds a thyroid marker, two small lobes and a bridge placed below the larynx and in front of the trachea, because the source model has no thyroid. This marker is the simulator's own shape, not anatomical data, and is only drawn for thyroid conditions.
 
 Every patient is shown on one of two adult reference bodies, chosen by the patient's sex. Children and newborns are shown on the adult body.
