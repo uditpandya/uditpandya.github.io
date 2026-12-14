@@ -919,7 +919,7 @@ function buildGut(host, model) {
   S.deferReady = true;
   studioLight(S);
   S.pitch = S.pitch0 = 0; S.yaw = S.yaw0 = 0;
-  S.dist = 9.6; S.resize();
+  S.dist = 11; S.resize();
   var gut = new THREE.Group();
   S.root.add(gut);
   var status = document.createElement("p");
@@ -1202,7 +1202,7 @@ function buildGut(host, model) {
     S.label("Ileum", gut, function () { return sbPosed(it.len + 1.4).add(tmp.set(0.3, -0.3, 0.4)); });
     S.label("Telescoped ileum", gut, function () { return it.lead.clone().add(tmp.set(0.6, 0, 0.4)); }, function () { return it.len > 0.4; });
     S.label("Colon", gut, function () { return vec(M.labels.DescColon).add(tmp.set(0.3, 0, 0.3)); });
-    S.label("Cecum", gut, function () { return vec(M.labels.Cecum).add(tmp.set(-0.5, -0.3, 0.4)); });
+    S.label("Cecum", gut, function () { return vec(M.labels.Cecum).add(tmp.set(0.1, -0.1, 0.5)); });
   }
   // where the small bowel a distance d from its end sits now
   function sbPosed(d) {

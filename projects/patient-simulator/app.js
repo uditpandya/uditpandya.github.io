@@ -257,7 +257,7 @@
     if (v.rr != null) chip(vl, "Breaths", v.rr + "/min");
     if (v.spo2 != null) chip(vl, "Oxygen", v.spo2 + "%");
     if (v.temp != null) chip(vl, "Temperature", v.temp + " °C");
-    (st.markers || []).forEach(function (mk) { chip(vl, mk.label, mk.value, "rd-marker"); });
+    (st.markers || []).forEach(function (mk) { if (mk.label !== m.lab.metric.label) chip(vl, mk.label, mk.value, "rd-marker"); });
     chip(vl, m.lab.metric.label, st.metric + (m.lab.metric.unit || ""), "rd-metric");
 
     ui.chart.update(app.clock.toPos(t));
