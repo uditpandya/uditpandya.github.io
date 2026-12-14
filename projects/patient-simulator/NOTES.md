@@ -18,6 +18,8 @@ Vital signs use broad age-normal bands (newborn, infant, child, adult) and shift
 | LAD occlusion (anterior STEMI) | Ischemia within minutes, cell death spreading over hours ("time is muscle"), ST elevation then Q waves, troponin rise, stunned muscle recovering after reperfusion | Reimer and Jennings, the wavefront phenomenon of ischemic cell death (Circulation, 1977); ACC/AHA guidance on STEMI management; Braunwald's Heart Disease |
 | Mitral valve prolapse | Billowing leaflets and a click; in a minority, a leak that grows over decades, left atrial enlargement, atrial fibrillation; repair stops the leak | Braunwald's Heart Disease (mitral valve disease); ACC/AHA valvular heart disease guidance; StatPearls, "Mitral Valve Prolapse" |
 
+The library adds 98 more conditions, chosen because each can kill and each has a window where timely care changes the outcome. Each file in `conditions/library/` lists, per condition, who it affects, the classic signs, the first test and treatment, the clock, and the usual mimic. The content is textbook-level and is not cited line by line. General references for further reading: Tintinalli's Emergency Medicine, Rosen's Emergency Medicine, Harrison's Principles of Internal Medicine, Nelson Textbook of Pediatrics, Williams Obstetrics, Goldfrank's Toxicologic Emergencies, and StatPearls entries for each condition. The library uses one shared model shape: a harm curve that grows untreated, slows or reverses once treatment starts, and drives vitals, markers and the ECG.
+
 Most people with mitral valve prolapse never progress. The progressive course is shown because it is the one that needs a decision.
 
 ## Synthetic data approach
@@ -30,6 +32,8 @@ The export is JSON shaped loosely like FHIR R4: one Patient, one Condition (ICD-
 
 - The 3D heart is built from BodyParts3D, a model made from scans of one adult body, so its shapes and sizes are real. The disease on top of it is drawn by rules: the starved and dead muscle follows the LAD territory, and the leaflet bulge, the leak and the beat are simplified motions, not a simulation of blood flow or tissue mechanics.
 - The 3D bowel is also built from BodyParts3D. The twist, the swelling and the telescoping are drawn on top by rules: the amount of turn, how far the loop swells and how far the ileum slides in are set by the scenario, not worked out from tissue mechanics.
+- The whole body is one adult male body from BodyParts3D, used for every patient, children included. The lungs, liver, spinal cord, sigmoid colon, thyroid, uterus and ovaries are drawn by the simulator, not taken from scans.
+- Library conditions share one model shape, so their curves are simpler than the five hand-built ones.
 - The flat drawings are teaching models, not to scale and not built from imaging. They show where things sit and how they move relative to each other, such as the bowel turning around its blood supply.
 - The models describe one typical course. Real patients vary far more.
 - The cause graph shows the main textbook chain, not every pathway.

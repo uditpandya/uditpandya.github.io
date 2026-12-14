@@ -38,6 +38,8 @@
     id: "lad",
     label: "LAD occlusion",
     organ: "heart",
+    system: "heart",
+    regions: ["heart"],
     keywords: ["\\blad\\b", "left anterior descending", "anterior (stemi|mi|infarct)", "heart attack", "stemi", "myocardial infarction", "heart blockage"],
     codes: [{ code: "I21.0", display: "ST elevation myocardial infarction of anterior wall" }],
     region: "Left anterior descending artery; septum, front wall and apex of the left ventricle",

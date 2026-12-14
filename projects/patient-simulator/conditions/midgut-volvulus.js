@@ -31,6 +31,8 @@
     id: "midgut",
     label: "Midgut volvulus",
     organ: "gut",
+    system: "children",
+    regions: ["smallbowel"],
     keywords: ["midgut", "mid-gut", "malrotation"],
     codes: [
       { code: "K56.2", display: "Volvulus" },

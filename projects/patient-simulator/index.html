@@ -4,27 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Synthetic patient simulator · Udit Pandya</title>
-<meta name="description" content="Watch two diseases unfold side by side on real 3D anatomy, with live vitals, a timeline and the chain of cause and effect. Synthetic data only.">
+<meta name="description" content="103 life-threatening conditions on real 3D anatomy. Pick one and watch it unfold hour by hour, treated and untreated, with live vitals, a timeline and the chain of cause and effect. Synthetic data only.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/patient-simulator/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Synthetic patient simulator · Udit Pandya">
-<meta property="og:description" content="Compare two conditions side by side on one clock, with animated anatomy and a cause graph. Synthetic data only.">
+<meta property="og:description" content="103 life-threatening conditions on real 3D anatomy, one at a time, with live vitals and a timeline. Synthetic data only.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/patient-simulator/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css?v=4">
-<link rel="stylesheet" href="sim.css?v=3">
+<link rel="stylesheet" href="sim.css?v=4">
 <script src="../../assets/site.js?v=3" defer></script>
-<script src="sim-core.js?v=1" defer></script>
-<script src="conditions/intussusception.js?v=1" defer></script>
-<script src="conditions/midgut-volvulus.js?v=1" defer></script>
-<script src="conditions/sigmoid-volvulus.js?v=1" defer></script>
-<script src="conditions/lad-occlusion.js?v=1" defer></script>
-<script src="conditions/mitral-valve-prolapse.js?v=1" defer></script>
-<script src="anatomy.js?v=2" defer></script>
-<script src="app.js?v=4" defer></script>
-<script type="module" src="anatomy3d.js?v=8"></script>
+<script src="sim-core.js?v=2" defer></script>
+<script src="conditions/lad-occlusion.js?v=2" defer></script>
+<script src="conditions/mitral-valve-prolapse.js?v=2" defer></script>
+<script src="conditions/intussusception.js?v=2" defer></script>
+<script src="conditions/midgut-volvulus.js?v=2" defer></script>
+<script src="conditions/sigmoid-volvulus.js?v=2" defer></script>
+<script src="library.js?v=1" defer></script>
+<script src="conditions/library/heart.js?v=1" defer></script>
+<script src="conditions/library/lungs.js?v=1" defer></script>
+<script src="conditions/library/brain.js?v=1" defer></script>
+<script src="conditions/library/gut.js?v=1" defer></script>
+<script src="conditions/library/infection.js?v=1" defer></script>
+<script src="conditions/library/metabolic.js?v=1" defer></script>
+<script src="conditions/library/toxic.js?v=1" defer></script>
+<script src="conditions/library/women.js?v=1" defer></script>
+<script src="conditions/library/children.js?v=1" defer></script>
+<script src="conditions/library/blood.js?v=1" defer></script>
+<script src="anatomy.js?v=3" defer></script>
+<script src="app.js?v=5" defer></script>
+<script type="module" src="anatomy3d.js?v=9"></script>
 </head>
 <body class="sim-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -38,29 +49,57 @@
   <div class="dark">
   <section class="hero" aria-labelledby="heroH">
     <p class="eyebrow">Patient Simulator</p>
-    <h1 id="heroH">Two diseases.<br>One clock.</h1>
-    <p class="hero-sub">Watch them unfold side by side on real 3D anatomy, from the first symptom to the last decision.</p>
-    <form id="askForm" class="ask" role="search">
-      <label for="q" class="sr-only">Ask the simulator</label>
+    <h1 id="heroH">Watch a disease unfold.</h1>
+    <p class="hero-sub"><span class="js-count">103</span> life-threatening conditions on real 3D anatomy. Pick one, press play, and see what happens hour by hour, with care and without it.</p>
+    <form id="askForm" class="ask" role="search" autocomplete="off">
+      <label for="q" class="sr-only">Find a condition</label>
       <svg class="ask-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
-      <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Intussusception caught at hour 6 vs hour 48">
-      <button class="ask-go" type="submit" aria-label="Show me"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></button>
+      <input id="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList" spellcheck="false" placeholder="Try sepsis, stroke, or a heart attack at 6 hours">
+      <button class="ask-go" type="submit" aria-label="Open"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></button>
+      <ul id="qList" class="ask-list" role="listbox" aria-label="Matching conditions" hidden></ul>
     </form>
-    <div class="suggest" aria-label="Try one">
-      <button type="button" class="pill" data-q="Intussusception vs midgut volvulus">Intussusception vs volvulus</button>
-      <button type="button" class="pill" data-q="Intussusception caught at hour 6 vs hour 48">Caught at hour 6 vs 48</button>
-      <button type="button" class="pill" data-q="Midgut volvulus surgery at hour 3 vs hour 14">Volvulus: surgery at 3 h vs 14 h</button>
-      <button type="button" class="pill" data-q="LAD occlusion vs mitral valve prolapse">Heart attack vs valve prolapse</button>
-      <button type="button" class="pill" data-q="Heart attack, artery opened at 60 min vs never">Artery opened at 60 min vs never</button>
+    <div class="suggest" aria-label="Popular">
+      <button type="button" class="pill" data-open="septic-shock">Septic shock</button>
+      <button type="button" class="pill" data-open="ischemic-stroke">Stroke</button>
+      <button type="button" class="pill" data-open="lad">Heart attack</button>
+      <button type="button" class="pill" data-open="aortic-dissection">Aortic dissection</button>
+      <button type="button" class="pill" data-open="anaphylaxis">Anaphylaxis</button>
+      <button type="button" class="pill" data-open="dka">Diabetic ketoacidosis</button>
     </div>
     <div id="answer" class="answer" aria-live="polite"></div>
   </section>
 
-  <section id="lab" class="studio" aria-label="Side-by-side simulator">
-    <div class="stages">
-      <article id="paneA" class="stage stage-a" aria-label="Left model"></article>
-      <article id="paneB" class="stage stage-b" aria-label="Right model"></article>
-    </div>
+  <section id="lab" class="studio" aria-labelledby="condTitle">
+    <article class="stage solo">
+      <header class="solo-head">
+        <div class="solo-id">
+          <p id="condSys" class="solo-sys"></p>
+          <h2 id="condTitle" class="solo-title"></h2>
+          <p id="condBlurb" class="solo-blurb"></p>
+        </div>
+        <div class="solo-nav">
+          <button id="prevCond" class="t-icon nav-btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+          <span id="condPos" class="solo-pos"></span>
+          <button id="nextCond" class="t-icon nav-btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+        </div>
+      </header>
+      <div class="solo-body">
+        <div class="solo-fig is-tall">
+          <p id="stageNow" class="stage-now"></p>
+          <div id="fig" class="pane-anat"></div>
+        </div>
+        <aside class="solo-side" aria-label="Patient monitor">
+          <label class="side-label" for="scenario">What if</label>
+          <select id="scenario" class="stage-scenario"></select>
+          <p id="patient" class="solo-patient"></p>
+          <ul id="vitals" class="readout" aria-label="Vital signs and markers"></ul>
+          <div id="ecgBox" class="stage-ecg" hidden>
+            <div id="ecg" class="pane-ecg"></div>
+            <p id="ecgText" class="pane-ecg-text"></p>
+          </div>
+        </aside>
+      </div>
+    </article>
 
     <div class="transport" role="group" aria-label="Clock">
       <button id="play" class="t-play" type="button" aria-pressed="false" aria-label="Play">
@@ -89,26 +128,45 @@
       <h2 class="sr-only">Details</h2>
       <div class="seg" role="tablist" aria-label="Details">
         <button role="tab" id="tab-over" aria-controls="p-over" aria-selected="true">Overview</button>
-        <button role="tab" id="tab-trend" aria-controls="p-trend" aria-selected="false" tabindex="-1">Trend</button>
         <button role="tab" id="tab-time" aria-controls="p-time" aria-selected="false" tabindex="-1">Timeline</button>
+        <button role="tab" id="tab-trend" aria-controls="p-trend" aria-selected="false" tabindex="-1">Trend</button>
         <button role="tab" id="tab-cause" aria-controls="p-cause" aria-selected="false" tabindex="-1">Cause and effect</button>
-        <button role="tab" id="tab-diff" aria-controls="p-diff" aria-selected="false" tabindex="-1">Differences</button>
+        <button role="tab" id="tab-facts" aria-controls="p-facts" aria-selected="false" tabindex="-1">Key facts</button>
       </div>
-      <div id="p-over" class="panel" role="tabpanel" aria-labelledby="tab-over"><div class="pair"><div id="overA" class="col col-a"></div><div id="overB" class="col col-b"></div></div></div>
-      <div id="p-trend" class="panel" role="tabpanel" aria-labelledby="tab-trend" hidden><div class="pair"><div id="trendA" class="col col-a"></div><div id="trendB" class="col col-b"></div></div></div>
-      <div id="p-time" class="panel" role="tabpanel" aria-labelledby="tab-time" hidden><div class="pair"><div id="timeA" class="col col-a"></div><div id="timeB" class="col col-b"></div></div></div>
-      <div id="p-cause" class="panel" role="tabpanel" aria-labelledby="tab-cause" hidden><div class="pair"><div id="causeA" class="col col-a"></div><div id="causeB" class="col col-b"></div></div></div>
-      <div id="p-diff" class="panel" role="tabpanel" aria-labelledby="tab-diff" hidden><div class="table-scroll"><table id="diff" class="diff"></table></div></div>
+      <div id="p-over" class="panel" role="tabpanel" aria-labelledby="tab-over"><div id="over" class="col"></div></div>
+      <div id="p-time" class="panel" role="tabpanel" aria-labelledby="tab-time" hidden><div id="time" class="col"></div></div>
+      <div id="p-trend" class="panel" role="tabpanel" aria-labelledby="tab-trend" hidden><div id="trend" class="col"></div></div>
+      <div id="p-cause" class="panel" role="tabpanel" aria-labelledby="tab-cause" hidden><div id="cause" class="col"></div></div>
+      <div id="p-facts" class="panel" role="tabpanel" aria-labelledby="tab-facts" hidden><div id="facts" class="col"></div></div>
     </div>
+  </section>
+
+  <section id="library" class="library" aria-labelledby="libH">
+    <p class="eyebrow">The library</p>
+    <h2 id="libH" class="display">Every condition, one at a time.</h2>
+    <p class="intro"><span class="js-count">103</span> emergencies across ten body systems. Each has its own anatomy, vital signs, timeline and what-if treatment times.</p>
+    <div id="chips" class="chips" role="group" aria-label="Filter by body system"></div>
+    <p id="libCount" class="lib-count" aria-live="polite"></p>
+    <ul id="cards" class="cards"></ul>
+    <button id="moreCards" class="more" type="button" hidden></button>
   </section>
   </div>
 
   <div class="light">
+  <section class="tools" aria-labelledby="predH">
+    <p class="eyebrow">Beyond one run</p>
+    <h2 id="predH" class="display">Keep score.</h2>
+    <p class="intro">Save what a run forecasts. When you later know how a comparable case went, mark it matched or not, and the simulator builds its own track record. It stays in this browser.</p>
+    <div class="card">
+      <div id="predBtns" class="pred-log"></div>
+      <div id="predOut"></div>
+      <button id="clearPreds" class="link-btn" type="button">Clear the record</button>
+    </div>
+  </section>
+
   <section class="tools" aria-labelledby="toolsH">
-    <p class="eyebrow">Beyond the two views</p>
     <h2 id="toolsH" class="display">Turn a question into a cohort.</h2>
     <p class="intro">Describe a group of patients in plain words. Each one is drawn from rule-based ranges, so the same seed always gives the same patients. Export it as FHIR-shaped JSON.</p>
-
     <div class="card">
       <form class="cohort-form" onsubmit="return false">
         <label for="cohortQ" class="sr-only">Describe the patients</label>
@@ -119,29 +177,19 @@
         <button id="exportBtn" class="cta cta-quiet" type="button" disabled>Export JSON</button>
       </form>
       <div id="cohortOut"></div>
-      <p class="fine">Covers the three bowel conditions for now. Shaped loosely like FHIR R4 Patient, Condition and Observation, every resource tagged as synthetic.</p>
-    </div>
-  </section>
-
-  <section class="tools" aria-labelledby="predH">
-    <h2 id="predH" class="display">Keep score.</h2>
-    <p class="intro">Save what a run forecasts. When you later know how a comparable case went, mark it matched or not, and the simulator builds its own track record. It stays in this browser.</p>
-    <div class="card">
-      <div id="predBtns" class="pred-log"></div>
-      <div id="predOut"></div>
-      <button id="clearPreds" class="link-btn" type="button">Clear the record</button>
+      <p class="fine">Cohorts cover the three bowel conditions for now. Shaped loosely like FHIR R4 Patient, Condition and Observation, every resource tagged as synthetic.</p>
     </div>
   </section>
 
   <section class="tools how" aria-labelledby="aboutH">
     <h2 id="aboutH" class="display">How it works.</h2>
     <div class="tiles">
-      <div class="tile"><h3>Rules, not a language model</h3><p>Each condition is one small data file: its course over time, its what-if timings, its cause graph and its cohort ranges.</p></div>
-      <div class="tile"><h3>Real anatomy</h3><p>The heart and bowel are 3D models from BodyParts3D. The disease is drawn on top of them as it progresses.</p></div>
+      <div class="tile"><h3>Rules, not a language model</h3><p>Each condition is a short data file: its untreated course, what treatment does and when, its timeline and its chain of cause and effect.</p></div>
+      <div class="tile"><h3>Real anatomy</h3><p>A whole body built from BodyParts3D, plus detailed heart and bowel models. The disease is drawn on the organs it reaches.</p></div>
       <div class="tile"><h3>Private by design</h3><p>Everything runs in your browser. No account, no server, and nothing you type leaves the page.</p></div>
     </div>
-    <p class="fine">Next: heart failure next to COPD, and scoring forecasts against shared outcome data. Sources and modeling notes are in <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/NOTES.md">NOTES.md</a>. Code is under the <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/LICENSE">Apache License 2.0</a>.</p>
-    <p class="fine">Heart and bowel models: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: parts selected, re-encoded, and disease drawn on top. Details in the <a href="models/heart/ATTRIBUTION.md">heart</a> and <a href="models/gut/ATTRIBUTION.md">bowel</a> attribution notes.</p>
+    <p class="fine">Sources and modeling notes are in <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/NOTES.md">NOTES.md</a>. Code is under the <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/LICENSE">Apache License 2.0</a>.</p>
+    <p class="fine">Body, heart and bowel models: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: parts selected, simplified and re-encoded; a few organs rebuilt from their vessels; disease drawn on top. Details in the <a href="models/body/ATTRIBUTION.md">body</a>, <a href="models/heart/ATTRIBUTION.md">heart</a> and <a href="models/gut/ATTRIBUTION.md">bowel</a> attribution notes.</p>
     <p class="fine disclaimer" role="note">Synthetic data for education and product testing. Not medical advice, not for diagnosis or treatment, and not real patients. Timings are simulator settings, not published estimates.</p>
   </section>
   </div>

@@ -284,22 +284,97 @@
     return h;
   }
 
+  // ---------------------------------------------------------------- whole body, flat
+  // Used for library conditions when 3D is off or WebGL is missing: a body outline with the
+  // affected regions lit by how much harm has been done.
+  var SPOTS = {
+    brain: [[100, 30, 15, 12]], pituitary: [[100, 36, 3, 3]], eyes: [[94, 38, 3, 2], [106, 38, 3, 2]],
+    throat: [[100, 66, 5, 6]], thyroid: [[100, 72, 7, 4]], airway: [[100, 84, 4, 14]], esophagus: [[100, 104, 3, 18]],
+    lungs: [[83, 122, 14, 24], [117, 122, 14, 24]], heart: [[106, 132, 11, 12]], pulmonary: [[100, 116, 9, 5]],
+    aorta: [[100, 160, 4, 34]], spine: [[100, 178, 3, 80]], liver: [[86, 162, 17, 10]], gallbladder: [[93, 170, 4, 4]],
+    stomach: [[115, 162, 10, 8]], spleen: [[127, 160, 5, 8]], pancreas: [[103, 176, 13, 4]],
+    adrenals: [[89, 178, 4, 3], [111, 178, 4, 3]], kidneys: [[88, 188, 6, 9], [112, 188, 6, 9]],
+    smallbowel: [[100, 204, 15, 13]], colon: [[100, 202, 24, 20]], appendix: [[84, 218, 4, 5]],
+    bladder: [[100, 236, 8, 6]], uterus: [[100, 228, 8, 7]], ovaries: [[88, 230, 4, 3], [112, 230, 4, 3]], testes: [[100, 262, 7, 5]],
+    legs: [[89, 330, 9, 60], [111, 330, 9, 60]], arms: [[64, 190, 6, 52], [136, 190, 6, 52]]
+  };
+  var WHOLE = { blood: 1, arteries: 1, veins: 1, muscles: 1, skin: 1, bones: 1, whole: 1 };
+  var REGION_WORDS = {
+    smallbowel: "small bowel", pulmonary: "lung arteries", whole: "whole body", spine: "spinal cord", airway: "airway",
+    blood: "blood", bones: "bones", muscles: "muscles", skin: "skin", arteries: "arteries", veins: "veins"
+  };
+  function buildBodyFlat(host, model) {
+    var regions = model.regions || [];
+    var s = svgRoot(host, model.label, "0 0 200 420");
+    s.classList.add("a-bodyflat");
+    var outline = "M100,10 c10,0 16,9 16,21 c0,12 -6,21 -10,24 l0,7 c14,4 30,8 36,16 c5,8 6,30 8,52 c2,26 4,52 4,76 l-9,2 " +
+      "c-2,-24 -6,-50 -9,-72 c-1,20 0,44 0,60 c2,34 6,84 4,140 l-16,0 c-2,-44 -6,-90 -10,-120 c-4,30 -8,76 -10,120 l-16,0 " +
+      "c-2,-56 2,-106 4,-140 c0,-16 1,-40 0,-60 c-3,22 -7,48 -9,72 l-9,-2 c0,-24 2,-50 4,-76 c2,-22 3,-44 8,-52 c6,-8 22,-12 36,-16 " +
+      "l0,-7 c-4,-3 -10,-12 -10,-24 c0,-12 6,-21 16,-21 z";
+    var body = el("path", { d: outline, "class": "a-silhouette" }, s);
+    var lit = [], whole = false;
+    regions.forEach(function (r) {
+      if (WHOLE[r]) { whole = true; return; }
+      (SPOTS[r] || []).forEach(function (e) {
+        lit.push(el("ellipse", { cx: e[0], cy: e[1], rx: e[2], ry: e[3], "class": "a-spot" }, s));
+      });
+    });
+    var first = regions.filter(function (r) { return SPOTS[r]; })[0];
+    if (first) {
+      var e0 = SPOTS[first][0], right = e0[0] >= 100;
+      var lx = right ? 168 : 32;
+      el("path", { d: "M" + (e0[0] + (right ? e0[2] : -e0[2])) + "," + e0[1] + " L" + lx + "," + e0[1], "class": "a-leader" }, s);
+      txt(s, lx + (right ? 3 : -3), e0[1] + 4, REGION_WORDS[first] || first, "a-small", right ? "start" : "end");
+    } else if (whole) txt(s, 100, 414, REGION_WORDS[regions[0]] || regions[0], "a-small", "middle");
+    var h = { svg: s };
+    h.update = function (v) {
+      var hot = v.dead ? "rgb(120,120,124)" : mix([255, 214, 170], [255, 59, 48], clamp(v.harm * 1.4, 0, 1));
+      if (v.treated && !v.dead) hot = mix([255, 59, 48], [90, 200, 250], clamp(v.healing, 0, 1));
+      var op = v.t > 0 ? 0.45 + 0.55 * clamp(v.harm * 1.6 + 0.15, 0, 1) : 0.25;
+      lit.forEach(function (n) { n.style.fill = hot; n.style.opacity = op; n.classList.toggle("is-pulsing", !!v.active); });
+      body.style.stroke = whole ? hot : "";
+      body.style.fill = whole ? hot.replace("rgb", "rgba").replace(")", "," + (0.08 + 0.22 * op).toFixed(2) + ")") : "";
+    };
+    return h;
+  }
+
   function build(host, model) {
+    if (model.lab.anatomy === "body") return buildBodyFlat(host, model);
     return model.lab.anatomy === "heart" ? buildHeart(host, model) : buildGut(host, model);
   }
 
   // ---------------------------------------------------------------- ECG
+  // Each pattern sets wave heights; rate is beats across the strip relative to normal (4.2 beats),
+  // qw widens the QRS, amp scales the whole trace. vt, vf, flat and chb are drawn by their own rules.
   var ECG = {
     normal:     { p: 0.12, q: 0.04, r: 1, s: 0.2, st: 0, t: 0.28, tw: 0.06 },
+    tachy:      { p: 0.11, q: 0.04, r: 1, s: 0.2, st: 0, t: 0.24, tw: 0.05, rate: 1.65 },
+    brady:      { p: 0.12, q: 0.04, r: 1, s: 0.2, st: 0, t: 0.28, tw: 0.06, rate: 0.55 },
+    svt:        { p: 0, q: 0.03, r: 0.95, s: 0.22, st: 0, t: 0.2, tw: 0.045, rate: 2.3 },
+    wide:       { p: 0.12, q: 0.02, r: 0.85, s: 0.5, st: -0.05, t: -0.22, tw: 0.07, qw: 2.6 },
+    peaked:     { p: 0.03, q: 0.04, r: 0.8, s: 0.3, st: 0, t: 0.85, tw: 0.035, qw: 1.6 },
+    std:        { p: 0.12, q: 0.04, r: 1, s: 0.2, st: -0.2, t: 0.12, tw: 0.06, rate: 1.4 },
+    low:        { p: 0.12, q: 0.04, r: 1, s: 0.2, st: 0, t: 0.28, tw: 0.06, rate: 1.5, amp: 0.32 },
     hyperacute: { p: 0.12, q: 0.04, r: 1, s: 0.15, st: 0.06, t: 0.62, tw: 0.08 },
     ste:        { p: 0.12, q: 0.05, r: 0.85, s: 0.05, st: 0.36, t: 0.42, tw: 0.08 },
     "ste-q":    { p: 0.12, q: 0.38, r: 0.45, s: 0.05, st: 0.3, t: 0.36, tw: 0.08 },
     "q-tinv":   { p: 0.12, q: 0.38, r: 0.45, s: 0.12, st: 0, t: -0.3, tw: 0.07 },
     tinv:       { p: 0.12, q: 0.05, r: 0.9, s: 0.18, st: 0, t: -0.28, tw: 0.07 },
-    af:         { p: 0, q: 0.04, r: 1, s: 0.2, st: 0, t: 0.24, tw: 0.06, irregular: true }
+    af:         { p: 0, q: 0.04, r: 1, s: 0.2, st: 0, t: 0.24, tw: 0.06, irregular: true, rate: 1.3 }
   };
   var ECG_TEXT = {
     normal: "normal rhythm",
+    tachy: "fast regular rhythm",
+    brady: "slow rhythm",
+    svt: "very fast narrow rhythm with no P waves",
+    vt: "ventricular tachycardia: fast, wide complexes",
+    vf: "ventricular fibrillation: chaotic, no pulse",
+    flat: "flat line: no electrical activity",
+    chb: "complete heart block: P waves and beats out of step",
+    wide: "wide QRS complexes",
+    peaked: "tall peaked T waves, flat P waves, wide QRS",
+    std: "ST depression",
+    low: "low voltage complexes",
     hyperacute: "tall, peaked T waves",
     ste: "ST elevation",
     "ste-q": "ST elevation with new Q waves",
@@ -309,23 +384,54 @@
   };
   function g(x, c, w) { return Math.exp(-((x - c) * (x - c)) / (2 * w * w)); }
   function ecgPath(pattern, w, hgt) {
+    var base = hgt * 0.62, amp = hgt * 0.5, pts = [], x;
+    function push(xx, v) { pts.push(xx.toFixed(1) + "," + (base - v * amp).toFixed(1)); }
+    if (pattern === "flat") {
+      for (x = 0; x <= w; x += 3) push(x, 0.012 * Math.sin(x * 0.7) + 0.008 * Math.sin(x * 2.3));
+      return "M" + pts.join(" L");
+    }
+    if (pattern === "vf") {
+      for (x = 0; x <= w; x += 1.5) push(x, 0.32 * Math.sin(x * 0.21) * (0.6 + 0.4 * Math.sin(x * 0.037)) + 0.14 * Math.sin(x * 0.53 + 1.3) + 0.06 * Math.sin(x * 1.1));
+      return "M" + pts.join(" L");
+    }
+    if (pattern === "vt") {
+      var bw = w / 9.5;
+      for (x = 0; x <= w; x += 1.5) {
+        var ph = (x / bw) % 1;
+        push(x, 0.78 * Math.sin(ph * Math.PI * 2) * (ph < 0.5 ? 1 : 0.55) - 0.05);
+      }
+      return "M" + pts.join(" L");
+    }
     var P = ECG[pattern] || ECG.normal;
+    var rate = P.rate || 1, qw = P.qw || 1, a = P.amp || 1;
+    var beatW = w / (4.2 * rate);
     var gaps = P.irregular ? [0.74, 1.22, 0.9, 1.08, 0.68, 1.3, 0.95] : [1, 1, 1, 1, 1, 1, 1];
-    var base = hgt * 0.62, amp = hgt * 0.5, beatW = w / 4.2;
-    var pts = [], x = 0, i = 0, start = 0;
-    var starts = [];
+    var starts = [], start = 0, i = 0;
+    if (pattern === "chb") beatW = w / 2.2;
     while (start < w + beatW) { starts.push(start); start += beatW * gaps[i % gaps.length]; i++; }
+    var pW = w / 5.6;
     for (x = 0; x <= w; x += 1.5) {
       var v = 0;
       for (var b = 0; b < starts.length; b++) {
-        var u = (x - starts[b]) / beatW;
+        var u = (x - starts[b]) / beatW, tw = P.tw;
+        if (pattern === "chb") {
+          // QRS and T only; P waves come on their own faster clock below.
+          u = (x - starts[b]) / (w / 4.2);
+          if (u < -0.2 || u > 1.2) continue;
+          v += -0.06 * g(u, 0.34, 0.03) + 0.9 * g(u, 0.38, 0.03) - 0.35 * g(u, 0.44, 0.03) + 0.3 * g(u, 0.66, 0.08);
+          continue;
+        }
         if (u < -0.2 || u > 1.2) continue;
-        v += P.p * g(u, 0.16, 0.035) - P.q * g(u, 0.34, 0.012) + P.r * g(u, 0.38, 0.014) - P.s * g(u, 0.42, 0.014);
+        if (rate > 1) tw = tw / Math.sqrt(rate);
+        var sc = rate > 1 ? 1 / Math.sqrt(rate) : 1;
+        v += P.p * g(u, 0.16 * sc + (1 - sc) * 0.3, 0.035 * sc);
+        v += -P.q * g(u, 0.34, 0.012 * qw) + P.r * g(u, 0.38, 0.014 * qw) - P.s * g(u, 0.38 + 0.04 * qw, 0.014 * qw);
         v += P.st * (1 / (1 + Math.exp(-(u - 0.43) * 90))) * (1 / (1 + Math.exp((u - 0.62) * 40)));
-        v += P.t * g(u, 0.62, P.tw);
+        v += P.t * g(u, 0.38 + 0.24 * (rate > 1 ? sc : 1), tw);
       }
+      if (pattern === "chb") v += 0.13 * Math.pow(Math.max(0, Math.cos(((x % pW) / pW - 0.5) * Math.PI)), 12);
       if (P.irregular) v += 0.035 * Math.sin(x * 0.9) + 0.025 * Math.sin(x * 1.7 + 1);
-      pts.push(x.toFixed(1) + "," + (base - v * amp).toFixed(1));
+      push(x, v * a);
     }
     return "M" + pts.join(" L");
   }

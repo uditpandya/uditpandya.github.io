@@ -1,10 +1,11 @@
 /*
- * 3D anatomy for the patient simulator: a beating heart and the bowel.
+ * 3D anatomy for the patient simulator: a beating heart, the bowel and a whole body.
  * Copyright 2026 Udit Pandya. Licensed under the Apache License, Version 2.0.
  * Uses three.js (MIT license, see vendor/three.LICENSE).
  *
  * The heart is a real anatomical model, BodyParts3D (CC BY 4.0, see models/heart/ATTRIBUTION.md).
  * The bowel is a real anatomical model too, BodyParts3D (CC BY 4.0, see models/gut/ATTRIBUTION.md).
+ * The whole body is BodyParts3D as well, with a few organs drawn by the simulator (see models/body/ATTRIBUTION.md).
  * build(host, model) returns { svg, update(view, extra), dispose() }, the same shape as the 2D renderers,
  * so the app can swap between them. When WebGL is missing, the app keeps the 2D drawings.
  */
@@ -142,7 +143,9 @@ Stage.prototype.kick = function () {
 };
 Stage.prototype.resize = function () {
   var w = this.wrap.clientWidth || 340;
-  var h = Math.round(clamp(w * 0.78, 280, 440));
+  // the single-condition stage is taller, so a whole body fits
+  var tall = this.host.closest && this.host.closest(".is-tall");
+  var h = Math.round(tall ? clamp(w * 0.98, 340, 600) : clamp(w * 0.78, 280, 440));
   this.renderer.setSize(w, h, false);
   this.canvas.style.width = "100%";
   this.canvas.style.height = h + "px";
@@ -1176,14 +1179,208 @@ function buildGut(host, model) {
   };
 }
 
+// ------------------------------------------------------------ whole body
+// The library's conditions share one body: BodyParts3D organs (CC BY 4.0), merged by region and simplified,
+// with the lungs, liver, spinal cord, sigmoid colon, thyroid, uterus and ovaries drawn by the simulator
+// (models/body/ATTRIBUTION.md). The organs a condition strikes come forward in full colour and darken as the
+// harm grows; the rest of the body stays behind them as a faint outline.
+var BODY_JSON = new URL("./models/body/body.json", import.meta.url).href;
+var BODY_BIN = new URL("./models/body/body.bin", import.meta.url).href;
+var bodyData = null;
+function loadBody() {
+  if (!bodyData) {
+    bodyData = Promise.all([
+      fetch(BODY_JSON).then(function (r) { if (!r.ok) throw new Error("body.json " + r.status); return r.json(); }),
+      fetch(BODY_BIN).then(function (r) { if (!r.ok) throw new Error("body.bin " + r.status); return r.arrayBuffer(); })
+    ]).then(function (res) {
+      var M = res[0], buf = res[1], lo = M.min, hi = M.max, out = {};
+      M.meshes.forEach(function (me) {
+        var q = new Uint16Array(buf, me.vo, me.verts * 3), pos = new Float32Array(me.verts * 3);
+        for (var i = 0; i < pos.length; i += 3)
+          for (var k = 0; k < 3; k++) pos[i + k] = lo[k] + q[i + k] / 65535 * (hi[k] - lo[k]);
+        var idx = me.index === "uint32" ? new Uint32Array(buf, me.io, me.tris * 3) : new Uint16Array(buf, me.io, me.tris * 3);
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        g.setIndex(new THREE.BufferAttribute(idx.slice(), 1));
+        g.computeVertexNormals();
+        out[me.key] = { geo: g, me: me };
+      });
+      return { M: M, parts: out };
+    });
+    bodyData.catch(function () { bodyData = null; });
+  }
+  return bodyData;
+}
+var REGION_NAMES = {
+  brain: "Brain", spine: "Spinal cord", eyes: "Eyes", throat: "Throat", airway: "Airway", lungs: "Lungs", heart: "Heart",
+  aorta: "Aorta", pulmonary: "Lung arteries", arteries: "Arteries", veins: "Veins", legs: "Legs", arms: "Arms", liver: "Liver",
+  gallbladder: "Gallbladder", pancreas: "Pancreas", spleen: "Spleen", stomach: "Stomach", esophagus: "Esophagus",
+  smallbowel: "Small bowel", colon: "Colon", appendix: "Appendix", kidneys: "Kidneys", adrenals: "Adrenal glands",
+  bladder: "Bladder", thyroid: "Thyroid", pituitary: "Pituitary", uterus: "Uterus", ovaries: "Ovaries", testes: "Testes",
+  muscles: "Muscles", skin: "Skin", blood: "Blood", bones: "Bones", whole: "Whole body", thymus: "Thymus"
+};
+var REGION_ALIAS = {
+  blood: ["aorta", "arteries", "veins", "legart", "legvein", "pulmonary", "spleen"],
+  whole: ["skin"], bones: ["skeleton"], skin: ["skin"]
+};
+var BODY_COLORS = {
+  skin: [231, 195, 168], skeleton: [233, 226, 208], brain: [222, 170, 168], brainvessels: [181, 48, 47], eyes: [240, 236, 228],
+  throat: [201, 138, 122], spinecord: [236, 220, 182], pituitary: [214, 160, 128], airway: [222, 204, 186], heart: [168, 52, 58],
+  lungL: [222, 146, 146], lungR: [222, 146, 146], aorta: [190, 44, 44], pulmonary: [104, 124, 186], arteries: [190, 44, 44],
+  legart: [190, 44, 44], veins: [64, 92, 158], legvein: [64, 92, 158], thymus: [216, 180, 154], esophagus: [196, 127, 110],
+  stomach: [214, 140, 126], smallbowel: [218, 156, 134], colon: [202, 140, 116], sigmoid: [202, 140, 116], appendix: [210, 146, 120],
+  pancreas: [226, 186, 138], spleen: [128, 46, 58], gallbladder: [96, 138, 74], liver: [128, 52, 42], kidneys: [140, 58, 50],
+  adrenals: [218, 166, 74], bladder: [216, 186, 160], testes: [214, 178, 160], thyroid: [170, 66, 58], uterus: [196, 122, 120],
+  ovaries: [220, 178, 160], legmus: [156, 59, 51], armmus: [156, 59, 51], trunkmus: [156, 59, 51]
+};
+var INJURED = srgb(62, 22, 34), DEADC = srgb(120, 116, 112), HOT = srgb(255, 70, 50), COOL = srgb(80, 200, 190);
+
+function buildBody(host, model) {
+  var S = new Stage(host, model);
+  studioLight(S);
+  S.hint = S.bar.querySelector(".a3-hint");
+  S.camera.far = 400; S.camera.updateProjectionMatrix();
+  var inner = new THREE.Group(); S.root.add(inner);
+  var V = { harm: 0, active: false, treated: false, healing: 0, dead: false, hr: 80, rr: 16, regions: model.regions || [], sex: model.sex || null };
+  var ready = false, parts = null, M = null, focus = [], whole = false, frameBox = null;
+  var loading = document.createElement("div");
+  loading.className = "a3-loading"; loading.textContent = "Loading the body model";
+  S.wrap.appendChild(loading);
+  var wholeBtn = S.button("Whole body", function () { whole = !whole; wholeBtn.setAttribute("aria-pressed", whole ? "true" : "false"); frame(); }, false);
+
+  function keysFor(region) {
+    if (REGION_ALIAS[region]) return REGION_ALIAS[region].slice();
+    var ks = [];
+    M.meshes.forEach(function (me) { if (me.regions.indexOf(region) >= 0 && me.key !== "skin" && me.key !== "skeleton") ks.push(me.key); });
+    return ks;
+  }
+  function boxOf(keys) {
+    var b = new THREE.Box3();
+    keys.forEach(function (k) { var me = parts[k] && parts[k].me; if (me) { b.expandByPoint(new THREE.Vector3().fromArray(me.min)); b.expandByPoint(new THREE.Vector3().fromArray(me.max)); } });
+    return b;
+  }
+  function frame() {
+    if (!ready) return;
+    var b = whole || !frameBox || frameBox.isEmpty() ? boxOf(["skin"]) : frameBox.clone();
+    var c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+    // a focused organ keeps some of the body around it, so its place in the body is clear
+    var span = whole ? sz.y : Math.max(sz.x, sz.y * 0.9, 5.5);
+    inner.position.copy(c).multiplyScalar(-1);
+    S.dist = clamp(span * 2.1, 10, 70);
+    S.resize();
+  }
+
+  loadBody().then(function (D) {
+    if (!S.alive) return;
+    parts = {}; M = D.M;
+    var female = V.sex === "f";
+    var affected = {};
+    V.regions.forEach(function (r) { keysFor(r).forEach(function (k) { affected[k] = true; }); });
+    focus = Object.keys(affected);
+    // a condition of the whole body or the skin is framed on the trunk
+    var fb = focus.filter(function (k) { return k !== "skin" && k !== "skeleton"; });
+    frameBox = boxOf(fb.length ? fb : ["lungL", "lungR", "liver", "heart"]);
+    if (V.regions.indexOf("legs") >= 0 && V.regions.length === 1) frameBox = boxOf(["legmus"]);
+    M.meshes.forEach(function (me) {
+      if (me.sex === "f" && !female) return;
+      if (me.sex === "m" && female) return;
+      var key = me.key, hit = !!affected[key], base = BODY_COLORS[key] || [200, 160, 150];
+      var isMuscle = me.role === "muscle";
+      if (isMuscle && !hit) return;        // muscles cover everything: show them only when they are the story
+      var mat;
+      if (key === "skin") {
+        mat = new THREE.MeshStandardMaterial({ color: srgb(base[0], base[1], base[2]), roughness: 0.6, transparent: true, opacity: hit ? 0.2 : 0.07, depthWrite: false, side: THREE.FrontSide });
+      } else if (hit) {
+        mat = tissue(srgb(base[0], base[1], base[2]), { r: 0.42, cc: 0.7, bump: 0.6, freq: 9, mottle: 0.1 });
+        mat.emissive = new THREE.Color(0, 0, 0);
+      } else {
+        mat = new THREE.MeshStandardMaterial({ color: srgb(base[0], base[1], base[2]), roughness: 0.7, transparent: true, opacity: me.role === "bone" ? 0.13 : me.role === "vessel" ? 0.28 : 0.22, depthWrite: false });
+      }
+      var mesh = new THREE.Mesh(D.parts[key].geo.clone(), mat);
+      mesh.renderOrder = hit ? 0 : key === "skin" ? 3 : 2;
+      mesh.userData = { key: key, hit: hit, base: mat.color.clone(), me: me };
+      var c = new THREE.Vector3().fromArray(me.min).add(new THREE.Vector3().fromArray(me.max)).multiplyScalar(0.5);
+      mesh.userData.center = c;
+      inner.add(mesh);
+      parts[key] = { mesh: mesh, me: me };
+    });
+    // one label per affected region, on its first organ
+    V.regions.forEach(function (r) {
+      var k = keysFor(r).filter(function (x) { return parts[x]; })[0];
+      if (!k || r === "blood" && V.regions.length > 1) return;
+      var m = parts[k].mesh, at = m.userData.center.clone();
+      if (k === "skin") at.set(0, 6, 3);
+      S.label(REGION_NAMES[r] || r, m, function () { return at; });
+    });
+    loading.remove();
+    ready = true;
+    frame();
+    apply(0);
+  }).catch(function () {
+    loading.textContent = "The body model could not load.";
+  });
+
+  function apply(time) {
+    if (!ready) return;
+    var harm = clamp(V.harm || 0, 0, 1), dead = !!V.dead;
+    var pulse = V.active && !dead ? 0.5 + 0.5 * Math.sin(time * TAU * 0.9) : 0;
+    var beat = 0, breath = 0;
+    if (!dead && time) {
+      var hz = (V.hr || 0) / 60; beat = hz > 0 ? Math.pow(Math.max(0, Math.sin(time * TAU * hz)), 6) : 0;
+      var rz = (V.rr || 0) / 60; breath = rz > 0 ? 0.5 - 0.5 * Math.cos(time * TAU * rz) : 0;
+    }
+    inner.children.forEach(function (m) {
+      var u = m.userData, mat = m.material;
+      if (!u || !u.key) return;
+      if (u.hit) {
+        if (u.key === "skin") {
+          mat.color.copy(u.base).lerp(INJURED, harm * 0.45);
+          if (dead) mat.color.lerp(DEADC, 0.6);
+          mat.opacity = 0.14 + 0.1 * harm;
+        } else {
+          mat.color.copy(u.base).lerp(INJURED, harm * 0.75);
+          if (dead) mat.color.lerp(DEADC, 0.75);
+          var glow = dead ? 0 : V.treated ? 0.18 * (1 - (V.healing || 0)) * harm : (0.08 + 0.32 * harm) * (0.45 + 0.55 * pulse);
+          mat.emissive.copy(V.treated ? COOL : HOT).multiplyScalar(glow);
+        }
+      } else if (dead) {
+        mat.color.copy(u.base).lerp(DEADC, 0.7);
+      } else mat.color.copy(u.base);
+      // the heart beats and the lungs breathe at the patient's own rates
+      var s = 1;
+      if (u.key === "heart") s = 1 + 0.035 * beat;
+      if (u.key === "lungL" || u.key === "lungR") s = 1 + 0.025 * breath;
+      if (s !== 1 || m.scale.x !== 1) {
+        var c = u.center; m.scale.setScalar(s);
+        m.position.set(c.x * (1 - s), c.y * (1 - s), c.z * (1 - s));
+      }
+    });
+  }
+  S.step = function (t) { apply(t); };
+  S.yaw = S.yaw0 = -0.35; S.pitch = S.pitch0 = 0.05;
+  S.kick();
+
+  return {
+    svg: S.canvas,
+    update: function (v) {
+      var sexChanged = v && v.sex !== undefined && v.sex !== V.sex;
+      V = Object.assign(V, v || {});
+      if (sexChanged && ready) { /* the body is built once per condition; sex comes with it */ }
+      apply(S.time); S.kick();
+    },
+    dispose: function () { S.dispose(); }
+  };
+}
+
 function build(host, model) {
+  if (model.lab && model.lab.anatomy === "body") return buildBody(host, model);
   var k = model.id;
   if (k === "lad" || k === "mvp") return buildHeart(host, model);
   return buildGut(host, model);
 }
 
 window.SimAnatomy3D = {
-  supports: function (model) { return !!(model && SUPPORTED[model.id]) && webglAvailable(); },
+  supports: function (model) { return !!(model && (SUPPORTED[model.id] || (model.lab && model.lab.anatomy === "body"))) && webglAvailable(); },
   build: build
 };
 document.dispatchEvent(new Event("sim3d:ready"));
