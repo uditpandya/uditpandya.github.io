@@ -196,7 +196,7 @@ Stage.prototype.radius = function () {
   if (this.fitBox) {
     var t = Math.tan(FOV / 2 * Math.PI / 180), s = this.fitBox.size;
     var dv = s.y / 2 / t, dh = Math.max(s.x, s.z) / 2 / (t * aspect);
-    return Math.max(dv, dh) * 1.18 + Math.max(s.x, s.z) / 2;
+    return Math.max(dv, dh) * 1.3 + Math.max(s.x, s.z) / 2;
   }
   return this.dist * this.distK / Math.min(1, Math.pow(aspect, 0.85));
 };
@@ -1477,7 +1477,8 @@ function buildBody(host, model) {
         } else if (hit) {
           mat = new THREE.MeshPhysicalMaterial({ color: base, roughness: 0.42, metalness: 0, ior: 1.4, clearcoat: 0.6, clearcoatRoughness: 0.2, sheen: 0.3, sheenRoughness: 0.5, sheenColor: srgb(255, 160, 150) });
         } else if (group === "skeleton") {
-          mat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.65, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false });
+          base.multiplyScalar(0.7);
+          mat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.7, metalness: 0, transparent: true, opacity: 0.06, depthWrite: false });
           mesh.renderOrder = 5;
         } else if (group === "muscles" || group === "nerves" || HIDE_UNLESS_HIT[key] || (group === "vessels" && !LANDMARK_VESSELS[key])) {
           mesh.visible = false;
@@ -1505,7 +1506,7 @@ function buildBody(host, model) {
       }
       if (!limbsOnly) {
         // keep some of the body around a small organ, so its place is clear
-        var sz = fb.getSize(new THREE.Vector3()), cen = fb.getCenter(new THREE.Vector3()), minS = 0.42;
+        var sz = fb.getSize(new THREE.Vector3()), cen = fb.getCenter(new THREE.Vector3()), minS = 0.5;
         fb.expandByPoint(cen.clone().add(new THREE.Vector3(Math.max(0, minS - sz.x) / 2, Math.max(0, minS - sz.y) / 2, 0)));
         fb.expandByPoint(cen.clone().sub(new THREE.Vector3(Math.max(0, minS - sz.x) / 2, Math.max(0, minS - sz.y) / 2, 0)));
       }

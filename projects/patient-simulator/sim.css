@@ -150,7 +150,7 @@ body.sim-page footer.site { border-top-color: var(--line-1); color: var(--text-3
   background: radial-gradient(80% 70% at 50% 42%, var(--n-150) 0%, var(--n-50) 72%);
   border: var(--bw-1) solid var(--line-1); border-bottom: 0; border-radius: var(--r-3) var(--r-3) 0 0;
 }
-.fig { position: relative; height: min(70vh, 720px); min-height: 480px; }
+.sim-page .fig { position: relative; margin: 0; max-width: none; height: min(70vh, 720px); min-height: 480px; }
 .view-now {
   position: absolute; z-index: 3; left: var(--s-4); top: var(--s-4); max-width: calc(100% - var(--s-8)); margin: 0; pointer-events: none;
   padding: var(--s-1) var(--s-3); border-radius: var(--r-2); background: rgba(14, 14, 17, 0.72); border: var(--bw-1) solid var(--line-1);
@@ -462,7 +462,7 @@ body.no-motion .ecg-sweep { display: none; }
 @media (max-width: 1023px) {
   .studio-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view" "prefs" "monitor" "clock"; grid-template-rows: none; }
   .view { border-bottom: var(--bw-1) solid var(--line-1); border-radius: var(--r-3); }
-  .fig { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .sim-page .fig { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
   .monitor { margin-top: var(--s-4); }
   .vitals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .rd-metric { grid-column: span 2; border-top: 0; padding-top: 0; }
@@ -485,7 +485,7 @@ body.no-motion .ecg-sweep { display: none; }
   .studio-head { flex-direction: column; align-items: stretch; }
   .studio-title { font-size: var(--fs-28); line-height: var(--lh-28); letter-spacing: var(--track-28); }
   .studio-nav { justify-content: space-between; }
-  .fig { aspect-ratio: 4 / 5; }
+  .sim-page .fig { aspect-ratio: 4 / 5; }
   .monitor { padding: var(--s-4); }
   .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-4); padding-top: var(--s-4); }
   .rd-metric { grid-column: 1 / -1; border-top: var(--bw-1) solid var(--line-1); padding-top: var(--s-4); }
