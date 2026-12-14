@@ -16,7 +16,7 @@ body.sim-page {
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 main.sim { padding: 0; max-width: none; }
 .sim h1, .sim h2, .sim h3 { border: 0; padding: 0; margin: 0; font-family: var(--font-display); font-variation-settings: var(--opsz-display); color: var(--text-1); }
-.sim button, .sim input, .sim select { font-family: inherit; letter-spacing: inherit; color: inherit; }
+:where(.sim) :where(button, input, select) { font-family: inherit; letter-spacing: inherit; color: inherit; }
 .sim-page :focus-visible { outline: var(--bw-2) solid var(--accent); outline-offset: var(--bw-2); }
 .t-time strong, .rd-v, .ev-t, .t-ends, .studio-pos, .chip-n, .cohort td, .lib-count { font-variant-numeric: tabular-nums; }
 

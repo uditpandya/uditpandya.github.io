@@ -257,7 +257,7 @@ Stage.prototype.label = function (text, obj, getPos, show) {
   return L;
 };
 Stage.prototype.placeLabels = function () {
-  var v = new THREE.Vector3();
+  var v = new THREE.Vector3(), placed = [];
   for (var i = 0; i < this.labels.length; i++) {
     var L = this.labels[i];
     var on = (!L.show || L.show()) && L.obj.visible;
@@ -265,10 +265,21 @@ Stage.prototype.placeLabels = function () {
       var p = L.getPos();
       v.copy(p).applyMatrix4(L.obj.matrixWorld).project(this.camera);
       on = v.z < 1;
-      var x = clamp((v.x + 1) / 2 * this.w, 48, this.w - 48), y = clamp((1 - v.y) / 2 * this.h, 56, this.h - 64);
-      L.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%)";
+      L.x = clamp((v.x + 1) / 2 * this.w, 48, this.w - 48); L.y = clamp((1 - v.y) / 2 * this.h, 56, this.h - 64);
+      L.lw = L.el.offsetWidth || L.lw || 60; L.lh = L.el.offsetHeight || L.lh || 24;
+      if (on) placed.push(L);
     }
     L.el.style.display = on ? "" : "none";
+  }
+  // keep labels from covering each other: walk them top to bottom and push any that overlap down
+  placed.sort(function (a, b) { return a.y - b.y; });
+  for (var j = 0; j < placed.length; j++) {
+    var A = placed[j];
+    for (var k = 0; k < j; k++) {
+      var B = placed[k];
+      if (Math.abs(A.x - B.x) < (A.lw + B.lw) / 2 + 4 && Math.abs(A.y - B.y) < (A.lh + B.lh) / 2 + 4) A.y = B.y + (A.lh + B.lh) / 2 + 4;
+    }
+    A.el.style.transform = "translate(" + A.x.toFixed(1) + "px," + A.y.toFixed(1) + "px) translate(-50%,-50%)";
   }
 };
 Stage.prototype.dispose = function () {
@@ -1483,8 +1494,10 @@ function buildBody(host, model) {
         if (hit) hits.push(mesh);
       });
       bodyBox = new THREE.Box3().setFromObject(parts.skin || body);
+      // frame the organs a condition strikes; only when it strikes no organ, frame its vessels, muscles or bones
       var fb = new THREE.Box3();
-      hits.forEach(function (m) { if (groupOf[m.userData.key] !== "skin" && groupOf[m.userData.key] !== "skeleton") fb.expandByObject(m); });
+      hits.forEach(function (m) { var g = groupOf[m.userData.key]; if (g === "organs" || g === "nerves" || m.userData.key === "coronary_arteries") fb.expandByObject(m); });
+      if (fb.isEmpty()) hits.forEach(function (m) { var g = groupOf[m.userData.key]; if (g !== "skin") fb.expandByObject(m); });
       var limbsOnly = regions.length === 1 && regions[0] === "legs";
       if (fb.isEmpty()) {
         // a condition of the whole body, the skin or the blood is framed on the trunk
