@@ -1,0 +1,87 @@
+/* Patient simulator design tokens. Every value in sim.css comes from here.
+   Copyright 2026 Udit Pandya. Licensed under the Apache License, Version 2.0.
+   Inter is by Rasmus Andersson, SIL Open Font License 1.1 (fonts/Inter-OFL.txt). */
+
+@font-face {
+  font-family: "Inter Sim";
+  src: url("fonts/inter-latin-opsz-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.sim-page {
+  /* type: one variable family, two optical cuts. Display (opsz 32) for headings, Text (opsz 14) for everything else. */
+  --font-display: "Inter Sim", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-text: "Inter Sim", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --opsz-display: "opsz" 32;
+  --opsz-text: "opsz" 14;
+
+  --fs-12: 12px; --lh-12: 16px;
+  --fs-14: 14px; --lh-14: 20px;
+  --fs-16: 16px; --lh-16: 24px;
+  --fs-20: 20px; --lh-20: 28px;
+  --fs-28: 28px; --lh-28: 32px;
+  --fs-40: 40px; --lh-40: 44px;
+  --fs-56: 56px; --lh-56: 60px;
+  --track-12: 0.01em; --track-14: 0; --track-16: -0.006em; --track-20: -0.012em;
+  --track-28: -0.02em; --track-40: -0.025em; --track-56: -0.03em;
+  --w-regular: 400; --w-medium: 500; --w-semibold: 600; --w-bold: 700;
+
+  /* space: a 4px grid */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px; --s-24: 96px;
+
+  /* neutral ramp, 11 steps, dark */
+  --n-0: #000000;
+  --n-50: #0e0e11;
+  --n-100: #16161a;
+  --n-150: #1f1f24;
+  --n-200: #2a2a30;
+  --n-300: #3a3a42;
+  --n-400: #5b5b64;
+  --n-500: #8c8c96;
+  --n-600: #b4b4bd;
+  --n-700: #d6d6dc;
+  --n-800: #f5f5f7;
+
+  /* roles */
+  --bg: var(--n-0);
+  --surface-1: var(--n-50);
+  --surface-2: var(--n-100);
+  --surface-3: var(--n-150);
+  --text-1: var(--n-800);
+  --text-2: var(--n-600);
+  --text-3: var(--n-500);
+  --text-disabled: var(--n-400);
+  --line-1: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --fill-1: rgba(255, 255, 255, 0.06);
+  --fill-2: rgba(255, 255, 255, 0.10);
+  --fill-3: rgba(255, 255, 255, 0.16);
+
+  /* one accent for actions and treatment, plus semantic colors; all at least 4.5:1 on every surface */
+  --accent: #4da3ff;
+  --accent-fill: #0a6cdf;
+  --accent-ring: rgba(77, 163, 255, 0.55);
+  --harm: #ff6961;
+  --warn: #ffb340;
+  --ok: #4cd98b;
+
+  /* shape */
+  --r-1: 6px; --r-2: 12px; --r-3: 20px; --r-pill: 999px;
+  --bw-1: 1px; --bw-2: 2px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 24px 64px rgba(0, 0, 0, 0.6);
+
+  /* motion: transform and opacity only */
+  --dur-ui: 200ms;
+  --dur-panel: 250ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* layout */
+  --page-max: 1440px;
+  --gutter: var(--s-6);
+  --tap: 44px;
+}
+@media (max-width: 767px) { .sim-page { --gutter: var(--s-4); } }
+@media (prefers-reduced-motion: reduce) { .sim-page { --dur-ui: 0ms; --dur-panel: 0ms; } }

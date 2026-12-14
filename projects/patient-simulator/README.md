@@ -11,27 +11,31 @@ A browser-only lab for watching one life-threatening condition at a time unfold 
 - **The library.** Every condition as a card, filtered by body system: heart and vessels, lungs and airway, brain and nerves, belly, infection, hormones and metabolism, poisoning and environment, pregnancy and reproductive health, children and newborns, blood and cancer. Each condition has its own link (`#c=<id>`).
 - **What-if timing.** Each condition has timing scenarios, such as treatment at hour 6 or never. The question box can create a custom time.
 - **Synthetic cohorts.** Seeded, rule-based patients exported as JSON shaped loosely like FHIR R4.
-- **3D models.** On browsers that support WebGL, the library conditions are drawn on a whole body built from BodyParts3D (see `models/body/ATTRIBUTION.md`), with the affected organs lit by how much harm has been done and cooling as treatment works. The heart, the twisted midgut, the sigmoid loop and the telescoping bowel are shown as 3D models you can turn by dragging or with the arrow keys. The heart is a real anatomical model built from scan data (BodyParts3D, see `models/heart/ATTRIBUTION.md`). It beats at the simulated heart rate and shows the starved and dying muscle, the clot, the bulging valve leaflet, the leak and the repair, and it can be cut along the long axis to show the inside, as in an echo long-axis view. The bowel is a real anatomical model from the same source (see `models/gut/ATTRIBUTION.md`). It shows the midgut turning around its artery and vein ("Turn to the back" shows the twisted root), the sigmoid loop swelling and twisting on its base, and the ileum sliding into the colon, with the bowel darkening as it loses its blood. "Show flat diagrams" switches back to the 2D drawings, which also load on any browser without WebGL. With reduced motion on, the models hold still.
+- **3D models.** On browsers that support WebGL, the library conditions are drawn on a scanned adult body at real scale, male or female to match the patient (open-anatomy-3d, built from BodyParts3D and HuBMAP; see `models/body/ATTRIBUTION.md`). The affected organs are shown in glossy tissue, darken and glow as harm builds and cool as treatment works; the rest of the body stays dimmed behind them, inside a faint skin. The heart beats and the lungs breathe at the simulated rates. "Whole body" pulls the view back from the affected organs to the full figure. The heart, the twisted midgut, the sigmoid loop and the telescoping bowel are shown as their own 3D models (BodyParts3D, see `models/heart/ATTRIBUTION.md` and `models/gut/ATTRIBUTION.md`). The heart shows the starved and dying muscle, the clot, the bulging valve leaflet, the leak and the repair, and can be cut along the long axis. The bowel shows the midgut turning around its artery and vein, the sigmoid loop swelling and twisting, and the ileum sliding into the colon. Every model uses the same studio: a fixed 50 mm lens, a damped orbit held to the front of the model (drag, or the arrow keys), studio reflections, and a key and rim light. Models load only when they scroll near the screen. "Show flat diagram" switches to the 2D drawings, which also load on any browser without WebGL or when a model fails to load. With reduced motion on, the models hold still.
 - **Prediction record.** Each run can log its forecast with a timestamp, to be scored later against a real outcome. Stored in the browser only.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html`, `sim.css` | The page |
+| `index.html` | The page |
+| `tokens.css` | Design tokens: type scale, spacing, colours, radius, shadows and motion |
+| `sim.css` | Page styles, built on the tokens |
+| `fonts/` | Inter, self-hosted (SIL Open Font License, see `fonts/Inter-OFL.txt`) |
 | `sim-core.js` | Engine: clock, random numbers, question parser, cohort generator, FHIR-shaped export |
 | `conditions/*.js` | The five hand-built conditions, each with its own anatomy |
 | `library.js` | Turns a short condition spec into a full model: clock, scenarios, vitals, markers, ECG, timeline and cause graph |
 | `conditions/library/*.js` | The 98 library conditions, one file per body system |
 | `anatomy.js` | SVG anatomy, ECG strip, charts and cause graph |
 | `anatomy3d.js` | 3D models of the body, heart and bowel, built with three.js |
-| `models/body/body.bin`, `body.json` | The whole-body model: BodyParts3D parts plus a few drawn organs (CC BY 4.0, see `models/body/ATTRIBUTION.md` and `models/body/LICENSE`) |
-| `models/body/build_body.py` | Rebuilds the body model files from the BodyParts3D source package |
+| `models/body/anatomy-male.glb`, `anatomy-female.glb` | The whole-body models from open-anatomy-3d 0.1.0, unchanged (CC BY 4.0, see `models/body/ATTRIBUTION.md` and `models/body/LICENSE`) |
 | `models/heart/heart.bin`, `heart.json` | The heart model: BodyParts3D heart parts, re-encoded for the browser (CC BY 4.0, see `models/heart/ATTRIBUTION.md` and `models/heart/LICENSE`) |
 | `models/heart/build_heart.py` | Rebuilds the heart model files from the BodyParts3D source package |
 | `models/gut/gut.bin`, `gut.json` | The bowel model: BodyParts3D bowel parts, re-encoded for the browser (CC BY 4.0, see `models/gut/ATTRIBUTION.md` and `models/gut/LICENSE`) |
 | `models/gut/build_gut.py` | Rebuilds the bowel model files from the BodyParts3D source package |
+| `models/env/studio.exr` | Studio lighting for reflections (CC0, see `models/env/ATTRIBUTION.md`) |
 | `vendor/three.min.js` | three.js r187, bundled into one file (MIT license, see `vendor/three.LICENSE`) |
+| `vendor/addons/` | three.js r187 add-ons, unchanged: orbit controls, glTF and EXR loaders, geometry utilities (MIT), with the meshoptimizer decoder (MIT) and fflate (MIT) they use |
 | `app.js` | Page wiring |
 | `NOTES.md` | Modeling notes and general sources |
 
@@ -46,4 +50,4 @@ Most conditions belong in the library: add an `S.define({...})` block to the rig
 
 ## License
 
-Apache License 2.0. See `LICENSE` in this folder. The bundled copy of three.js is under the MIT license, kept in `vendor/three.LICENSE`. The body, heart and bowel models in `models/body/`, `models/heart/` and `models/gut/` are under CC BY 4.0, with their credits in each folder's `ATTRIBUTION.md`.
+Apache License 2.0. See `LICENSE` in this folder. The bundled copy of three.js and its add-ons are under the MIT license, kept in `vendor/three.LICENSE`; the meshoptimizer decoder and fflate carry their MIT notices in their files. The body, heart and bowel models in `models/body/`, `models/heart/` and `models/gut/` are under CC BY 4.0, with their credits in each folder's `ATTRIBUTION.md`. Inter is under the SIL Open Font License 1.1. The studio lighting is CC0.

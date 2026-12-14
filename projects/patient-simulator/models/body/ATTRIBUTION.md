@@ -1,37 +1,27 @@
 # Whole-body model: attribution
 
-The 3D body in the patient simulator (`body.bin`, `body.json`) is adapted from BodyParts3D. It is licensed under [CC BY 4.0](LICENSE), like its source. The rest of the simulator is under the Apache License 2.0.
+The 3D bodies in the patient simulator (`anatomy-male.glb`, `anatomy-female.glb`) are the models from the npm package `open-anatomy-3d` 0.1.0, copied unchanged. They are licensed under [CC BY 4.0](LICENSE), like their sources. The rest of the simulator is under the Apache License 2.0.
 
-## BodyParts3D
+## Credit line
 
-BodyParts3D, © The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0.
 
-- License: <https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html> (updated 2025-02-27)
-- Dataset: <https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html>
-- Source geometry: `isa_BP3D_4.0_obj_99.zip`, BodyParts3D 4.0.
-- Publication: Mitsuhashi et al. (2009), BodyParts3D: 3D structure database for anatomical concepts. <https://doi.org/10.1093/nar/gkn613>
+## Sources
 
-BodyParts3D represents an adult male reference anatomy based on TARO MRI and anatomical illustration refinements. It is not a complete model of every human structure or variation.
-
-## The copy this model was made from
-
-The npm package `@dagno/anatomy-model` 0.1.2 (CC BY 4.0), which carries the BodyParts3D model as prepared by [Human Atlas](https://github.com/vinaysingh-05/human-atlas), commit `f5d5b74`. Its own changes to the source are listed in the [heart model's attribution](../heart/ATTRIBUTION.md#the-copy-this-model-was-made-from).
+- **open-anatomy-3d 0.1.0.** <https://github.com/MervinR07/open-anatomy-3d>. Models and catalog under CC BY 4.0, code under MIT. The package's own `ATTRIBUTION.md` lists how it built the models: BodyParts3D meshes grouped into named structures, simplified with meshoptimizer, converted to metres with Y up, and compressed with `EXT_meshopt_compression`; the female body fitted from a MakeHuman base with the HuBMAP female organs added.
+- **BodyParts3D 4.0**, © The Database Center for Life Science, CC BY 4.0. <https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html>. Publication: Mitsuhashi et al. (2009), BodyParts3D: 3D structure database for anatomical concepts. <https://doi.org/10.1093/nar/gkn613>
+- **Human Reference Atlas 3D Reference Organ Set, united female v1.10**, HuBMAP, Indiana University, CC BY 4.0. Used in the female model for the breast tissue, uterus, ovaries, fallopian tubes and vagina.
+- **MakeHuman**, CC0 1.0. The female skin surface.
 
 ## Changes made for the simulator
 
-Made by `build_body.py` in this folder:
+The model files are not modified. At run time the simulator:
 
-- Kept the skin outline, skeleton, major vessels, brain and its vessels, pituitary, eyes, airway, heart, thymus, digestive organs, kidneys, adrenals, bladder and testes, and the large muscle groups. Left out the external genitals, so one outline serves every patient.
-- Merged the parts into 39 meshes grouped by body region, simplified them, and re-encoded them: 32-bit positions, 8-bit normals, 16-bit indices.
-- Tagged each mesh with the body regions the simulator lights up (for example `lungs`, `colon`, `brain`).
+- Colours each structure, gives the organs a disease touches a glossy tissue material, and dims the rest. It darkens and lights those organs to show how much harm has been done and cools them as treatment works.
+- Hides the muscles, the smaller vessels and the nerves unless a condition involves them, and draws the skeleton and the skin as faint shells.
+- Scales the heart and the lungs in time with the simulated heart rate and breathing.
+- Adds a thyroid marker, two small lobes and a bridge placed below the larynx and in front of the trachea, because the source model has no thyroid. This marker is the simulator's own shape, not anatomical data, and is only drawn for thyroid conditions.
 
-Some organs are missing from the source or are male only, so the script draws them. These are the simulator's own shapes, not BodyParts3D geometry:
-
-- The lungs and the liver: smooth surfaces grown around the real airway tree and hepatic vessels.
-- The spinal cord: a tube run down the real spinal canal.
-- The sigmoid colon: a tube joining the real descending colon to the real rectum.
-- The thyroid, the uterus and the ovaries: shaped and placed by hand.
-
-At run time the simulator colors and animates this geometry to show where a disease is and how far it has gone. That coloring is not part of BodyParts3D.
+Every patient is shown on one of two adult reference bodies, chosen by the patient's sex. Children and newborns are shown on the adult body.
 
 This model is an educational and visual reference, not a clinical tool.

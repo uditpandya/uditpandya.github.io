@@ -32,7 +32,7 @@ The export is JSON shaped loosely like FHIR R4: one Patient, one Condition (ICD-
 
 - The 3D heart is built from BodyParts3D, a model made from scans of one adult body, so its shapes and sizes are real. The disease on top of it is drawn by rules: the starved and dead muscle follows the LAD territory, and the leaflet bulge, the leak and the beat are simplified motions, not a simulation of blood flow or tissue mechanics.
 - The 3D bowel is also built from BodyParts3D. The twist, the swelling and the telescoping are drawn on top by rules: the amount of turn, how far the loop swells and how far the ileum slides in are set by the scenario, not worked out from tissue mechanics.
-- The whole body is one adult male body from BodyParts3D, used for every patient, children included. The lungs, liver, spinal cord, sigmoid colon, thyroid, uterus and ovaries are drawn by the simulator, not taken from scans.
+- The whole body is one of two adult reference bodies, male or female, used for every patient of that sex, children and newborns included. The organs come from scan-based data (BodyParts3D, with the female organs from HuBMAP). The source has no thyroid, so the thyroid is a small marker drawn by the simulator. How an organ darkens and glows is a picture of the harm score, not of what the tissue looks like.
 - Library conditions share one model shape, so their curves are simpler than the five hand-built ones.
 - The flat drawings are teaching models, not to scale and not built from imaging. They show where things sit and how they move relative to each other, such as the bowel turning around its blood supply.
 - The models describe one typical course. Real patients vary far more.

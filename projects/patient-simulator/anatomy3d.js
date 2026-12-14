@@ -5,11 +5,16 @@
  *
  * The heart is a real anatomical model, BodyParts3D (CC BY 4.0, see models/heart/ATTRIBUTION.md).
  * The bowel is a real anatomical model too, BodyParts3D (CC BY 4.0, see models/gut/ATTRIBUTION.md).
- * The whole body is BodyParts3D as well, with a few organs drawn by the simulator (see models/body/ATTRIBUTION.md).
+ * The whole body is open-anatomy-3d (BodyParts3D, HuBMAP and MakeHuman, CC BY 4.0, see models/body/ATTRIBUTION.md).
  * build(host, model) returns { svg, update(view, extra), dispose() }, the same shape as the 2D renderers,
  * so the app can swap between them. When WebGL is missing, the app keeps the 2D drawings.
  */
-import * as THREE from "./vendor/three.min.js";
+import * as THREE from "three";
+import { OrbitControls } from "./vendor/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
+import { EXRLoader } from "./vendor/addons/loaders/EXRLoader.js";
+import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
+import { mergeGeometries } from "./vendor/addons/utils/BufferGeometryUtils.js";
 
 var TAU = Math.PI * 2;
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -30,10 +35,17 @@ function webglAvailable() {
 }
 
 // ------------------------------------------------------------ shared scene shell
+// One studio for every model: a fixed 50 mm lens (27 degrees vertical on a full-frame sensor), an orbit
+// that is damped and held to the front of the model, a studio HDRI for reflections, and a key and a rim
+// light that travel with the camera so the model always reads the same way.
+var FOV = 27;
+var LEGACY_K = Math.tan(17.5 * Math.PI / 180) / Math.tan(13.5 * Math.PI / 180); // older models were framed at 35 degrees
+var AZ_RANGE = 75 * Math.PI / 180, POLAR_RANGE = 30 * Math.PI / 180;
 function Stage(host, model) {
   var self = this;
   host.innerHTML = "";
   this.host = host;
+  this.model = model;
   this.wrap = document.createElement("div");
   this.wrap.className = "a3";
   host.appendChild(this.wrap);
@@ -41,7 +53,7 @@ function Stage(host, model) {
   canvas.className = "a3-canvas";
   canvas.setAttribute("role", "img");
   canvas.setAttribute("tabindex", "0");
-  canvas.setAttribute("aria-label", model.label + ", 3D model");
+  canvas.setAttribute("aria-label", model.label + ", 3D model. Drag or use the arrow keys to turn it.");
   this.wrap.appendChild(canvas);
   this.labelLayer = document.createElement("div");
   this.labelLayer.className = "a3-labels";
@@ -51,51 +63,52 @@ function Stage(host, model) {
   this.bar.className = "a3-bar";
   var hint = document.createElement("span");
   hint.className = "a3-hint";
-  hint.textContent = "Drag or use the arrow keys to turn";
+  hint.textContent = "Drag to turn";
   this.bar.appendChild(hint);
-  this.resetBtn = this.button("Reset view", function () { self.yaw = self.yaw0; self.pitch = self.pitch0; self.kick(); });
+  this.resetBtn = this.button("Reset view", function () { self.yaw = self.yaw0; self.pitch = self.pitch0; self.setView(self.yaw, self.pitch, true); });
   this.wrap.appendChild(this.bar);
   this.canvas = canvas;
 
-  this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+  this.renderer.toneMapping = THREE.NeutralToneMapping;
   this.renderer.localClippingEnabled = true;
   this.scene = new THREE.Scene();
-  this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  this.hemi = new THREE.HemisphereLight(0xfff4ee, 0x40303a, 1.4); this.scene.add(this.hemi);
-  var key = this.key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(3, 4, 6); this.scene.add(key);
-  var rim = this.rim = new THREE.DirectionalLight(0xbfd4ff, 0.9); rim.position.set(-4, 1, -5); this.scene.add(rim);
+  this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 200);
+  this.scene.add(this.camera);
+  this.hemi = new THREE.HemisphereLight(0xfff4ee, 0x40303a, 0.5); this.scene.add(this.hemi);
+  // key from the upper right and in front, rim from behind on the left; both ride with the camera
+  var key = this.key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(3, 4, 6); this.camera.add(key); key.target = new THREE.Object3D(); key.target.position.set(0, 0, -10); this.camera.add(key.target);
+  var rim = this.rim = new THREE.DirectionalLight(0xbfd4ff, 0.9); rim.position.set(-4, 2, -6); this.camera.add(rim); rim.target = new THREE.Object3D(); rim.target.position.set(0, 0, -10); this.camera.add(rim.target);
   this.root = new THREE.Group();
   this.scene.add(this.root);
   this.yaw = this.yaw0 = 0; this.pitch = this.pitch0 = 0;
+  this._yaw = null; this._pitch = null;
   this.labels = [];
   this.alive = true; this.raf = 0; this.visible = true; this.time = 0; this.last = 0;
-  this.dist = 9;
+  this.dist = 9; this.distK = LEGACY_K;
+  this.target = new THREE.Vector3();
+  this.fitBox = null;
+  this.tween = null;
+  this.shown = false;
 
-  // turning the model
-  var drag = null;
-  canvas.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } });
-  canvas.addEventListener("pointermove", function (e) {
-    if (!drag || drag.id !== e.pointerId) return;
-    self.yaw += (e.clientX - drag.x) * 0.01;
-    self.pitch = clamp(self.pitch + (e.clientY - drag.y) * 0.01, -1.2, 1.2);
-    drag.x = e.clientX; drag.y = e.clientY;
-    self.kick();
-  });
-  function end() { drag = null; }
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", end);
+  var controls = this.controls = new OrbitControls(this.camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.enablePan = false; controls.enableZoom = false; controls.rotateSpeed = 0.6;
+  canvas.style.touchAction = "pan-y"; // a vertical swipe still scrolls the page
+  controls.addEventListener("start", function () { self.tween = null; self.kick(); });
+  controls.addEventListener("change", function () { self.kick(); });
   canvas.addEventListener("keydown", function (e) {
-    var k = e.key, used = true;
-    if (k === "ArrowLeft") self.yaw -= 0.2;
-    else if (k === "ArrowRight") self.yaw += 0.2;
-    else if (k === "ArrowUp") self.pitch = clamp(self.pitch - 0.2, -1.2, 1.2);
-    else if (k === "ArrowDown") self.pitch = clamp(self.pitch + 0.2, -1.2, 1.2);
-    else used = false;
-    if (used) { e.preventDefault(); self.kick(); }
+    var k = e.key, a = 0, p = 0;
+    if (k === "ArrowLeft") a = 0.15; else if (k === "ArrowRight") a = -0.15;
+    else if (k === "ArrowUp") p = 0.12; else if (k === "ArrowDown") p = -0.12;
+    else return;
+    e.preventDefault();
+    self.orbitBy(a, p);
   });
 
-  // run the animation only while the model is on screen and motion is on
+  // run only while the model is on screen, and keep running while the orbit settles or motion is on
   this.tick = function (now) {
     self.raf = 0;
     if (!self.alive) return;
@@ -103,11 +116,14 @@ function Stage(host, model) {
     self.last = now;
     var anim = self.motionOn();
     if (anim) self.time += dt;
-    self.root.rotation.set(self.pitch, self.yaw, 0);
+    if (self._yaw !== self.yaw || self._pitch !== self.pitch) self.setView(self.yaw, self.pitch, false);
+    var tw = self.stepTween(now);
+    var moving = self.controls.update() || tw;
     if (self.step) self.step(self.time, dt, anim);
     self.renderer.render(self.scene, self.camera);
     self.placeLabels();
-    if (anim && self.visible && !document.hidden) self.raf = requestAnimationFrame(self.tick);
+    if (!self.shown && !self.deferReady) self.ready();
+    if (self.visible && !document.hidden && (moving || anim)) self.raf = requestAnimationFrame(self.tick);
   };
   this.onVis = function () { self.kick(); };
   document.addEventListener("visibilitychange", this.onVis);
@@ -115,10 +131,15 @@ function Stage(host, model) {
     this.mo = new MutationObserver(function () { self.kick(); });
     this.mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
+  this.onScreen = [];
   if (window.IntersectionObserver) {
-    this.io = new IntersectionObserver(function (es) { self.visible = es[0].isIntersecting; self.kick(); });
-    this.io.observe(canvas);
-  }
+    this.io = new IntersectionObserver(function (es) {
+      self.visible = es[0].isIntersecting;
+      if (self.visible) { var q = self.onScreen; self.onScreen = []; q.forEach(function (f) { f(); }); }
+      self.kick();
+    }, { rootMargin: "200px 0px" });
+    this.io.observe(this.wrap);
+  } else this.visible = true;
   if (window.ResizeObserver) {
     this.ro = new ResizeObserver(function () { self.resize(); });
     this.ro.observe(this.wrap);
@@ -127,11 +148,25 @@ function Stage(host, model) {
 }
 Stage.prototype.button = function (text, fn, pressed) {
   var b = document.createElement("button");
-  b.type = "button"; b.className = "btn btn-quiet a3-btn"; b.textContent = text;
+  b.type = "button"; b.className = "a3-btn"; b.textContent = text;
   if (pressed != null) b.setAttribute("aria-pressed", pressed ? "true" : "false");
   b.addEventListener("click", fn);
   this.bar.appendChild(b);
   return b;
+};
+// run fn once the stage is near the screen (lazy loading)
+Stage.prototype.whenVisible = function (fn) {
+  if (!this.io || this.visible && this.wrap.getBoundingClientRect().top < window.innerHeight + 200) fn();
+  else this.onScreen.push(fn);
+};
+Stage.prototype.ready = function () {
+  this.shown = true;
+  this.wrap.classList.add("is-ready");
+};
+// a model that cannot load hands the view back to the flat diagram
+Stage.prototype.fail = function () {
+  var id = this.model.id;
+  setTimeout(function () { document.dispatchEvent(new CustomEvent("sim3d:failed", { detail: { id: id } })); }, 1200);
 };
 Stage.prototype.motionOn = function () {
   return !document.body.classList.contains("no-motion");
@@ -141,20 +176,74 @@ Stage.prototype.kick = function () {
   this.last = 0;
   this.raf = requestAnimationFrame(this.tick);
 };
+// legacy angles: yaw turns the model, pitch tips its top toward the viewer
+Stage.prototype.setView = function (yaw, pitch, animate) {
+  this._yaw = yaw; this._pitch = pitch;
+  var az = -yaw, pol = Math.PI / 2 - pitch, c = this.controls;
+  c.minAzimuthAngle = az - AZ_RANGE; c.maxAzimuthAngle = az + AZ_RANGE;
+  c.minPolarAngle = Math.max(0.05, pol - POLAR_RANGE); c.maxPolarAngle = Math.min(Math.PI - 0.05, pol + POLAR_RANGE);
+  this.place(az, pol, null, animate);
+};
+Stage.prototype.orbitBy = function (dAz, dPol) {
+  var sp = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target)), c = this.controls;
+  var az = sp.theta + dAz, pol = clamp(sp.phi - dPol, c.minPolarAngle, c.maxPolarAngle);
+  az = clamp(az, c.minAzimuthAngle, c.maxAzimuthAngle);
+  this.place(az, pol, null, true);
+};
+// the camera distance that fits the framing at the current aspect
+Stage.prototype.radius = function () {
+  var aspect = (this.w || 1) / (this.h || 1);
+  if (this.fitBox) {
+    var t = Math.tan(FOV / 2 * Math.PI / 180), s = this.fitBox.size;
+    var dv = s.y / 2 / t, dh = Math.max(s.x, s.z) / 2 / (t * aspect);
+    return Math.max(dv, dh) * 1.18 + Math.max(s.x, s.z) / 2;
+  }
+  return this.dist * this.distK / Math.min(1, Math.pow(aspect, 0.85));
+};
+// move the camera to an angle, a target and the fitted distance; animate over 250 ms unless motion is off
+Stage.prototype.place = function (az, pol, target, animate) {
+  var sp = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
+  if (az == null) az = sp.theta;
+  if (pol == null) pol = sp.phi;
+  var to = { t: (target || (this.fitBox ? this.fitBox.center : this.target)).clone(), r: this.radius(), az: az, pol: pol };
+  var reduce = !this.motionOn() || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (animate && !reduce && this.shown) {
+    this.tween = { from: { t: this.controls.target.clone(), r: sp.radius || to.r, az: sp.theta, pol: sp.phi }, to: to, t0: 0 };
+  } else { this.tween = null; this.apply(to); }
+  this.kick();
+};
+Stage.prototype.apply = function (v) {
+  this.controls.target.copy(v.t);
+  var p = new THREE.Vector3().setFromSpherical(new THREE.Spherical(v.r, v.pol, v.az)).add(v.t);
+  this.camera.position.copy(p);
+  this.camera.near = Math.max(0.01, v.r / 100); this.camera.far = v.r * 20;
+  this.camera.updateProjectionMatrix();
+  this.camera.lookAt(v.t);
+};
+Stage.prototype.stepTween = function (now) {
+  var tw = this.tween;
+  if (!tw) return false;
+  if (!tw.t0) tw.t0 = now;
+  var u = clamp((now - tw.t0) / 250, 0, 1), e = 1 - Math.pow(1 - u, 3), f = tw.from, to = tw.to;
+  var da = to.az - f.az;
+  if (da > Math.PI) da -= TAU; else if (da < -Math.PI) da += TAU;
+  this.apply({ t: f.t.clone().lerp(to.t, e), r: lerp(f.r, to.r, e), az: f.az + da * e, pol: lerp(f.pol, to.pol, e) });
+  if (u >= 1) this.tween = null;
+  return true;
+};
+Stage.prototype.frameBox = function (box, animate) {
+  this.fitBox = { center: box.getCenter(new THREE.Vector3()), size: box.getSize(new THREE.Vector3()) };
+  this.place(null, null, null, animate);
+};
 Stage.prototype.resize = function () {
-  var w = this.wrap.clientWidth || 340;
-  // the single-condition stage is taller, so a whole body fits
-  var tall = this.host.closest && this.host.closest(".is-tall");
-  var h = Math.round(tall ? clamp(w * 0.98, 340, 600) : clamp(w * 0.78, 280, 440));
+  var w = this.wrap.clientWidth || 340, h = this.wrap.clientHeight || Math.round(w * 0.75);
   this.renderer.setSize(w, h, false);
   this.canvas.style.width = "100%";
-  this.canvas.style.height = h + "px";
+  this.canvas.style.height = "100%";
   this.w = w; this.h = h;
-  var aspect = w / h;
-  this.camera.aspect = aspect;
-  this.camera.position.set(0, 0, this.dist / Math.min(1, Math.pow(aspect, 0.85)));
-  this.camera.lookAt(0, 0, 0);
-  this.camera.updateProjectionMatrix();
+  this.camera.aspect = w / h;
+  if (this._yaw === null) this.setView(this.yaw, this.pitch, false);
+  else this.place(null, null, null, false);
   this.kick();
 };
 // A label pinned to a point. getPos returns the point in obj's frame; show decides if it is drawn.
@@ -176,7 +265,7 @@ Stage.prototype.placeLabels = function () {
       var p = L.getPos();
       v.copy(p).applyMatrix4(L.obj.matrixWorld).project(this.camera);
       on = v.z < 1;
-      var x = (v.x + 1) / 2 * this.w, y = (1 - v.y) / 2 * this.h;
+      var x = clamp((v.x + 1) / 2 * this.w, 48, this.w - 48), y = clamp((1 - v.y) / 2 * this.h, 56, this.h - 64);
       L.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%)";
     }
     L.el.style.display = on ? "" : "none";
@@ -189,9 +278,10 @@ Stage.prototype.dispose = function () {
   if (this.mo) this.mo.disconnect();
   if (this.io) this.io.disconnect();
   if (this.ro) this.ro.disconnect();
+  this.controls.dispose();
   this.scene.traverse(function (o) {
-    if (o.geometry) o.geometry.dispose();
-    if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.dispose(); });
+    if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
   });
   if (this.envTex) this.envTex.dispose();
   this.renderer.dispose();
@@ -254,8 +344,17 @@ function tissue(color, o) {
   m.customProgramCacheKey = function () { return "tissue1"; };
   return m;
 }
-// A soft studio built in code and turned into reflections: a large softbox above and in front, a strip
-// to the left, a dim warm bounce below. Without it a glossy surface has nothing to reflect.
+// A studio photographed as an HDRI (Poly Haven, CC0) gives the glossy tissue something real to reflect.
+// Until it arrives, and if it cannot load, a small studio built in code stands in for it.
+var ENV_URL = new URL("./models/env/studio.exr", import.meta.url).href;
+var envData = null;
+function loadEnv() {
+  if (!envData) {
+    envData = new Promise(function (res, rej) { new EXRLoader().load(ENV_URL, res, undefined, rej); });
+    envData.catch(function () { envData = null; });
+  }
+  return envData;
+}
 function studioLight(S) {
   try {
     var pm = new THREE.PMREMGenerator(S.renderer), sc = new THREE.Scene(), junk = [];
@@ -267,18 +366,28 @@ function studioLight(S) {
     add(new THREE.SphereGeometry(20, 24, 12), new THREE.Color(0.05, 0.04, 0.04));
     add(new THREE.PlaneGeometry(8, 5), new THREE.Color(7, 6.8, 6.5), [3, 7, 8]);
     add(new THREE.PlaneGeometry(3, 9), new THREE.Color(3, 3, 3), [-9, 1, 3]);
-    add(new THREE.PlaneGeometry(6, 3), new THREE.Color(2.2, 2.2, 2.4), [-2, 4, -9]);
     add(new THREE.PlaneGeometry(10, 10), new THREE.Color(0.5, 0.3, 0.28), [0, -9, 2]);
     S.envTex = pm.fromScene(sc, 0.03).texture;
     S.scene.environment = S.envTex;
     junk.forEach(function (m) { m.geometry.dispose(); m.material.dispose(); });
     pm.dispose();
   } catch (e) { /* no reflections; the lamps still light the model */ }
+  loadEnv().then(function (tex) {
+    if (!S.alive) return;
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    var pm = new THREE.PMREMGenerator(S.renderer), rt = pm.fromEquirectangular(tex);
+    pm.dispose();
+    if (S.envTex) S.envTex.dispose();
+    S.envTex = rt.texture;
+    S.scene.environment = S.envTex;
+    S.scene.environmentIntensity = 0.9;
+    S.kick();
+  }).catch(function () { /* keep the studio built in code */ });
   S.renderer.toneMapping = THREE.NeutralToneMapping;
-  S.renderer.toneMappingExposure = 0.95;
-  S.hemi.intensity = 0.55;
-  S.key.intensity = 2.3;
-  S.rim.color.set(0xffe2da); S.rim.intensity = 1.1;
+  S.renderer.toneMappingExposure = 1.0;
+  S.hemi.intensity = 0.35;
+  S.key.intensity = 2.1;
+  S.rim.color.set(0xffe2da); S.rim.intensity = 1.2;
 }
 // The exported normals are stored in 8 bits and follow every facet. Recompute them from the surface and
 // average each with its neighbours once, so glossy light runs smoothly over the muscle.
@@ -336,6 +445,7 @@ function heartClass(p) {
 
 function buildHeart(host, model) {
   var S = new Stage(host, model);
+  S.deferReady = true;
   var kind = model.id;
   studioLight(S);
   S.dist = 10.4; S.resize();
@@ -509,9 +619,12 @@ function buildHeart(host, model) {
     ready = true;
     frame();
     apply();
+    S.ready();
     S.kick();
   }).catch(function () {
-    status.textContent = "The heart model could not load. The flat diagrams still work.";
+    if (!S.alive) return;
+    status.textContent = "The heart model could not load, so the flat diagram is shown instead.";
+    S.fail();
   });
 
   function centroid(g, out) {
@@ -792,6 +905,7 @@ function lineFrom(L) { return new Line(L.line.map(function (a) { return new THRE
 function buildGut(host, model) {
   var kind = model.id;
   var S = new Stage(host, model);
+  S.deferReady = true;
   studioLight(S);
   S.pitch = S.pitch0 = 0; S.yaw = S.yaw0 = 0;
   S.dist = 9.6; S.resize();
@@ -874,10 +988,12 @@ function buildGut(host, model) {
     status.remove();
     ready = true;
     apply();
+    S.ready();
     S.kick();
   }).catch(function () {
     if (!S.alive) return;
-    status.textContent = "The bowel model could not be loaded. The drawing above still shows each change.";
+    status.textContent = "The bowel model could not load, so the flat diagram is shown instead.";
+    S.fail();
   });
 
   // ---------- midgut volvulus: the small bowel turns on its narrow root, winding the mesentery and its
@@ -1180,146 +1296,234 @@ function buildGut(host, model) {
 }
 
 // ------------------------------------------------------------ whole body
-// The library's conditions share one body: BodyParts3D organs (CC BY 4.0), merged by region and simplified,
-// with the lungs, liver, spinal cord, sigmoid colon, thyroid, uterus and ovaries drawn by the simulator
-// (models/body/ATTRIBUTION.md). The organs a condition strikes come forward in full colour and darken as the
-// harm grows; the rest of the body stays behind them as a faint outline.
-var BODY_JSON = new URL("./models/body/body.json", import.meta.url).href;
-var BODY_BIN = new URL("./models/body/body.bin", import.meta.url).href;
-var bodyData = null;
-function loadBody() {
-  if (!bodyData) {
-    bodyData = Promise.all([
-      fetch(BODY_JSON).then(function (r) { if (!r.ok) throw new Error("body.json " + r.status); return r.json(); }),
-      fetch(BODY_BIN).then(function (r) { if (!r.ok) throw new Error("body.bin " + r.status); return r.arrayBuffer(); })
-    ]).then(function (res) {
-      var M = res[0], buf = res[1], lo = M.min, hi = M.max, out = {};
-      M.meshes.forEach(function (me) {
-        var q = new Uint16Array(buf, me.vo, me.verts * 3), pos = new Float32Array(me.verts * 3);
-        for (var i = 0; i < pos.length; i += 3)
-          for (var k = 0; k < 3; k++) pos[i + k] = lo[k] + q[i + k] / 65535 * (hi[k] - lo[k]);
-        var idx = me.index === "uint32" ? new Uint32Array(buf, me.io, me.tris * 3) : new Uint16Array(buf, me.io, me.tris * 3);
-        var g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-        g.setIndex(new THREE.BufferAttribute(idx.slice(), 1));
-        g.computeVertexNormals();
-        out[me.key] = { geo: g, me: me };
-      });
-      return { M: M, parts: out };
+// The library's conditions share one scanned body at real scale (metres): open-anatomy-3d, built from
+// BodyParts3D (CC BY 4.0), with the female organs from the HuBMAP Human Reference Atlas (CC BY 4.0) and
+// the female body from MakeHuman (CC0). models/body/ATTRIBUTION.md lists every source.
+// The organs a condition strikes keep their full colour and darken as the harm grows; the rest of the
+// body stays behind them, dimmed, inside a glass-like skin.
+var BODY_URLS = {
+  m: new URL("./models/body/anatomy-male.glb", import.meta.url).href,
+  f: new URL("./models/body/anatomy-female.glb", import.meta.url).href
+};
+var bodyCache = {};
+function loadBody(sex, onProgress) {
+  var c = bodyCache[sex];
+  if (!c) {
+    c = bodyCache[sex] = { listeners: [], p: null };
+    var loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    c.p = new Promise(function (res, rej) {
+      loader.load(BODY_URLS[sex], function (g) {
+        g.scene.traverse(function (o) { if (o.geometry) { o.geometry.userData.shared = true; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); } });
+        res(g.scene);
+      }, function (e) {
+        var f = e && e.total ? e.loaded / e.total : 0;
+        c.listeners.forEach(function (fn) { fn(f); });
+      }, rej);
     });
-    bodyData.catch(function () { bodyData = null; });
+    c.p.catch(function () { delete bodyCache[sex]; });
   }
-  return bodyData;
+  if (onProgress) c.listeners.push(onProgress);
+  return c.p;
 }
+var ARTERIES = ["arteries_abdomen", "arteries_thorax", "arteries_head", "arteries_arm_l", "arteries_arm_r", "arteries_leg_l", "arteries_leg_r", "arteries_pelvis"];
+var VEINS = ["veins_abdomen", "veins_thorax", "veins_arm_l", "veins_arm_r", "veins_leg_l", "veins_leg_r", "veins_pelvis"];
+var REGION_KEYS = {
+  brain: ["brain", "cerebellum", "brainstem"], spine: ["spinal_cord"], eyes: ["eye_l", "eye_r"],
+  throat: ["pharynx", "larynx", "tongue"], airway: ["trachea", "bronchi", "larynx"], lungs: ["lung_l", "lung_r"],
+  heart: ["heart", "coronary_arteries"], aorta: ["aorta"], pulmonary: ["pulmonary_vessels"],
+  arteries: ["aorta", "carotid_l", "carotid_r", "coronary_arteries"].concat(ARTERIES),
+  veins: ["vena_cava_inferior", "vena_cava_superior"].concat(VEINS),
+  legs: ["arteries_leg_l", "arteries_leg_r", "veins_leg_l", "veins_leg_r", "calf_l", "calf_r", "shin_muscles_l", "shin_muscles_r"],
+  liver: ["liver"], gallbladder: ["gallbladder"], pancreas: ["pancreas"], spleen: ["spleen"], stomach: ["stomach"],
+  esophagus: ["esophagus"], appendix: ["appendix"], smallbowel: ["small_intestine"], colon: ["colon"],
+  kidneys: ["kidney_l", "kidney_r"], adrenals: ["adrenal_l", "adrenal_r"], bladder: ["bladder"],
+  thyroid: ["thyroid_marker"], pituitary: ["pituitary"], thymus: ["thymus"], uterus: ["uterus"],
+  ovaries: ["ovary_l", "ovary_r", "fallopian_tubes"], testes: ["reproductive"],
+  muscles: ["@muscles"], bones: ["@skeleton"], skin: ["skin"], whole: ["skin"],
+  blood: ["aorta", "vena_cava_inferior", "vena_cava_superior", "pulmonary_vessels", "spleen"].concat(ARTERIES, VEINS)
+};
 var REGION_NAMES = {
   brain: "Brain", spine: "Spinal cord", eyes: "Eyes", throat: "Throat", airway: "Airway", lungs: "Lungs", heart: "Heart",
-  aorta: "Aorta", pulmonary: "Lung arteries", arteries: "Arteries", veins: "Veins", legs: "Legs", arms: "Arms", liver: "Liver",
+  aorta: "Aorta", pulmonary: "Lung arteries", arteries: "Arteries", veins: "Veins", legs: "Legs", liver: "Liver",
   gallbladder: "Gallbladder", pancreas: "Pancreas", spleen: "Spleen", stomach: "Stomach", esophagus: "Esophagus",
   smallbowel: "Small bowel", colon: "Colon", appendix: "Appendix", kidneys: "Kidneys", adrenals: "Adrenal glands",
   bladder: "Bladder", thyroid: "Thyroid", pituitary: "Pituitary", uterus: "Uterus", ovaries: "Ovaries", testes: "Testes",
   muscles: "Muscles", skin: "Skin", blood: "Blood", bones: "Bones", whole: "Whole body", thymus: "Thymus"
 };
-var REGION_ALIAS = {
-  blood: ["aorta", "arteries", "veins", "legart", "legvein", "pulmonary", "spleen"],
-  whole: ["skin"], bones: ["skeleton"], skin: ["skin"]
-};
-var BODY_COLORS = {
-  skin: [231, 195, 168], skeleton: [233, 226, 208], brain: [222, 170, 168], brainvessels: [181, 48, 47], eyes: [240, 236, 228],
-  throat: [201, 138, 122], spinecord: [236, 220, 182], pituitary: [214, 160, 128], airway: [222, 204, 186], heart: [168, 52, 58],
-  lungL: [222, 146, 146], lungR: [222, 146, 146], aorta: [190, 44, 44], pulmonary: [104, 124, 186], arteries: [190, 44, 44],
-  legart: [190, 44, 44], veins: [64, 92, 158], legvein: [64, 92, 158], thymus: [216, 180, 154], esophagus: [196, 127, 110],
-  stomach: [214, 140, 126], smallbowel: [218, 156, 134], colon: [202, 140, 116], sigmoid: [202, 140, 116], appendix: [210, 146, 120],
-  pancreas: [226, 186, 138], spleen: [128, 46, 58], gallbladder: [96, 138, 74], liver: [128, 52, 42], kidneys: [140, 58, 50],
-  adrenals: [218, 166, 74], bladder: [216, 186, 160], testes: [214, 178, 160], thyroid: [170, 66, 58], uterus: [196, 122, 120],
-  ovaries: [220, 178, 160], legmus: [156, 59, 51], armmus: [156, 59, 51], trunkmus: [156, 59, 51]
-};
+// landmark vessels stay in view; the smaller branches appear only when a condition involves them
+var LANDMARK_VESSELS = { aorta: 1, vena_cava_inferior: 1, vena_cava_superior: 1, carotid_l: 1, carotid_r: 1, pulmonary_vessels: 1, coronary_arteries: 1 };
+var HIDE_UNLESS_HIT = { breast_l: 1, breast_r: 1, vagina: 1, salivary_glands: 1 };
+function bodyColor(key, group) {
+  var C = {
+    brain: [222, 172, 168], cerebellum: [214, 160, 156], brainstem: [226, 192, 172], pituitary: [214, 160, 128], eye_l: [238, 234, 226], eye_r: [238, 234, 226],
+    pharynx: [201, 138, 122], larynx: [214, 186, 168], tongue: [196, 98, 96], trachea: [222, 204, 186], bronchi: [222, 204, 186],
+    lung_l: [214, 142, 142], lung_r: [214, 142, 142], heart: [158, 46, 52], liver: [124, 50, 40], gallbladder: [92, 136, 72],
+    pancreas: [226, 186, 138], spleen: [122, 42, 56], stomach: [214, 140, 126], esophagus: [196, 127, 110], small_intestine: [218, 156, 134],
+    colon: [202, 140, 116], appendix: [210, 146, 120], kidney_l: [138, 56, 48], kidney_r: [138, 56, 48], adrenal_l: [218, 166, 74], adrenal_r: [218, 166, 74],
+    ureter_l: [222, 196, 168], ureter_r: [222, 196, 168], bladder: [216, 186, 160], thymus: [216, 180, 154], salivary_glands: [222, 182, 150],
+    uterus: [196, 122, 120], ovary_l: [220, 178, 160], ovary_r: [220, 178, 160], fallopian_tubes: [214, 150, 140], vagina: [200, 130, 128],
+    breast_l: [236, 204, 186], breast_r: [236, 204, 186], prostate: [200, 150, 130], reproductive: [214, 178, 160], thyroid_marker: [168, 64, 56],
+    pulmonary_vessels: [104, 124, 186], vena_cava_inferior: [64, 92, 158], vena_cava_superior: [64, 92, 158]
+  };
+  if (C[key]) return C[key];
+  if (group === "vessels") return /^vein|vena/.test(key) ? [64, 92, 158] : [188, 44, 44];
+  if (group === "muscles") return [156, 59, 51];
+  if (group === "skeleton") return [233, 226, 208];
+  if (group === "nerves") return [236, 220, 182];
+  if (group === "skin") return [231, 195, 168];
+  return [205, 160, 150];
+}
 var INJURED = srgb(62, 22, 34), DEADC = srgb(120, 116, 112), HOT = srgb(255, 70, 50), COOL = srgb(80, 200, 190);
+// skin as a glass shell: nearly clear where it faces the camera, brighter at the silhouette
+function skinMaterial(color) {
+  var m = new THREE.MeshStandardMaterial({ color: color, roughness: 0.5, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.FrontSide });
+  m.onBeforeCompile = function (sh) {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>",
+      "#include <dithering_fragment>\n{ float fr = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.a *= 0.08 + 0.92 * pow(fr, 2.6); }");
+  };
+  m.customProgramCacheKey = function () { return "skinshell1"; };
+  return m;
+}
+// a soft shadow under the feet, drawn once into a small texture
+function contactShadow(width, depth) {
+  var c = document.createElement("canvas"); c.width = c.height = 128;
+  var g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, "rgba(0,0,0,0.55)"); gr.addColorStop(0.5, "rgba(0,0,0,0.22)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.001; m.renderOrder = -1;
+  return m;
+}
+// sex: the condition's own, else read from the patient line, else male
+function bodySex(model) {
+  if (model.sex === "f" || model.sex === "m") return model.sex;
+  var p = (model.lab && model.lab.patient) || "";
+  if (/\b(woman|women|girl|female|mother|pregnan)/i.test(p)) return "f";
+  return "m";
+}
 
 function buildBody(host, model) {
   var S = new Stage(host, model);
+  S.deferReady = true;
+  S.distK = 1;
   studioLight(S);
-  S.hint = S.bar.querySelector(".a3-hint");
-  S.camera.far = 400; S.camera.updateProjectionMatrix();
-  var inner = new THREE.Group(); S.root.add(inner);
-  var V = { harm: 0, active: false, treated: false, healing: 0, dead: false, hr: 80, rr: 16, regions: model.regions || [], sex: model.sex || null };
-  var ready = false, parts = null, M = null, focus = [], whole = false, frameBox = null;
-  var loading = document.createElement("div");
-  loading.className = "a3-loading"; loading.textContent = "Loading the body model";
-  S.wrap.appendChild(loading);
-  var wholeBtn = S.button("Whole body", function () { whole = !whole; wholeBtn.setAttribute("aria-pressed", whole ? "true" : "false"); frame(); }, false);
+  var V = { harm: 0, active: false, treated: false, healing: 0, dead: false, hr: 80, rr: 16 };
+  var regions = model.regions || [], sex = bodySex(model);
+  var ready = false, parts = {}, hits = [], whole = false, focusBox = null, bodyBox = null;
+  var status = document.createElement("div");
+  status.className = "a3-status";
+  status.setAttribute("role", "status");
+  var msg = document.createElement("span"); msg.textContent = "Loading the body model";
+  var bar = document.createElement("span"); bar.className = "a3-progress"; bar.appendChild(document.createElement("span"));
+  status.appendChild(msg); status.appendChild(bar);
+  S.wrap.appendChild(status);
+  var wholeBtn = S.button("Whole body", function () {
+    whole = !whole; wholeBtn.setAttribute("aria-pressed", whole ? "true" : "false"); frame(true);
+  }, false);
+  S.yaw = S.yaw0 = -0.35; S.pitch = S.pitch0 = 0.06;
 
-  function keysFor(region) {
-    if (REGION_ALIAS[region]) return REGION_ALIAS[region].slice();
-    var ks = [];
-    M.meshes.forEach(function (me) { if (me.regions.indexOf(region) >= 0 && me.key !== "skin" && me.key !== "skeleton") ks.push(me.key); });
-    return ks;
-  }
-  function boxOf(keys) {
-    var b = new THREE.Box3();
-    keys.forEach(function (k) { var me = parts[k] && parts[k].me; if (me) { b.expandByPoint(new THREE.Vector3().fromArray(me.min)); b.expandByPoint(new THREE.Vector3().fromArray(me.max)); } });
-    return b;
-  }
-  function frame() {
+  function frame(animate) {
     if (!ready) return;
-    var b = whole || !frameBox || frameBox.isEmpty() ? boxOf(["skin"]) : frameBox.clone();
-    var c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
-    // a focused organ keeps some of the body around it, so its place in the body is clear
-    var span = whole ? sz.y : Math.max(sz.x, sz.y * 0.9, 5.5);
-    inner.position.copy(c).multiplyScalar(-1);
-    S.dist = clamp(span * 2.1, 10, 70);
-    S.resize();
+    S.frameBox(whole || !focusBox ? bodyBox : focusBox, animate);
   }
 
-  loadBody().then(function (D) {
-    if (!S.alive) return;
-    parts = {}; M = D.M;
-    var female = V.sex === "f";
-    var affected = {};
-    V.regions.forEach(function (r) { keysFor(r).forEach(function (k) { affected[k] = true; }); });
-    focus = Object.keys(affected);
-    // a condition of the whole body or the skin is framed on the trunk
-    var fb = focus.filter(function (k) { return k !== "skin" && k !== "skeleton"; });
-    frameBox = boxOf(fb.length ? fb : ["lungL", "lungR", "liver", "heart"]);
-    if (V.regions.indexOf("legs") >= 0 && V.regions.length === 1) frameBox = boxOf(["legmus"]);
-    M.meshes.forEach(function (me) {
-      if (me.sex === "f" && !female) return;
-      if (me.sex === "m" && female) return;
-      var key = me.key, hit = !!affected[key], base = BODY_COLORS[key] || [200, 160, 150];
-      var isMuscle = me.role === "muscle";
-      if (isMuscle && !hit) return;        // muscles cover everything: show them only when they are the story
-      var mat;
-      if (key === "skin") {
-        mat = new THREE.MeshStandardMaterial({ color: srgb(base[0], base[1], base[2]), roughness: 0.6, transparent: true, opacity: hit ? 0.2 : 0.07, depthWrite: false, side: THREE.FrontSide });
-      } else if (hit) {
-        mat = tissue(srgb(base[0], base[1], base[2]), { r: 0.42, cc: 0.7, bump: 0.6, freq: 9, mottle: 0.1 });
-        mat.emissive = new THREE.Color(0, 0, 0);
-      } else {
-        mat = new THREE.MeshStandardMaterial({ color: srgb(base[0], base[1], base[2]), roughness: 0.7, transparent: true, opacity: me.role === "bone" ? 0.13 : me.role === "vessel" ? 0.28 : 0.22, depthWrite: false });
+  S.whenVisible(function () {
+    loadBody(sex, function (f) { bar.firstChild.style.setProperty("--p", f.toFixed(3)); }).then(function (src) {
+      if (!S.alive) return;
+      var body = src.clone(true);
+      S.root.add(body);
+      body.updateMatrixWorld(true);
+      var groupOf = {};
+      // the loader makes names unique ("skin" the group, "skin_1" the mesh), so drop that suffix
+      function base(n) { return String(n || "").replace(/_\d+$/, ""); }
+      body.children.forEach(function (g) { g.traverse(function (o) { if (o.isMesh) groupOf[base(o.name)] = base(g.name); }); });
+      body.traverse(function (o) { if (o.isMesh) parts[base(o.name)] = o; });
+      // the scan has no thyroid; a two-lobed marker sits below the larynx, in front of the trachea
+      if (parts.larynx && regions.indexOf("thyroid") >= 0) {
+        var lb = new THREE.Box3().setFromObject(parts.larynx), th = new THREE.Group(), tm = new THREE.SphereGeometry(1, 24, 16);
+        [-1, 1].forEach(function (s) { var l = new THREE.Mesh(tm); l.scale.set(0.009, 0.02, 0.008); l.position.set(s * 0.012, 0, 0); th.add(l); });
+        var isth = new THREE.Mesh(tm); isth.scale.set(0.01, 0.005, 0.005); isth.position.set(0, -0.007, 0.004); th.add(isth);
+        th.position.set((lb.min.x + lb.max.x) / 2, lb.min.y - 0.018, lb.max.z - 0.012);
+        var thMesh = new THREE.Mesh(BufferGeometryUtils_merge(th), null);
+        thMesh.name = "thyroid_marker"; body.add(thMesh); parts.thyroid_marker = thMesh; groupOf.thyroid_marker = "organs";
+        tm.dispose();
       }
-      var mesh = new THREE.Mesh(D.parts[key].geo.clone(), mat);
-      mesh.renderOrder = hit ? 0 : key === "skin" ? 3 : 2;
-      mesh.userData = { key: key, hit: hit, base: mat.color.clone(), me: me };
-      var c = new THREE.Vector3().fromArray(me.min).add(new THREE.Vector3().fromArray(me.max)).multiplyScalar(0.5);
-      mesh.userData.center = c;
-      inner.add(mesh);
-      parts[key] = { mesh: mesh, me: me };
+      var affected = {};
+      regions.forEach(function (r) {
+        (REGION_KEYS[r] || []).forEach(function (k) {
+          if (k[0] === "@") Object.keys(groupOf).forEach(function (n) { if (groupOf[n] === k.slice(1)) affected[n] = true; });
+          else if (parts[k]) affected[k] = true;
+        });
+      });
+      Object.keys(parts).forEach(function (key) {
+        var mesh = parts[key], group = groupOf[key] || "organs", hit = !!affected[key], col = bodyColor(key, group);
+        var base = srgb(col[0], col[1], col[2]), mat;
+        mesh.visible = true;
+        if (group === "skin") {
+          mat = skinMaterial(base); mesh.renderOrder = 10;
+        } else if (hit) {
+          mat = new THREE.MeshPhysicalMaterial({ color: base, roughness: 0.42, metalness: 0, ior: 1.4, clearcoat: 0.6, clearcoatRoughness: 0.2, sheen: 0.3, sheenRoughness: 0.5, sheenColor: srgb(255, 160, 150) });
+        } else if (group === "skeleton") {
+          mat = new THREE.MeshStandardMaterial({ color: base, roughness: 0.65, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false });
+          mesh.renderOrder = 5;
+        } else if (group === "muscles" || group === "nerves" || HIDE_UNLESS_HIT[key] || (group === "vessels" && !LANDMARK_VESSELS[key])) {
+          mesh.visible = false;
+        } else {
+          // the rest of the body: solid, so nothing sorts wrongly, but dimmed and greyed behind the disease
+          var dim = base.clone(), l = dim.r * 0.3 + dim.g * 0.55 + dim.b * 0.15;
+          dim.lerp(new THREE.Color(l, l, l), 0.55).multiplyScalar(0.42);
+          mat = new THREE.MeshStandardMaterial({ color: dim, roughness: 0.6, metalness: 0 });
+          base = dim;
+        }
+        if (mat) mesh.material = mat;
+        var c = mesh.geometry.boundingBox ? mesh.geometry.boundingBox.getCenter(new THREE.Vector3()) : new THREE.Vector3();
+        mesh.userData = { key: key, hit: hit, base: base.clone(), center: c, p0: mesh.position.clone(), s0: mesh.scale.clone() };
+        if (hit) hits.push(mesh);
+      });
+      bodyBox = new THREE.Box3().setFromObject(parts.skin || body);
+      var fb = new THREE.Box3();
+      hits.forEach(function (m) { if (groupOf[m.userData.key] !== "skin" && groupOf[m.userData.key] !== "skeleton") fb.expandByObject(m); });
+      var limbsOnly = regions.length === 1 && regions[0] === "legs";
+      if (fb.isEmpty()) {
+        // a condition of the whole body, the skin or the blood is framed on the trunk
+        ["lung_l", "lung_r", "heart", "liver"].forEach(function (k) { if (parts[k]) fb.expandByObject(parts[k]); });
+      }
+      if (!limbsOnly) {
+        // keep some of the body around a small organ, so its place is clear
+        var sz = fb.getSize(new THREE.Vector3()), cen = fb.getCenter(new THREE.Vector3()), minS = 0.42;
+        fb.expandByPoint(cen.clone().add(new THREE.Vector3(Math.max(0, minS - sz.x) / 2, Math.max(0, minS - sz.y) / 2, 0)));
+        fb.expandByPoint(cen.clone().sub(new THREE.Vector3(Math.max(0, minS - sz.x) / 2, Math.max(0, minS - sz.y) / 2, 0)));
+      }
+      focusBox = fb;
+      var shadow = contactShadow(0.75, 0.45); shadow.position.x = (bodyBox.min.x + bodyBox.max.x) / 2; shadow.position.z = (bodyBox.min.z + bodyBox.max.z) / 2;
+      body.add(shadow);
+      // one label per affected region, on its first organ
+      regions.forEach(function (r) {
+        if (r === "blood" && regions.length > 1) return;
+        var k = (REGION_KEYS[r] || []).filter(function (x) { return parts[x] && parts[x].visible; })[0];
+        if (!k && r === "muscles") k = Object.keys(affected).filter(function (x) { return groupOf[x] === "muscles"; })[0];
+        if (!k) return;
+        var m = parts[k], at = m.userData.center.clone();
+        if (r === "whole" || r === "skin") { m = parts.heart || m; at = m.userData.center.clone(); }
+        S.label(REGION_NAMES[r] || r, m, function () { return at; });
+      });
+      status.remove();
+      ready = true;
+      frame(false);
+      apply(0);
+      S.ready();
+      S.kick();
+    }).catch(function () {
+      if (!S.alive) return;
+      msg.textContent = "The 3D body could not load, so the flat diagram is shown instead.";
+      bar.remove();
+      S.fail();
     });
-    // one label per affected region, on its first organ
-    V.regions.forEach(function (r) {
-      var k = keysFor(r).filter(function (x) { return parts[x]; })[0];
-      if (!k || r === "blood" && V.regions.length > 1) return;
-      var m = parts[k].mesh, at = m.userData.center.clone();
-      if (k === "skin") at.set(0, 6, 3);
-      S.label(REGION_NAMES[r] || r, m, function () { return at; });
-    });
-    loading.remove();
-    ready = true;
-    frame();
-    apply(0);
-  }).catch(function () {
-    loading.textContent = "The body model could not load.";
   });
 
+  var tmpV = new THREE.Vector3();
   function apply(time) {
     if (!ready) return;
     var harm = clamp(V.harm || 0, 0, 1), dead = !!V.dead;
@@ -1329,47 +1533,48 @@ function buildBody(host, model) {
       var hz = (V.hr || 0) / 60; beat = hz > 0 ? Math.pow(Math.max(0, Math.sin(time * TAU * hz)), 6) : 0;
       var rz = (V.rr || 0) / 60; breath = rz > 0 ? 0.5 - 0.5 * Math.cos(time * TAU * rz) : 0;
     }
-    inner.children.forEach(function (m) {
-      var u = m.userData, mat = m.material;
-      if (!u || !u.key) return;
-      if (u.hit) {
-        if (u.key === "skin") {
-          mat.color.copy(u.base).lerp(INJURED, harm * 0.45);
-          if (dead) mat.color.lerp(DEADC, 0.6);
-          mat.opacity = 0.14 + 0.1 * harm;
-        } else {
-          mat.color.copy(u.base).lerp(INJURED, harm * 0.75);
-          if (dead) mat.color.lerp(DEADC, 0.75);
-          var glow = dead ? 0 : V.treated ? 0.18 * (1 - (V.healing || 0)) * harm : (0.08 + 0.32 * harm) * (0.45 + 0.55 * pulse);
-          mat.emissive.copy(V.treated ? COOL : HOT).multiplyScalar(glow);
-        }
-      } else if (dead) {
-        mat.color.copy(u.base).lerp(DEADC, 0.7);
-      } else mat.color.copy(u.base);
-      // the heart beats and the lungs breathe at the patient's own rates
+    Object.keys(parts).forEach(function (key) {
+      var m = parts[key], u = m.userData, mat = m.material;
+      if (!m.visible || !u || !u.base || !mat || !mat.color) return;
+      if (u.hit && key !== "skin") {
+        mat.color.copy(u.base).lerp(INJURED, harm * 0.75);
+        if (dead) mat.color.lerp(DEADC, 0.75);
+        var glow = dead ? 0 : V.treated ? 0.18 * (1 - (V.healing || 0)) * harm : (0.06 + 0.3 * harm) * (0.45 + 0.55 * pulse);
+        mat.emissive.copy(V.treated ? COOL : HOT).multiplyScalar(glow);
+      } else if (u.hit) {
+        mat.color.copy(u.base).lerp(INJURED, harm * 0.5);
+        if (dead) mat.color.lerp(DEADC, 0.6);
+      } else if (dead) mat.color.copy(u.base).lerp(DEADC, 0.6);
+      else mat.color.copy(u.base);
+      // the heart beats and the lungs breathe at the patient's own rates, each about its own centre
       var s = 1;
-      if (u.key === "heart") s = 1 + 0.035 * beat;
-      if (u.key === "lungL" || u.key === "lungR") s = 1 + 0.025 * breath;
-      if (s !== 1 || m.scale.x !== 1) {
-        var c = u.center; m.scale.setScalar(s);
-        m.position.set(c.x * (1 - s), c.y * (1 - s), c.z * (1 - s));
-      }
+      if (key === "heart") s = 1 + 0.035 * beat;
+      else if (key === "lung_l" || key === "lung_r") s = 1 + 0.025 * breath;
+      else if (m.scale.x === u.s0.x) return;
+      m.scale.copy(u.s0).multiplyScalar(s);
+      tmpV.copy(u.center).multiply(u.s0).applyQuaternion(m.quaternion).multiplyScalar(1 - s);
+      m.position.copy(u.p0).add(tmpV);
     });
   }
   S.step = function (t) { apply(t); };
-  S.yaw = S.yaw0 = -0.35; S.pitch = S.pitch0 = 0.05;
   S.kick();
 
   return {
     svg: S.canvas,
-    update: function (v) {
-      var sexChanged = v && v.sex !== undefined && v.sex !== V.sex;
-      V = Object.assign(V, v || {});
-      if (sexChanged && ready) { /* the body is built once per condition; sex comes with it */ }
-      apply(S.time); S.kick();
-    },
+    update: function (v) { Object.assign(V, v || {}); apply(S.time); S.kick(); },
     dispose: function () { S.dispose(); }
   };
+}
+// merge a small group of meshes into one geometry in the group's frame
+function BufferGeometryUtils_merge(group) {
+  group.updateMatrixWorld(true);
+  var geos = [];
+  group.children.forEach(function (m) { var g = m.geometry.clone(); g.applyMatrix4(m.matrix); geos.push(g); });
+  var out = mergeGeometries(geos);
+  geos.forEach(function (g) { g.dispose(); });
+  out.applyMatrix4(group.matrix);
+  out.computeBoundingBox();
+  return out;
 }
 
 function build(host, model) {

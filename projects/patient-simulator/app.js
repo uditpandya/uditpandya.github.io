@@ -80,7 +80,8 @@
   var ui = {};
   var use3d = true;
   try { if (window.localStorage && localStorage.getItem("sim-view") === "flat") use3d = false; } catch (e) { /* storage blocked */ }
-  function has3d(m) { return !!(window.SimAnatomy3D && window.SimAnatomy3D.supports(m)); }
+  var failed3d = {};
+  function has3d(m) { return !!(m && !failed3d[m.id] && window.SimAnatomy3D && window.SimAnatomy3D.supports(m)); }
   function makeAnat() {
     var m = model(app.id), fig = $("fig");
     if (ui.anat && ui.anat.dispose) ui.anat.dispose();
@@ -90,6 +91,7 @@
       try { ui.anat = window.SimAnatomy3D.build(fig, m); } catch (e) { ui.anat = null; }
     }
     fig.classList.toggle("is-3d", !!ui.anat);
+    fig.classList.toggle("is-flat", !ui.anat);
     if (!ui.anat) { fig.innerHTML = ""; ui.anat = A.build(fig, m); }
   }
   function syncViewBtn() {
@@ -342,7 +344,15 @@
     var out = $("answer");
     out.innerHTML = "";
     if (!hits.length) {
-      out.appendChild(h("p", "answer-main", "Nothing in the library matches “" + text + "” yet. Browse all " + LIB.length + " conditions below."));
+      out.appendChild(h("p", "answer-main", "Nothing in the library matches “" + text + "” yet. Try one of these, or browse all " + LIB.length + " conditions below."));
+      var sug = h("div", "suggest");
+      ["heart attack", "stroke", "sepsis", "pulmonary embolism"].forEach(function (q) {
+        var b = h("button", "pill", q.charAt(0).toUpperCase() + q.slice(1));
+        b.type = "button";
+        b.addEventListener("click", function () { $("q").value = q; ask(q, { scroll: true }); });
+        sug.appendChild(b);
+      });
+      out.appendChild(sug);
       return false;
     }
     var m = model(hits[0]), times = S.parsePrompt(text).times || [], o = { scroll: opts.scroll, keepHash: opts.keepHash };
@@ -562,10 +572,10 @@
   function syncPredBtns() {
     var wrap = $("predBtns");
     wrap.innerHTML = "";
-    var b = h("button", "cta cta-quiet");
+    var b = h("button", "btn btn-secondary");
     b.type = "button";
     b.textContent = "Save this forecast";
-    b.appendChild(h("span", "cta-sub", model(app.id).label + ", " + currentScenario().label.toLowerCase()));
+    b.appendChild(h("span", "btn-sub", model(app.id).label + ", " + currentScenario().label.toLowerCase()));
     b.addEventListener("click", logPrediction);
     wrap.appendChild(b);
   }
@@ -684,7 +694,7 @@
     $("motion").addEventListener("click", function () {
       var off = document.body.classList.toggle("no-motion");
       $("motion").setAttribute("aria-pressed", off ? "true" : "false");
-      $("motion").textContent = off ? "Turn animation on" : "Turn animation off";
+      $("motion").textContent = off ? "Play animation" : "Pause animation";
     });
     $("view3d").addEventListener("click", function () {
       use3d = !use3d;
@@ -692,10 +702,17 @@
       makeAnat(); syncViewBtn(); render();
     });
     document.addEventListener("sim3d:ready", function () { makeAnat(); syncViewBtn(); render(); });
+    // a 3D model that cannot load falls back to the flat diagram for that condition
+    document.addEventListener("sim3d:failed", function (e) {
+      var id = e.detail && e.detail.id;
+      if (!id) return;
+      failed3d[id] = true;
+      if (id === app.id) { makeAnat(); syncViewBtn(); render(); }
+    });
     if (reduceMotion) {
       document.body.classList.add("no-motion");
       $("motion").setAttribute("aria-pressed", "true");
-      $("motion").textContent = "Turn animation on";
+      $("motion").textContent = "Play animation";
     }
     $("moreCards").addEventListener("click", function () {
       app.showAll = true; drawCards();
@@ -712,18 +729,6 @@
       if (window.confirm("Clear every saved forecast in this browser?")) { savePreds([]); drawPreds(); }
     });
 
-    // Keep the floating clock out of the way until the stage is mostly on screen.
-    var solo = document.querySelector(".solo"), bar = document.querySelector(".transport");
-    if (solo && bar) {
-      var pending = false;
-      var place = function () {
-        pending = false;
-        bar.classList.toggle("is-away", solo.getBoundingClientRect().top > window.innerHeight * 0.5);
-      };
-      window.addEventListener("scroll", function () { if (!pending) { pending = true; requestAnimationFrame(place); } }, { passive: true });
-      window.addEventListener("resize", place);
-      place();
-    }
     drawChips();
     drawCards();
     if (!fromHash()) open(DEFAULT_ID, { keepHash: true });
