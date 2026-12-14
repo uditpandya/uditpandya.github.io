@@ -1,5 +1,5 @@
 /*
- * Patient simulator page: search, one condition on the stage at a time, the library, cohort and prediction record.
+ * Patient simulator: one screen. Search, one condition on the stage, the library, export and the prediction record in dialogs.
  * Copyright 2026 Udit Pandya. Licensed under the Apache License, Version 2.0.
  */
 (function () {
@@ -13,10 +13,10 @@
     return n;
   }
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var DEFAULT_ID = "lad", PREVIEW = 12;
+  var DEFAULT_ID = "lad";
 
   // ------------------------------------------------------------ state
-  var app = { id: DEFAULT_ID, scenario: null, custom: null, clock: null, pos: 0, playing: false, filter: "all", showAll: false, cohort: [], seed: 7 };
+  var app = { id: DEFAULT_ID, scenario: null, custom: null, clock: null, pos: 0, playing: false, filter: "all", libQ: "" };
   var LIB = [];
 
   function model(id) { return S.MODELS[id]; }
@@ -27,10 +27,6 @@
   }
   function blurbOf(m) { return m.blurb || (m.diff && m.diff.sign) || ""; }
   function sentence(s) { s = String(s || "").trim(); return s && !/[.!?]$/.test(s) ? s + "." : s; }
-  function spanText(m) {
-    var c = S.makeClock(m.lab.clock.min, m.lab.clock.max, m.lab.clock.log);
-    return "Plays over " + S.formatTime(c.toTime(1));
-  }
   // The library in body-system order, the way it is browsed.
   function buildLibrary() {
     LIB = [];
@@ -97,7 +93,7 @@
   function syncViewBtn() {
     var b = $("view3d");
     b.hidden = !has3d(model(app.id)) && use3d;
-    b.textContent = use3d ? "Show flat diagram" : "Show 3D anatomy";
+    b.textContent = use3d ? "Flat diagram" : "3D anatomy";
   }
 
   // ------------------------------------------------------------ the stage
@@ -121,6 +117,14 @@
     var list = filtered();
     return list.indexOf(app.id) >= 0 ? list : LIB;
   }
+  function syncNav() {
+    var list = navList(), k = list.indexOf(app.id);
+    var prev = list[(k - 1 + list.length) % list.length], next = list[(k + 1) % list.length];
+    $("condPos").textContent = (k + 1) + " of " + list.length;
+    $("prevCond").setAttribute("aria-label", "Previous condition: " + model(prev).label);
+    $("nextCond").setAttribute("aria-label", "Next condition: " + model(next).label);
+    $("prevCond").dataset.id = prev; $("nextCond").dataset.id = next;
+  }
   function buildStage() {
     var m = model(app.id), lab = m.lab, sc = currentScenario();
     $("condSys").textContent = systemLabel(systemOf(m));
@@ -128,12 +132,7 @@
     $("condBlurb").textContent = sentence(blurbOf(m));
     document.title = m.label + " · Synthetic patient simulator · Udit Pandya";
 
-    var list = navList(), k = list.indexOf(app.id);
-    var prev = list[(k - 1 + list.length) % list.length], next = list[(k + 1) % list.length];
-    $("condPos").textContent = (k + 1) + " of " + list.length;
-    $("prevCond").setAttribute("aria-label", "Previous condition: " + model(prev).label);
-    $("nextCond").setAttribute("aria-label", "Next condition: " + model(next).label);
-    $("prevCond").dataset.id = prev; $("nextCond").dataset.id = next;
+    syncNav();
 
     var sel = $("scenario");
     sel.innerHTML = "";
@@ -156,20 +155,11 @@
     }
     buildDetails();
     drawMarks();
-    markCurrentCard();
+    markCurrentRow();
     syncPredBtns();
   }
   function buildDetails() {
     var m = model(app.id), lab = m.lab, sc = currentScenario(), d = m.diff || {};
-    var over = $("over");
-    colHead(over, m.label, sc.label);
-    over.appendChild(factList([
-      ["Typical patient", lab.patient],
-      ["Where", m.region],
-      ["How it happens", m.mechanism],
-      ["Treatment in this run", sc.treatAt != null ? (lab.treatment || d.treatment) + ", starting at " + S.formatTime(sc.treatAt) + "." : "None. This run shows the untreated course."]
-    ]));
-
     var time = $("time");
     colHead(time, "Hour by hour", sc.label);
     ui.events = h("ol", "events");
@@ -201,7 +191,12 @@
 
     var facts = $("facts");
     colHead(facts, "Key facts", "How to recognize it, and how fast it moves.");
-    var rows = S.FIELD_ORDER.map(function (f) { return [f[1], d[f[0]]]; });
+    var rows = [
+      ["Typical patient", lab.patient],
+      ["Where", m.region],
+      ["How it happens", m.mechanism],
+      ["Treatment in this run", sc.treatAt != null ? sentence((lab.treatment || d.treatment) + ", starting at " + S.formatTime(sc.treatAt)) : "None. This run shows the untreated course."]
+    ].concat(S.FIELD_ORDER.map(function (f) { return [f[1], d[f[0]]]; }));
     rows.push(["Often mistaken for", d.mimics]);
     facts.appendChild(factList(rows));
   }
@@ -272,6 +267,7 @@
       if (past) lastPast = k;
     });
     if (lastPast >= 0) ui.eventEls[lastPast].classList.add("is-now");
+    if (lastPast !== ui.lastNow) { ui.lastNow = lastPast; keepInView($("time"), ui.eventEls[Math.max(0, lastPast)]); }
     var active = ui.graph.update(st, t);
     ui.why.innerHTML = "";
     if (!active.length) ui.why.appendChild(h("li", "muted", "Nothing is moving yet at this time."));
@@ -293,11 +289,17 @@
     app.custom = opts.custom || null;
     var lab = model(id).lab;
     app.clock = S.makeClock(lab.clock.min, lab.clock.max, lab.clock.log);
+    ui.lastNow = null;
     buildStage();
     app.pos = opts.pos != null ? opts.pos : 0;
     render();
     if (!opts.keepHash) setHash();
-    if (opts.scroll && $("lab").scrollIntoView) $("lab").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+  // Scroll a panel, never the page, so a row stays in sight.
+  function keepInView(box, el) {
+    if (!box || !el || box.offsetParent === null) return;
+    var b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTop += r.top - b.top - box.clientHeight / 3;
   }
   function setHash() {
     var sc = currentScenario();
@@ -344,21 +346,12 @@
   function ask(text, opts) {
     opts = opts || {};
     var hits = search(text);
-    var out = $("answer");
-    out.innerHTML = "";
     if (!hits.length) {
-      out.appendChild(h("p", "answer-main", "Nothing in the library matches “" + text + "” yet. Try one of these, or browse all " + LIB.length + " conditions below."));
-      var sug = h("div", "suggest");
-      ["heart attack", "stroke", "sepsis", "pulmonary embolism"].forEach(function (q) {
-        var b = h("button", "pill", q.charAt(0).toUpperCase() + q.slice(1));
-        b.type = "button";
-        b.addEventListener("click", function () { $("q").value = q; ask(q, { scroll: true }); });
-        sug.appendChild(b);
-      });
-      out.appendChild(sug);
+      showAnswer("Nothing matches “" + text + "”. Try heart attack, stroke or sepsis, or browse all " + LIB.length + ".");
       return false;
     }
-    var m = model(hits[0]), times = S.parsePrompt(text).times || [], o = { scroll: opts.scroll, keepHash: opts.keepHash };
+    hideAnswer();
+    var m = model(hits[0]), times = S.parsePrompt(text).times || [], o = { keepHash: opts.keepHash };
     if (times.length) {
       var r = scenarioForTime(m, times[0]);
       o.scenario = r.scenario; o.custom = r.custom;
@@ -371,6 +364,20 @@
     }
     open(hits[0], o);
     return true;
+  }
+
+  function showAnswer(text) { var a = $("answer"); a.textContent = text; a.hidden = false; }
+  function hideAnswer() { var a = $("answer"); a.hidden = true; a.textContent = ""; }
+  // Names in a description, for the export window: everyday aliases, a condition's own name, or its keywords.
+  function matchConditions(text) {
+    var s = " " + String(text || "").toLowerCase().replace(/[,;!?.]/g, " ") + " ", out = [];
+    LIB.forEach(function (id) {
+      var m = model(id), hit = s.indexOf(" " + m.label.toLowerCase() + " ") > -1;
+      ALIAS.forEach(function (a) { if (a[1] === id && a[0].test(s)) hit = true; });
+      (m.keywords || []).forEach(function (kw) { try { if (!hit && new RegExp(kw).test(s)) hit = true; } catch (e) { /* bad pattern */ } });
+      if (hit) out.push(id);
+    });
+    return out;
   }
 
   var qIndex = -1, qHits = [];
@@ -410,12 +417,13 @@
   function pickHit(i) {
     var id = qHits[i], q = $("q").value, times = S.parsePrompt(q).times || [];
     closeList();
-    $("answer").innerHTML = "";
-    if (times.length) { ask(model(id).label + " " + q.replace(/[a-z]+/i, ""), { scroll: true }); return; }
-    open(id, { scroll: true });
+    hideAnswer();
+    $("q").blur();
+    if (times.length) { ask(model(id).label + " " + q.replace(/[a-z]+/i, "")); return; }
+    open(id);
   }
 
-  // ------------------------------------------------------------ library
+  // ------------------------------------------------------------ library (in a dialog)
   function drawChips() {
     var wrap = $("chips");
     wrap.innerHTML = "";
@@ -428,36 +436,203 @@
       b.setAttribute("aria-pressed", app.filter === c.id ? "true" : "false");
       b.appendChild(document.createTextNode(c.label));
       b.appendChild(h("span", "chip-n", String(c.n)));
-      b.addEventListener("click", function () { app.filter = c.id; app.showAll = false; drawChips(); drawCards(); });
+      b.addEventListener("click", function () { app.filter = c.id; drawChips(); drawRows(); syncNav(); });
       wrap.appendChild(b);
     });
   }
-  function drawCards() {
-    var list = filtered(), wrap = $("cards");
-    var limit = app.filter === "all" && !app.showAll ? PREVIEW : list.length;
+  function drawRows() {
+    var q = app.libQ.trim().toLowerCase(), list = filtered(), wrap = $("cards");
+    if (q) list = list.filter(function (id) {
+      var m = model(id);
+      return (m.label + " " + blurbOf(m) + " " + (m.keywords || []).join(" ")).toLowerCase().indexOf(q) > -1;
+    });
     wrap.innerHTML = "";
-    list.slice(0, limit).forEach(function (id) {
-      var m = model(id), li = h("li"), b = h("button", "lib-card sys-" + systemOf(m));
+    list.forEach(function (id) {
+      var m = model(id), li = h("li"), b = h("button", "lib-row");
       b.type = "button";
       b.dataset.id = id;
+      var txt = h("span", "lib-text");
+      txt.appendChild(h("span", "lib-name", m.label));
+      txt.appendChild(h("span", "lib-sign", sentence(blurbOf(m))));
+      b.appendChild(txt);
       b.appendChild(h("span", "lib-sys", systemLabel(systemOf(m))));
-      b.appendChild(h("span", "lib-name", m.label));
-      b.appendChild(h("span", "lib-sign", sentence(blurbOf(m))));
-      b.appendChild(h("span", "lib-meta", spanText(m) + " · " + m.lab.scenarios.length + " what-ifs"));
       if (id === app.id) b.setAttribute("aria-current", "true");
-      b.addEventListener("click", function () { open(id, { scroll: true }); });
+      b.addEventListener("click", function () { closeDlg($("browseDlg")); hideAnswer(); open(id); });
       li.appendChild(b);
       wrap.appendChild(li);
     });
-    $("libCount").textContent = app.filter === "all" ? "" : list.length + " in " + systemLabel(app.filter).toLowerCase();
-    var more = $("moreCards");
-    more.hidden = limit >= list.length;
-    more.textContent = "Show all " + list.length + " conditions";
+    if (!list.length) wrap.appendChild(h("li", "lib-empty", "No condition matches “" + app.libQ.trim() + "”."));
+    var where = app.filter === "all" ? "" : " in " + systemLabel(app.filter).toLowerCase();
+    $("libCount").textContent = q || app.filter !== "all" ? list.length + (list.length === 1 ? " condition" : " conditions") + where : "";
   }
-  function markCurrentCard() {
-    Array.prototype.forEach.call(document.querySelectorAll(".lib-card"), function (b) {
+  function markCurrentRow() {
+    Array.prototype.forEach.call(document.querySelectorAll(".lib-row"), function (b) {
       if (b.dataset.id === app.id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
+  }
+
+  // ------------------------------------------------------------ dialogs
+  var lastFocus = null;
+  function openDlg(d) {
+    stop();
+    closeList();
+    lastFocus = document.activeElement;
+    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+  }
+  function closeDlg(d) {
+    if (!d.open && !d.hasAttribute("open")) return;
+    if (typeof d.close === "function") d.close(); else { d.removeAttribute("open"); onClosed(); }
+  }
+  function onClosed() {
+    if (lastFocus && document.contains(lastFocus) && lastFocus.focus) lastFocus.focus();
+    lastFocus = null;
+  }
+  function anyDlgOpen() { return !!document.querySelector("dialog[open]"); }
+  function initDialogs() {
+    Array.prototype.forEach.call(document.querySelectorAll("dialog"), function (d) {
+      d.addEventListener("close", onClosed);
+      Array.prototype.forEach.call(d.querySelectorAll("[data-close]"), function (b) { b.addEventListener("click", function () { closeDlg(d); }); });
+      // a click on the dimmed backdrop closes it
+      d.addEventListener("click", function (e) {
+        if (e.target !== d) return;
+        var r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDlg(d);
+      });
+    });
+  }
+  function openBrowse() {
+    app.libQ = ""; $("libQ").value = "";
+    drawChips(); drawRows();
+    openDlg($("browseDlg"));
+    var body = $("browseDlg").querySelector(".dlg-body"), cur = $("cards").querySelector('[aria-current="true"]');
+    if (body && cur) body.scrollTop = Math.max(0, cur.offsetTop - body.clientHeight / 3);
+    $("libQ").focus();
+  }
+  function openAbout() {
+    syncPredBtns(); drawPreds();
+    openDlg($("aboutDlg"));
+  }
+
+  // ------------------------------------------------------------ export
+  var C = S.Cohort;
+  var BYTES = { patients: { csv: 430, json: 700, fhir: 3300 }, timeline: { csv: 2250, json: 3600, fhir: 3600 } };
+  var ex = { conditions: null };
+  function fillScope() {
+    var sel = $("exScope"), keep = sel.value, m = model(app.id);
+    sel.innerHTML = "";
+    function opt(v, t) { var o = h("option", null, t); o.value = v; sel.appendChild(o); return o; }
+    if (ex.conditions && ex.conditions.length) {
+      opt("list", "From your description: " + ex.conditions.map(function (id) { return model(id).label; }).join(", "));
+    }
+    opt("all", "All " + LIB.length + " conditions");
+    opt("condition", "This condition: " + m.label);
+    S.SYSTEMS.forEach(function (s) {
+      var n = LIB.filter(function (id) { return systemOf(model(id)) === s.id; }).length;
+      if (n) opt("system:" + s.id, s.label + " (" + n + ")");
+    });
+    var vals = Array.prototype.map.call(sel.options, function (o) { return o.value; });
+    sel.value = vals.indexOf(keep) > -1 ? keep : "all";
+  }
+  function exSpec() {
+    var scope = $("exScope").value, n = parseInt($("exCount").value, 10), seed = parseInt($("exSeed").value, 10);
+    var spec = {
+      prompt: $("exPrompt").value.trim(), scope: scope,
+      count: isFinite(n) ? Math.max(1, Math.min(C.MAX_COUNT, n)) : 1000,
+      age: $("exAge").value, sex: $("exSex").value, care: $("exCare").value, seed: isFinite(seed) ? seed : 1
+    };
+    if (scope === "condition") spec.condition = app.id;
+    if (scope === "list") {
+      if (ex.conditions.length === 1) { spec.scope = "condition"; spec.condition = ex.conditions[0]; }
+      else spec.conditions = ex.conditions.slice();
+    }
+    return spec;
+  }
+  function readsAs(spec, kind) {
+    var cond = spec.scope === "condition" ? model(spec.condition).label
+      : spec.scope === "list" ? spec.conditions.map(function (id) { return model(id).label; }).join(", ").replace(/, ([^,]*)$/, " or $1")
+      : spec.scope === "all" ? "all " + LIB.length + " conditions" : systemLabel(spec.scope.slice(7)).toLowerCase();
+    var f = spec.sex === "female", ml = spec.sex === "male";
+    var people = {
+      any: f ? "women and girls" : ml ? "men and boys" : "patients",
+      newborn: f ? "female newborns" : ml ? "male newborns" : "newborns",
+      child: f ? "girls" : ml ? "boys" : "children",
+      adult: (f ? "women" : ml ? "men" : "adults") + " 18 to 64",
+      older: (f ? "women" : ml ? "men" : "adults") + " 65 and over"
+    }[spec.age];
+    var care = { mixed: "", early: ", treated early", late: ", treated late", never: ", never treated" }[spec.care];
+    var what = { patients: "patient records", timeline: "vitals over time", summary: "a cohort summary" }[kind];
+    return spec.count.toLocaleString() + " " + people + " with " + cond + care + ", as " + what + ".";
+  }
+  function fmtBytes(b) { return b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB"; }
+  function syncExport(fromPrompt) {
+    var kind = $("exKind").value, fhirOk = kind === "patients";
+    $("exFhir").disabled = !fhirOk;
+    $("exFhir").closest(".check").classList.toggle("is-off", !fhirOk);
+    var spec = exSpec(), pl = C.plan(spec), none = !pl.ids.length;
+    $("exCsv").disabled = none; $("exJson").disabled = none;
+    var notes = pl.notes.slice(0, 3);
+    if (pl.notes.length > 3) notes.push((pl.notes.length - 3) + " more notes are in the file.");
+    $("exNote").textContent = none ? "No condition here occurs in that group. Widen the ages, sex or conditions." : notes.join(" ");
+    var reads = $("exReads");
+    reads.innerHTML = "";
+    if (spec.prompt) { reads.appendChild(h("strong", null, "Reads as: ")); reads.appendChild(document.createTextNode(readsAs(spec, kind))); }
+    if (none) { $("exSize").textContent = ""; return; }
+    var b = BYTES[kind], fmt = $("exFhir").checked && fhirOk ? "fhir" : "json";
+    var size = kind === "summary" ? "One row for each of " + pl.ids.length + " conditions"
+      : "About " + fmtBytes(spec.count * b.csv) + " as CSV, " + fmtBytes(spec.count * b[fmt]) + " as " + (fmt === "fhir" ? "FHIR" : "JSON");
+    $("exSize").textContent = size + ".";
+  }
+  function onPrompt() {
+    var r = C.readPrompt($("exPrompt").value, matchConditions);
+    ex.conditions = r.conditions || null;
+    fillScope();
+    if (r.scope) $("exScope").value = r.conditions ? "list" : r.scope;
+    if (r.count) $("exCount").value = r.count;
+    if (r.age) $("exAge").value = r.age;
+    if (r.sex) $("exSex").value = r.sex;
+    if (r.care) $("exCare").value = r.care;
+    if (r.kind) $("exKind").value = r.kind;
+    if (r.format === "fhir") $("exFhir").checked = true;
+    syncExport(true);
+  }
+  function download(format) {
+    var kind = $("exKind").value, spec = exSpec();
+    var fmt = format === "json" && $("exFhir").checked && kind === "patients" ? "fhir" : format;
+    var btns = [$("exCsv"), $("exJson")];
+    btns.forEach(function (b) { b.setAttribute("aria-busy", "true"); });
+    $("exSize").textContent = "Building " + spec.count.toLocaleString() + " patients…";
+    setTimeout(function () {
+      var f;
+      try { f = C.exportFile(spec, kind, fmt); }
+      catch (e) { $("exSize").textContent = "Something went wrong building the file. Try fewer patients."; btns.forEach(function (b) { b.removeAttribute("aria-busy"); }); return; }
+      var blob = new Blob([f.body], { type: f.type }), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = f.name;
+      a.hidden = true;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      btns.forEach(function (b) { b.removeAttribute("aria-busy"); });
+      $("exSize").textContent = "Downloaded " + f.name + ", " + fmtBytes(blob.size) + ".";
+    }, 30);
+  }
+  function openExport() {
+    fillScope();
+    syncExport();
+    openDlg($("exportDlg"));
+    $("exPrompt").focus();
+  }
+
+  // ------------------------------------------------------------ narrow screens: vitals become a tab
+  var narrow = window.matchMedia ? window.matchMedia("(max-width: 1023px)") : { matches: false };
+  var pickTab = function () {};
+  function visibleTabs() {
+    return Array.prototype.filter.call(document.querySelectorAll('.tabs [role="tab"]'), function (t) { return t.id !== "tab-vitals" || narrow.matches; });
+  }
+  function syncLayout() {
+    var cur = document.querySelector('.tabs [aria-selected="true"]');
+    if (narrow.matches && !syncLayout.done) pickTab($("tab-vitals"));
+    else if (!narrow.matches && cur && cur.id === "tab-vitals") pickTab($("tab-time"));
+    syncLayout.done = narrow.matches;
   }
 
   // ------------------------------------------------------------ clock
@@ -480,60 +655,6 @@
     app.playing = false;
     if (raf) cancelAnimationFrame(raf);
     $("play").setAttribute("aria-label", "Play"); $("play").setAttribute("aria-pressed", "false");
-  }
-
-  // ------------------------------------------------------------ cohort
-  function runCohort(spec) {
-    var s = {
-      count: spec.count, age: spec.age, sex: spec.sex,
-      conditions: spec.conditions.filter(function (c) { return model(c).cohort; })
-    };
-    if (!s.conditions.length) s.conditions = ["intussusception", "midgut"];
-    app.cohort = S.generate(s, app.seed);
-    drawCohort();
-  }
-  function drawCohort() {
-    var wrap = $("cohortOut");
-    wrap.innerHTML = "";
-    if (!app.cohort.length) { wrap.appendChild(h("p", "muted", "No cohort yet. Describe the patients above and press Generate.")); $("exportBtn").disabled = true; return; }
-    $("exportBtn").disabled = false;
-    wrap.appendChild(h("p", "muted", app.cohort.length + " synthetic patients, seed " + app.seed + ". Same seed, same patients."));
-    var scroller = h("div", "table-scroll");
-    var t = h("table", "cohort");
-    var hr = h("tr");
-    ["ID", "Condition", "Age", "Sex", "Hours to care", "Imaging", "Treatment", "Outcome", ""].forEach(function (c) {
-      var th = h("th", null, c); th.scope = "col"; hr.appendChild(th);
-    });
-    var thead = h("thead"); thead.appendChild(hr); t.appendChild(thead);
-    var tb = h("tbody");
-    app.cohort.forEach(function (p) {
-      var r = h("tr");
-      [p.id, p.conditionLabel, p.ageLabel + (p.atypicalAge ? " (atypical)" : ""), p.sex, String(p.hoursToPresentation), p.imaging.sign, p.treatment, p.outcome].forEach(function (c) { r.appendChild(h("td", null, c)); });
-      var td = h("td"), b = h("button", "btn btn-small", "Open");
-      b.type = "button";
-      b.setAttribute("aria-label", "Open " + p.id + " in the simulator");
-      b.addEventListener("click", function () { openPatient(p); });
-      td.appendChild(b); r.appendChild(td);
-      tb.appendChild(r);
-    });
-    t.appendChild(tb);
-    scroller.appendChild(t);
-    wrap.appendChild(scroller);
-  }
-  function openPatient(p) {
-    var m = model(p.condition), r = scenarioForTime(m, p.treatedAtHours);
-    if (r.custom) r.custom.label = p.id + ": treated at " + S.formatTime(p.treatedAtHours);
-    var clock = S.makeClock(m.lab.clock.min, m.lab.clock.max, m.lab.clock.log);
-    open(p.condition, { scenario: r.scenario, custom: r.custom, pos: Math.min(0.98, clock.toPos(p.hoursToPresentation)), scroll: true });
-  }
-  function exportCohort() {
-    var bundle = S.toFhirBundle(app.cohort, { seed: app.seed, prompt: $("cohortQ").value });
-    var blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/fhir+json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "synthetic-cohort-seed-" + app.seed + ".json";
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
   // ------------------------------------------------------------ prediction record
@@ -620,8 +741,8 @@
 
   // ------------------------------------------------------------ wire up
   function initTabs() {
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.seg [role="tab"]'));
-    function pick(t, focus) {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+    pickTab = function (t, focus) {
       tabs.forEach(function (x) {
         var on = x === t;
         x.setAttribute("aria-selected", on ? "true" : "false");
@@ -629,18 +750,22 @@
         $(x.getAttribute("aria-controls")).hidden = !on;
       });
       if (focus) t.focus();
-    }
-    tabs.forEach(function (t, k) {
-      t.addEventListener("click", function () { pick(t); });
+      if (t.id === "tab-time" && ui.eventEls) keepInView($("time"), ui.eventEls[Math.max(0, ui.lastNow || 0)]);
+    };
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { pickTab(t); });
       t.addEventListener("keydown", function (e) {
-        var n = null;
-        if (e.key === "ArrowRight") n = tabs[(k + 1) % tabs.length];
-        else if (e.key === "ArrowLeft") n = tabs[(k - 1 + tabs.length) % tabs.length];
-        else if (e.key === "Home") n = tabs[0];
-        else if (e.key === "End") n = tabs[tabs.length - 1];
-        if (n) { e.preventDefault(); pick(n, true); }
+        var vis = visibleTabs(), k = vis.indexOf(t), n = null;
+        if (e.key === "ArrowRight") n = vis[(k + 1) % vis.length];
+        else if (e.key === "ArrowLeft") n = vis[(k - 1 + vis.length) % vis.length];
+        else if (e.key === "Home") n = vis[0];
+        else if (e.key === "End") n = vis[vis.length - 1];
+        if (n) { e.preventDefault(); pickTab(n, true); }
       });
     });
+    syncLayout();
+    if (narrow.addEventListener) narrow.addEventListener("change", syncLayout);
+    else if (narrow.addListener) narrow.addListener(syncLayout);
   }
   function fromHash() {
     var hs = location.hash || "", m;
@@ -660,35 +785,61 @@
     }
     return false;
   }
+  function typing(el) {
+    return el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+  }
   function init() {
     buildLibrary();
     Array.prototype.forEach.call(document.querySelectorAll(".js-count"), function (n) { n.textContent = String(LIB.length); });
     $("q").placeholder = "Search " + LIB.length + " conditions";
     initTabs();
+    initDialogs();
 
     $("askForm").addEventListener("submit", function (e) {
       e.preventDefault();
       if (qIndex >= 0) { pickHit(qIndex); return; }
       var q = $("q").value.trim();
       closeList();
-      if (q) ask(q, { scroll: true });
+      if (q && ask(q)) $("q").blur();
     });
-    $("q").addEventListener("input", drawList);
+    $("q").addEventListener("input", function () { hideAnswer(); drawList(); });
     $("q").addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") { e.preventDefault(); if ($("qList").hidden) drawList(); moveList(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); moveList(-1); }
-      else if (e.key === "Escape") closeList();
+      else if (e.key === "Escape") { closeList(); hideAnswer(); $("q").blur(); }
     });
-    $("q").addEventListener("blur", function () { setTimeout(closeList, 120); });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) {
-      if (!model(b.getAttribute("data-open"))) { b.hidden = true; return; }
-      b.addEventListener("click", function () { $("answer").innerHTML = ""; open(b.getAttribute("data-open"), { scroll: true }); });
+    $("q").addEventListener("blur", function () { setTimeout(function () { closeList(); hideAnswer(); }, 150); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target) && !anyDlgOpen()) { e.preventDefault(); $("q").focus(); }
     });
+
+    $("browseBtn").addEventListener("click", openBrowse);
+    $("aboutBtn").addEventListener("click", openAbout);
+    $("exportBtn").addEventListener("click", openExport);
+    $("libQ").addEventListener("input", function () { app.libQ = this.value; drawRows(); });
+    $("libQ").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); var first = $("cards").querySelector(".lib-row"); if (first) first.click(); }
+    });
+
+    var exTimer = null;
+    $("exPrompt").addEventListener("input", function () { clearTimeout(exTimer); exTimer = setTimeout(onPrompt, 180); });
+    $("exPrompt").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); clearTimeout(exTimer); onPrompt(); if (!$("exCsv").disabled) download("csv"); }
+    });
+    ["exScope", "exKind", "exCount", "exAge", "exSex", "exCare", "exSeed", "exFhir"].forEach(function (id) {
+      $(id).addEventListener("change", function () { syncExport(); });
+      $(id).addEventListener("input", function () { syncExport(); });
+    });
+    $("exForm").addEventListener("submit", function (e) { e.preventDefault(); });
+    $("exCsv").addEventListener("click", function () { download("csv"); });
+    $("exJson").addEventListener("click", function () { download("json"); });
+
     $("prevCond").addEventListener("click", function () { open(this.dataset.id); });
     $("nextCond").addEventListener("click", function () { open(this.dataset.id); });
     $("scenario").addEventListener("change", function () {
       stop();
       app.scenario = this.value;
+      ui.lastNow = null;
       buildDetails(); drawMarks(); syncPredBtns(); render(); setHash();
     });
     $("clock").addEventListener("input", function () { stop(); app.pos = $("clock").value / 1000; render(); });
@@ -697,7 +848,7 @@
     $("motion").addEventListener("click", function () {
       var off = document.body.classList.toggle("no-motion");
       $("motion").setAttribute("aria-pressed", off ? "true" : "false");
-      $("motion").textContent = off ? "Play animation" : "Pause animation";
+      $("motion").textContent = off ? "Play motion" : "Pause motion";
     });
     $("view3d").addEventListener("click", function () {
       use3d = !use3d;
@@ -715,30 +866,15 @@
     if (reduceMotion) {
       document.body.classList.add("no-motion");
       $("motion").setAttribute("aria-pressed", "true");
-      $("motion").textContent = "Play animation";
+      $("motion").textContent = "Play motion";
     }
-    $("moreCards").addEventListener("click", function () {
-      app.showAll = true; drawCards();
-      var b = $("cards").children[PREVIEW] && $("cards").children[PREVIEW].querySelector("button");
-      if (b) b.focus();
-    });
-    $("genBtn").addEventListener("click", function () {
-      var s = parseInt($("seed").value, 10);
-      app.seed = isFinite(s) ? s : 7;
-      runCohort(S.parsePrompt($("cohortQ").value || "20 patients with intussusception or midgut volvulus"));
-    });
-    $("exportBtn").addEventListener("click", exportCohort);
     $("clearPreds").addEventListener("click", function () {
       if (window.confirm("Clear every saved forecast in this browser?")) { savePreds([]); drawPreds(); }
     });
 
-    drawChips();
-    drawCards();
     if (!fromHash()) open(DEFAULT_ID, { keepHash: true });
     // a link to another condition on this page, or a typed address, changes only the hash
     window.addEventListener("hashchange", function () { fromHash(); });
-    drawCohort();
-    drawPreds();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
