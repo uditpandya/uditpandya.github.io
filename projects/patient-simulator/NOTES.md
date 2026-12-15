@@ -36,6 +36,12 @@ The chemistry tab keeps any value a condition scripts (lactate, bicarbonate, pot
 
 Drug profiles are typical adult figures rounded for teaching: time to effect, half-life, the share cleared by the kidneys and the liver, and what to watch for. The level curve is a one-compartment sketch shown as a share of the peak. It is not a dose, it is not dosing guidance, and it does not change the patient's course in the simulator.
 
+## A changed patient
+
+The Patient tab changes four things, all simulator settings. Failing kidneys add fixed amounts of acid, potassium and urea to the chemistry, multiply creatinine, and lengthen the half-life of drugs the kidneys clear. A failing liver raises lactate above normal by a fixed factor and lengthens the half-life of drugs the liver clears. Anemia lowers hemoglobin by about 40%, which lowers oxygen delivery. Low reserve stands for a frail or already ill patient.
+
+The course written for each condition is that of its typical patient and is not rewritten. A changed patient moves along the same course on a faster disease clock until the cause is treated: the extra shortfall in oxygen delivery, weighted by how much the condition's family depends on flow, plus a flat 15% for low reserve, capped at 50%. Treatment at the same time on the wall clock therefore lands later in the disease. The typical patient's clock is unchanged.
+
 ## Micrographs and reading lists
 
 Micrographs are real images of other cases, shown for comparison: healthy tissue from the Human Protein Atlas (CC BY 4.0) and lesions from Wikimedia Commons, each with its author and licence in `micro/ATTRIBUTION.txt`. A lesion image is reused across conditions only where it shows the same lesion. Many conditions have no lesion image, and the page says why.
@@ -48,7 +54,7 @@ Reading lists, counts and trials were found by search in PubMed, Europe PMC and 
 - The whole body is one of two adult reference bodies, male or female, used for every patient of that sex, children and newborns included. The organs come from scan-based data (BodyParts3D, with the female organs from HuBMAP). How an organ darkens and glows is a picture of the harm score, not of what the tissue looks like.
 - The five hand-built conditions are shown on the whole body like the rest. The separate heart and bowel models of the earlier version are not loaded.
 - Conditions share one model shape: a harm curve and scripted vital signs. The physiology and chemistry are fitted to those values, not simulated from first principles.
-- The models describe one typical course. Real patients vary far more. Age, pregnancy, kidney failure and other illnesses cannot be changed inside a condition.
+- The models describe one typical course. Real patients vary far more. A changed patient is the same course on a faster clock with shifted chemistry, not a separate model, and age and pregnancy cannot be changed.
 - Drugs are shown, not simulated: dose, interactions and adverse effects are not modelled.
 - The cause chain shows the main textbook chain, not every pathway.
 - The FHIR-shaped export is not validated against a FHIR profile.
