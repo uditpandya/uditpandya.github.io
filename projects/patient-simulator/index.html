@@ -617,7 +617,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
   <div class="body">
     <div class="form">
       <label for="exPrompt">Describe it</label><input type="text" id="exPrompt" placeholder="For example: 500 women over 65 with stroke, treated late, as FHIR" autocomplete="off">
-      <label>Conditions</label><div class="seg fill" id="exScope" role="group" aria-label="Conditions"><button type="button" data-v="condition" aria-pressed="true">This condition</button><button type="button" data-v="system" aria-pressed="false">This body system</button><button type="button" data-v="all" aria-pressed="false">All 103</button></div>
+      <label>Conditions</label><div class="seg fill" id="exScope" role="group" aria-label="Conditions"><button type="button" data-v="condition" aria-pressed="true">This condition</button><button type="button" data-v="system" aria-pressed="false">This body system</button><button type="button" data-v="all" aria-pressed="false">All 204</button></div>
       <label>Table</label><div class="seg fill" id="exKind" role="group" aria-label="Table"><button type="button" data-v="patients" aria-pressed="true">Patient records</button><button type="button" data-v="timeline" aria-pressed="false">Vitals over time</button><button type="button" data-v="summary" aria-pressed="false">Cohort summary</button></div>
       <label>Who and how</label><div class="two">
         <input type="number" id="exCount" min="1" max="10000" value="1000" aria-label="Number of patients">
@@ -638,7 +638,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
     <p><b>What it is.</b> 204 time-critical conditions, each a small rules model of one typical patient. Play a case, explore its course, or export synthetic cohorts. Nothing here is a real patient and nothing is sent to a server.</p>
     <p><b>How a case works.</b> Every action costs time while the condition keeps moving. Oxygen, ventilation, fluids, a vasopressor and blood act on a shared circulation and gas-exchange model: the right support slows the disease clock, the wrong one speeds it.</p>
     <p><b>Where the numbers come from.</b> Time courses, vital signs and lab values are simulator settings drawn from textbook descriptions; the physiology uses textbook equations fitted to them. Nothing is calibrated to patient data and no clinician has signed it off.</p>
-    <p><b>Reading, trials and counts.</b> Searched in PubMed, Europe PMC and ClinicalTrials.gov on 14 Dec 2026, screened by title only. Catalogue: Mondo, CC BY 4.0.</p>
+    <p><b>Reading, trials and counts.</b> Searched in PubMed, Europe PMC and ClinicalTrials.gov in December 2026, screened by title only. Catalogue: Mondo, CC BY 4.0.</p>
     <p><b>Micrographs.</b> Real images of other cases: healthy tissue from the Human Protein Atlas (CC BY 4.0), lesions from Wikimedia Commons.</p>
     <p><b>Anatomy.</b> BodyParts3D © The Database Center for Life Science; female organs: HuBMAP; female body: MakeHuman (CC0). Modified by open-anatomy-3d. CC BY 4.0.</p>
     <p><b>Not medical advice.</b> Educational and synthetic only. Code under the Apache License 2.0.</p>

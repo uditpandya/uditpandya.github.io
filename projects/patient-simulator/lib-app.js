@@ -928,6 +928,7 @@
     $("againBtn").addEventListener("click", function () { $("debDlg").close(); restart(); });
     $("nextBtn").addEventListener("click", mystery);
     $("toExplore").addEventListener("click", function () { $("debDlg").close(); setMode("explore"); });
+    $("exScope").querySelector('[data-v="all"]').textContent = "All " + S.ORDER.length;
     $("exScope").addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; ui.exp.scope = b.getAttribute("data-v"); ui.exp.list = null; renderExport(); });
     $("exKind").addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; ui.exp.kind = b.getAttribute("data-v"); renderExport(); });
     ["exCount", "exAge", "exSex", "exCare", "exSeed"].forEach(function (id) { $(id).addEventListener("change", renderExport); });
