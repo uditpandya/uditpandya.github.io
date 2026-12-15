@@ -8,7 +8,8 @@ A browser-only simulator of 204 time-critical conditions across ten body systems
 
 - **Play.** Each condition is a case against the clock: examine, send tests, confirm the finding and treat. Every action costs time while the condition keeps moving. A coach suggests the next step and a debrief compares the run with benchmark treatment times.
 - **Mystery patient.** The same case with the diagnosis hidden until it is solved.
-- **Explore.** Move through the course by hand and switch between treatment at different times and no treatment.
+- **Explore.** Move through the course by hand and switch between treatment at different times and no treatment. Treat at any moment to make a path of your own, and pin one path to compare it with another on the chart.
+- **Change the patient.** Failing kidneys or liver, anemia or low reserve. The physiology, chemistry, drug levels and disease clock follow, in Explore and in Play.
 - **Body.** A whole adult body in 3D, male or female to match the patient, with the affected organs lit as harm builds. Layers can be peeled back and structures are named.
 - **Physiology.** Ten circulation and gas-exchange values from a shared model, and oxygen, ventilation, fluid, a vasopressor and blood that act on it. A chemistry tab shows the blood gas and salts. A drugs tab shows the drugs in the treatment with onset, half-life, clearance and a level curve. Any value can be selected to see what drives it.
 - **Cell.** Real micrographs: healthy tissue beside the lesion where an openly licensed image exists.
@@ -16,7 +17,7 @@ A browser-only simulator of 204 time-critical conditions across ten body systems
 - **Evidence.** A reading list, research activity and recruiting trials for the condition, pulled from PubMed, Europe PMC and ClinicalTrials.gov and screened by title. The lists are for further reading. They are not the source of the simulator's numbers.
 - **Search.** By name, everyday word or ICD-10 code. A wider catalogue of 22,946 disease names from the Mondo ontology is searched as well, by name only.
 - **Synthetic cohorts.** Seeded, rule-based patients exported as CSV, JSON or JSON shaped loosely like FHIR R4.
-- **Links.** The page address records the condition and, in Explore, the scenario, the moment and the view.
+- **Links.** The page address records the condition, the changed patient and, in Explore, the path, the pinned path, the moment and the view.
 
 Nothing is sent to a server. The page makes no request to another host.
 
@@ -56,9 +57,10 @@ node tests/physio.test.js
 node tests/support.test.js
 node tests/chem.test.js
 node tests/drugs.test.js
+node tests/variant.test.js
 ```
 
-Each prints its number of checks and failures. They cover every condition: the case can be won on the reference path, earlier treatment is never worse, the physiology and chemistry stay in range and agree with each other, and each drug profile is complete.
+Each prints its number of checks and failures. They cover every condition: the case can be won on the reference path, earlier treatment is never worse, the physiology and chemistry stay in range and agree with each other, each drug profile is complete, and a changed patient is never better off than the typical one.
 
 ## Adding a condition
 

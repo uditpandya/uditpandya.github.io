@@ -16,7 +16,7 @@
 
   var app = $("app"), NEED = { wide: [1100, 660], mid: [640, 720], phone: [360, 740] };
   var ui = { id: null, m: null, P: null, mode: "play", mystery: false, game: null, view: "body", scen: null, t: 0, run: null, body: null, bodyReady: false,
-    node: null, pick: { sys: "all", q: "", page: 0, per: 21 }, logPage: 0, exp: { scope: "condition", kind: "patients", list: null }, never: null, curves: {}, ref: null, graph: null, dl: undefined };
+    node: null, pick: { sys: "all", q: "", page: 0, per: 21 }, logPage: 0, exp: { scope: "condition", kind: "patients", list: null }, never: null, curves: {}, ref: null, graph: null, dl: undefined, v: { kidney: 0, liver: 0, anemia: 0, low: 0 }, paths: {}, pin: null, custom: null };
 
   // ---------- fit: pick a layout, then scale the whole page down if the frame is smaller than the design ----------
   function fit() {
@@ -36,10 +36,40 @@
   function cur() {
     var L = ui.m.lab;
     var s, g = ui.game;
-    if (ui.mode === "play" && g) { s = g.state(); return { s: s, t: g.t, sc: { treatAt: g.tauTreat }, treated: g.tauTreat != null, p: g.physio(), p0: g.physio(g.tau, Ph.NONE), sup: g.sup, speed: g.speed() }; }
-    s = L.state(ui.t, ui.scen);
+    if (ui.mode === "play" && g) { s = g.state(); return { s: s, t: g.t, tau: g.tau, sc: { treatAt: g.tauTreat }, wallTreat: g.treatAt, treated: g.tauTreat != null, p: g.physio(), p0: g.physio(g.tau, Ph.NONE), sup: g.sup, speed: g.speed() }; }
+    // Explore runs on the wall clock. A changed patient's disease clock runs ahead of it until the cause is treated.
+    var pa = pathFor(ui.scen), tau = pa.tau(ui.t), dsc = pa.changed ? { treatAt: pa.tauTreat } : ui.scen, done = ui.scen.treatAt != null && ui.t >= ui.scen.treatAt;
+    s = L.state(tau, dsc);
     var p = Ph.compute(ui.pf, ui.pt, s, ui.ref, Ph.NONE, { bad: ui.P.bad(s) });
-    return { s: s, t: ui.t, sc: ui.scen, treated: ui.scen.treatAt != null && ui.t >= ui.scen.treatAt, p: p, p0: p, sup: Ph.NONE, speed: 1 };
+    return { s: s, t: ui.t, tau: tau, sc: dsc, wallTreat: ui.scen.treatAt, treated: done, p: p, p0: p, sup: Ph.NONE, speed: done ? 1 : p.speed };
+  }
+  // ---------- a changed patient, and the paths that follow from it ----------
+  function pathFor(sc) {
+    var k = sc.treatAt == null ? "none" : String(sc.treatAt);
+    if (!ui.paths[k]) ui.paths[k] = E.path(ui.m, ui.pf, ui.P.watchOnly ? null : ui.pt, ui.ref, sc.treatAt);
+    return ui.paths[k];
+  }
+  function stateOn(sc, t) { var pa = pathFor(sc); return ui.m.lab.state(pa.tau(t), pa.changed ? { treatAt: pa.tauTreat } : sc); }
+  function varKey() { var v = ui.v; return "k" + v.kidney + "l" + v.liver + "a" + v.anemia + "r" + v.low; }
+  function varWords() {
+    var v = ui.v, w = [];
+    if (v.kidney) w.push(v.kidney === 2 ? "failed kidneys" : "reduced kidneys"); if (v.liver) w.push(v.liver === 2 ? "failed liver" : "reduced liver");
+    if (v.anemia) w.push("anemic"); if (v.low) w.push("low reserve");
+    return w.join(", ");
+  }
+  function setVariant(v) {
+    ui.v = { kidney: Math.max(0, Math.min(2, +v.kidney || 0)), liver: Math.max(0, Math.min(2, +v.liver || 0)), anemia: +v.anemia ? 1 : 0, low: +v.low ? 1 : 0 };
+    ui.pt = Ph.vary(ui.pt0, ui.v); ui.curves = {}; ui.paths = {};
+    if (ui.game) ui.game.setPatient(ui.pt);
+  }
+  function customScen(t) {
+    var first = ui.m.lab.scenarios[0].label, i = first.indexOf(" at "), t3 = Math.round(t * 1000) / 1000;
+    return { id: "c" + t3, label: (i > 0 ? first.slice(0, i) : "Treated") + " at " + E.fmtT(t3), treatAt: t3, custom: true };
+  }
+  function scenById(id) {
+    var sc = ui.m.lab.scenarios.filter(function (x) { return x.id === id; })[0], t;
+    if (!sc && /^c\d/.test(String(id))) { t = parseFloat(String(id).slice(1)); if (isFinite(t) && t > 0 && t < ui.P.tMax) sc = customScen(Math.max(ui.P.tMin, t)); }
+    return sc || null;
   }
   function hidden() { return ui.mode === "play" && ui.game && ui.game.mystery && !ui.game.solved && !ui.game.over; }
   function examined() { return !(ui.mode === "play" && ui.game && ui.game.mystery && ui.game.did.exam == null && !ui.game.solved && !ui.game.over); }
@@ -54,11 +84,11 @@
     ui.never = nevers[nevers.length - 1] || L.scenarios[L.scenarios.length - 1];
     ui.scen = L.scenarios.filter(function (s) { return s.id === L.defaultScenario; })[0] || L.scenarios[0];
     ui.ref = ui.P.watchOnly ? L.state(L.clock.min || 0, L.scenarios[0]).vitals : L.state(ui.P.tMax, { treatAt: ui.P.bench[0].treatAt }).vitals;
-    ui.pf = Ph.profile(id); ui.pt = Ph.patient(L.patient);
+    ui.pf = Ph.profile(id); ui.pt0 = Ph.patient(L.patient); ui.v = { kidney: 0, liver: 0, anemia: 0, low: 0 }; ui.pt = Ph.vary(ui.pt0, ui.v); ui.paths = {}; ui.pin = null; ui.custom = null;
     ui.t = ui.P.watchOnly ? tOf(0) : ui.P.t0;
     ui.mystery = !!opts.mystery && !ui.P.watchOnly;
     if (ui.P.watchOnly) ui.mode = "explore"; else if (opts.mode) ui.mode = opts.mode;
-    ui.game = ui.P.watchOnly ? null : E.create(m, S, { mystery: ui.mystery, seed: Math.floor(Math.random() * 1e6) });
+    ui.game = ui.P.watchOnly ? null : E.create(m, S, { mystery: ui.mystery, seed: Math.floor(Math.random() * 1e6), patient: ui.pt });
     ui.hash = null;
     buildStatic(); applyBody(true); render();
   }
@@ -80,12 +110,13 @@
     $("deepCard").hidden = !(m.id === "dka" && !hide);
     $("clockLabel").textContent = "Since it began";
     var box = clear($("scens"));
-    L.scenarios.forEach(function (s) {
-      var b = el("button", "chip", s.label); b.type = "button"; b.setAttribute("aria-pressed", String(s === ui.scen));
+    $("forkRow").hidden = ui.P.watchOnly; $("ptBtn").hidden = ui.P.watchOnly;
+    var mine = []; if (ui.pin && ui.pin.custom && ui.pin !== ui.custom) mine.push(ui.pin); if (ui.custom) mine.push(ui.custom);       // your own paths: the pinned one stays in view
+    L.scenarios.concat(mine).forEach(function (s) {
+      var b = el("button", "chip", s.label); b.type = "button"; b.setAttribute("aria-pressed", String(s === ui.scen)); b.setAttribute("data-scen", s.id);
       b.addEventListener("click", function () { ui.scen = s; buildStatic(); render(); });
       box.appendChild(b);
     });
-    $("exploreHint").textContent = ui.P.watchOnly ? "This condition unfolds over years, so it is explore only. Pick a course, then drag the slider or the chart." : "Drag the slider or the chart below to move through time. Nothing is hidden in Explore.";
     buildMap();
   }
 
@@ -206,11 +237,11 @@
     pw.classList.remove("noside"); apply(0); while (level < steps.length && over()) apply(++level);
     if (over()) { pw.classList.add("noside"); level = 0; apply(0); while (level < steps.length && over()) apply(++level); }   // last resort: the steps take the full width
   }
-  function stepState(it, c, tNow, path, base) {
+  function stepState(it, c, tNow, path, base, wallOf) {
     var v = 0; try { v = Math.max(0, Math.min(1, +it.n.lvl(c.s, c.t) || 0)); } catch (e) { v = 0; }
     var onPath = path[it.n.id], un = base[it.n.id], treatSet = c.sc && c.sc.treatAt != null, k, label;
     if (v > 0.5) { k = c.treated ? "easing" : "on"; label = c.treated ? "Easing" : "Under way"; }
-    else if (onPath != null && onPath > tNow) { k = "next"; label = "Expected at " + S.formatTime(onPath); }
+    else if (onPath != null && onPath > tNow) { k = "next"; label = "Expected at " + S.formatTime(wallOf ? wallOf(onPath) : onPath); }
     else if (onPath != null) { k = "done"; label = "Settled"; }
     else if (un != null && treatSet) { k = "saved"; label = "Prevented"; }
     else { k = "off"; label = "Not reached"; }
@@ -219,17 +250,17 @@
   function paintMap(c) {
     if (!ui.graph || ui.graph.hide !== hidden()) buildMap();
     var G = ui.graph; if (G.hide) return;
-    var play = ui.mode === "play" && ui.game, tNow = play ? ui.game.tau : ui.t, treatAt = c.sc ? c.sc.treatAt : null;
+    var play = ui.mode === "play" && ui.game, tNow = c.tau, treatAt = c.sc ? c.sc.treatAt : null, wallOf = play ? null : pathFor(ui.scen).wall, shown = c.wallTreat != null ? c.wallTreat : treatAt;
     var path = chainTimes(treatAt), base = chainTimes(null), front = null, on = 0, saved = 0, states = {};
     G.items.forEach(function (it) {
-      var st = stepState(it, c, tNow, path, base); states[it.n.id] = st;
+      var st = stepState(it, c, tNow, path, base, wallOf); states[it.n.id] = st;
       if (st.v > 0.5) { on++; front = it.n.id; } if (st.k === "saved") saved++;
       it.btn.dataset.k = st.k; it.bar.style.width = Math.round(st.v * 100) + "%"; it.st.textContent = st.label; it.btn.title = st.label;
     });
     fitSteps();
     G.rows.forEach(function (li) { var ks = [].map.call(li.querySelectorAll(".pwstep"), function (b) { return b.dataset.k; }); li.dataset.k = ks.indexOf("on") >= 0 ? "on" : (ks.indexOf("easing") >= 0 ? "easing" : (ks.indexOf("saved") >= 0 ? "saved" : (ks.indexOf("done") >= 0 ? "done" : "off"))); });
     var n = G.items.length;
-    $("pwSum").textContent = on + " of " + n + " steps under way" + (treatAt != null ? (saved ? " · " + saved + " prevented by treating at " + S.formatTime(treatAt) : " · treated at " + S.formatTime(treatAt)) : " · no treatment yet") + ". Times show when a step starts if nothing is done.";
+    $("pwSum").textContent = on + " of " + n + " steps under way" + (treatAt != null ? (saved ? " · " + saved + " prevented by treating at " + S.formatTime(shown) : " · treated at " + S.formatTime(shown)) : " · no treatment yet") + ". Times show when a step starts if nothing is done.";
     var selId = ui.node && G.byId[ui.node] ? ui.node : (front || G.items[0].n.id), sel = G.byId[selId], st = states[selId];
     G.items.forEach(function (it) { var rel = it === sel ? "sel" : (sel.into.some(function (l) { return l[0] === it.n.id; }) ? "cause" : (sel.out.some(function (l) { return l[1] === it.n.id; }) ? "effect" : "")); it.btn.dataset.rel = rel; it.btn.setAttribute("aria-pressed", it === sel ? "true" : "false"); });
     $("pwName").textContent = sel.n.label;
@@ -285,12 +316,12 @@
       clear($("phyGrid")).appendChild(el("div", "none", hide ? "Solve the case to see the drugs in its treatment." : "This condition is treated with a procedure or with support such as oxygen, fluid and blood. No drug in its treatment has a profile here yet."));
       say.textContent = hide ? "The drugs are part of the answer." : ui.P.treatment; return;
     }
-    var d = reg.filter(function (x) { return x.id === ui.drug; })[0] || reg[0], org = Drugs.organOf(d), lv = org ? (ui.organ || 0) : 0, cv = Drugs.curve(d, lv), h0 = Drugs.halfLife(d, 0);
+    var d = reg.filter(function (x) { return x.id === ui.drug; })[0] || reg[0], org = Drugs.organOf(d), lv = org ? (ui.v[org] || 0) : 0, cv = Drugs.curve(d, lv), h0 = Drugs.halfLife(d, 0);
     reg.forEach(function (x) { var b = el("button", "chip", x.name); b.type = "button"; b.setAttribute("data-drug", x.id); b.setAttribute("aria-pressed", x.id === d.id ? "true" : "false"); chips.appendChild(b); });
     organ.hidden = !org;
     if (org) ["Normal " + (org === "kidney" ? "kidneys" : "liver"), "Reduced", "Failed"].forEach(function (t, i) { var b = el("button", null, t); b.type = "button"; b.setAttribute("data-organ", i); b.setAttribute("aria-pressed", i === lv ? "true" : "false"); organ.appendChild(b); });
     // when was it given: the wall-clock time since treatment started
-    var g = ui.game, given = ui.mode === "play" && g ? (g.treatAt != null ? g.t - g.treatAt : null) : (c.treated ? c.t - c.sc.treatAt : null), now = cv.at(given);
+    var g = ui.game, given = ui.mode === "play" && g ? (g.treatAt != null ? g.t - g.treatAt : null) : (c.treated ? c.t - c.wallTreat : null), now = cv.at(given);
     var inf = d.mode === "infusion";
     [["Starts working", "in " + E.fmtT(d.on)], [inf ? "Steady level after" : "Half-life", E.fmtT(inf ? 4 * cv.h : cv.h) + (lv ? " (normally " + E.fmtT(inf ? 4 * h0 : h0) + ")" : "")],
      [inf ? "After it is stopped" : "Mostly gone after", inf ? "halves every " + E.fmtT(cv.h) : E.fmtT(5 * cv.h)], ["Cleared by", d.by]
@@ -321,8 +352,10 @@
   }
   function renderPhy(c) {
     var p = c.p, q = c.p0, grid = clear($("phyGrid")), hide = hidden(), any = c.sup.o2 || c.sup.vent || c.sup.fluid || c.sup.press || c.sup.blood;
-    var tab = ui.phyTab === "chem" || ui.phyTab === "drug" ? ui.phyTab : "flow", play = ui.mode === "play" && ui.game, sel = ui.phySel, selText = null, lead, sp = clear($("phySpeed"));
-    $("phyGrid").hidden = tab === "drug"; $("drugBox").hidden = tab !== "drug";
+    var tab = ui.phyTab === "chem" || ui.phyTab === "drug" || ui.phyTab === "pt" ? ui.phyTab : "flow", play = ui.mode === "play" && ui.game, sel = ui.phySel, selText = null, lead, sp = clear($("phySpeed"));
+    $("phyGrid").hidden = tab === "drug" || tab === "pt"; $("drugBox").hidden = tab !== "drug"; $("ptBox").hidden = tab !== "pt"; $("phySay").hidden = false;
+    $("phySeg").querySelector('[data-phy="pt"]').textContent = ui.pt.changed ? "Patient \u2022" : "Patient";
+    if (tab === "pt") { [].forEach.call($("phySeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-phy") === tab ? "true" : "false"); }); renderPatient(c, sp); fitPhyLead(false); return; }
     if (tab === "drug") { [].forEach.call($("phySeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-phy") === tab ? "true" : "false"); }); renderDrugs(c, hide, sp); fitPhyLead(false); return; }
     [].forEach.call($("phySeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-phy") === tab ? "true" : "false"); });
     function was(a, b) { return any && a !== b ? b : null; }
@@ -361,7 +394,8 @@
       var speed = c.speed;
       sp.className = "speed clamp2" + (speed < 0.97 ? " good" : (speed > 1.03 ? " bad" : ""));
       sp.appendChild(document.createTextNode("Disease clock: ")); sp.appendChild(el("b", null, Math.round(speed * 100) + "%"));
-      sp.appendChild(document.createTextNode(ui.mode !== "play" ? ". Support is tried in Play." : (c.treated ? ". The cause is treated; recovery runs its own course." : (speed < 0.97 ? ". Support is buying time." : (speed > 1.03 ? ". This support is doing harm." : (any ? ". This support is not what the patient lacks." : ". No support running."))))));
+      var burden = c.treated ? 0 : (p.burden || 0), eff = speed - 1 - burden, lesser = ". This patient has less reserve, so the condition moves faster.";
+      sp.appendChild(document.createTextNode(ui.mode !== "play" ? (burden > 0.03 ? lesser : ". Support is tried in Play.") : (c.treated ? ". The cause is treated; recovery runs its own course." : (eff < -0.03 ? ". Support is buying time." : (eff > 0.03 ? ". This support is doing harm." : (burden > 0.03 ? lesser : (any ? ". This support is not what the patient lacks." : ". No support running.")))))));
     }
     $("phySay").textContent = selText || lead; $("phySay").classList.toggle("why", !!selText); $("phySay").parentNode.classList.toggle("sel", !!selText); $("phyNote").hidden = !!selText;
     fitPhyLead(!!selText);
@@ -371,7 +405,7 @@
     var say = $("phySay"), top = say.parentNode, g = $("phyGrid").querySelector("button.gauge");
     top.classList.remove("stack"); $("phyGrid").classList.remove("tight");
     if (!selected && say.scrollHeight > say.clientHeight + 1) top.classList.add("stack");
-    function tightFit() { return g && (g.scrollHeight > g.clientHeight + 1 || g.getBoundingClientRect().height < 26); }
+    function tightFit() { return g && [].some.call($("phyGrid").querySelectorAll("button.gauge"), function (x) { return x.scrollHeight > x.clientHeight || x.getBoundingClientRect().height < 26; }); }
     if (tightFit() && !$("phyNote").hidden) $("phyNote").hidden = true;
     if (tightFit()) $("phyGrid").classList.add("tight");
   }
@@ -511,7 +545,7 @@
     var m = ui.m, L = m.lab, s = c.s, hide = hidden(), bad = ui.P.bad(s), g = ui.game, play = ui.mode === "play" && g;
     $("condName").textContent = hide ? "Mystery patient" : m.label;
     document.title = (hide ? "Mystery patient" : m.label) + " | Synthetic Patient Simulator";
-    $("whoP").textContent = L.patient + ".";
+    $("whoP").textContent = L.patient + "."; $("ptBtn").textContent = ui.pt.changed ? "Changed patient: " + varWords() : "Change patient"; $("ptBtn").classList.toggle("changed", !!ui.pt.changed);
     $("whoW").textContent = hide ? "Find out what this is, then treat it." : (m.region || "");
     $("harmLabel").textContent = hide ? "Harm so far" : (L.metric.label.length > 44 ? L.metric.label.replace(/\s*\([^)]*\)\s*$/, "") : L.metric.label); $("harmLabel").title = hide ? "" : L.metric.label;   // a note in brackets moves to the facts
     $("harmVal").textContent = hide ? pct(bad) : s.metric + (L.metric.unit || "");
@@ -527,15 +561,19 @@
     var labs = clear($("labs")), shown = !play || g.did.bloods != null;
     if (!shown) labs.appendChild(el("div", "none", "Blood tests and ECG not done yet"));
     else {
-      (s.markers || []).slice(0, 3).forEach(function (k) { var d = el("div"); d.appendChild(el("span", null, k.label)); d.appendChild(el("b", "num", k.value)); labs.appendChild(d); });
+      Chem.markers(s.markers || [], ui.pt, ui.pt.changed ? Chem.compute(ui.pf, ui.pt, s, c.p0, { bad: bad }) : null).slice(0, 3).forEach(function (k) { var d = el("div"); d.appendChild(el("span", null, k.label)); d.appendChild(el("b", "num", k.value)); labs.appendChild(d); });
       if (s.ecg) { var d = el("div"); d.appendChild(el("span", null, "ECG")); d.appendChild(el("b", null, E.ecgLabel(s.ecg))); labs.appendChild(d); }
     }
-    var dl = clear($("facts"));
-    if (hide) { dl.appendChild(el("dd", null, "Solve the case to see the clock, the cost of delay and the classic pitfall.")); }
-    else [["The clock", m.diff.clock], ["If delayed", m.diff.ifDelayed], [m.diff.mimics ? "Pitfall" : "Treatment", m.diff.mimics || m.diff.treatment]].forEach(function (f) {
-      if (!f[1]) return; dl.appendChild(el("dt", null, f[0])); dl.appendChild(el("dd", "clamp3", f[1]));
-    });
-    fitFacts();
+    function fillFacts() {
+      var dl = clear($("facts"));
+      if (hide) { dl.appendChild(el("dd", null, "Solve the case to see the clock, the cost of delay and the classic pitfall.")); }
+      else [["The clock", m.diff.clock], ["If delayed", m.diff.ifDelayed], [m.diff.mimics ? "Pitfall" : "Treatment", m.diff.mimics || m.diff.treatment]].forEach(function (f) {
+        if (!f[1]) return; dl.appendChild(el("dt", null, f[0])); dl.appendChild(el("dd", "clamp3", f[1]));
+      });
+      fitFacts();
+    }
+    var card = $("facts").parentNode; $("whoW").className = "clamp3"; fillFacts();
+    if (card.offsetParent && card.scrollHeight > card.clientHeight + 1) { $("whoW").className = "clamp1"; fillFacts(); }      // the facts card has no room for its own heading: shorten the line above
     var pill = $("pill"), dead = s.view && s.view.dead === true;
     pill.className = "pill " + (dead ? "bad" : (c.treated ? "good" : (bad > 0.66 ? "bad" : (bad > 0.33 ? "warn" : "calm"))));
     pill.textContent = dead ? "Died" : (c.treated ? "Treated" : (bad > 0.66 ? "Critical" : (bad > 0.33 ? "Worsening" : "Early")));
@@ -639,6 +677,32 @@
   function renderExplore(c) {
     $("scrub").value = Math.round(xOf(ui.t) * 1000); $("scrubT").textContent = E.fmtT(ui.t);
     $("runBtn").textContent = ui.run ? "Pause" : "Run";
+    var hint = clear($("exploreHint")), L = ui.m.lab;
+    if (ui.P.watchOnly) { hint.textContent = "This condition unfolds over years, so it is explore only. Pick a course, then drag the slider or the chart."; return; }
+    $("forkBtn").textContent = "Treat at " + E.fmtT(ui.t); $("forkBtn").disabled = ui.t >= ui.P.tMax * 0.999;
+    $("pinBtn").textContent = ui.pin ? "Unpin" : "Pin to compare"; $("pinBtn").title = ui.pin ? "Pinned: " + ui.pin.label : "Keep this path on the chart while you look at another"; $("pinBtn").setAttribute("aria-pressed", ui.pin ? "true" : "false");
+    [].forEach.call($("scens").children, function (ch) { if (ui.pin && ch.getAttribute("data-scen") === ui.pin.id) ch.setAttribute("data-pin", "1"); else ch.removeAttribute("data-pin"); });
+    function val(s) { return s.metric + (L.metric.unit || ""); }
+    if (ui.pin) {
+      hint.appendChild(document.createTextNode("At " + E.fmtT(ui.t) + ": ")); hint.appendChild(el("b", null, val(c.s))); hint.appendChild(document.createTextNode(" on this path, "));
+      hint.appendChild(el("b", null, val(stateOn(ui.pin, ui.t)))); hint.appendChild(document.createTextNode(" on the pinned path, ")); hint.appendChild(el("b", null, val(stateOn(ui.never, ui.t)))); hint.appendChild(document.createTextNode(" untreated."));
+    } else hint.textContent = "Drag the slider or the chart to move through time. Treat at any moment to make your own path, and pin a path to compare it with another.";
+  }
+  function fork() { if (ui.P.watchOnly) return; stopRun(); ui.custom = customScen(Math.max(ui.P.tMin, ui.t)); ui.scen = ui.custom; buildStatic(); render(); }
+  function togglePin() { if (ui.P.watchOnly) return; ui.pin = ui.pin ? null : ui.scen; buildStatic(); render(); }
+  // ---------- the Patient tab ----------
+  function renderPatient(c, sp) {
+    var say = $("phySay"), top = say.parentNode, note = $("phyNote"), b = c.treated ? 0 : (c.p.burden || 0);
+    say.classList.remove("why"); top.classList.remove("sel"); note.hidden = false; $("ptBox").classList.remove("tight");
+    say.textContent = "Change the patient. The physiology, chemistry, drug levels and disease clock follow."; say.hidden = false;
+    [].forEach.call($("ptBox").querySelectorAll(".seg"), function (g) { var k = g.getAttribute("data-var"); [].forEach.call(g.children, function (x) { x.setAttribute("aria-pressed", String(+x.getAttribute("data-val") === (ui.v[k] || 0))); }); });
+    sp.className = "speed clamp2" + (b > 0.03 ? " bad" : "");
+    if (!ui.pt.changed) sp.appendChild(document.createTextNode("This is the typical patient for the condition. Nothing is changed."));
+    else { sp.appendChild(document.createTextNode("Disease clock for this patient: ")); sp.appendChild(el("b", null, Math.round((1 + b) * 100) + "%")); sp.appendChild(document.createTextNode(c.treated ? ". The cause is treated; recovery runs its own course." : (b > 0.03 ? " of the typical pace at this moment, until the cause is treated." : ". The pace is the typical one; the chemistry and drug levels differ."))); }
+    note.textContent = "Simulator settings, not patient data. The course written for this condition stays that of the typical patient.";
+    function cramped() { return [].some.call($("ptBox").querySelectorAll(".ptrow"), function (r) { var sm = r.querySelector("small"); return r.scrollHeight > r.clientHeight + 1 || (sm.offsetParent && sm.scrollHeight > sm.clientHeight + 1) || r.querySelector("b").getBoundingClientRect().right > r.querySelector(".seg").getBoundingClientRect().left; }); }
+    fitPhyLead(false);
+    if (cramped()) { $("ptBox").classList.add("tight"); if (cramped()) { note.hidden = true; if (cramped()) say.hidden = true; } }
   }
   function stopRun() { if (ui.run) { cancelAnimationFrame(ui.run); ui.run = null; } }
   function toggleRun() {
@@ -654,7 +718,8 @@
   // ---------- feed and log ----------
   function entries() {
     if (ui.mode === "play" && ui.game) return ui.game.feed.slice();
-    return ui.m.lab.events(ui.scen).filter(function (e) { return e.t <= ui.t; }).sort(function (a, b) { return a.t - b.t; });
+    var pa = pathFor(ui.scen), tau = pa.tau(ui.t);
+    return ui.m.lab.events(pa.changed ? { treatAt: pa.tauTreat } : ui.scen).filter(function (e) { return e.t <= tau; }).map(function (e) { return pa.changed ? { t: pa.wall(e.t), kind: e.kind, text: e.text } : e; }).sort(function (a, b) { return a.t - b.t; });
   }
   function li(e) { var x = el("li", e.kind); x.appendChild(el("time", "num", E.fmtT(e.t))); x.appendChild(el("span", null, e.text)); return x; }
   function renderFeed() {
@@ -674,7 +739,14 @@
   }
 
   // ---------- bottom: harm over time ----------
-  function curveFor(sc, key) { if (!ui.curves[key]) ui.curves[key] = E.curve(ui.m, sc, 90); return ui.curves[key]; }
+  function curveFor(sc, key) {
+    if (ui.curves[key]) return ui.curves[key];
+    var pa = pathFor(sc), out, i, t;
+    if (!pa.changed) out = E.curve(ui.m, sc, 90);
+    else { out = []; for (i = 0; i <= 90; i++) { t = tOf(i / 90); out.push({ t: t, v: ui.P.bad(ui.m.lab.state(pa.tau(t), { treatAt: pa.tauTreat })) }); } }
+    return (ui.curves[key] = out);
+  }
+  function typicalCurve(sc) { var key = "typ:" + sc.id; if (!ui.curves[key]) ui.curves[key] = E.curve(ui.m, sc, 90); return ui.curves[key]; }
   function drawChart() {
     var cv = $("chart"), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -693,13 +765,21 @@
     if (ui.mode === "play" && ui.game) {
       x.strokeStyle = "rgba(255,255,255,0.25)"; x.beginPath(); x.moveTo(px(ui.P.t0) + 0.5, T); x.lineTo(px(ui.P.t0) + 0.5, T + ph); x.stroke();
       area(ui.game.track, "77,163,255"); line(ui.game.track, "#4da3ff", null, 2.2);
-    } else { var own = curveFor(ui.scen, "s:" + ui.scen.id); area(own, "77,163,255"); line(own, "#4da3ff", null, 2.2); }
+    } else {
+      if (ui.pt.changed && !ui.P.watchOnly) line(typicalCurve(ui.scen), "rgba(180,180,189,0.55)", [2, 3], 1.2);        // the same path in the typical patient
+      if (ui.pin) line(curveFor(ui.pin, "s:" + ui.pin.id), "#ffb340", [6, 3], 1.6);
+      var own = curveFor(ui.scen, "s:" + ui.scen.id); area(own, "77,163,255"); line(own, "#4da3ff", null, 2.2);
+    }
     // legend, top left inside the plot
     x.textAlign = "left"; x.textBaseline = "middle"; x.font = "10.5px Inter, sans-serif";
     var lx = L + 8, ly = T + 7, lab = ui.mode === "play" ? "this patient" : "this path"; if (pw >= 360) {
     x.strokeStyle = "#4da3ff"; x.lineWidth = 2.2; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + 14, ly); x.stroke(); x.fillStyle = "#b4b4bd"; x.fillText(lab, lx + 19, ly + 0.5);
     var lx2 = lx + 19 + x.measureText(lab).width + 12; x.strokeStyle = "rgba(255,105,97,0.75)"; x.lineWidth = 1.3; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(lx2, ly); x.lineTo(lx2 + 14, ly); x.stroke(); x.setLineDash([]); x.fillText("no treatment", lx2 + 19, ly + 0.5);
-    if (ui.P.bench && w > 520) { var lx3 = lx2 + 19 + x.measureText("no treatment").width + 12; x.fillStyle = "#8c8c96"; x.beginPath(); x.moveTo(lx3 + 4, ly - 4); x.lineTo(lx3, ly + 3); x.lineTo(lx3 + 8, ly + 3); x.fill(); x.fillStyle = "#b4b4bd"; x.fillText("benchmark treatment times", lx3 + 13, ly + 0.5); } }
+    var extra = ui.mode !== "play" && (ui.pin || (ui.pt.changed && !ui.P.watchOnly));
+    if (extra && w > 520) { var lxe = lx2 + 19 + x.measureText("no treatment").width + 12, word = ui.pin ? "pinned" : "typical patient", col = ui.pin ? "#ffb340" : "rgba(180,180,189,0.8)";
+      x.strokeStyle = col; x.lineWidth = 1.6; x.setLineDash(ui.pin ? [6, 3] : [2, 3]); x.beginPath(); x.moveTo(lxe, ly); x.lineTo(lxe + 14, ly); x.stroke(); x.setLineDash([]); x.fillStyle = "#b4b4bd"; x.fillText(word, lxe + 19, ly + 0.5);
+      if (ui.pin && ui.pt.changed && !ui.P.watchOnly && w > 700) { var lxf = lxe + 19 + x.measureText(word).width + 12; x.strokeStyle = "rgba(180,180,189,0.8)"; x.lineWidth = 1.2; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(lxf, ly); x.lineTo(lxf + 14, ly); x.stroke(); x.setLineDash([]); x.fillText("typical patient", lxf + 19, ly + 0.5); } }
+    else if (ui.P.bench && w > 520) { var lx3 = lx2 + 19 + x.measureText("no treatment").width + 12; x.fillStyle = "#8c8c96"; x.beginPath(); x.moveTo(lx3 + 4, ly - 4); x.lineTo(lx3, ly + 3); x.lineTo(lx3 + 8, ly + 3); x.fill(); x.fillStyle = "#b4b4bd"; x.fillText("benchmark treatment times", lx3 + 13, ly + 0.5); } }
     x.textBaseline = "alphabetic";
     var X = px(c.t), Y = py(ui.P.bad(c.s));
     x.strokeStyle = "rgba(255,255,255,0.5)"; x.beginPath(); x.moveTo(X + 0.5, T); x.lineTo(X + 0.5, T + ph); x.stroke();
@@ -719,8 +799,9 @@
     var h = "";
     if (!ui.mystery && ui.id) {
       h = ui.id;
-      if (ui.mode === "explore" && !ui.P.watchOnly) h += "&s=" + ui.scen.id + "&t=" + (Math.round(ui.t * 1000) / 1000);
-      if (ui.view && ui.view !== "body") h += "&v=" + ui.view + (ui.view === "phy" && (ui.phyTab === "chem" || ui.phyTab === "drug") ? "." + ui.phyTab : "");
+      if (ui.mode === "explore" && !ui.P.watchOnly) h += "&s=" + ui.scen.id + "&t=" + (Math.round(ui.t * 1000) / 1000) + (ui.pin ? "&p=" + ui.pin.id : "");
+      if (ui.pt.changed && !ui.P.watchOnly) h += "&pt=" + varKey();
+      if (ui.view && ui.view !== "body") h += "&v=" + ui.view + (ui.view === "phy" && (ui.phyTab === "chem" || ui.phyTab === "drug" || ui.phyTab === "pt") ? "." + ui.phyTab : "");
     }
     if (h === ui.hash) return;
     ui.hash = h;
@@ -910,7 +991,10 @@
       var b = ev.target.closest("#phySeg button"), g = ev.target.closest("button.gauge");
       var dc = ev.target.closest("[data-drug]"), oc = ev.target.closest("[data-organ]");
       if (dc) { ui.drug = dc.getAttribute("data-drug"); render(); return; }
-      if (oc) { ui.organ = +oc.getAttribute("data-organ"); render(); return; }
+      if (oc) { var od = Drugs.regimen(ui.m).filter(function (x) { return x.id === ui.drug; })[0] || Drugs.regimen(ui.m)[0], ok = od && Drugs.organOf(od), nv = { kidney: ui.v.kidney, liver: ui.v.liver, anemia: ui.v.anemia, low: ui.v.low };
+        if (ok) { nv[ok] = +oc.getAttribute("data-organ"); setVariant(nv); buildStatic(); render(); } return; }
+      var pv = ev.target.closest("#ptBox .seg button");
+      if (pv) { var nv2 = { kidney: ui.v.kidney, liver: ui.v.liver, anemia: ui.v.anemia, low: ui.v.low }; nv2[pv.parentNode.getAttribute("data-var")] = +pv.getAttribute("data-val"); setVariant(nv2); buildStatic(); render(); return; }
       if (b) { ui.phyTab = b.getAttribute("data-phy"); ui.phySel = null; render(); }
       else if (g) { ui.phySel = ui.phySel === g.getAttribute("data-k") ? null : g.getAttribute("data-k"); render(); }
     });
@@ -926,6 +1010,8 @@
     $("waitBtn").addEventListener("click", function () { doAct("wait"); });
     $("endBtn").addEventListener("click", function () { if (ui.game.over) openDebrief(); else doAct("outcome"); });
     $("runBtn").addEventListener("click", toggleRun);
+    $("forkBtn").addEventListener("click", fork); $("pinBtn").addEventListener("click", togglePin);
+    $("ptBtn").addEventListener("click", function () { ui.phyTab = "pt"; ui.phySel = null; var vb = document.querySelector('#views [data-view="phy"]'); if (ui.view !== "phy") vb.click(); else render(); });
     $("scrub").addEventListener("input", function () { stopRun(); ui.t = tOf($("scrub").value / 1000); render(); });
     var drag = false, cv = $("chart");
     cv.addEventListener("pointerdown", function (ev) { drag = true; try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* older browsers */ } chartScrub(ev); });
@@ -966,15 +1052,18 @@
     fit();
     var linked = !!S.MODELS[want] && (q.t != null || q.s != null);
     setCondition(S.MODELS[want] ? want : "pulmonary-embolism", { mode: linked ? "explore" : "play" });
+    var pm = S.MODELS[want] && !ui.P.watchOnly ? /^k([0-2])l([0-2])a([01])r([01])$/.exec(String(q.pt || "")) : null;
+    if (pm) setVariant({ kidney: +pm[1], liver: +pm[2], anemia: +pm[3], low: +pm[4] });
     if (linked && !ui.P.watchOnly) {
-      var sc = ui.m.lab.scenarios.filter(function (x) { return x.id === q.s; })[0], t = parseFloat(q.t);
-      if (sc) ui.scen = sc;
+      var sc = scenById(q.s), t = parseFloat(q.t), pin = q.p ? scenById(q.p) : null;
+      if (sc) { ui.scen = sc; if (sc.custom) ui.custom = sc; }
+      if (pin) ui.pin = pin.custom && ui.custom && pin.id === ui.custom.id ? ui.custom : pin;
       if (isFinite(t)) ui.t = Math.max(ui.P.tMin, Math.min(ui.P.tMax, t));
-      buildStatic();
     }
+    if (pm || linked) buildStatic();
     if (S.MODELS[want] && q.v) {
       var vv = String(q.v).split("."), vb = document.querySelector('#views [data-view="' + vv[0].replace(/[^a-z]/g, "") + '"]');
-      if (vv[1] === "chem" || vv[1] === "drug") ui.phyTab = vv[1];
+      if (vv[1] === "chem" || vv[1] === "drug" || vv[1] === "pt") ui.phyTab = vv[1];
       if (vb) vb.click();
     }
     render();

@@ -140,6 +140,14 @@
     var perKg = yrs >= 16 ? 0.072 : (yrs >= 1 ? 0.11 : (yrs >= 0.1 ? 0.16 : 0.2));
     return { years: yrs, kg: kg, co: kg * perKg, hb: yrs < 0.1 ? 16 : 14 };
   }
+  // ---------- a changed patient: the same person with failing kidneys or liver, anemia, or little reserve (tier S) ----------
+  // kidney and liver: 0 normal, 1 reduced, 2 failed. anemia: hemoglobin at 8 g/dL in an adult. low: frail or already ill.
+  var TYPICAL = { kidney: 0, liver: 0, anemia: 0, low: 0 };
+  function vary(pt, v) {
+    v = v || TYPICAL;
+    return { years: pt.years, kg: pt.kg, co: pt.co, hb: v.anemia ? pt.hb * 8 / 14 : pt.hb, hbRef: pt.hb, kidney: v.kidney || 0, liver: v.liver || 0, low: v.low ? 1 : 0,
+      changed: !!(v.kidney || v.liver || v.anemia || v.low) };
+  }
 
   // ---------- small pieces of standard physiology ----------
   function sat(po2) { return po2 <= 0 ? 0 : 1 / (1 + 23400 / (po2 * po2 * po2 + 150 * po2)); }          // Severinghaus 1979
@@ -171,7 +179,7 @@
     var out = { fio2: sup.vent ? Math.max(0.6, FIO2[sup.o2]) : FIO2[sup.o2], arrest: !(hr > 0) || !(sbp > 0) };
     if (out.arrest) {
       out.hr = hr || 0; out.sbp = 0; out.map = 0; out.rr = sup.vent ? 16 : rr; out.spo2 = Math.round(S0 * 100); out.co = 0; out.tone = 100; out.vol = 100; out.pump = 0; out.shunt = 0;
-      out.pao2 = 0; out.paco2 = 0; out.do2 = 0; out.speed = 1; out.d0 = { o2: 1, perf: 1, vent: 0 }; out.d1 = out.d0; out.relief = { o2: 0, perf: 0, vent: 0 }; return out;
+      out.pao2 = 0; out.paco2 = 0; out.do2 = 0; out.speed = 1; out.burden = 0; out.d0 = { o2: 1, perf: 1, vent: 0 }; out.d1 = out.d0; out.relief = { o2: 0, perf: 0, vent: 0 }; return out;
     }
     // --- circulation: solve the one unknown that explains the scripted pressure ---
     var svBase = pt.co / hrRef, fill = 1 - 0.5 * clamp((hr / hrRef - 1.6) / 1.0, 0, 1);
@@ -217,25 +225,28 @@
     var noSupport = !sup.o2 && !sup.vent && !sup.fluid && !sup.press && !sup.blood;
     if (noSupport) { S1 = S0; map1 = map0; co1 = co0; hr1 = hr; }                         // exact by construction; avoids rounding drift
     var pa1 = S1 < 0.985 ? po2For(S1) : Math.max(po2For(0.985), pA1 * (1 - 2.2 * A1));
-    var do2ref = pt.co * (1.34 * pt.hb * 0.98) * 10, do2 = co1 * (1.34 * hb1 * S1 + 0.003 * pa1) * 10, do20 = co0 * ca0 * 10;
+    var hbRef = pt.hbRef || pt.hb, do2ref = pt.co * (1.34 * hbRef * 0.98) * 10, do2 = co1 * (1.34 * hb1 * S1 + 0.003 * pa1) * 10, do20 = co0 * ca0 * 10;
     // --- how far each vital function is from safe, without and with support ---
     function dO2(S) { return clamp((0.94 - S) / 0.24, 0, 1); }
     function dPerf(map, f) { return Math.max(clamp((0.86 * mapRef - map) / (0.42 * mapRef), 0, 1), clamp((0.75 - f) / 0.5, 0, 1)); }
     function dVent(p) { return clamp((p - 50) / 40, 0, 1); }
     var d0 = { o2: dO2(S0), perf: dPerf(map0, do20 / do2ref), vent: dVent(pco0) }, d1 = { o2: dO2(S1), perf: dPerf(map1, do2 / do2ref), vent: dVent(pco1) };
     function rel(a, b) { return Math.abs(a - b) < 0.01 ? 0 : (a - b) / Math.max(a, 0.25); }      // a small deficit relieved is a small gain
-    var relief = { o2: rel(d0.o2, d1.o2), perf: rel(d0.perf, d1.perf), vent: rel(d0.vent, d1.vent) }, speed = 1;
+    // A changed patient starts further from safe than the typical one. That extra shortfall, weighted by how much this condition
+    // depends on flow, runs the disease clock faster; little reserve adds a flat 15%. Zero for the typical patient.
+    var dTyp = dPerf(map0, co0 * (1.34 * hbRef * S0 + 0.003 * pa0) * 10 / do2ref), burden = Math.min(0.5, Math.max(0, d0.perf - dTyp) * (0.15 + pf.k.perf) + (pt.low ? 0.15 : 0));
+    var relief = { o2: rel(d0.o2, d1.o2), perf: rel(d0.perf, d1.perf), vent: rel(d0.vent, d1.vent) }, speed = 1 + burden;
     if (!noSupport) {
       speed -= pf.k.perf * relief.perf + pf.k.vent * relief.vent + (pf.o2direct ? pf.k.o2 * (fio2 - 0.21) / 0.79 : pf.k.o2 * relief.o2);
       if (pf.o2harm) speed += 0.25 * (fio2 - 0.21) / 0.54;
       if (pf.presharm) speed += 0.3 * sup.press;
-      if (!pf.bleed && sup.blood && pf.arch !== "heme" && pf.id !== "sickle-acute-chest") speed += 0.05;      // blood given without a reason carries its own risk
+      if (!pf.bleed && sup.blood && pf.arch !== "heme" && pf.id !== "sickle-acute-chest" && !(pt.hb < 0.75 * hbRef)) speed += 0.05;      // blood given without a reason carries its own risk
       if (map1 > 1.45 * mapRef) speed += 0.2;
     }
     out.hr = Math.round(hr1); out.map = Math.round(map1); out.sbp = Math.round(noSupport ? sbp : sbpOf(map1)); out.rr = sup.vent ? 16 : rr;
     out.spo2 = Math.round(S1 * 100); out.co = co1; out.coRef = pt.co; out.tone = Math.round(R1 * 100); out.vol = Math.round(V1 * 100); out.pump = Math.round(C1 * O * 100);
     out.shunt = Math.round(A1 * 100); out.pao2 = Math.round(pa1); out.paco2 = Math.round(pco1); out.do2 = Math.round(100 * do2 / do2ref); out.hb = hb1;
-    out.d0 = d0; out.d1 = d1; out.relief = relief; out.speed = clamp(speed, 0.15, 1.8); out.cong = cong;
+    out.d0 = d0; out.d1 = d1; out.relief = relief; out.speed = clamp(speed, 0.15, 1.8); out.cong = cong; out.burden = burden;
     return out;
   }
 
@@ -247,5 +258,5 @@
     { key: "blood", label: "Blood", levels: ["Off", "On"], says: ["Transfusion stopped", "Blood transfusion running"] }
   ];
 
-  return { compute: compute, profile: profile, patient: patient, sat: sat, po2For: po2For, preload: preload, ARCH: ARCH, CELLS: CELLS, MAP: MAP, OWN: OWN, SUPPORTS: SUPPORTS, NONE: NONE };
+  return { compute: compute, profile: profile, patient: patient, vary: vary, TYPICAL: TYPICAL, sat: sat, po2For: po2For, preload: preload, ARCH: ARCH, CELLS: CELLS, MAP: MAP, OWN: OWN, SUPPORTS: SUPPORTS, NONE: NONE };
 });

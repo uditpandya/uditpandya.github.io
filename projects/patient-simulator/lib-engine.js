@@ -11,6 +11,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var Physio = typeof module === "object" && module.exports ? require("./physio.js") : (typeof self !== "undefined" ? self : this).Physio;
+  var Chem = typeof module === "object" && module.exports ? require("./chem.js") : (typeof self !== "undefined" ? self : this).Chem;
 
   var ECG = {
     normal: "normal rhythm", tachy: "fast regular rhythm", brady: "slow rhythm", af: "atrial fibrillation", svt: "fast narrow rhythm",
@@ -70,6 +71,24 @@
     return out;
   }
 
+  // The same condition in a changed patient, on the wall clock. Before treatment the disease clock runs at the speed the
+  // physiology gives this patient with no support; after treatment recovery follows its own course. For the typical patient
+  // the two clocks are the same. Returns tau(t), its inverse wall(tau), and the disease-clock time of treatment.
+  function path(m, pf, pt, ref, treatAt) {
+    if (!pt || !pt.changed) return { tau: function (t) { return t; }, wall: function (x) { return x; }, tauTreat: treatAt, changed: false };
+    var L = m.lab, P = plan(m), a = Math.max(P.tMin, 1e-3), b = P.tMax, n = 240, ts = [a], taus = [a], tauTreat = null, i, t0, t1, tau, v;
+    function sp(x) { var s = L.state(x, { treatAt: null }); return Physio.compute(pf, pt, s, ref, Physio.NONE, { bad: P.bad(s) }).speed; }
+    for (i = 0; i < n; i++) {
+      t0 = ts[i]; t1 = P.log ? a * Math.pow(b / a, (i + 1) / n) : a + (b - a) * (i + 1) / n; tau = taus[i];
+      if (treatAt != null && tauTreat == null && treatAt <= t0) tauTreat = tau;
+      if (tauTreat != null) tau += t1 - t0;
+      else { v = sp(tau); if (treatAt != null && treatAt < t1) { tau += (treatAt - t0) * v; tauTreat = Math.min(tau, b); tau += t1 - treatAt; } else tau += (t1 - t0) * v; }
+      ts.push(t1); taus.push(Math.min(tau, b));
+    }
+    function interp(xs, ys, x) { if (x <= xs[0]) return ys[0] - (xs[0] - x); var j; for (j = 1; j < xs.length; j++) if (x <= xs[j]) return xs[j] > xs[j - 1] ? ys[j - 1] + (ys[j] - ys[j - 1]) * (x - xs[j - 1]) / (xs[j] - xs[j - 1]) : ys[j - 1]; return ys[ys.length - 1]; }
+    return { tau: function (t) { return Math.max(0, interp(ts, taus, t)); }, wall: function (x) { return Math.max(0, interp(taus, ts, x)); }, tauTreat: tauTreat, changed: true };
+  }
+
   function hash(str) { var h = 2166136261, i; for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
   // Three look-alikes for a mystery case: same system first, then anything sharing a region.
@@ -89,7 +108,7 @@
     opts = opts || {};
     var L = m.lab, P = plan(m);
     if (P.watchOnly) return null;
-    var pf = Physio.profile(m.id), pt = Physio.patient(L.patient), ref = L.state(P.tMax, { treatAt: P.bench[0].treatAt }).vitals;
+    var pf = Physio.profile(m.id), pt = opts.patient || Physio.patient(L.patient), ref = L.state(P.tMax, { treatAt: P.bench[0].treatAt }).vitals;
     // Two clocks. t is the clock on the wall. tau is how far the disease has run: support can slow it, the wrong support can speed it.
     var g = {
       model: m, plan: P, profile: pf, patient: pt, ref: ref, t: P.t0, tau: P.t0, treatAt: null, tauTreat: null, did: { exam: null, bloods: null, key: null },
@@ -104,6 +123,7 @@
     function physio(tau, sup) { var s = state(tau); return Physio.compute(pf, pt, s, ref, sup || g.sup, { bad: P.bad(s) }); }
     function speed() { return g.tauTreat != null ? 1 : physio(g.tau).speed; }      // once the cause is treated, recovery follows its own course
     function mark() { g.track.push({ t: g.t, v: P.bad(state()) }); }
+    g.setPatient = function (p) { pt = p; g.patient = p; };        // a changed patient takes effect from this moment on
 
     // Move the wall clock. The disease clock follows at its current speed. Story events surface when the disease reaches them.
     function advance(to) {
@@ -137,7 +157,8 @@
         s = state();
         if (kind === "exam") push(g.t, "result", "Exam: " + m.diff.exam);
         else if (kind === "bloods") {
-          txt = s.markers.map(function (k) { return k.label + " " + k.value; }).join("; ");
+          var p0 = physio(g.tau, Physio.NONE);
+          txt = Chem.markers(s.markers, pt, pt.changed ? Chem.compute(pf, pt, s, p0, { bad: P.bad(s) }) : null).map(function (k) { return k.label + " " + k.value; }).join("; ");
           if (s.ecg) txt += (txt ? "; " : "") + "ECG: " + ecgLabel(s.ecg);
           push(g.t, "result", "Bedside tests: " + (txt || "nothing specific"));
         } else {
@@ -266,5 +287,5 @@
     return out;
   }
 
-  return { plan: plan, curve: curve, create: create, lookalikes: lookalikes, fmtT: fmtT, ecgLabel: ecgLabel, REGION_KEYS: REGION_KEYS, REGION_NAMES: REGION_NAMES, meshesFor: meshesFor };
+  return { plan: plan, curve: curve, path: path, create: create, lookalikes: lookalikes, fmtT: fmtT, ecgLabel: ecgLabel, REGION_KEYS: REGION_KEYS, REGION_NAMES: REGION_NAMES, meshesFor: meshesFor };
 });

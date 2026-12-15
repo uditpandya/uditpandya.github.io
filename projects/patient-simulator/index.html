@@ -93,6 +93,7 @@ button { cursor: pointer; }
 /* left: what you know */
 .who { flex: none; padding: 9px 12px; color: var(--text-2); }
 .who b { color: var(--text-1); font-weight: 600; }
+.whov { display: block; margin-top: 3px; font-size: 12px; text-align: left; } .whov[hidden] { display: none; } .whov.changed { color: var(--warn); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .harm { flex: none; padding-bottom: 10px; }
 .harm .big { display: flex; align-items: baseline; gap: 8px; padding: 0 12px; }
 .harm .big b { font-size: 26px; line-height: 30px; font-weight: 650; letter-spacing: -0.02em; }
@@ -140,6 +141,7 @@ button { cursor: pointer; }
 .chip { border: 1px solid var(--line-2); background: rgba(14,14,17,0.8); border-radius: var(--r-pill); padding: 3px 9px; font-size: 12px; font-weight: 500; color: var(--text-2); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .chip:hover { color: var(--text-1); border-color: var(--text-3); }
 .chip[aria-pressed="true"] { background: var(--accent-fill); border-color: transparent; color: #fff; }
+.chip[data-pin] { border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
 .viewtools { position: absolute; right: 8px; top: 6px; z-index: 3; display: flex; gap: 4px; }
 .caption { right: 132px; }
 .stagebar .seg button { padding: 5px 9px; }
@@ -167,7 +169,7 @@ button { cursor: pointer; }
 .drugfacts b { font-size: 13px; line-height: 16px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 [data-layout="phone"] .drugfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #phyView .evtop { align-items: flex-start; } #phyView .evtop.sel, #phyView .evtop.stack { flex-direction: column-reverse; align-items: stretch; gap: 6px; } #phyView .evtop.sel .seg, #phyView .evtop.stack .seg { align-self: flex-end; }
-#phyView .evtop.stack .lead, [data-layout="phone"] #phyView .lead { -webkit-line-clamp: 4; }
+#phyView .evtop.stack .lead, [data-layout="phone"] #phyView .lead { -webkit-line-clamp: 4; } #phySay[hidden] { display: none; }
 #phyView .lead.why { font-size: 12.5px; line-height: 17px; font-weight: 400; color: var(--text-1); -webkit-line-clamp: 5; }
 [data-layout="phone"] #phyView .evtop { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
 [data-layout="phone"] #phyView .lead.why { -webkit-line-clamp: 7; }
@@ -311,7 +313,12 @@ button { cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px; }
 .scrub { padding: 8px 12px 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .scrub input { width: 100%; accent-color: var(--accent); margin: 0; }
-.hint { margin: 8px 12px 0; color: var(--text-3); font-size: 12px; }
+.hint { margin: 8px 12px 0; color: var(--text-3); font-size: 12px; } .hint b { color: var(--text-1); font-weight: 600; }
+.fork { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; } .fork[hidden] { display: none; }
+.ptbox { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 6px; max-height: 320px; } .ptbox[hidden] { display: none; }
+.ptrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 5px 10px; min-height: 0; overflow: hidden; }
+.ptrow .ptl { min-width: 0; } .ptrow b { display: block; font-weight: 600; } .ptrow small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text-3); font-size: 11.5px; line-height: 15px; }
+.ptrow .seg { flex: none; } .ptbox.tight .ptrow small { display: none; } .ptbox.tight .ptrow { padding: 1px 10px; } .ptbox.tight .seg button { padding: 2px 9px; }
 .msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .msgs ol { list-style: none; margin: 0; padding: 0 6px 6px; flex: 1; min-height: 0; overflow: hidden; }
 .msgs li, .log li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 6px; padding: 3px 6px; border-radius: var(--r-1); font-size: 12px; line-height: 16px; color: var(--text-2); }
@@ -418,7 +425,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
     </div>
 
     <section class="col" id="status" aria-label="What you know">
-      <div class="card who"><b id="whoP"></b> <span id="whoW" class="clamp3"></span></div>
+      <div class="card who"><b id="whoP"></b> <span id="whoW" class="clamp3"></span><button type="button" class="linkish whov" id="ptBtn">Change patient</button></div>
       <div class="card harm">
         <div class="head"><h2 id="harmLabel">Harm</h2></div>
         <div class="big"><b class="num" id="harmVal">0%</b><span id="harmNote"></span></div>
@@ -464,13 +471,19 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
       <div class="view pad" id="phyView" hidden>
         <div class="evtop">
           <p class="lead clamp2" id="phySay"></p>
-          <div class="seg" id="phySeg" role="group" aria-label="Physiology section"><button type="button" data-phy="flow" aria-pressed="true">Flow and gas</button><button type="button" data-phy="chem" aria-pressed="false">Chemistry</button><button type="button" data-phy="drug" aria-pressed="false">Drugs</button></div>
+          <div class="seg" id="phySeg" role="group" aria-label="Physiology section"><button type="button" data-phy="flow" aria-pressed="true">Flow and gas</button><button type="button" data-phy="chem" aria-pressed="false">Chemistry</button><button type="button" data-phy="drug" aria-pressed="false">Drugs</button><button type="button" data-phy="pt" aria-pressed="false">Patient</button></div>
         </div>
         <div class="phygrid" id="phyGrid"></div>
         <div class="drugbox" id="drugBox" hidden>
           <div class="drugrow"><div class="drugchips" id="drugChips" role="group" aria-label="Drug"></div><div class="seg" id="drugOrgan" role="group" aria-label="Organ function"></div></div>
           <div class="drugplot"><svg id="drugSvg" role="img" aria-label="Drug level over time"></svg></div>
           <div class="drugfacts" id="drugFacts"></div>
+        </div>
+        <div class="ptbox" id="ptBox" hidden>
+          <div class="ptrow"><div class="ptl"><b>Kidneys</b><small>Potassium and acid build up. Kidney-cleared drugs last longer.</small></div><div class="seg" data-var="kidney" role="group" aria-label="Kidneys"><button type="button" data-val="0">Normal</button><button type="button" data-val="1">Reduced</button><button type="button" data-val="2">Failed</button></div></div>
+          <div class="ptrow"><div class="ptl"><b>Liver</b><small>Lactate clears slowly. Liver-cleared drugs last longer.</small></div><div class="seg" data-var="liver" role="group" aria-label="Liver"><button type="button" data-val="0">Normal</button><button type="button" data-val="1">Reduced</button><button type="button" data-val="2">Failed</button></div></div>
+          <div class="ptrow"><div class="ptl"><b>Blood</b><small>Hemoglobin about 40% lower, so less oxygen is delivered.</small></div><div class="seg" data-var="anemia" role="group" aria-label="Blood"><button type="button" data-val="0">Normal</button><button type="button" data-val="1">Anemic</button></div></div>
+          <div class="ptrow"><div class="ptl"><b>Reserve</b><small>Frail or already ill. The disease clock runs 15% faster.</small></div><div class="seg" data-var="low" role="group" aria-label="Reserve"><button type="button" data-val="0">Typical</button><button type="button" data-val="1">Low</button></div></div>
         </div>
         <p class="speed clamp2" id="phySpeed"></p>
         <p class="note clamp2" id="phyNote"></p>
@@ -552,7 +565,8 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
         <div class="head"><h2>When is it treated?</h2></div>
         <div class="chips" id="scens"></div>
         <div class="scrub"><button type="button" class="btn" id="runBtn">Run</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time"><span class="num" id="scrubT"></span></div>
-        <p class="hint clamp2" id="exploreHint">Drag the slider or the chart below to move through time. Everything is shown: nothing is hidden in Explore.</p>
+        <div class="fork" id="forkRow"><button type="button" class="chip" id="forkBtn">Treat at this moment</button><button type="button" class="chip" id="pinBtn" aria-pressed="false">Pin to compare</button></div>
+        <p class="hint clamp3" id="exploreHint">Drag the slider or the chart below to move through time. Nothing is hidden in Explore.</p>
       </div>
       <div class="card orders" id="deepCard" hidden>
         <div class="rowline" style="padding-top:10px"><button type="button" class="btn go" data-do="deep">Open the full DKA physiology model</button></div>
@@ -639,7 +653,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
   <header><h3 id="aboutTitle">About this simulator</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
   <div class="body">
     <p><b>What it is.</b> 204 time-critical conditions, each a small rules model of one typical patient. Play a case, explore its course, or export synthetic cohorts. Nothing here is a real patient and nothing is sent to a server.</p>
-    <p><b>How a case works.</b> Every action costs time while the condition keeps moving. Oxygen, ventilation, fluids, a vasopressor and blood act on a shared circulation and gas-exchange model: the right support slows the disease clock, the wrong one speeds it.</p>
+    <p><b>How a case works.</b> Every action costs time while the condition keeps moving. Oxygen, ventilation, fluids, a vasopressor and blood act on a shared circulation model: the right support slows the disease clock, the wrong one speeds it. The patient can be changed too.</p>
     <p><b>Where the numbers come from.</b> Time courses, vital signs and lab values are simulator settings drawn from textbook descriptions; the physiology uses textbook equations fitted to them. Nothing is calibrated to patient data and no clinician has signed it off.</p>
     <p><b>Reading, trials and counts.</b> Searched in PubMed, Europe PMC and ClinicalTrials.gov in December 2026, screened by title only. Catalogue: Mondo, CC BY 4.0.</p>
     <p><b>Micrographs.</b> Real images of other cases: healthy tissue from the Human Protein Atlas (CC BY 4.0), lesions from Wikimedia Commons.</p>
