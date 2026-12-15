@@ -41,6 +41,13 @@ chk('opioid-overdose', 0, {}, { vent: 1 }, 'paco2', -1, 'ventilation lowers carb
 chk('aortic-dissection', 0, {}, { press: 1 }, 'speed', 1, 'pressor speeds harm in dissection');
 chk('ductal-dependent-heart', 0, {}, { o2: 2 }, 'speed', 1, 'oxygen speeds harm in a duct-dependent lesion');
 chk('carbon-monoxide', 0, {}, { o2: 2 }, 'speed', -1, 'oxygen slows harm in carbon monoxide poisoning');
+// per-condition wording: every override names a real condition and reads as a sentence (say) or a noun phrase (cause)
+Object.keys(Ph.OWN).forEach(id => { const o = Ph.OWN[id], pf = Ph.profile(id); n += 4;
+  if (!S.MODELS[id]) fails.push('override for unknown condition ' + id);
+  if (!(pf.say.length > 40 && /[.]$/.test(pf.say) && !/\u2014|undefined/.test(pf.say))) fails.push('override say ' + id);
+  if (!(o[1] && o[1].length > 12 && o[1].length < 70 && !/[.]$/.test(o[1]) && /^[a-z]/.test(o[1]) && !/\u2014/.test(o[1]))) fails.push('override cause ' + id + ' ' + o[1]);
+  if (pf.cause !== o[1]) fails.push('override cause not applied ' + id); });
+S.ORDER.forEach(id => { const pf = Ph.profile(id); n++; if (!(pf.say && pf.say.length > 30)) fails.push('no account for ' + id); });
 console.log('checks', n, 'fails', fails.length); fails.slice(0, 14).forEach(f => console.log('  FAIL', f.slice(0, 230)));
 console.log('family         n  best  o2    fluid press vent  worst   (disease-clock speed at the middle benchmark time; 1 = no change)');
 Object.keys(byArch).forEach(k => { const a = byArch[k], f = x => (x / a.n).toFixed(2).padEnd(6); console.log(k.padEnd(13), String(a.n).padEnd(3), f(a.best), f(a.o2), f(a.fluid), f(a.press), f(a.vent), f(a.worst)); });

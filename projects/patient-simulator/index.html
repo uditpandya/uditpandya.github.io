@@ -88,6 +88,7 @@ button { cursor: pointer; }
 .card { background: var(--surface-1); border: 1px solid var(--line-1); border-radius: var(--r-3); min-width: 0; overflow: hidden; }
 .card h2 { margin: 0; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 4px; }
+.card h2#harmLabel { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; text-overflow: clip; }   /* the measure being tracked is never cut */
 
 /* left: what you know */
 .who { flex: none; padding: 9px 12px; color: var(--text-2); }
@@ -149,6 +150,7 @@ button { cursor: pointer; }
 .phygrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px 10px; max-height: 400px; }
 .gauge { background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 5px 9px; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
 .phygrid .gauge { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.phygrid.tight .gauge { padding-top: 1px; padding-bottom: 1px; } .phygrid.tight .gauge .track { margin-top: 2px; }
 .phygrid .gauge:hover { border-color: var(--line-2); } .phygrid .gauge[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .phygrid[hidden], .seg[hidden] { display: none; }
 .drugbox { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; } .drugbox[hidden] { display: none; }
@@ -164,7 +166,8 @@ button { cursor: pointer; }
 .drugfacts small { display: block; color: var(--text-3); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .drugfacts b { font-size: 13px; line-height: 16px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 [data-layout="phone"] .drugfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#phyView .evtop { align-items: flex-start; } #phyView .evtop.sel { flex-direction: column-reverse; align-items: stretch; gap: 6px; } #phyView .evtop.sel .seg { align-self: flex-end; }
+#phyView .evtop { align-items: flex-start; } #phyView .evtop.sel, #phyView .evtop.stack { flex-direction: column-reverse; align-items: stretch; gap: 6px; } #phyView .evtop.sel .seg, #phyView .evtop.stack .seg { align-self: flex-end; }
+#phyView .evtop.stack .lead, [data-layout="phone"] #phyView .lead { -webkit-line-clamp: 4; }
 #phyView .lead.why { font-size: 12.5px; line-height: 17px; font-weight: 400; color: var(--text-1); -webkit-line-clamp: 5; }
 [data-layout="phone"] #phyView .evtop { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
 [data-layout="phone"] #phyView .lead.why { -webkit-line-clamp: 7; }
