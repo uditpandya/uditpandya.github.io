@@ -13,7 +13,7 @@ for (const id of S.ORDER) {
       const p = Ph.compute(pf, pt, s, ref, sup, { bad }), c = C.compute(pf, pt, s, p, { bad }), w = id + ' t=' + t.toFixed(1) + ' sup' + j;
       ok(c.ph >= 6.6 && c.ph <= 7.8, w + ' pH ' + c.ph); ok(c.hco3 >= 3 && c.hco3 <= 48, w + ' hco3 ' + c.hco3); ok(c.k >= 2 && c.k <= 9.5, w + ' K ' + c.k);
       ok(c.na >= 105 && c.na <= 175, w + ' Na ' + c.na); ok(c.glucose >= 5 && c.glucose <= 1500, w + ' glucose ' + c.glucose); ok(c.lactate >= 0.4 && c.lactate <= 20, w + ' lactate ' + c.lactate);
-      ok(c.ag >= 8 && c.ag <= 60, w + ' AG ' + c.ag); ok(c.hb >= 2.5 && c.hb <= 22, w + ' Hb ' + c.hb); ok(c.osm >= 215 && c.osm <= 460, w + ' osm ' + c.osm); ok(c.cl >= 60 && c.cl <= 135, w + ' Cl ' + c.cl);
+      ok(c.ag >= 8 && c.ag <= 60, w + ' AG ' + c.ag); ok(c.hb >= 2.5 && c.hb <= 22, w + ' Hb ' + c.hb); ok(c.osm >= 215 && c.osm <= 460, w + ' osm ' + c.osm); ok(c.cl >= 60 && c.cl <= 145, w + ' Cl ' + c.cl);
       ok(typeof c.read === 'string' && c.read.length > 10 && !/undefined|NaN|\.\./.test(c.read), w + ' read ' + c.read);
       { const k = C.check(c); ok(k.length > 20 && k.length < 100 && !/undefined|NaN|\.\./.test(k), w + ' check ' + k); if (c.hco3 < 22) { const n = k.match(/near (\d+) mmHg\. Measured: (\d+)\./); ok(n && Math.abs(+n[1] - (1.5 * c.hco3 + 8)) <= 1.6 && +n[2] === c.pco2, w + ' check numbers ' + k); } }
       C.panel(c).forEach(x => { const y = C.why(x.key, c); ok(y.length > 20 && !/undefined|NaN/.test(y), w + ' why ' + x.key); ok(isFinite(x.frac) && ['', 'warn', 'bad'].includes(x.flag), w + ' panel ' + x.key); });

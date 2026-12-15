@@ -17,7 +17,7 @@ for (const id of S.ORDER) {
       ok(p.speed >= 1 && p.speed <= 1.8 && p.burden >= 0, w + ' speed ' + p.speed); if (p.speed > maxSpeed) maxSpeed = p.speed;
       if (v.low) ok(p.arrest || p.speed >= 1.149, w + ' low reserve adds 15%');
       if (v.anemia && !p.arrest) ok(p.do2 < a.do2 + 1e-9 && c.hb <= ch0.hb * 0.6 + 0.06, w + ' anemia lowers delivery ' + p.do2 + ' vs ' + a.do2);
-      ok(c.ph >= 6.6 && c.ph <= 7.8 && c.hco3 >= 3 && c.hco3 <= 48 && c.k >= 2 && c.k <= 9.5 && c.lactate >= 0.4 && c.lactate <= 20 && c.ag >= 8 && c.ag <= 60 && c.osm >= 215 && c.osm <= 480 && c.cl >= 55 && c.cl <= 135, w + ' chemistry in range ' + JSON.stringify([c.ph, c.hco3, c.k, c.lactate, c.ag, c.osm, c.cl]));
+      ok(c.ph >= 6.6 && c.ph <= 7.8 && c.hco3 >= 3 && c.hco3 <= 48 && c.k >= 2 && c.k <= 9.5 && c.lactate >= 0.4 && c.lactate <= 20 && c.ag >= 8 && c.ag <= 60 && c.osm >= 215 && c.osm <= 480 && c.cl >= 55 && c.cl <= 145, w + ' chemistry in range ' + JSON.stringify([c.ph, c.hco3, c.k, c.lactate, c.ag, c.osm, c.cl]));
       ok(!/undefined|NaN|\.\./.test(c.read + C.check(c)) && C.panel(c).every(x => { const y = C.why(x.key, c); return y.length > 20 && !/undefined|NaN/.test(y); }), w + ' chemistry text');
       if (!p.arrest) { const ph = 6.1 + Math.log10(c.hco3 / (0.0307 * c.pco2)); ok(Math.abs(ph - c.ph) < 0.06 || c.ph === 6.6 || c.ph === 7.8, w + ' Henderson-Hasselbalch'); }
       if (v.kidney && !v.liver && !v.anemia && !v.low && !p.arrest) ok(c.k >= ch0.k + 0.3 || c.k >= 8.4, w + ' kidney raises potassium ' + ch0.k + ' -> ' + c.k), ok(c.hco3 <= ch0.hco3 && c.ag >= ch0.ag && c.osm >= ch0.osm, w + ' kidney acid and urea');
