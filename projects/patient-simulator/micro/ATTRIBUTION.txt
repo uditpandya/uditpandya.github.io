@@ -1,0 +1,407 @@
+Micrographs in this folder
+
+Healthy tissue (files without the les- prefix): fields cropped and resized from whole-slide images of normal human tissue published in the histology dictionary of the Human Protein Atlas (https://www.proteinatlas.org/learn/dictionary), retrieved 14 Dec 2026.
+The Human Protein Atlas is licensed under the Creative Commons Attribution 4.0 International License (https://www.proteinatlas.org/about/licence).
+Citation: Uhlen M et al., Tissue-based map of the human proteome. Science 2015;347(6220):1260419.
+Lesions (files with the les- prefix): from Wikimedia Commons, each under the licence listed with it, resized only. Licence and author were read from each file page on 14 Dec 2026.
+None of these images is of any patient in the simulator, which is synthetic.
+
+cardio.jpg
+  Healthy heart muscle. Field cropped and resized from the whole-slide image "Normal heart muscle" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/heart+muscle
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+neuron.jpg
+  Healthy cerebral cortex. Field cropped and resized from the whole-slide image "Normal cerebral cortex" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/cerebral+cortex
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+alveolar.jpg
+  Healthy lung. Field cropped and resized from the whole-slide image "Normal lung" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/lung
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+hepato.jpg
+  Healthy liver. Field cropped and resized from the whole-slide image "Normal liver" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/liver
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+tubule.jpg
+  Healthy kidney cortex. Field cropped and resized from the whole-slide image "Normal kidney" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/kidney
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+glom.jpg
+  Healthy kidney glomerulus. Field cropped and resized from the whole-slide image "Normal kidney" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/kidney
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+entero.jpg
+  Healthy small intestine. Field cropped and resized from the whole-slide image "Normal small intestine" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/small+intestine
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+colon.jpg
+  Healthy colon. Field cropped and resized from the whole-slide image "Normal colon" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/colon
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+appendix.jpg
+  Healthy appendix. Field cropped and resized from the whole-slide image "Normal appendix" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/appendix
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+myo.jpg
+  Healthy skeletal muscle. Field cropped and resized from the whole-slide image "Normal skeletal muscle" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/skeletal+muscle
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+smooth.jpg
+  Healthy smooth muscle. Field cropped and resized from the whole-slide image "Normal smooth muscle, uterus" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/smooth+muscle
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+airway.jpg
+  Healthy bronchus. Field cropped and resized from the whole-slide image "Normal bronchus" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/bronchus
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+epi.jpg
+  Healthy squamous lining. Field cropped and resized from the whole-slide image "Normal esophagus" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/esophagus
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+germ.jpg
+  Healthy testis. Field cropped and resized from the whole-slide image "Normal testis" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/testis
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+acinar.jpg
+  Healthy pancreas. Field cropped and resized from the whole-slide image "Normal pancreas" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/pancreas
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+troph.jpg
+  Healthy placenta. Field cropped and resized from the whole-slide image "Normal placenta" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/placenta
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+endo.jpg
+  Healthy blood vessel. Field cropped and resized from the whole-slide image "Normal placenta" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/placenta
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+marrow.jpg
+  Healthy bone marrow. Field cropped and resized from the whole-slide image "Normal bone marrow" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/bone+marrow
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+fibro.jpg
+  Healthy connective tissue. Field cropped and resized from the whole-slide image "Normal oral mucosa" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/oral+mucosa
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+thyroid.jpg
+  Healthy thyroid. Field cropped and resized from the whole-slide image "Normal thyroid gland" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/thyroid+gland
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+adrenal-medulla.jpg
+  Healthy adrenal medulla. Field cropped and resized from the whole-slide image "Normal adrenal gland" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/adrenal+gland
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+adrenal-cortex.jpg
+  Healthy adrenal cortex. Field cropped and resized from the whole-slide image "Normal adrenal gland" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/adrenal+gland
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+stomach.jpg
+  Healthy stomach. Field cropped and resized from the whole-slide image "Normal stomach" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/stomach
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+gallbladder.jpg
+  Healthy gallbladder. Field cropped and resized from the whole-slide image "Normal gallbladder" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/gallbladder
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+tube.jpg
+  Healthy fallopian tube. Field cropped and resized from the whole-slide image "Normal fallopian tube" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/fallopian+tube
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+kerat.jpg
+  Healthy skin. Field cropped and resized from the whole-slide image "Normal anal skin" in the Human Protein Atlas histology dictionary.
+  Source: https://www.proteinatlas.org/learn/dictionary/normal/skin
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+les-mi-1.jpg
+  Heart attack, first day. Resized from "Histopathology of coagulative necrosis of cardiomyocytes.jpg" by Michaud K, Basso C, d’Amati G, et al. 2019, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_coagulative_necrosis_of_cardiomyocytes.jpg
+  Licence: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+
+les-mi-2.jpg
+  Heart attack, 1 to 3 days. Resized from "Histopathology of neutrophil infiltration in myocardial infarction.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_neutrophil_infiltration_in_myocardial_infarction.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-mi-3.jpg
+  Heart attack, 1 to 2 weeks. Resized from "Histopathology of granulation tissue with formation of microvessels in myocardial infarction.jpg" by Michaud K, Basso C, d’Amati G, et al. 2019, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_granulation_tissue_with_formation_of_microvessels_in_myocardial_infarction.jpg
+  Licence: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+
+les-mi-4.jpg
+  Heart attack, healed scar. Resized from "Histopathology of dense fibrous scar replacing myocyte loss in myocardial infarction.jpg" by Michaud K, Basso C, d’Amati G, et al. 2019, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_dense_fibrous_scar_replacing_myocyte_loss_in_myocardial_infarction.jpg
+  Licence: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+
+les-myocarditis.jpg
+  Lymphocytic myocarditis. Resized from "Histopathology of myocarditis with myocyte necrosis.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_myocarditis_with_myocyte_necrosis.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-stroke.jpg
+  Brain infarct at about 24 hours. Resized from "Histopathology of thalamus infarction at approximately 24 hours, high magnification.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_thalamus_infarction_at_approximately_24_hours,_high_magnification.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-meningitis.jpg
+  Bacterial meningitis. Resized from "Meningitis Histopathology.jpg" by Marvin 101, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Meningitis_Histopathology.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-ich.jpg
+  Bleeding into the brain. Resized from "CAA hemorrhage HE.jpg" by Jensflorian, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:CAA_hemorrhage_HE.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-dad.jpg
+  Diffuse alveolar damage. Resized from "Histopathology of diffuse alveolar damage.jpg" by Mohanty SK, Satapathy A, Naidu MM, et al. 2020, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_diffuse_alveolar_damage.jpg
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+les-pneumonia.jpg
+  Lobar pneumonia. Resized from "Lobar pneumonia, acute (3785988179).jpg" by Yale Rosen, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Lobar_pneumonia,_acute_(3785988179).jpg
+  Licence: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+
+les-edema.jpg
+  Pulmonary edema. Resized from "Pulmonary edema.jpg" by Yale Rosen, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Pulmonary_edema.jpg
+  Licence: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+
+les-lung-bleed.jpg
+  Bleeding into the lung. Resized from "Histopathology of pulmonary hemorrhage in autopsy.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_pulmonary_hemorrhage_in_autopsy.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-liver.jpg
+  Centrilobular liver necrosis. Cropped and resized from "Histopathology of early centrilobular hepatic necrosis of shock liver (intermediate magnification).jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_early_centrilobular_hepatic_necrosis_of_shock_liver_(intermediate_magnification).jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-pyelo.jpg
+  Acute pyelonephritis. Resized from "Acute pyelonephritis - 2 - high mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Acute_pyelonephritis_-_2_-_high_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-bowel.jpg
+  Bowel infarction. Resized from "Hemorrhagic infarction of small bowel segment after hernial incarceration, HE 1.jpg" by Patho, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Hemorrhagic_infarction_of_small_bowel_segment_after_hernial_incarceration,_HE_1.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-colitis.jpg
+  Ischemic colitis. Resized from "Ischemic Colitis (3385570758).jpg" by Ed Uthman, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Ischemic_Colitis_(3385570758).jpg
+  Licence: CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
+
+les-appendicitis.jpg
+  Acute appendicitis. Resized from "Acute appendicitis, high mag.jpg" by CoRus13, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Acute_appendicitis,_high_mag.jpg
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+les-uc.jpg
+  Active ulcerative colitis. Resized from "Moderate chronic active ulcerative colitis, intermed. mag.jpg" by CoRus13, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Moderate_chronic_active_ulcerative_colitis,_intermed._mag.jpg
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+les-pancreatitis.jpg
+  Severe pancreatitis, fat necrosis. Resized from "Tryptic fat tissue necrosis in severe pancreatitis, HE 1.JPG" by Patho, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Tryptic_fat_tissue_necrosis_in_severe_pancreatitis,_HE_1.JPG
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-necfasc.jpg
+  Necrotizing fasciitis. Resized from "Necrotizing fasciitis - intermed mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Necrotizing_fasciitis_-_intermed_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-malaria.jpg
+  Falciparum malaria, blood film. Resized from "P. falciparum thin smear with ring forms.jpg" by Jenkayaks, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:P._falciparum_thin_smear_with_ring_forms.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-sickle.jpg
+  Sickle cell disease, blood film. Resized from "Sickle Cell Anemia (5610746554).jpg" by Ed Uthman, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Sickle_Cell_Anemia_(5610746554).jpg
+  Licence: CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
+
+les-ten.jpg
+  Epidermal necrosis. Resized from "Confluent epidermal necrosis - high mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Confluent_epidermal_necrosis_-_high_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-torsion.jpg
+  Testicular infarction. Resized from "Hemorrhagic infarction of testis.jpg" by Department of Pathology, Calicut Medical College, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Hemorrhagic_infarction_of_testis.jpg
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+les-aorta.jpg
+  Medial degeneration of the aorta. Resized from "Mucoid medial degeneration, H&E.jpg" by Patho, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Mucoid_medial_degeneration,_H%26E.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-asthma.jpg
+  Asthma. Resized from "Asthma .jpg" by Yale Rosen, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Asthma_.jpg
+  Licence: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+
+les-emphysema.jpg
+  Emphysema. Resized from "Histopathology of emphysema.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_emphysema.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-tma.jpg
+  Thrombotic microangiopathy. Resized from "Acute thrombotic microangiopathy - high mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Acute_thrombotic_microangiopathy_-_high_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-adrenal-bleed.jpg
+  Adrenal hemorrhage in sepsis. Resized from "Adrenal WaterhouseFriderichse EColiSepsis MP PA.JPG" by Sarahkayb, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Adrenal_WaterhouseFriderichse_EColiSepsis_MP_PA.JPG
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+les-graves.jpg
+  Graves disease. Resized from "Histopathology of hyperplastic thyroid follicles in Graves' disease.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_hyperplastic_thyroid_follicles_in_Graves'_disease.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-pheo.jpg
+  Pheochromocytoma. Resized from "Histopathology of pheochromocytoma (original).jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_pheochromocytoma_(original).jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-cirrhosis.jpg
+  Cirrhosis. Resized from "Histopathology of chronic alcoholic cirrhosis.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_chronic_alcoholic_cirrhosis.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-valve.jpg
+  Myxomatous mitral valve. Cropped and resized from "Histopathology of mitral valve with myxomatous degeneration.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_mitral_valve_with_myxomatous_degeneration.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-band.jpg
+  Contraction band necrosis. Resized from "MI with contraction bands high mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:MI_with_contraction_bands_high_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-ulcer.jpg
+  Acute gastric ulcer. Resized from "Erosive gastric ulcer.jpg" by Department of Pathology, Calicut Medical College, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Erosive_gastric_ulcer.jpg
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+les-ectopic.jpg
+  Tubal pregnancy. Resized from "Histopathology of tubal pregnancy - original.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_tubal_pregnancy_-_original.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-decidual.jpg
+  Decidual vasculopathy. Resized from "Hypertrophic decidual vasculopathy high mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Hypertrophic_decidual_vasculopathy_high_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-afe.jpg
+  Amniotic fluid embolism. Resized from "Amniotic fluid embolism (7471758766).jpg" by Yale Rosen, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Amniotic_fluid_embolism_(7471758766).jpg
+  Licence: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
+
+les-mast.jpg
+  Mast cell. Cropped and resized from "Mast cell.jpg" by Dr. Roshan Nasimudeen, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Mast_cell.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-hashimoto.jpg
+  Hashimoto thyroiditis. Resized from "Hashimoto thyroiditis -- intermed mag.jpg" by Librepath, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Hashimoto_thyroiditis_--_intermed_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-bonemet.jpg
+  Cancer spread to a vertebra. Resized from "Well differentiated NET bone metastasis х200.jpg" by Vlad.kropelnytskyi, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Well_differentiated_NET_bone_metastasis_%D1%85200.jpg
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+les-plac-infarct.jpg
+  Placental infarct. Resized from "Placental infarct - intermed mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Placental_infarct_-_intermed_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-thrombus.jpg
+  Blood clot (thrombus). Resized from "Laminations in a thrombus - intermed mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Laminations_in_a_thrombus_-_intermed_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-athero.jpg
+  Atherosclerosis. Resized from "Histopathology of coronary artery atherosclerosis, original.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_coronary_artery_atherosclerosis,_original.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-vegetation.jpg
+  Endocarditis vegetation. Cropped and resized from "Histopathology of vegetation of bacterial endocarditis.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_vegetation_of_bacterial_endocarditis.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-sdh.jpg
+  Subdural hematoma. Resized from "Subdural hematoma - intermed low mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Subdural_hematoma_-_intermed_low_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-abscess.jpg
+  Abscess. Resized from "Histopathology of a diverticular abscess.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_a_diverticular_abscess.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-pons.jpg
+  Overcorrection injury. Resized from "Pontine myelinolysis.jpg" by Jensflorian, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Pontine_myelinolysis.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-hsv.jpg
+  Herpes simplex encephalitis. Resized from "HSV HE 20x.jpg" by Marvin 101, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:HSV_HE_20x.jpg
+  Licence: CC BY-SA 3.0 DE, https://creativecommons.org/licenses/by-sa/3.0/de/deed.en
+
+les-chorio2.jpg
+  Infected fetal membranes. Resized from "Chorioamnionitis - intermed mag.jpg" by Nephron, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Chorioamnionitis_-_intermed_mag.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+les-hypomarrow.jpg
+  Empty bone marrow. Resized from "13256 2010 Article 1435 Fig1 HTML.webp" by Stibbe, Wildschut and Lugtenburg, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:13256_2010_Article_1435_Fig1_HTML.webp
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+les-adrenal-necrosis.jpg
+  Adrenal cortical necrosis. Resized from "Histopathology of adrenal cortical necrosis.jpg" by Mikael Häggström, M.D., Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_adrenal_cortical_necrosis.jpg
+  Licence: CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+les-burkitt.jpg
+  Burkitt lymphoma in a kidney. Resized from "Burkitt's lymphoma in a kidney biopsy, high mag.jpg" by CoRus13, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Burkitt's_lymphoma_in_a_kidney_biopsy,_high_mag.jpg
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+les-aneurysm.jpg
+  Cerebral aneurysm. Resized from "Cerebral aneurysm EVG stain.jpg" by Jensflorian, Wikimedia Commons.
+  Source: https://commons.wikimedia.org/wiki/File:Cerebral_aneurysm_EVG_stain.jpg
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/

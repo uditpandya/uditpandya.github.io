@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diabetic ketoacidosis: full physiology model · Udit Pandya</title>
+<meta name="description" content="One simulated patient with diabetic ketoacidosis: order tests, fluids, insulin, potassium and dextrose while the clock runs and the chemistry responds. Synthetic, not medical advice.">
+<meta name="robots" content="noindex">
+<style>@font-face { font-family: "Inter"; src: url("fonts/inter-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+/* Layout idea: one screen that never scrolls. What you know on the left, the patient in the middle,
+   what you do on the right, time along the bottom. Narrow frames restack; small frames scale to fit. */
+:root {
+  color-scheme: dark;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bg: #000000; --surface-1: #0e0e11; --surface-2: #16161a; --surface-3: #1f1f24;
+  --text-1: #f5f5f7; --text-2: #b4b4bd; --text-3: #8c8c96;
+  --line-1: rgba(255,255,255,0.08); --line-2: rgba(255,255,255,0.16);
+  --fill-1: rgba(255,255,255,0.06); --fill-2: rgba(255,255,255,0.10); --fill-3: rgba(255,255,255,0.16);
+  --accent: #4da3ff; --accent-fill: #0a6cdf; --accent-ring: rgba(77,163,255,0.55);
+  --harm: #ff6961; --warn: #ffb340; --ok: #4cd98b; --keto: #f2a33a;
+  --r-1: 6px; --r-2: 10px; --r-3: 16px; --r-pill: 999px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
+body { color: var(--text-1); font: 400 13px/18px var(--font); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.clamp1, .clamp2, .clamp3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp1 { -webkit-line-clamp: 1; } .clamp2 { -webkit-line-clamp: 2; } .clamp3 { -webkit-line-clamp: 3; }
+
+.app { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; transform-origin: 0 0; overflow: hidden; background: var(--bg); }
+
+/* controls */
+.seg { display: inline-flex; background: var(--fill-1); border-radius: var(--r-pill); padding: 2px; gap: 1px; max-width: 100%; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; border-radius: var(--r-pill); color: var(--text-2); font-weight: 500; white-space: nowrap; flex: 1 1 auto; }
+.seg button:hover { color: var(--text-1); }
+.seg button[aria-pressed="true"] { background: var(--fill-3); color: var(--text-1); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-fill); color: #fff; }
+.seg.fill { display: flex; }
+.btn { border: 1px solid var(--line-2); background: var(--fill-1); border-radius: var(--r-pill); padding: 6px 12px; font-weight: 500; white-space: nowrap; }
+.btn:hover { background: var(--fill-2); }
+.btn.primary { background: #f5f5f7; color: #000; border-color: transparent; }
+.btn.primary:hover { background: #fff; }
+.btn.go { background: var(--accent-fill); color: #fff; border-color: transparent; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+.btn.icon { padding: 6px 9px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.switch { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); cursor: pointer; white-space: nowrap; font-size: 12px; }
+.switch input { accent-color: var(--accent); margin: 0; }
+
+/* header */
+.top { flex: none; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line-1); }
+.brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.brand b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.brand b i { color: var(--accent); font-style: normal; }
+.brand span { color: var(--text-2); font-weight: 500; }
+.spacer { flex: 1; min-width: 0; }
+
+/* main grid */
+.main { flex: 1; min-height: 0; display: grid; gap: 10px; padding: 10px 14px; }
+[data-layout="wide"] .main { grid-template-columns: 300px minmax(0, 1fr) 336px; grid-template-rows: minmax(0, 1fr); grid-template-areas: "status stage orders"; }
+/* mid: the body is tall, so it shares a column with the goals and the orders run down the side */
+[data-layout="mid"] .main { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage orders" "status orders"; }
+[data-layout="mid"][data-view="map"] .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "stage"; }
+[data-layout="mid"][data-view="map"] #status, [data-layout="mid"][data-view="map"] #ordersCol { display: none; }
+/* phone: one pane at a time, with the next step always in view */
+[data-layout="phone"] .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "coach" "tabs" "pane"; gap: 8px; padding: 8px 10px; }
+#status { grid-area: status; } #stage { grid-area: stage; } #ordersCol { grid-area: orders; }
+#paneTabs { grid-area: tabs; display: none; }
+.coachbar { grid-area: coach; display: none; padding: 8px 12px; }
+.coachbar .coach { margin-top: 4px; max-width: none; text-shadow: none; }
+[data-layout="phone"] #paneTabs { display: flex; }
+[data-layout="phone"] .coachbar { display: block; }
+[data-layout="phone"] .caption { display: none; }
+[data-layout="phone"] #status, [data-layout="phone"] #ordersCol, [data-layout="phone"] #stage { grid-area: pane; }
+[data-layout="phone"]:not([data-pane="status"]) #status, [data-layout="phone"]:not([data-pane="orders"]) #ordersCol, [data-layout="phone"]:not([data-pane="stage"]) #stage { display: none; }
+#patientBtn { display: none; }
+[data-layout="phone"] .top { gap: 6px; padding: 0 8px; }
+[data-layout="phone"] #aboutBtn { padding: 6px 4px; }
+[data-layout="phone"] #modes button { padding: 5px 8px; }
+[data-layout="phone"] #patientBtn { display: inline-flex; }
+[data-layout="phone"] #patients, [data-layout="mid"] .brand span { display: none; }
+.col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.card { background: var(--surface-1); border: 1px solid var(--line-1); border-radius: var(--r-3); min-width: 0; overflow: hidden; }
+.card h2 { margin: 0; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 4px; }
+
+/* status column */
+.who { padding: 9px 12px; color: var(--text-2); flex: none; }
+.who span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.who b { color: var(--text-1); font-weight: 600; }
+.goals { flex: none; padding-bottom: 6px; }
+.goal { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 0 10px; align-items: center; width: 100%; border: 0; background: transparent; text-align: left; padding: 5px 12px; height: 40px; }
+.goal:hover, .vital:hover { background: var(--fill-1); }
+.goal[aria-pressed="true"] { background: var(--fill-1); }
+.goal .name b { display: block; font-weight: 600; font-size: 13px; line-height: 16px; }
+.goal .name small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 13px; white-space: nowrap; }
+.track { position: relative; height: 6px; border-radius: 3px; background: var(--fill-1); }
+.track .band { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: rgba(76,217,139,0.28); }
+.track .dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text-3); border: 2px solid var(--surface-1); transition: left 0.4s; }
+.goal .val { text-align: right; }
+.goal .val b { display: block; font-size: 15px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.goal .val small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 13px; white-space: nowrap; }
+.goal.none .val b { color: var(--text-3); font-weight: 400; font-size: 12px; }
+.goal.good .val b, .goal.good .dot { color: var(--ok); } .goal.good .dot { background: var(--ok); }
+.goal.warn .val b { color: var(--warn); } .goal.warn .dot { background: var(--warn); }
+.goal.bad .val b { color: var(--harm); } .goal.bad .dot { background: var(--harm); }
+.goal.fresh { animation: fresh 1.6s ease-out; }
+@keyframes fresh { 0% { background: rgba(77,163,255,0.28); } 100% { background: transparent; } }
+.other { padding: 2px 12px 0; color: var(--text-3); font-size: 11.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vitals { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 6px 6px; }
+.vital { border: 0; background: transparent; text-align: left; padding: 4px 6px; border-radius: var(--r-1); min-width: 0; }
+.vital small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vital b { font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -0.01em; }
+.vital em { font-style: normal; font-size: 10.5px; color: var(--text-3); margin-left: 2px; }
+.vital.warn b { color: var(--warn); } .vital.bad b { color: var(--harm); }
+.chart { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.chart .wrap { flex: 1; min-height: 0; padding: 0 8px 8px; }
+#trend { width: 100%; height: 100%; display: block; }
+[data-layout="mid"] .chart, [data-layout="phone"] .chart, [data-layout="mid"] .who, [data-layout="phone"] .who { display: none; }
+
+/* stage */
+.stage { display: flex; flex-direction: column; position: relative; min-height: 0; }
+.stagebar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px 0; position: relative; z-index: 3; }
+.view { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl.picking { cursor: pointer; }
+#bodyView::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 96px; background: linear-gradient(#0e0e11, rgba(14,14,17,0)); pointer-events: none; z-index: 1; }
+.caption { position: absolute; left: 12px; right: 12px; top: 44px; z-index: 2; pointer-events: none; }
+.caption .line { display: flex; gap: 8px; align-items: flex-start; }
+.pill { flex: none; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-pill); padding: 2px 9px; font-size: 11.5px; font-weight: 600; background: var(--fill-2); white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.severe, .pill.ended { color: var(--harm); } .pill.moderate { color: var(--warn); } .pill.mild, .pill.clearing { color: var(--keto); } .pill.resolved { color: var(--ok); }
+.coach { margin: 6px 0 0; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--text-1); text-shadow: 0 1px 8px #000; max-width: 46ch; }
+.coach small { display: block; font-size: 10.5px; line-height: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.organs { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 5px; flex-wrap: wrap; z-index: 2; max-height: 58px; overflow: hidden; }
+.chip { border: 1px solid var(--line-2); background: rgba(14,14,17,0.8); backdrop-filter: blur(6px); border-radius: var(--r-pill); padding: 3px 9px; font-size: 12px; font-weight: 500; color: var(--text-2); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.chip:hover { color: var(--text-1); border-color: var(--text-3); }
+.chip[aria-pressed="true"] { background: var(--accent-fill); border-color: transparent; color: #fff; }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+.pop { position: absolute; right: 10px; top: 40px; z-index: 6; background: var(--surface-3); border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); }
+.tip { position: absolute; pointer-events: none; background: #f5f5f7; color: #000; font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; transform: translate(12px, 12px); z-index: 4; white-space: nowrap; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); text-align: center; padding: 20px; }
+#map { position: absolute; left: 0; top: 64px; width: 100%; height: calc(100% - 64px); }
+#map text { font-family: var(--font); }
+.node { cursor: pointer; }
+.node rect { fill: var(--surface-3); stroke: var(--line-2); stroke-width: 1; }
+.node:hover rect, .node:focus-visible rect, .node.on rect { stroke: var(--accent); stroke-width: 1.5; }
+.node:focus-visible { outline: none; }
+.flux { fill: none; stroke-linecap: round; stroke-dasharray: 2 9; animation: flow var(--dur, 1.2s) linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+@media (prefers-reduced-motion: reduce) { .flux { animation: none; stroke-dasharray: none; } .goal.fresh { animation: none; } }
+
+/* explain: a drawer in the stage on wide screens, a centred card elsewhere */
+.explain { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 7; background: rgba(22,22,26,0.96); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 10px 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); max-height: 56%; overflow: hidden; display: flex; flex-direction: column; }
+[data-layout="mid"] .explain, [data-layout="phone"] .explain { position: fixed; left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(560px, 94%); max-height: 82%; z-index: 30; }
+.explain header { display: flex; align-items: center; gap: 8px; flex: none; }
+.explain h3 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+.scale { font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-ring); border-radius: var(--r-pill); padding: 0 7px; }
+.explain .body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4px 16px; margin-top: 6px; overflow: hidden; }
+[data-layout="phone"] .explain .body { grid-template-columns: minmax(0, 1fr); }
+.explain p { margin: 0 0 6px; color: var(--text-2); }
+.explain p b { color: var(--text-1); font-weight: 600; }
+.bal { display: grid; grid-template-columns: auto minmax(30px, 1fr) auto; gap: 2px 8px; align-items: center; font-size: 12px; color: var(--text-2); }
+.bal .meter { height: 6px; border-radius: 3px; background: var(--fill-1); overflow: hidden; }
+.bal .meter i { display: block; height: 100%; border-radius: 3px; }
+.bal .up i { background: var(--harm); } .bal .down i { background: var(--ok); } .bal .flat i { background: var(--text-3); }
+.claim { font-size: 11.5px; line-height: 16px; color: var(--text-2); padding: 5px 0; border-top: 1px solid var(--line-1); }
+.claim:first-child { border-top: 0; padding-top: 0; }
+.tier { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; border-radius: 4px; padding: 0 5px; margin-right: 5px; }
+.tier.t1 { background: rgba(76,217,139,0.18); color: var(--ok); } .tier.tT { background: rgba(77,163,255,0.18); color: var(--accent); } .tier.tS { background: rgba(255,179,64,0.18); color: var(--warn); }
+.claim a, .linkish { color: var(--accent); text-decoration: none; white-space: nowrap; border: 0; background: none; padding: 0; font-size: inherit; }
+.claim a:hover, .linkish:hover { text-decoration: underline; }
+
+/* orders column */
+.orders { flex: none; padding-bottom: 10px; position: relative; }
+.orders.demo .lockable { opacity: 0.55; pointer-events: none; }
+.banner { margin: 2px 12px 6px; padding: 6px 8px 6px 10px; border-radius: var(--r-2); background: rgba(77,163,255,0.14); color: var(--text-1); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.grp { padding: 0 12px; margin-top: 8px; }
+.grp h3 { margin: 0 0 4px; font-size: 12.5px; line-height: 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.grp h3 small { font-weight: 400; color: var(--text-3); font-size: 11px; white-space: nowrap; }
+.grp h3 i { font-style: normal; color: var(--accent); margin-right: 6px; }
+.tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.test { border: 1px solid var(--line-1); background: var(--fill-1); border-radius: var(--r-2); padding: 4px 8px; text-align: left; min-width: 0; height: 38px; }
+.test:hover { background: var(--fill-2); border-color: var(--line-2); }
+.test span { display: block; font-weight: 500; font-size: 12.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.test small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.test.wait { border-color: var(--accent-ring); background: rgba(77,163,255,0.10); }
+.test.wait small { color: var(--accent); }
+.rowline { display: flex; gap: 6px; align-items: center; }
+.rowline .seg { flex: 1; }
+.seg.tight button { padding: 5px 4px; font-size: 12.5px; }
+.msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.msgs ol { list-style: none; margin: 0; padding: 0 6px 6px; flex: 1; min-height: 0; overflow: hidden; }
+.msgs li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; padding: 3px 6px; border-radius: var(--r-1); font-size: 12px; line-height: 16px; color: var(--text-2); }
+.msgs li time { color: var(--text-3); font-size: 11px; }
+.msgs li.order { color: var(--accent); } .msgs li.result { color: var(--text-1); }
+.msgs li.warn { background: rgba(255,179,64,0.10); color: var(--warn); } .msgs li.bad { background: rgba(255,105,97,0.12); color: var(--harm); }
+[data-layout="phone"] .msgs { display: none; }
+.ticker { display: none; flex: none; margin: 0 14px; padding: 4px 10px; border-radius: var(--r-2); background: var(--surface-1); border: 1px solid var(--line-1); color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+[data-layout="phone"] .ticker { display: block; }
+.ticker.warn { color: var(--warn); } .ticker.bad { color: var(--harm); } .ticker.result { color: var(--text-1); }
+
+/* time dock */
+.dock { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-top: 1px solid var(--line-1); margin-top: 8px; }
+[data-layout="wide"] .dock { margin-top: 0; }
+.clock { min-width: 74px; }
+.clock small { display: block; color: var(--text-3); font-size: 10px; line-height: 12px; }
+.clock b { font-size: 17px; line-height: 20px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.foot { color: var(--text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+[data-layout="mid"] .foot, [data-layout="phone"] .foot, [data-layout="phone"] #speeds, [data-layout="phone"] #skip60, [data-layout="phone"] #restart, [data-layout="phone"] .brand span { display: none; }
+#run { min-width: 76px; }
+
+/* dialogs: sized to fit, never scrolled */
+.over { position: absolute; inset: 0; background: rgba(0,0,0,0.72); display: grid; place-items: center; padding: 14px; z-index: 40; }
+.dialog { background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--r-3); width: min(820px, 100%); max-height: 100%; overflow: hidden; padding: 18px 20px; box-shadow: 0 24px 64px rgba(0,0,0,0.6); display: flex; flex-direction: column; }
+.dialog.small { width: min(520px, 100%); }
+.dialog h2 { margin: 0 0 2px; font-size: 22px; line-height: 27px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.dialog .sub { color: var(--text-2); margin: 0 0 10px; }
+.dialog h3 { margin: 10px 0 2px; font-size: 13px; font-weight: 600; }
+.dialog p, .dialog li { color: var(--text-2); margin: 0; }
+.dialog ul, .dialog ol.steps { padding-left: 18px; margin: 2px 0; }
+.dialog li b { color: var(--text-1); font-weight: 600; }
+.dialog a { color: var(--accent); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
+[data-layout="phone"] .two { grid-template-columns: minmax(0, 1fr); }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; min-height: 0; overflow: hidden; }
+[data-layout="phone"] .lines, [data-layout="mid"] .lines { grid-template-columns: minmax(0, 1fr); }
+.lines li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--line-1); }
+.grade { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding-top: 2px; }
+.grade.good { color: var(--ok); } .grade.warn { color: var(--warn); } .grade.bad { color: var(--harm); } .grade.info { color: var(--text-3); }
+.lines b { color: var(--text-1); font-weight: 600; display: block; font-size: 12.5px; line-height: 16px; }
+.lines span { font-size: 11.5px; line-height: 15px; color: var(--text-2); }
+.loglist { list-style: none; margin: 0; padding: 0; }
+.loglist li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 4px 0; border-top: 1px solid var(--line-1); font-size: 12px; line-height: 16px; }
+.loglist li.warn { color: var(--warn); } .loglist li.bad { color: var(--harm); } .loglist li.order { color: var(--accent); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; flex: none; align-items: center; }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-layout="wide" data-pane="orders">
+  <header class="top">
+    <div class="brand"><b>udit<i>.</i></b><span>Patient Simulator</span></div>
+    <div class="seg" id="patients" role="group" aria-label="Patient"></div>
+    <button type="button" class="btn" id="patientBtn">Patient</button>
+    <div class="spacer"></div>
+    <div class="seg accent" id="modes" role="group" aria-label="Who is running the case">
+      <button type="button" data-mode="manage" aria-pressed="true">You play</button>
+      <button type="button" data-mode="watch" aria-pressed="false">Demo</button>
+    </div>
+    <button type="button" class="btn ghost" id="aboutBtn">About</button>
+  </header>
+
+  <main class="main">
+    <section class="col" id="status" aria-label="What you know">
+      <div class="card who"><span id="patientLine"></span></div>
+      <div class="card goals">
+        <div class="head"><h2>Goals</h2><h2 id="goalNote" style="text-transform:none;letter-spacing:0;font-weight:400">last results</h2></div>
+        <div id="goals"></div>
+        <div class="other" id="other"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Monitor, live</h2></div>
+        <div class="vitals" id="vitals"></div>
+      </div>
+      <div class="card chart">
+        <div class="head"><h2 id="chartTitle">Ketones over time</h2></div>
+        <div class="wrap"><canvas id="trend" aria-label="Trend chart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card stage" id="stage" aria-label="The patient">
+      <div class="stagebar">
+        <div class="seg" id="views" role="group" aria-label="View">
+          <button type="button" data-view="body" aria-pressed="true">Body</button>
+          <button type="button" data-view="map" aria-pressed="false">Mechanism</button>
+        </div>
+        <div class="spacer"></div>
+        <label class="switch" title="On: true values and live rates. Off: only what you have measured."><input type="checkbox" id="reveal"> Inside view</label>
+        <button type="button" class="btn" id="layersBtn" aria-expanded="false">Layers</button>
+      </div>
+      <div class="pop" id="layers" hidden></div>
+      <div class="view" id="bodyView">
+        <canvas id="gl" aria-label="3D body. Drag to turn, scroll to zoom, click a structure."></canvas>
+        <div class="loading" id="glLoading">Loading the body model</div>
+        <div class="tip" id="tip" hidden></div>
+        <div class="organs" id="organChips"></div>
+      </div>
+      <div class="view" id="mapView" hidden><svg id="map" viewBox="0 0 720 430" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mechanism map"></svg></div>
+      <div class="caption" id="caption">
+        <div class="line"><span class="pill" id="sevPill">Not yet assessed</span></div>
+        <p class="coach clamp3" id="coach"></p>
+      </div>
+      <div class="explain" id="explain" hidden aria-live="polite">
+        <header><h3 id="whyTitle"></h3><span class="scale" id="whyScale"></span><div class="spacer"></div><button type="button" class="btn icon ghost" id="whyClose" aria-label="Close">Close</button></header>
+        <div class="body"><div id="whyLeft"></div><div id="whyRight"></div></div>
+      </div>
+    </section>
+
+    <div class="card coachbar" id="coachBar"><span class="pill" id="sevPill2">Not yet assessed</span><p class="coach clamp3" id="coach2"></p></div>
+    <div class="seg fill" id="paneTabs" role="group" aria-label="Panel">
+      <button type="button" data-pane="stage" aria-pressed="false">Patient</button>
+      <button type="button" data-pane="status" aria-pressed="false">Know</button>
+      <button type="button" data-pane="orders" aria-pressed="true">Do</button>
+    </div>
+
+    <section class="col" id="ordersCol" aria-label="What you do">
+      <div class="card orders" id="ordersCard">
+        <div class="head"><h2>Orders</h2><h2 id="weight" style="text-transform:none;letter-spacing:0;font-weight:400"></h2></div>
+        <div class="banner" id="demoBanner" hidden><span>The demo is working these controls.</span><button type="button" class="btn primary" id="takeOver">Take over</button></div>
+        <div id="orders"></div>
+      </div>
+      <div class="card msgs">
+        <div class="head"><h2>Latest</h2><button type="button" class="linkish" id="logBtn">Full log</button></div>
+        <ol id="feed"></ol>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="ticker" id="ticker" aria-label="Latest message. Opens the log."></button>
+
+  <footer class="dock">
+    <div class="clock"><small>Since arrival</small><b class="num" id="clock">0 min</b></div>
+    <button type="button" class="btn go" id="run">Run</button>
+    <div class="seg" id="speeds" role="group" aria-label="Speed"></div>
+    <button type="button" class="btn" id="skipResult">Next result</button>
+    <button type="button" class="btn" id="skip60">+1 h</button>
+    <div class="spacer"></div>
+    <span class="foot">Synthetic patient. Not medical advice.</span>
+    <button type="button" class="btn ghost" id="restart">Restart</button>
+    <button type="button" class="btn primary" id="handover">Finish</button>
+  </footer>
+
+  <div class="over" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="inTitle">
+    <div class="dialog small"><h2 id="inTitle">A patient in diabetic ketoacidosis has just arrived</h2>
+      <p class="sub">Clear the ketones without letting his potassium or glucose fall too far. The clock is paused until you start it.</p>
+      <ol class="steps">
+        <li><b>Assess.</b> Order tests on the right. Results take time to come back.</li>
+        <li><b>Treat.</b> Set fluids, insulin, potassium and dextrose. Each one moves the patient.</li>
+        <li><b>Run the clock.</b> Press Run or Next result, then react to what comes back.</li>
+      </ol>
+      <p style="margin-top:8px">The line over the body tells you the next sensible step. Goals on the left turn green as you get there.</p>
+      <div class="actions"><button type="button" class="btn primary" id="inPlay">Start the case</button><button type="button" class="btn" id="inDemo">Watch the demo first</button></div></div>
+  </div>
+
+  <div class="over" id="patDlg" hidden role="dialog" aria-modal="true" aria-labelledby="ptTitle">
+    <div class="dialog small"><h2 id="ptTitle">Choose a patient</h2><p class="sub">The same disease in three forms. Choosing one restarts the case.</p><div id="ptList" style="display:grid;gap:8px"></div>
+      <div class="actions"><button type="button" class="btn primary" id="ptClose">Close</button></div></div>
+  </div>
+
+  <div class="over" id="debrief" hidden role="dialog" aria-modal="true" aria-labelledby="dbTitle">
+    <div class="dialog"><h2 id="dbTitle"></h2><p class="sub" id="dbSub"></p><ol class="lines" id="dbLines"></ol>
+      <div class="actions"><button type="button" class="btn primary" id="dbAgain">Run it again</button><button type="button" class="btn" id="dbWatch">Watch the demo</button><button type="button" class="btn" id="dbMore" hidden>More</button><button type="button" class="btn ghost" id="dbClose">Close</button></div></div>
+  </div>
+
+  <div class="over" id="logDlg" hidden role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+    <div class="dialog small"><h2 id="lgTitle">Log</h2><p class="sub" id="lgSub"></p><ol class="loglist" id="lgList"></ol>
+      <div class="actions"><button type="button" class="btn" id="lgNewer">Newer</button><button type="button" class="btn" id="lgOlder">Older</button><div class="spacer"></div><button type="button" class="btn primary" id="lgClose">Close</button></div></div>
+  </div>
+
+  <div class="over" id="srcDlg" hidden role="dialog" aria-modal="true" aria-labelledby="scTitle">
+    <div class="dialog"><h2 id="scTitle">Sources</h2><p class="sub">Tier 1 is the 2024 consensus report. T is textbook biochemistry written for this prototype. S is a simulator setting.</p><div class="two" id="scList"></div>
+      <div class="actions"><button type="button" class="btn primary" id="scClose">Close</button></div></div>
+  </div>
+
+  <div class="over" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="abTitle">
+    <div class="dialog"><h2 id="abTitle">One disease, built the new way</h2>
+      <p class="sub">A working slice of the expansion plan, on diabetic ketoacidosis.</p>
+      <div class="two">
+        <div><h3>What is new</h3><ul>
+          <li><b>You run the case.</b> Tests take time and orders act on the patient.</li>
+          <li><b>One shared physiology.</b> Glucose, ketones, acid, potassium and volume are coupled.</li>
+          <li><b>The body can be explored.</b> Zoom, click a structure, peel layers.</li>
+          <li><b>Every number opens.</b> Click one to see what moves it and the source.</li>
+          <li><b>Three patients.</b> The same disease in three forms.</li></ul></div>
+        <div><h3>Not yet</h3><ul>
+          <li>Organ surfaces are flat. Textured tissue needs new model assets.</li>
+          <li>Tissue and molecule views are not built.</li>
+          <li>No clinician has reviewed this case. Rates of change are simulator settings.</li></ul>
+          <h3>Sources and credits</h3>
+          <p>Thresholds: Umpierrez GE, et al. Diabetologia 2024;67:1455-1479, <a href="https://doi.org/10.1007/s00125-024-06183-8" target="_blank" rel="noopener">consensus report</a>, retrieved through PubMed. Anatomy: BodyParts3D (CC BY 4.0), modified by open-anatomy-3d (CC BY 4.0). three.js (MIT). Inter (OFL).</p></div>
+      </div>
+      <p style="margin-top:10px">Synthetic data for education and product testing. Not medical advice, not for diagnosis or treatment, and not a real patient.</p>
+      <div class="actions"><button type="button" class="btn primary" id="abClose">Close</button><button type="button" class="btn" id="abIntro">Show the start card</button></div></div>
+  </div>
+</div>
+
+<script src="dka-engine.js"></script>
+<script src="dka-app.js" defer></script>
+<script type="module" src="body3d.js"></script>
+</body>
+</html>
