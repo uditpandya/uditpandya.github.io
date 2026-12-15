@@ -96,7 +96,35 @@
   var OWN = {
     "abdominal-compartment": ["Pressure in the belly is squeezing the veins that return blood to the heart. A little fluid and a vasopressor buy time; only releasing the pressure fixes it.", "pressure in the belly that blocks blood flow"],
     "shoulder-dystocia": ["The mother's circulation is stable. The danger is to the baby, whose chest and cord are compressed, so support for the mother buys nothing.", "a compressed cord and chest"],
-    "tet-spell": ["Blue blood is bypassing the lungs through a hole in the heart. Oxygen helps a little; raising the resistance of the body's vessels pushes blood back toward the lungs.", "blood that bypasses the lungs"]
+    "cord-prolapse": ["The mother's circulation is stable. The danger is to the baby, whose cord is being squeezed, so support for the mother buys nothing.", "a compressed umbilical cord"],
+    "tet-spell": ["Blue blood is bypassing the lungs through a hole in the heart. Oxygen helps a little; raising the resistance of the body's vessels pushes blood back toward the lungs.", "blood that bypasses the lungs"],
+    "spinal-epidural-abscess": ["A collection of pus is pressing on the spinal cord. The rest of the body is stable at first, so support buys almost nothing; only relieving the pressure does.", "pressure on the spinal cord"],
+    "malignant-cord-compression": ["A tumour is pressing on the spinal cord. The rest of the body is stable, so support buys almost nothing; only relieving the pressure does.", "pressure on the spinal cord"],
+    "cauda-equina": ["A slipped disc is pressing on the nerve roots at the base of the spine. The rest of the body is stable, so support buys nothing; only relieving the pressure does.", "pressure on the nerve roots"],
+    "angle-closure-glaucoma": ["Pressure inside one eye is cutting off the blood supply to its optic nerve. The rest of the body is stable, so support buys nothing.", "pressure inside the eye"],
+    kawasaki: ["Inflamed arteries, above all those of the heart, are the problem. The circulation is stable at first, so support buys almost nothing.", "inflammation of the artery wall"],
+    "hsv-encephalitis": [null, "a virus infecting brain cells"],
+    "tb-meningitis": [null, "infection around the brain and rising pressure in the skull"],
+    "cryptococcal-meningitis": [null, "infection around the brain and rising pressure in the skull"],
+    "brain-abscess": [null, "a pocket of infection pressing on the brain"],
+    "severe-hyponatremia": [null, "water moving into brain cells"],
+    hace: [null, "low oxygen and swelling inside the skull"],
+    "adrenal-crisis": [null, "missing cortisol, without which vessels lose their tone"],
+    "pituitary-apoplexy": [null, "missing cortisol, without which vessels lose their tone"],
+    "neurogenic-shock": [null, "a spinal cord injury that cuts the nerves keeping vessels tight"],
+    methemoglobinemia: [null, "hemoglobin that cannot carry oxygen"],
+    "itp-bleed": [null, "too few platelets to seal leaking vessels"],
+    "apl-dic": [null, "clotting factors used up, so small vessels both clot and bleed"],
+    "thyroid-storm": [null, "too much thyroid hormone driving every cell"],
+    wernicke: [null, "a missing vitamin that cells need to burn glucose"],
+    "hepatic-encephalopathy": [null, "ammonia the liver has not cleared"],
+    "urea-cycle-crisis": [null, "ammonia that cannot be turned into urea"],
+    "metformin-lactic-acidosis": [null, "a drug level high enough to stop cells burning lactate"],
+    "crush-syndrome": [null, "crushed muscle releasing potassium, acid and muscle protein"],
+    "electrical-injury": [null, "current heating muscle from within"],
+    "heat-stroke": [null, "heat the body can no longer shed"],
+    "alcohol-withdrawal": [null, "a brain left overexcited once alcohol is gone"],
+    "button-battery": [null, "alkali made where the battery's current meets moist tissue"]
   };
   function profile(id) {
     var p = (MAP[id] || "metab epi").split(" "), a = ARCH[p[0]] || ARCH.metab, c = CELLS[p[1]] || CELLS.epi, own = OWN[id] || [];
@@ -219,5 +247,5 @@
     { key: "blood", label: "Blood", levels: ["Off", "On"], says: ["Transfusion stopped", "Blood transfusion running"] }
   ];
 
-  return { compute: compute, profile: profile, patient: patient, sat: sat, po2For: po2For, preload: preload, ARCH: ARCH, CELLS: CELLS, MAP: MAP, SUPPORTS: SUPPORTS, NONE: NONE };
+  return { compute: compute, profile: profile, patient: patient, sat: sat, po2For: po2For, preload: preload, ARCH: ARCH, CELLS: CELLS, MAP: MAP, OWN: OWN, SUPPORTS: SUPPORTS, NONE: NONE };
 });

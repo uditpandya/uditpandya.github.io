@@ -323,7 +323,7 @@
     var p = c.p, q = c.p0, grid = clear($("phyGrid")), hide = hidden(), any = c.sup.o2 || c.sup.vent || c.sup.fluid || c.sup.press || c.sup.blood;
     var tab = ui.phyTab === "chem" || ui.phyTab === "drug" ? ui.phyTab : "flow", play = ui.mode === "play" && ui.game, sel = ui.phySel, selText = null, lead, sp = clear($("phySpeed"));
     $("phyGrid").hidden = tab === "drug"; $("drugBox").hidden = tab !== "drug";
-    if (tab === "drug") { [].forEach.call($("phySeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-phy") === tab ? "true" : "false"); }); renderDrugs(c, hide, sp); return; }
+    if (tab === "drug") { [].forEach.call($("phySeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-phy") === tab ? "true" : "false"); }); renderDrugs(c, hide, sp); fitPhyLead(false); return; }
     [].forEach.call($("phySeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-phy") === tab ? "true" : "false"); });
     function was(a, b) { return any && a !== b ? b : null; }
     function lvl(x, warn, bad, low) { return low ? (x < bad ? "bad" : (x < warn ? "warn" : "")) : (x > bad ? "bad" : (x > warn ? "warn" : "")); }
@@ -332,7 +332,7 @@
       sp.className = "speed clamp2";
       if (play && ui.game.did.bloods == null) {
         grid.appendChild(el("div", "none", "Blood tests not sent yet. Order them and the blood gas and chemistry appear here."));
-        $("phySay").textContent = "The chemistry shows what the tissues are doing: acid, lactate, sugar and salts."; $("phySay").classList.remove("why"); $("phySay").parentNode.classList.remove("sel"); $("phyNote").hidden = false; return;
+        $("phySay").textContent = "The chemistry shows what the tissues are doing: acid, lactate, sugar and salts."; $("phySay").classList.remove("why"); $("phySay").parentNode.classList.remove("sel"); $("phyNote").hidden = false; fitPhyLead(false); return;
       }
       var bad = ui.P.bad(c.s), ch = Chem.compute(ui.pf, ui.pt, c.s, p, { bad: bad }), pan = Chem.panel(ch), pan0 = any ? Chem.panel(Chem.compute(ui.pf, ui.pt, c.s, q, { bad: bad })) : pan;
       var shown = hide ? Object.assign({}, ch, { acid: "an acid the routine panel does not measure" }) : ch;
@@ -364,6 +364,16 @@
       sp.appendChild(document.createTextNode(ui.mode !== "play" ? ". Support is tried in Play." : (c.treated ? ". The cause is treated; recovery runs its own course." : (speed < 0.97 ? ". Support is buying time." : (speed > 1.03 ? ". This support is doing harm." : (any ? ". This support is not what the patient lacks." : ". No support running."))))));
     }
     $("phySay").textContent = selText || lead; $("phySay").classList.toggle("why", !!selText); $("phySay").parentNode.classList.toggle("sel", !!selText); $("phyNote").hidden = !!selText;
+    fitPhyLead(!!selText);
+  }
+  // The account beside the tabs gets its own full row when it would otherwise be cut; if that squeezes the gauges, the footnote gives way.
+  function fitPhyLead(selected) {
+    var say = $("phySay"), top = say.parentNode, g = $("phyGrid").querySelector("button.gauge");
+    top.classList.remove("stack"); $("phyGrid").classList.remove("tight");
+    if (!selected && say.scrollHeight > say.clientHeight + 1) top.classList.add("stack");
+    function tightFit() { return g && (g.scrollHeight > g.clientHeight + 1 || g.getBoundingClientRect().height < 26); }
+    if (tightFit() && !$("phyNote").hidden) $("phyNote").hidden = true;
+    if (tightFit()) $("phyGrid").classList.add("tight");
   }
 
   // ---------- cell view: the common injury sequence, drawn ----------
@@ -503,7 +513,7 @@
     document.title = (hide ? "Mystery patient" : m.label) + " | Synthetic Patient Simulator";
     $("whoP").textContent = L.patient + ".";
     $("whoW").textContent = hide ? "Find out what this is, then treat it." : (m.region || "");
-    $("harmLabel").textContent = hide ? "Harm so far" : L.metric.label;
+    $("harmLabel").textContent = hide ? "Harm so far" : (L.metric.label.length > 44 ? L.metric.label.replace(/\s*\([^)]*\)\s*$/, "") : L.metric.label); $("harmLabel").title = hide ? "" : L.metric.label;   // a note in brackets moves to the facts
     $("harmVal").textContent = hide ? pct(bad) : s.metric + (L.metric.unit || "");
     $("harmNote").textContent = c.treated ? "treated" : (ui.P.invert ? "falls as harm grows" : "rises until treated");
     $("harmBar").style.width = Math.max(2, bad * 100) + "%";
@@ -534,6 +544,7 @@
 
   function openFacts(page) {
     var d = ui.m.diff, hide = hidden(), all = hide ? [] : [["The clock", d.clock], ["If delayed", d.ifDelayed], ["Pitfall", d.mimics], ["Telltale sign", d.sign], ["Key test", d.test], ["Treatment", d.treatment], ["Who gets it", d.who], ["How it starts", d.onset], ["Symptoms", d.symptoms], ["On examination", d.exam]].filter(function (f) { return f[1]; });
+    var note = hide || ui.m.lab.metric.label.length <= 44 ? null : /\(([^)]*)\)\s*$/.exec(ui.m.lab.metric.label); if (note) all.push(["Also at stake", note[1].charAt(0).toUpperCase() + note[1].slice(1)]);
     var narrow = window.innerWidth < 640, per = narrow ? 3 : 6, pages = Math.max(1, Math.ceil(all.length / per));
     ui.factsPage = Math.max(0, Math.min(pages - 1, page || 0));
     $("factsTitle").textContent = hide ? "Mystery patient" : ui.m.label;
