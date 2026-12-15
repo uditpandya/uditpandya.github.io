@@ -992,7 +992,17 @@ window.MICRO = {
   "hirschsprung-enterocolitis": "colon",
   "diphtheria": "airway",
   "itp-bleed": "marrow",
-  "pituitary-apoplexy": ""
+  "pituitary-apoplexy": "",
+  "smoke-inhalation": "airway",
+  "blocked-tracheostomy": "airway",
+  "bacterial-tracheitis": "airway",
+  "infant-pertussis": "airway",
+  "peritonsillar-abscess": "fibro",
+  "tubo-ovarian-abscess": "tube",
+  "gastric-volvulus": "stomach",
+  "prosthetic-valve-thrombosis": "endo",
+  "frostbite": "endo",
+  "splenic-rupture": ""
  },
  "cond": {
   "lad": [
@@ -1469,6 +1479,46 @@ window.MICRO = {
    {
     "k": "les-abscess"
    }
+  ],
+  "aspiration-pneumonitis": [
+   {
+    "k": "les-dad"
+   }
+  ],
+  "paraquat-poisoning": [
+   {
+    "k": "les-dad"
+   }
+  ],
+  "liver-abscess": [
+   {
+    "k": "les-abscess"
+   }
+  ],
+  "peritonsillar-abscess": [
+   {
+    "k": "les-abscess"
+   }
+  ],
+  "tubo-ovarian-abscess": [
+   {
+    "k": "les-abscess"
+   }
+  ],
+  "prosthetic-valve-thrombosis": [
+   {
+    "k": "les-thrombus"
+   }
+  ],
+  "frostbite": [
+   {
+    "k": "les-thrombus"
+   }
+  ],
+  "neonatal-hsv": [
+   {
+    "k": "les-hsv"
+   }
   ]
  },
  "nolesion": [
@@ -1535,7 +1585,19 @@ window.MICRO = {
   "uterine-inversion",
   "shoulder-dystocia",
   "tet-spell",
-  "neurogenic-shock"
+  "neurogenic-shock",
+  "blocked-tracheostomy",
+  "massive-hemothorax",
+  "hypermagnesemia",
+  "severe-hypernatremia",
+  "urinary-retention",
+  "anticoagulant-bleed",
+  "gastroenteritis-dehydration",
+  "rcvs",
+  "fulminant-iih",
+  "acute-porphyria",
+  "carcinoid-crisis",
+  "cytokine-release"
  ],
  "notfound": [
   "ascending-cholangitis",

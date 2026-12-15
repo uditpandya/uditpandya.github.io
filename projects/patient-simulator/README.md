@@ -1,6 +1,6 @@
 # Synthetic patient simulator
 
-A browser-only simulator of 204 time-critical conditions across ten body systems, on one screen. Live at <https://uditpandya.github.io/projects/patient-simulator/>.
+A browser-only simulator of 240 time-critical conditions across ten body systems, on one screen. Live at <https://uditpandya.github.io/projects/patient-simulator/>.
 
 **Synthetic data for education and product testing. Not medical advice and not real patients. No clinician has reviewed the content.**
 
@@ -30,7 +30,7 @@ Nothing is sent to a server. The page makes no request to another host.
 | `library.js` | Turns a short condition spec into a full model: clock, scenarios, vitals, markers, ECG, timeline and cause chain |
 | `conditions/*.js` | Five hand-built conditions |
 | `conditions/library/*.js` | 98 library conditions, one file per body system |
-| `conditions-more.js` | 101 further conditions in a compact row format, expanded into the same spec |
+| `conditions-more.js` | 137 further conditions in a compact row format, expanded into the same spec |
 | `cohort.js` | Cohort generator and export |
 | `lib-engine.js` | The case engine behind Play: actions, time costs, the coach and the debrief |
 | `physio.js` | Shared circulation and gas-exchange model, in 20 families |

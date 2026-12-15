@@ -1,5 +1,5 @@
 /*
- * Reading lists and search counts for the second and third condition packs, built 15 Dec 2026 the same way as research-data.js:
+ * Reading lists and search counts for the second, third and fourth condition packs, built 15 Dec 2026 the same way as research-data.js:
  * found by search in PubMed (topic in the title, retrieved through NCBI E-utilities), ClinicalTrials.gov and the Mondo ontology, then screened by title. Not the source of the simulator's numbers.
  */
 (function (R) {
@@ -1923,6 +1923,717 @@
     "kind": "Review",
     "tier": 2
    }
+  ],
+  "smoke-inhalation": [
+   {
+    "t": "Empiric management of cyanide toxicity associated with smoke inhalation",
+    "j": "Prehosp Disaster Med",
+    "y": 2011,
+    "pmid": "22336184",
+    "doi": "10.1017/S1049023X11006625",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Inhalation Injury in the Burned Patient",
+    "j": "Ann Plast Surg",
+    "y": 2018,
+    "pmid": "29461292",
+    "doi": "10.1097/SAP.0000000000001377",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "aspiration-pneumonitis": [
+   {
+    "t": "Aspiration pneumonia guidelines - Société de Pathologie Infectieuse de Langue Française 2025",
+    "j": "Infect Dis Now",
+    "y": 2025,
+    "pmid": "40324635",
+    "doi": "10.1016/j.idnow.2025.105081",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Epidemiology and Pathogenesis of Aspiration Pneumonia",
+    "j": "Semin Respir Crit Care Med",
+    "y": 2024,
+    "pmid": "39612934",
+    "doi": "10.1055/s-0044-1793907",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "massive-hemothorax": [
+   {
+    "t": "Management of simple and retained hemothorax: A practice management guideline from the Eastern Association for the Surgery of Trauma",
+    "j": "Am J Surg",
+    "y": 2021,
+    "pmid": "33487403",
+    "doi": "10.1016/j.amjsurg.2020.11.032",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Traumatic pneumothorax and hemothorax: What you need to know",
+    "j": "J Trauma Acute Care Surg",
+    "y": 2026,
+    "pmid": "40604368",
+    "doi": "10.1097/TA.0000000000004692",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "blocked-tracheostomy": [
+   {
+    "t": "AARC Clinical Practice Guideline: Management of Adult Patients with Tracheostomy in the Acute Care Setting",
+    "j": "Respir Care",
+    "y": 2021,
+    "pmid": "32962998",
+    "doi": "10.4187/respcare.08206",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Tracheostomy Emergencies",
+    "j": "Emerg Med Clin North Am",
+    "y": 2019,
+    "pmid": "30454773",
+    "doi": "10.1016/j.emc.2018.09.010",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "aortic-stenosis-crisis": [
+   {
+    "t": "Management of aortic stenosis and chronic heart failure: A clinical consensus statement of the Heart Failure Association (HFA) and the European Association of Percutaneous Cardiovascular Interventions (EAPCI) of the ESC",
+    "j": "Eur J Heart Fail",
+    "y": 2025,
+    "pmid": "40948025",
+    "doi": "10.1002/ejhf.70023",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Calcific Aortic Stenosis: A Review",
+    "j": "JAMA",
+    "y": 2024,
+    "pmid": "39527048",
+    "doi": "10.1001/jama.2024.16477",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "prosthetic-valve-thrombosis": [
+   {
+    "t": "Recommendations for the management of prosthetic valve thrombosis",
+    "j": "J Heart Valve Dis",
+    "y": 2005,
+    "pmid": "16245493",
+    "doi": "",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Management of Mechanical Prosthetic Heart Valve Thrombosis: JACC Review Topic of the Week",
+    "j": "J Am Coll Cardiol",
+    "y": 2023,
+    "pmid": "37225366",
+    "doi": "10.1016/j.jacc.2023.03.412",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "transverse-myelitis": [
+   {
+    "t": "Evidence-based guideline: clinical evaluation and treatment of transverse myelitis: report of the Therapeutics and Technology Assessment Subcommittee of the American Academy of Neurology",
+    "j": "Neurology",
+    "y": 2011,
+    "pmid": "22156988",
+    "doi": "10.1212/WNL.0b013e31823dc535",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Transverse myelitis in children and adults",
+    "j": "Handb Clin Neurol",
+    "y": 2023,
+    "pmid": "37620065",
+    "doi": "10.1016/B978-0-323-98817-9.00020-X",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "nmda-encephalitis": [
+   {
+    "t": "Anti-NMDAR Encephalitis: Multidisciplinary Development of a Clinical Practice Guideline",
+    "j": "Hosp Pediatr",
+    "y": 2021,
+    "pmid": "34642216",
+    "doi": "10.1542/hpeds.2021-005882",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Autoimmune encephalitis: proposed best practice recommendations for diagnosis and acute management",
+    "j": "J Neurol Neurosurg Psychiatry",
+    "y": 2021,
+    "pmid": "33649022",
+    "doi": "10.1136/jnnp-2020-325300",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "fulminant-iih": [
+   {
+    "t": "European headache federation guideline on idiopathic intracranial hypertension",
+    "j": "J Headache Pain",
+    "y": 2018,
+    "pmid": "30298346",
+    "doi": "10.1186/s10194-018-0919-2",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Idiopathic intracranial hypertension: Pathophysiology, diagnosis and management",
+    "j": "J Clin Neurosci",
+    "y": 2022,
+    "pmid": "34929642",
+    "doi": "10.1016/j.jocn.2021.11.029",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "rcvs": [
+   {
+    "t": "Reversible cerebral vasoconstriction syndrome: A review of pathogenesis, clinical presentation, and treatment",
+    "j": "Int J Stroke",
+    "y": 2023,
+    "pmid": "37246916",
+    "doi": "10.1177/17474930231181250",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Reversible cerebral vasoconstriction syndrome: A narrative review",
+    "j": "Headache",
+    "y": 2026,
+    "pmid": "41902495",
+    "doi": "10.1111/head.70048",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "splenic-rupture": [
+   {
+    "t": "Grade III blunt splenic injury without contrast extravasation - World Society of Emergency Surgery Nijmegen consensus practice",
+    "j": "World J Emerg Surg",
+    "y": 2020,
+    "pmid": "32746885",
+    "doi": "10.1186/s13017-020-00319-y",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Splenic trauma: WSES classification and guidelines for adult and pediatric patients",
+    "j": "World J Emerg Surg",
+    "y": 2017,
+    "pmid": "28828034",
+    "doi": "10.1186/s13017-017-0151-4",
+    "kind": "Guideline",
+    "tier": 1
+   }
+  ],
+  "alcoholic-hepatitis": [
+   {
+    "t": "The Mexican consensus on alcoholic hepatitis",
+    "j": "Rev Gastroenterol Mex (Engl Ed)",
+    "y": 2020,
+    "pmid": "32532534",
+    "doi": "10.1016/j.rgmx.2020.04.002",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Alcoholic Hepatitis: A Review",
+    "j": "Alcohol Alcohol",
+    "y": 2019,
+    "pmid": "31219169",
+    "doi": "10.1093/alcalc/agz036",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "gastric-volvulus": [
+   {
+    "t": "Gastric volvulus: unraveling the diagnosis with MPRs",
+    "j": "Emerg Radiol",
+    "y": 2019,
+    "pmid": "30644001",
+    "doi": "10.1007/s10140-019-01669-0",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Management and outcomes of gastric volvulus in children: a systematic review",
+    "j": "World J Pediatr",
+    "y": 2019,
+    "pmid": "30900131",
+    "doi": "10.1007/s12519-019-00244-4",
+    "kind": "Systematic review",
+    "tier": 1
+   }
+  ],
+  "liver-abscess": [
+   {
+    "t": "Liver abscess: diagnostic and management issues found in the low resource setting",
+    "j": "Br Med Bull",
+    "y": 2019,
+    "pmid": "31836890",
+    "doi": "10.1093/bmb/ldz032",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Amebic liver abscess: An update",
+    "j": "World J Hepatol",
+    "y": 2024,
+    "pmid": "38577528",
+    "doi": "10.4254/wjh.v16.i3.316",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "peritonsillar-abscess": [
+   {
+    "t": "Managing Peritonsillar Abscess",
+    "j": "Ann Emerg Med",
+    "y": 2023,
+    "pmid": "36669912",
+    "doi": "10.1016/j.annemergmed.2022.10.023",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Peritonsillar abscess: clinical aspects of microbiology, risk factors, and the association with parapharyngeal abscess",
+    "j": "Dan Med J",
+    "y": 2017,
+    "pmid": "28260599",
+    "doi": "",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "orbital-cellulitis": [
+   {
+    "t": "Bacterial orbital cellulitis - A review",
+    "j": "Indian J Ophthalmol",
+    "y": 2023,
+    "pmid": "37417106",
+    "doi": "10.4103/IJO.IJO_3283_22",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Management of pediatric orbital cellulitis: A systematic review",
+    "j": "Int J Pediatr Otorhinolaryngol",
+    "y": 2018,
+    "pmid": "29859573",
+    "doi": "10.1016/j.ijporl.2018.05.006",
+    "kind": "Systematic review",
+    "tier": 1
+   }
+  ],
+  "typhoid-perforation": [
+   {
+    "t": "IAP Task Force Report: management of enteric fever in children",
+    "j": "Indian Pediatr",
+    "y": 2006,
+    "pmid": "17079831",
+    "doi": "",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Typhoid fever",
+    "j": "Nat Rev Dis Primers",
+    "y": 2023,
+    "pmid": "38097589",
+    "doi": "10.1038/s41572-023-00480-z",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "severe-hypernatremia": [
+   {
+    "t": "Evaluation and management of hypernatremia in adults: clinical perspectives",
+    "j": "Korean J Intern Med",
+    "y": 2023,
+    "pmid": "36578134",
+    "doi": "10.3904/kjim.2022.346",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Updates in hyponatremia and hypernatremia",
+    "j": "Curr Opin Pediatr",
+    "y": 2024,
+    "pmid": "38174733",
+    "doi": "10.1097/MOP.0000000000001324",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "acute-porphyria": [
+   {
+    "t": "Guidelines for the management of acute porphyria: recommendations from the International Porphyria Network",
+    "j": "Lancet Haematol",
+    "y": 2026,
+    "pmid": "42069412",
+    "doi": "10.1016/S2352-3026(26)00044-X",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Therapeutic strategies for acute intermittent porphyria",
+    "j": "Intractable Rare Dis Res",
+    "y": 2020,
+    "pmid": "33139979",
+    "doi": "10.5582/irdr.2020.03089",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "hypermagnesemia": [
+   {
+    "t": "Hypomagnesemia and hypermagnesemia",
+    "j": "Acta Clin Belg",
+    "y": 2019,
+    "pmid": "30220246",
+    "doi": "10.1080/17843286.2018.1516173",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Hypermagnesemia in Clinical Practice",
+    "j": "Medicina (Kaunas)",
+    "y": 2023,
+    "pmid": "37512002",
+    "doi": "10.3390/medicina59071190",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "carcinoid-crisis": [
+   {
+    "t": "Carcinoid Syndrome: A Review",
+    "j": "Cureus",
+    "y": 2020,
+    "pmid": "32257725",
+    "doi": "10.7759/cureus.7186",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Carcinoid Syndrome: Updates and Review of Current Therapy",
+    "j": "Curr Treat Options Oncol",
+    "y": 2019,
+    "pmid": "31286272",
+    "doi": "10.1007/s11864-019-0671-0",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "hydrofluoric-acid": [
+   {
+    "t": "Hydrofluoric Acid: Burns and Systemic Toxicity, Protective Measures, Immediate and Hospital Medical Treatment",
+    "j": "Open Access Maced J Med Sci",
+    "y": 2018,
+    "pmid": "30559898",
+    "doi": "10.3889/oamjms.2018.429",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Hydrofluoric Acid Cutaneous Burns: A Systematic Review of Emergency Management and General Surgical Sequelae",
+    "j": "Cureus",
+    "y": 2026,
+    "pmid": "41798656",
+    "doi": "10.7759/cureus.104750",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "paraquat-poisoning": [
+   {
+    "t": "Glucocorticoid with cyclophosphamide for oral paraquat poisoning",
+    "j": "Cochrane Database Syst Rev",
+    "y": 2021,
+    "pmid": "34190331",
+    "doi": "10.1002/14651858.CD008084.pub5",
+    "kind": "Systematic review",
+    "tier": 1
+   }
+  ],
+  "frostbite": [
+   {
+    "t": "Frostbite: a treatment guideline for prehospital treatment in a military environment",
+    "j": "BMJ Mil Health",
+    "y": 2025,
+    "pmid": "37495377",
+    "doi": "10.1136/military-2023-002380",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Interventions for frostbite injuries",
+    "j": "Cochrane Database Syst Rev",
+    "y": 2020,
+    "pmid": "33341943",
+    "doi": "10.1002/14651858.CD012980.pub2",
+    "kind": "Systematic review",
+    "tier": 1
+   }
+  ],
+  "tubo-ovarian-abscess": [
+   {
+    "t": "2012 European guideline for the management of pelvic inflammatory disease",
+    "j": "Int J STD AIDS",
+    "y": 2014,
+    "pmid": "24216035",
+    "doi": "10.1177/0956462413498714",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Pelvic Inflammatory Disease: Diagnosis, Management, and Prevention",
+    "j": "Am Fam Physician",
+    "y": 2019,
+    "pmid": "31524362",
+    "doi": "",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "aflp": [
+   {
+    "t": "Acute Fatty Liver of Pregnancy",
+    "j": "Clin Obstet Gynecol",
+    "y": 2020,
+    "pmid": "31725416",
+    "doi": "10.1097/GRF.0000000000000494",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Mitochondrial Dysfunction and Acute Fatty Liver of Pregnancy",
+    "j": "Int J Mol Sci",
+    "y": 2022,
+    "pmid": "35408956",
+    "doi": "10.3390/ijms23073595",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "urinary-retention": [
+   {
+    "t": "Management of acute urinary retention in men with benign prostatic hyperplasia: Literature review and guidelines from the French Urological Association Male LUTS Panel (CTMH)",
+    "j": "Fr J Urol",
+    "y": 2025,
+    "pmid": "41271374",
+    "doi": "10.1016/j.fjurol.2025.102953",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Urinary Retention",
+    "j": "Emerg Med Clin North Am",
+    "y": 2019,
+    "pmid": "31563200",
+    "doi": "10.1016/j.emc.2019.07.005",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "infant-pertussis": [
+   {
+    "t": "Clinically Diagnosing Pertussis-associated Cough in Adults and Children: CHEST Guideline and Expert Panel Report",
+    "j": "Chest",
+    "y": 2019,
+    "pmid": "30321509",
+    "doi": "10.1016/j.chest.2018.09.027",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Expert consensus for pertussis in children: new concepts in diagnosis and treatment",
+    "j": "World J Pediatr",
+    "y": 2024,
+    "pmid": "39537933",
+    "doi": "10.1007/s12519-024-00848-5",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "neonatal-hsv": [
+   {
+    "t": "Neonatal herpes simplex virus infections",
+    "j": "Semin Perinatol",
+    "y": 2018,
+    "pmid": "29544668",
+    "doi": "10.1053/j.semperi.2018.02.004",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Neonatal Herpes Simplex Virus Disease: Updates and Continued Challenges",
+    "j": "Clin Perinatol",
+    "y": 2021,
+    "pmid": "34030813",
+    "doi": "10.1016/j.clp.2021.03.003",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "severe-neonatal-jaundice": [
+   {
+    "t": "Phototherapy to Prevent Severe Neonatal Hyperbilirubinemia in the Newborn Infant 35 or More Weeks of Gestation: Technical Report",
+    "j": "Pediatrics",
+    "y": 2024,
+    "pmid": "39183672",
+    "doi": "10.1542/peds.2024-068026",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Managing neonatal hyperbilirubinemia: An updated guideline",
+    "j": "JAAPA",
+    "y": 2024,
+    "pmid": "39259272",
+    "doi": "10.1097/01.JAA.0000000000000120",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "bacterial-tracheitis": [
+   {
+    "t": "Pediatric Bacterial Tracheitis-A Variable Entity: Case Series with Literature Review",
+    "j": "Otolaryngol Head Neck Surg",
+    "y": 2019,
+    "pmid": "30348058",
+    "doi": "10.1177/0194599818808774",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Ear, Nose, Throat: Beyond Pharyngitis: Retropharyngeal Abscess, Peritonsillar Abscess, Epiglottitis, Bacterial Tracheitis, and Postoperative Tonsillectomy",
+    "j": "Emerg Med Clin North Am",
+    "y": 2021,
+    "pmid": "34215408",
+    "doi": "10.1016/j.emc.2021.04.012",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "gastroenteritis-dehydration": [
+   {
+    "t": "Consensus document of the SEIP/AEPap/SEPEAP/SEGHNP/SEUP on the diagnosis and etiological treatment of infectious acute gastroenteritis",
+    "j": "An Pediatr (Engl Ed)",
+    "y": 2025,
+    "pmid": "41109838",
+    "doi": "10.1016/j.anpede.2025.503984",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Antiemetics in Children With Acute Gastroenteritis: A Meta-analysis",
+    "j": "Pediatrics",
+    "y": 2020,
+    "pmid": "32132152",
+    "doi": "10.1542/peds.2019-3260",
+    "kind": "Systematic review",
+    "tier": 1
+   }
+  ],
+  "g6pd-hemolysis": [
+   {
+    "t": "Laboratory diagnosis of G6PD deficiency. A British Society for Haematology Guideline",
+    "j": "Br J Haematol",
+    "y": 2020,
+    "pmid": "31991476",
+    "doi": "10.1111/bjh.16366",
+    "kind": "Guideline",
+    "tier": 1
+   },
+   {
+    "t": "Favism and Glucose-6-Phosphate Dehydrogenase Deficiency",
+    "j": "N Engl J Med",
+    "y": 2018,
+    "pmid": "29298156",
+    "doi": "10.1056/nejmra1708111",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "aplastic-crisis": [
+   {
+    "t": "Parvovirus B19 infection in children: a comprehensive review of clinical manifestations and management",
+    "j": "Ital J Pediatr",
+    "y": 2024,
+    "pmid": "39696462",
+    "doi": "10.1186/s13052-024-01831-6",
+    "kind": "Review",
+    "tier": 2
+   },
+   {
+    "t": "Recent Advances in Replication and Infection of Human Parvovirus B19",
+    "j": "Front Cell Infect Microbiol",
+    "y": 2018,
+    "pmid": "29922597",
+    "doi": "10.3389/fcimb.2018.00166",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "cytokine-release": [
+   {
+    "t": "ASTCT Consensus Grading for Cytokine Release Syndrome and Neurologic Toxicity Associated with Immune Effector Cells",
+    "j": "Biol Blood Marrow Transplant",
+    "y": 2019,
+    "pmid": "30592986",
+    "doi": "10.1016/j.bbmt.2018.12.758",
+    "kind": "Consensus statement",
+    "tier": 1
+   },
+   {
+    "t": "Cytokine release syndrome",
+    "j": "J Immunother Cancer",
+    "y": 2018,
+    "pmid": "29907163",
+    "doi": "10.1186/s40425-018-0343-9",
+    "kind": "Review",
+    "tier": 2
+   }
+  ],
+  "anticoagulant-bleed": [
+   {
+    "t": "Retroperitoneal hematoma: diagnosis and treatment",
+    "j": "Rozhl Chir",
+    "y": 2022,
+    "pmid": "35042341",
+    "doi": "10.33699/PIS.2021.100.12.569-575",
+    "kind": "Systematic review",
+    "tier": 1
+   },
+   {
+    "t": "Anticoagulant Reversal and Anesthetic Considerations",
+    "j": "Anesthesiol Clin",
+    "y": 2017,
+    "pmid": "28526142",
+    "doi": "10.1016/j.anclin.2017.01.005",
+    "kind": "Review",
+    "tier": 2
+   }
   ]
  },
  "counts": {
@@ -2733,6 +3444,294 @@
    "pp": null,
    "d": "15 Dec 2026",
    "src": "PubMed"
+  },
+  "smoke-inhalation": {
+   "q": "smoke inhalation",
+   "p": 195,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "aspiration-pneumonitis": {
+   "q": "aspiration pneumonitis",
+   "p": 397,
+   "t": 7,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "massive-hemothorax": {
+   "q": "hemothorax",
+   "p": 331,
+   "t": 3,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "blocked-tracheostomy": {
+   "q": "tracheostomy emergencies",
+   "p": 1687,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "aortic-stenosis-crisis": {
+   "q": "severe aortic stenosis",
+   "p": 3238,
+   "t": 31,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "prosthetic-valve-thrombosis": {
+   "q": "prosthetic valve thrombosis",
+   "p": 86,
+   "t": 1,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "transverse-myelitis": {
+   "q": "transverse myelitis",
+   "p": 355,
+   "t": 4,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "nmda-encephalitis": {
+   "q": "anti-NMDA receptor encephalitis",
+   "p": 1742,
+   "t": 4,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "fulminant-iih": {
+   "q": "idiopathic intracranial hypertension",
+   "p": 980,
+   "t": 11,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "rcvs": {
+   "q": "reversible cerebral vasoconstriction syndrome",
+   "p": 217,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "splenic-rupture": {
+   "q": "splenic rupture",
+   "p": 449,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "alcoholic-hepatitis": {
+   "q": "alcoholic hepatitis",
+   "p": 547,
+   "t": 13,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "gastric-volvulus": {
+   "q": "gastric volvulus",
+   "p": 148,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "liver-abscess": {
+   "q": "liver abscess",
+   "p": 888,
+   "t": 2,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "peritonsillar-abscess": {
+   "q": "peritonsillar abscess",
+   "p": 124,
+   "t": 4,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "orbital-cellulitis": {
+   "q": "orbital cellulitis",
+   "p": 233,
+   "t": 2,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "typhoid-perforation": {
+   "q": "typhoid intestinal perforation",
+   "p": 350,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "severe-hypernatremia": {
+   "q": "hypernatremia",
+   "p": 235,
+   "t": 2,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "acute-porphyria": {
+   "q": "acute intermittent porphyria",
+   "p": 220,
+   "t": 3,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "hypermagnesemia": {
+   "q": "hypermagnesemia",
+   "p": 42,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "carcinoid-crisis": {
+   "q": "carcinoid crisis",
+   "p": 105,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "hydrofluoric-acid": {
+   "q": "hydrofluoric acid",
+   "p": 78,
+   "t": 1,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "paraquat-poisoning": {
+   "q": "paraquat",
+   "p": 682,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "frostbite": {
+   "q": "frostbite",
+   "p": 167,
+   "t": 1,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "tubo-ovarian-abscess": {
+   "q": "tubo-ovarian abscess",
+   "p": 280,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "aflp": {
+   "q": "acute fatty liver of pregnancy",
+   "p": 67,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "urinary-retention": {
+   "q": "acute urinary retention",
+   "p": 725,
+   "t": 5,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "infant-pertussis": {
+   "q": "pertussis",
+   "p": 1396,
+   "t": 12,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "neonatal-hsv": {
+   "q": "neonatal herpes simplex",
+   "p": 52,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "severe-neonatal-jaundice": {
+   "q": "neonatal hyperbilirubinemia",
+   "p": 479,
+   "t": 11,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "bacterial-tracheitis": {
+   "q": "bacterial tracheitis",
+   "p": 5,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "gastroenteritis-dehydration": {
+   "q": "acute gastroenteritis",
+   "p": 492,
+   "t": 3,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "g6pd-hemolysis": {
+   "q": "G6PD deficiency",
+   "p": 363,
+   "t": 3,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "aplastic-crisis": {
+   "q": "aplastic crisis",
+   "p": 488,
+   "t": 0,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "cytokine-release": {
+   "q": "cytokine release syndrome",
+   "p": 395,
+   "t": 18,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
+  },
+  "anticoagulant-bleed": {
+   "q": "anticoagulant-associated bleeding",
+   "p": 191,
+   "t": 1,
+   "pp": null,
+   "d": "15 Dec 2026",
+   "src": "PubMed"
   }
  },
  "trials": {
@@ -3493,6 +4492,298 @@
     "phase": [],
     "n": 1000
    }
+  ],
+  "massive-hemothorax": [
+   {
+    "nct": "NCT07551791",
+    "t": "Suction vs Underwater Seal for HemoPneumoThoraX Trial",
+    "phase": [
+     "NA"
+    ],
+    "n": 150
+   },
+   {
+    "nct": "NCT06937450",
+    "t": "Traumatic Hemothorax Drainage and Daily Lavage",
+    "phase": [
+     "NA"
+    ],
+    "n": 20
+   }
+  ],
+  "aortic-stenosis-crisis": [
+   {
+    "nct": "NCT05672836",
+    "t": "ENAVOgliflozin Outcome Trial in Patients With Severe Aortic Stenosis After Transcatheter Aortic Valve Replacement",
+    "phase": [
+     "PHASE4"
+    ],
+    "n": 1040
+   },
+   {
+    "nct": "NCT07414342",
+    "t": "Safety and Efficacy of the RENATUS® Transcatheter Aortic Valve System for the Treatment of Severe Aortic Stenosis",
+    "phase": [
+     "NA"
+    ],
+    "n": 800
+   }
+  ],
+  "prosthetic-valve-thrombosis": [
+   {
+    "nct": "NCT02318342",
+    "t": "Assessment of TRanscathetEr and Surgical Aortic BiOprosthetic Valve Thrombosis and Its TrEatment With Anticoagulation",
+    "phase": [
+     "NA"
+    ],
+    "n": 3000
+   }
+  ],
+  "transverse-myelitis": [
+   {
+    "nct": "NCT05017142",
+    "t": "Swiss Pediatric Inflammatory Brain Disease Registry (Swiss-Ped-IBrainD)",
+    "phase": [],
+    "n": 500
+   },
+   {
+    "nct": "NCT03887273",
+    "t": "Study to Investigate the Safety of the Transplantation of Human Glial Restricted Progenitor Cells Into Subjects With Transverse Myelitis",
+    "phase": [
+     "PHASE1",
+     "PHASE2"
+    ],
+    "n": 9
+   }
+  ],
+  "nmda-encephalitis": [
+   {
+    "nct": "NCT05017142",
+    "t": "Swiss Pediatric Inflammatory Brain Disease Registry (Swiss-Ped-IBrainD)",
+    "phase": [],
+    "n": 500
+   },
+   {
+    "nct": "NCT04372615",
+    "t": "The ExTINGUISH Trial of Inebilizumab in NMDAR Encephalitis",
+    "phase": [
+     "PHASE2"
+    ],
+    "n": 116
+   }
+  ],
+  "fulminant-iih": [
+   {
+    "nct": "NCT04032379",
+    "t": "Diagnostic and Prognostic Biomarkers of Idiopathic Intracranial Hypertension",
+    "phase": [],
+    "n": 300
+   },
+   {
+    "nct": "NCT05050864",
+    "t": "Stenting Versus Neurosurgical Treatment of Idiopathic Intracranial Hypertension",
+    "phase": [
+     "NA"
+    ],
+    "n": 276
+   }
+  ],
+  "alcoholic-hepatitis": [
+   {
+    "nct": "NCT07262515",
+    "t": "Integrative Epidemiology of Prognosis in Patients With Acute Alcoholic Hepatitis at AP-HP",
+    "phase": [],
+    "n": 1400
+   },
+   {
+    "nct": "NCT06956482",
+    "t": "PROlonged Corticosteroid Treatment or N-ACetylcysteine for Severe Alcoholic Hepatitis",
+    "phase": [
+     "PHASE3"
+    ],
+    "n": 477
+   }
+  ],
+  "liver-abscess": [
+   {
+    "nct": "NCT06847126",
+    "t": "Empirical Intravenous Beta-Lactam Plus Metronidazole Vs Oral Cefixime Plus Metronidazole for the Treatment of Liver Abscess",
+    "phase": [
+     "PHASE3"
+    ],
+    "n": 220
+   }
+  ],
+  "peritonsillar-abscess": [
+   {
+    "nct": "NCT06023550",
+    "t": "Complicated Infections in Otorhinolaryngology",
+    "phase": [],
+    "n": 2550
+   },
+   {
+    "nct": "NCT07577232",
+    "t": "Transoral Ultrasound Versus no Transoral Ultrasound in Diagnostic Workup of Peritonsillar Abscess",
+    "phase": [
+     "NA"
+    ],
+    "n": 368
+   }
+  ],
+  "orbital-cellulitis": [
+   {
+    "nct": "NCT06023550",
+    "t": "Complicated Infections in Otorhinolaryngology",
+    "phase": [],
+    "n": 2550
+   },
+   {
+    "nct": "NCT06982105",
+    "t": "Trimethoprim-sulfamethoxazole vs. Clindamycin for the Treatment of Children With Invasive MRSA Infections",
+    "phase": [
+     "PHASE4"
+    ],
+    "n": 100
+   }
+  ],
+  "severe-hypernatremia": [
+   {
+    "nct": "NCT07783191",
+    "t": "Rapid Rehydration for Severe Hypernatremia",
+    "phase": [
+     "PHASE2"
+    ],
+    "n": 80
+   }
+  ],
+  "acute-porphyria": [
+   {
+    "nct": "NCT01561157",
+    "t": "Longitudinal Study of the Porphyrias",
+    "phase": [],
+    "n": 1500
+   },
+   {
+    "nct": "NCT05502133",
+    "t": "Identification of Acute Intermittent Porphyria Modifying Genes",
+    "phase": [],
+    "n": 150
+   }
+  ],
+  "urinary-retention": [
+   {
+    "nct": "NCT07283484",
+    "t": "Early Versus Delayed Trial Without Catheter in Men With Acute Urinary Retention",
+    "phase": [
+     "NA"
+    ],
+    "n": 478
+   },
+   {
+    "nct": "NCT07650968",
+    "t": "Tamsulosin Dose Escalation or Silodosin Switch Before Trial Without Catheter in BPH-Related Acute Urinary Retention",
+    "phase": [
+     "PHASE4"
+    ],
+    "n": 378
+   }
+  ],
+  "infant-pertussis": [
+   {
+    "nct": "NCT07112144",
+    "t": "Adsorption of Cell-free Diphtheria and Tetanus (Three-component) Combined With Vaccine Phase III Clinical Trial",
+    "phase": [
+     "PHASE3"
+    ],
+    "n": 1650
+   },
+   {
+    "nct": "NCT06344065",
+    "t": "Immunogenicity and Safety of Diphtheria, Tetanus, Pertussis (DTaP) Vaccine in 3-month-old Infants",
+    "phase": [
+     "PHASE3"
+    ],
+    "n": 1584
+   }
+  ],
+  "severe-neonatal-jaundice": [
+   {
+    "nct": "NCT06963450",
+    "t": "NeoSCB App for Screening Jaundice in Newborns",
+    "phase": [],
+    "n": 405
+   },
+   {
+    "nct": "NCT06832800",
+    "t": "Modified Diagnosis and Treatment of Neonatal Hemolysis With ETCOc in sNH",
+    "phase": [
+     "EARLY_PHASE1"
+    ],
+    "n": 250
+   }
+  ],
+  "gastroenteritis-dehydration": [
+   {
+    "nct": "NCT07610382",
+    "t": "Balanced Crystalloid vs Normal Saline in Pediatric Acute Gastroenteritis",
+    "phase": [],
+    "n": 180
+   },
+   {
+    "nct": "NCT06137014",
+    "t": "Fortified Oral Rehydration Therapy for Pediatric Diarrhea",
+    "phase": [
+     "PHASE1",
+     "PHASE2"
+    ],
+    "n": 72
+   }
+  ],
+  "g6pd-hemolysis": [
+   {
+    "nct": "NCT06923592",
+    "t": "Serological Testing and Treatment for Plasmodium Vivax Malaria: a Trial in Ethiopia and Madagascar",
+    "phase": [
+     "PHASE3"
+    ],
+    "n": 19200
+   },
+   {
+    "nct": "NCT07468513",
+    "t": "Primaquine for Vivax Malaria in G6PD Intermediate and Deficient Cases",
+    "phase": [
+     "PHASE4"
+    ],
+    "n": 100
+   }
+  ],
+  "cytokine-release": [
+   {
+    "nct": "NCT07589634",
+    "t": "A Study Evaluating the Prophylactic Use of Tocilizumab to Prevent Cytokine Release Syndrome With Ramantamig Administration in Participants With Relapsed/Refractory Multiple Myeloma",
+    "phase": [
+     "PHASE2"
+    ],
+    "n": 230
+   },
+   {
+    "nct": "NCT06377059",
+    "t": "Early Detection of Complications During Immunotherapy for Haematological Malignancy",
+    "phase": [
+     "NA"
+    ],
+    "n": 100
+   }
+  ],
+  "anticoagulant-bleed": [
+   {
+    "nct": "NCT06386107",
+    "t": "Thrombin Generation Parameters and Bleeding in Patients Treated With Anticoagulants for Cancer Associated Thrombosis",
+    "phase": [
+     "NA"
+    ],
+    "n": 212
+   }
   ]
  },
  "mondo": {
@@ -3699,9 +4990,81 @@
   "crush-syndrome": {
    "id": "MONDO:0043549",
    "label": "crush syndrome"
+  },
+  "aspiration-pneumonitis": {
+   "id": "MONDO:0002572",
+   "label": "aspiration pneumonitis"
+  },
+  "aortic-stenosis-crisis": {
+   "id": "MONDO:0042981",
+   "label": "aortic valve stenosis"
+  },
+  "transverse-myelitis": {
+   "id": "MONDO:0021553",
+   "label": "transverse myelitis"
+  },
+  "nmda-encephalitis": {
+   "id": "MONDO:0021081",
+   "label": "anti-NMDA receptor encephalitis"
+  },
+  "rcvs": {
+   "id": "MONDO:0017291",
+   "label": "reversible cerebral vasoconstriction syndrome"
+  },
+  "alcoholic-hepatitis": {
+   "id": "MONDO:0001505",
+   "label": "alcoholic hepatitis"
+  },
+  "liver-abscess": {
+   "id": "MONDO:0700051",
+   "label": "liver abscess (disease)"
+  },
+  "peritonsillar-abscess": {
+   "id": "MONDO:0005906",
+   "label": "peritonsillar abscess"
+  },
+  "orbital-cellulitis": {
+   "id": "MONDO:0006881",
+   "label": "orbital cellulitis"
+  },
+  "acute-porphyria": {
+   "id": "MONDO:0008294",
+   "label": "acute intermittent porphyria (autosomal dominant)"
+  },
+  "carcinoid-crisis": {
+   "id": "MONDO:0041167",
+   "label": "carcinoid crisis"
+  },
+  "paraquat-poisoning": {
+   "id": "MONDO:0017862",
+   "label": "paraquat poisoning"
+  },
+  "frostbite": {
+   "id": "MONDO:0800177",
+   "label": "frostbite"
+  },
+  "aflp": {
+   "id": "MONDO:0016573",
+   "label": "acute fatty liver of pregnancy"
+  },
+  "infant-pertussis": {
+   "id": "MONDO:0005077",
+   "label": "pertussis"
+  },
+  "bacterial-tracheitis": {
+   "id": "MONDO:0005990",
+   "label": "tracheitis"
+  },
+  "g6pd-hemolysis": {
+   "id": "MONDO:0005775",
+   "label": "G6PD deficiency"
+  },
+  "cytokine-release": {
+   "id": "MONDO:0600008",
+   "label": "cytokine release syndrome"
   }
  },
- "n": 191
+ "n": 262
 };
   Object.keys(D.res).forEach(function (k) { R[k] = D.res[k]; });
   ['_counts', '_trials', '_mondo'].forEach(function (f) { R[f] = R[f] || {}; var src = D[f.slice(1)]; Object.keys(src).forEach(function (k) { R[f][k] = src[k]; }); });
