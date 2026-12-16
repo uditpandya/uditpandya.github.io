@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Human Must Decide: Building for the EU's Algorithmic Firing Rule · Udit Pandya</title>
+<meta name="description" content="The EU's proposed Quality Jobs Act says software can't fire people. Putting a person in the loop is easy. Proving the person decided takes a record.">
+<link rel="canonical" href="https://uditpandya.github.io/writing/algorithmic-firing-rule/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A Human Must Decide: Building for the EU's Algorithmic Firing Rule · Udit Pandya">
+<meta property="og:description" content="The EU's proposed Quality Jobs Act says software can't fire people. Putting a person in the loop is easy. Proving the person decided takes a record.">
+<meta property="og:url" content="https://uditpandya.github.io/writing/algorithmic-firing-rule/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=4">
+<script src="/assets/site.js?v=3" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <nav><a href="/">Home</a><a href="/writing/" aria-current="page">Writing</a><a href="/work/">Work</a><a href="/projects/">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+<article class="post">
+  <p class="tag"><time datetime="2026-12-14">December 14, 2026</time> · Updated December 16, after the Commission published the proposal</p>
+  <h1>A Human Must Decide: Building for the EU's Algorithmic Firing Rule</h1>
+  <p>On December 15, the European Commission presented its Quality Jobs Act, what Euronews called the EU's "flagship social affairs file" of this Commission's term. Euronews had reported on a leaked draft six days earlier, and the core of the line that drew the most attention survived, in narrower form. It matters to anyone who builds or buys workforce software: algorithms "are not allowed to decide on whether to dismiss a worker or impose significant disciplinary measures."</p>
+<p>This is still a proposal. It has to get through the Parliament and the Council, and then each member state has two years to write it into national law. But the direction is clear, and the hard part of meeting it isn't legal. It's product design. Putting a person in the loop is easy. Proving that the person actually decided is much harder.</p>
+
+<h2>What the proposal says</h2>
+<p>Going by the Commission's announcement and the proposal's explanatory memorandum and recitals, it:</p>
+<ul>
+  <li><strong>Requires a human for dismissal and discipline.</strong> Contract termination and significant disciplinary measures are decisions that "must be taken by a human being and cannot be taken by an AM system," in the memorandum's words, where AM means algorithmic management. The Commission's news summary also lists non-renewal. The memorandum doesn't.</li>
+  <li><strong>Gives workers an explanation and a second look.</strong> Workers can ask their employer to explain major decisions made using algorithms, and can request a human review "without undue delay." The memorandum ties this to any system output with a significant impact on working conditions.</li>
+  <li><strong>Extends consultation.</strong> Public-sector employers would have to inform and consult workers' representatives before bringing in or substantially changing these systems, which existing EU law already covers for many private employers.</li>
+  <li><strong>Requires proportion.</strong> Employers "must avoid excessive pressure on workers," and a system should only be used if it can achieve its stated aim and no less intrusive way would do.</li>
+  <li><strong>Bans some uses outright.</strong> Processing brain data to assess cognitive abilities or monitor cognitive state, predicting individual behaviour or how workers will use their rights, and inferring sensitive personal characteristics. Biometrics may verify identity only where that's needed for health and safety or to secure premises, data, or assets.</li>
+  <li><strong>Gives workers' representatives a review right.</strong> Representatives can trigger a review of a system after "substantiated and repeated complaints by several workers about possible systemic faults."</li>
+  <li><strong>Leaves some tools and workers out.</strong> Systems used only to record working time, control access by set permissions, or calculate pay or leave by fixed rules aren't covered. Platform workers stay under the 2024 Platform Work Directive, which already covers them.</li>
+</ul>
+<p>The published text is narrower than the leak in a few places. The leak, as Euronews reported it, reached any decision with "equivalent effect" to dismissal. The published memorandum names termination and significant discipline. The leak also banned processing data on emotional or psychological state. That item isn't on the published list, though the AI Act already bans emotion recognition at work outside medical and safety uses. And Agence Europe reported a two-week deadline for a human review, where the Commission's press release says only "without undue delay." I read the Commission's summaries, the memorandum, and the recitals. The full articles may add detail.</p>
+
+<h2>The rule already exists, for some workers</h2>
+<p>None of this comes out of nowhere. The Platform Work Directive, adopted in 2024, already says that any decision to restrict, suspend, or terminate a platform worker's contract or account, "or any other decision of equivalent detriment," must be taken by a human being. It requires the people doing that oversight to have the competence, training, and authority to override the system, and it protects them from dismissal or other penalties for doing their job. Member states were due to write it into national law by December 2, 2026. Only four did so on time.</p>
+<p>The proposal would carry the core of that rule from gig platforms to employment in general. Two other laws already point the same way. Article 22 of the GDPR limits decisions based solely on automated processing that significantly affect a person, and in its 2023 SCHUFA ruling the EU's top court held that an automated score can count as that kind of decision when whoever acts on it relies on it heavily. The AI Act classes AI used to decide on promotion or termination, or to monitor and evaluate workers, as high-risk. After this year's delay, those obligations apply from December 2027.</p>
+<p>Across all three, the direction is the same. A person has to be able to step in and say no, and for platform workers that person has to make the call.</p>
+
+<h2>Define what counts</h2>
+<p>The first trap is scoping the rule to the moment someone clicks "terminate." Most of the damage happens upstream. A scheduling system that quietly stops offering someone shifts, or a performance flag that starts a process ending in dismissal three steps later, can end a job without anyone ever making a termination decision.</p>
+<p>The proposal names contract termination and significant disciplinary measures, and the Commission's news summary adds non-renewal. The platform directive went wider, to restriction, suspension, and "any other decision of equivalent detriment." Neither text says what makes a measure significant or where an equivalent detriment starts, so I'd build to the broad reading. The right to an explanation and a human review is wider still: it reaches any output with a significant impact on working conditions, which can catch shift cuts and schedule changes even where the human-decision rule doesn't. Before changing any code, list every action your systems can take that affects someone's pay, hours, access, standing, or job, and decide which ones need a person. For most teams that list includes:</p>
+<ul>
+  <li>ending a contract, or choosing not to renew it</li>
+  <li>suspending someone or cutting off their access</li>
+  <li>removing someone from shifts or routes, or cutting their hours</li>
+  <li>formal warnings and performance improvement plans</li>
+  <li>adding someone to a list that feeds any of the above</li>
+</ul>
+<p>Then do the same for inputs and uses. Part of the proposal's banned list is a data question. Brain data shouldn't reach the system at all, and the cleanest guarantee is to keep it out at the source. The rest is a purpose question. Inferring someone's political views, or predicting how one worker will behave or use their rights, can be done from ordinary work data, so an input filter won't catch it. That takes a review of what each model outputs and what it's used for. Predictions about the workforce as a whole stay allowed, as long as they don't concern how workers use their rights.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 476" role="img" aria-labelledby="fig-afr-title fig-afr-desc">
+    <title id="fig-afr-title">From work data to a human decision, with a record that proves it</title>
+    <desc id="fig-afr-desc">A vertical flow. Work data such as tasks, hours, output and ratings passes an input check, where what the proposal rules out is blocked: brain data, inferring sensitive traits, predicting one worker's behaviour or use of rights, and biometric identity checks beyond health, safety and security. The system then recommends a score with its reasons. A named person decides and can accept, change or reject it. The decision is written to a record of who decided, what they saw, why, and whether they overrode the system. The override rate and time per case are measured from those records.</desc>
+    <defs>
+      <marker id="fig-afr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-muted" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="fig-afr-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-accent" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="fig-afr-arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-warn" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+
+    <rect class="box" x="10" y="10" width="236" height="56" rx="8"/>
+    <text class="t-title" x="24" y="34">Work data</text>
+    <text class="t-small" x="24" y="54">tasks, hours, output, ratings</text>
+    <path class="line" d="M128,70 L128,92" marker-end="url(#fig-afr-arrow)"/>
+
+    <rect class="box" x="10" y="96" width="236" height="56" rx="8"/>
+    <text class="t-title" x="24" y="120">Input check</text>
+    <text class="t-small" x="24" y="140">off-limits data and uses</text>
+    <path class="line" d="M128,156 L128,178" marker-end="url(#fig-afr-arrow)"/>
+
+    <rect class="box" x="10" y="182" width="236" height="56" rx="8"/>
+    <text class="t-title" x="24" y="206">System recommends</text>
+    <text class="t-small" x="24" y="226">a score and its reasons</text>
+    <path class="line-accent" d="M128,242 L128,264" marker-end="url(#fig-afr-arrow-a)"/>
+
+    <rect class="box-accent" x="10" y="268" width="236" height="76" rx="8"/>
+    <text class="t-title t-accent" x="24" y="292">A named person decides</text>
+    <text class="t-small" x="24" y="312">sees the evidence, and can</text>
+    <text class="t-small" x="24" y="330">accept, change, or reject</text>
+    <path class="line-accent" d="M128,348 L128,370" marker-end="url(#fig-afr-arrow-a)"/>
+
+    <rect class="box" x="10" y="374" width="236" height="92" rx="8"/>
+    <text class="t-title" x="24" y="398">Decision record</text>
+    <text class="t-small" x="24" y="418">who decided, what they saw,</text>
+    <text class="t-small" x="24" y="436">why, and whether they</text>
+    <text class="t-small" x="24" y="454">overrode the system</text>
+
+    <rect class="box-warn" x="282" y="10" width="188" height="200" rx="8"/>
+    <text class="t-title t-warn" x="296" y="34">Off limits</text>
+    <text class="t-small" x="296" y="58">brain data</text>
+    <text class="t-small" x="296" y="80">inferring race, politics</text>
+    <text class="t-small" x="296" y="102">predicting one worker's</text>
+    <text class="t-small" x="296" y="124">behaviour or use of rights</text>
+    <text class="t-small" x="296" y="146">biometric ID, unless for</text>
+    <text class="t-small" x="296" y="168">safety or security</text>
+    <text class="t-small" x="296" y="194">per the proposal</text>
+    <path class="line-warn dash" d="M280,124 L250,124"/>
+    <text class="t-warn" x="257" y="118" text-anchor="middle" font-size="16">×</text>
+
+    <rect class="box" x="282" y="374" width="188" height="92" rx="8"/>
+    <text class="t-title" x="296" y="398">Measure</text>
+    <text class="t-small" x="296" y="418">override rate,</text>
+    <text class="t-small" x="296" y="436">time per case,</text>
+    <text class="t-small" x="296" y="454">evidence opened</text>
+    <path class="line" d="M250,420 L278,420" marker-end="url(#fig-afr-arrow)"/>
+  </svg>
+  <figcaption>Software can recommend. A named person decides, and nothing happens to the worker until that decision is recorded. What the proposal rules out is stopped at the input check, by data source and by use, and the records are what make the review provable.</figcaption>
+</figure>
+
+<h2>The system recommends, a person decides</h2>
+<p>The rule doesn't stop software from helping. It stops software from deciding. So the product needs an explicit boundary: the system produces a recommendation, and a named person with the authority to say no produces the decision.</p>
+<p>That sounds obvious, but it fails in predictable ways:</p>
+<ul>
+  <li><strong>Approve is the only easy button.</strong> If the reviewer can accept in one click but needs a ticket to HR to reject, the design has already made the call.</li>
+  <li><strong>The reviewer sees a score, not the evidence.</strong> A person shown "risk: 0.91" and nothing else isn't reviewing anything. They're reading a number aloud.</li>
+  <li><strong>Batch approval.</strong> Two hundred recommendations approved in four minutes is one automated decision with a signature on it.</li>
+  <li><strong>The reviewer is measured on speed.</strong> If the person signing off is judged on how fast the queue clears, the incentive is to agree.</li>
+</ul>
+<p>Good enforcement makes the decision a real step. The reviewer sees the underlying records, the system's reasons, and the worker's side where there is one. Accepting, changing, and rejecting take the same effort. Nothing happens to the worker until a person has decided and that decision is recorded. And the platform directive's protection for overseers is worth adopting as internal policy everywhere: people who overrule the system shouldn't pay for it.</p>
+
+<h2>Keep a decision record</h2>
+<p>If a works council asks for a review, or a dismissed worker challenges a decision, "a manager approved it" won't be enough. You'll need to show what the manager saw and what they did. Every decision covered by the rule should leave a record of:</p>
+<ul>
+  <li>who decided, by name and role</li>
+  <li>what the system recommended, and which version of the system produced it</li>
+  <li>what evidence the reviewer was shown, and whether they opened it</li>
+  <li>what they decided, and whether it differed from the recommendation</li>
+  <li>their reason, in their own words</li>
+  <li>when they decided, and how long the review took</li>
+</ul>
+<p>That record is the difference between "we have human review" and "here is the human review." It's also the data you need for the last step.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 340" role="img" aria-labelledby="fig-afr2-title fig-afr2-desc">
+    <title id="fig-afr2-title">An example decision record</title>
+    <desc id="fig-afr2-desc">An example record for one decision. Decided by J. Rivera, a shift lead at site 4. The system, model version 3.2, recommended ending the contract with a score of 0.91. The reviewer was shown three pieces of evidence and opened all three. The reviewer changed the outcome to a formal warning, which counts as an override. The reason given: the absences match approved leave, which the score missed. The review took 6 minutes 40 seconds.</desc>
+
+    <rect class="box-accent" x="10" y="10" width="460" height="320" rx="10"/>
+    <path class="fill-accent" opacity="0.14" d="M20,10 H460 A10,10 0 0 1 470,20 V54 H10 V20 A10,10 0 0 1 20,10 Z"/>
+    <text class="t-title t-accent" x="28" y="38">Decision record</text>
+    <text class="t-num" x="452" y="38" text-anchor="end">example</text>
+
+    <text class="t-small" x="28" y="88">Decided by</text>
+    <text class="t-body" x="160" y="88">J. Rivera, shift lead, site 4</text>
+    <path class="line dash" d="M28,104 L452,104" opacity="0.5"/>
+
+    <text class="t-small" x="28" y="130">System said</text>
+    <rect class="fill-warn" opacity="0.16" x="156" y="114" width="104" height="24" rx="12"/>
+    <text class="t-body t-warn" x="208" y="131" text-anchor="middle">End contract</text>
+    <text class="t-small" x="272" y="130">model v3.2, score 0.91</text>
+    <path class="line dash" d="M28,146 L452,146" opacity="0.5"/>
+
+    <text class="t-small" x="28" y="172">Evidence shown</text>
+    <text class="t-body" x="160" y="172">3 items</text>
+    <text class="t-accent" x="220" y="172">✓ ✓ ✓</text>
+    <text class="t-small" x="290" y="172">all opened</text>
+    <path class="line dash" d="M28,188 L452,188" opacity="0.5"/>
+
+    <text class="t-small" x="28" y="214">Decision</text>
+    <rect class="fill-accent" opacity="0.16" x="156" y="198" width="150" height="24" rx="12"/>
+    <text class="t-body t-accent" x="231" y="215" text-anchor="middle">Formal warning</text>
+    <rect class="box-warn" x="316" y="198" width="78" height="24" rx="12"/>
+    <text class="t-small t-warn" x="355" y="214" text-anchor="middle">override</text>
+    <path class="line dash" d="M28,230 L452,230" opacity="0.5"/>
+
+    <text class="t-small" x="28" y="256">Reason</text>
+    <text class="t-body" x="160" y="256">Absences match approved leave.</text>
+    <text class="t-body" x="160" y="276">The score missed it.</text>
+    <path class="line dash" d="M28,292 L452,292" opacity="0.5"/>
+
+    <text class="t-small" x="28" y="316">Review time</text>
+    <text class="t-num" x="160" y="316">6 min 40 s</text>
+    <text class="t-small" x="272" y="316">Mar 3, 2:14 PM</text>
+  </svg>
+  <figcaption>An illustrative record for one decision. The reviewer saw the evidence, disagreed with the system, and said why. That is what a works council or a court will ask to see.</figcaption>
+</figure>
+
+<h2>Treat override rates as evidence</h2>
+<p>A reviewer who never disagrees with the system is hard to tell apart from no reviewer at all. That makes the override rate, how often reviewers change or reject what the system recommended, the most useful number here.</p>
+<p>It isn't a target. A good system should be right most of the time, and an override rate pushed up for appearances is its own failure. But the pattern says a lot. A rate near zero across thousands of decisions, paired with reviews that take a few seconds, suggests nobody is really deciding. A rate that swings widely between reviewers suggests the guidance isn't clear. And overrides that cluster around one site, team, or group of workers deserve a close look, because they may point to a bias the reviewers are quietly correcting by hand.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 372" role="img" aria-labelledby="fig-afr3-title fig-afr3-desc">
+    <title id="fig-afr3-title">Reading override rates against review time</title>
+    <desc id="fig-afr3-desc">A chart with review time across and override rate going up, split into four areas. Fast reviews with near-zero overrides are a rubber stamp: nobody is really deciding. Slow reviews with few overrides are careful agreement, fine if the evidence was opened. Slow reviews with some overrides are real review. Fast reviews with frequent overrides are reflex overrides: check the model or the guidance. Illustrative dots show one team's reviewers clustered in the rubber stamp area and another team's reviewers spread through the real review area.</desc>
+    <defs>
+      <marker id="fig-afr3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-muted" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+
+    <rect class="fill-warn" opacity="0.07" x="72" y="20" width="194" height="144"/>
+    <rect class="fill-accent" opacity="0.16" x="266" y="20" width="194" height="144"/>
+    <rect class="fill-warn" opacity="0.18" x="72" y="164" width="194" height="144"/>
+    <rect class="box" x="266" y="164" width="194" height="144" stroke-width="0"/>
+    <path class="line" d="M266,20 L266,308" opacity="0.4"/>
+    <path class="line" d="M72,164 L460,164" opacity="0.4"/>
+
+    <text class="t-title t-warn" x="84" y="42">Reflex overrides</text>
+    <text class="t-small" x="84" y="62">fast, often disagrees:</text>
+    <text class="t-small" x="84" y="80">check the model or</text>
+    <text class="t-small" x="84" y="98">the guidance</text>
+
+    <text class="t-title t-accent" x="278" y="42">Real review</text>
+    <text class="t-small" x="278" y="62">takes time, sometimes</text>
+    <text class="t-small" x="278" y="80">says no</text>
+
+    <text class="t-title t-warn" x="84" y="186">Rubber stamp</text>
+    <text class="t-small" x="84" y="206">seconds per case, never</text>
+    <text class="t-small" x="84" y="224">disagrees: nobody decided</text>
+
+    <text class="t-title" x="278" y="186">Careful agreement</text>
+    <text class="t-small" x="278" y="206">rarely disagrees: fine if</text>
+    <text class="t-small" x="278" y="224">the evidence was opened</text>
+
+    <g class="fill-warn">
+      <circle cx="96" cy="296" r="5"/><circle cx="112" cy="299" r="5"/><circle cx="104" cy="288" r="5"/>
+      <circle cx="126" cy="294" r="5"/><circle cx="140" cy="300" r="5"/><circle cx="118" cy="283" r="5"/>
+    </g>
+    <g class="fill-accent">
+      <circle cx="330" cy="128" r="5"/><circle cx="372" cy="104" r="5"/><circle cx="402" cy="140" r="5"/>
+      <circle cx="350" cy="150" r="5"/><circle cx="420" cy="118" r="5"/><circle cx="300" cy="146" r="5"/>
+    </g>
+
+    <path class="line" d="M72,312 L72,16" marker-end="url(#fig-afr3-arrow)"/>
+    <path class="line" d="M68,308 L464,308" marker-end="url(#fig-afr3-arrow)"/>
+    <text class="t-small" x="72" y="328">seconds</text>
+    <text class="t-small" x="460" y="328" text-anchor="end">minutes</text>
+    <text class="t-body" x="266" y="352" text-anchor="middle">time per review</text>
+    <text class="t-small" x="62" y="308" text-anchor="end">0%</text>
+    <text class="t-body" x="30" y="164" text-anchor="middle" transform="rotate(-90 30 164)">override rate</text>
+
+  </svg>
+  <figcaption>Illustrative, not real data. Each dot is one reviewer. The orange team signs off in seconds and never disagrees, so the system is deciding. The blue team spends time on each case and sometimes says no.</figcaption>
+</figure>
+<p>Track it alongside time per review, how often reviewers open the evidence, and what happens to decisions that are later challenged. Then send the overrides back to whoever owns the model. Every override is a labeled example of the system getting something wrong.</p>
+
+<h2>What to do before it becomes national law</h2>
+<p>Negotiations come first, and then member states get two years after the law enters into force, so national rules are likely years away. That isn't a reason to wait. Most of the work is what the platform directive, the GDPR, and the AI Act already point toward, and it's far cheaper to design in than to retrofit.</p>
+<ul>
+  <li><strong>Map the decisions.</strong> List every action your workforce systems can take that affects someone's job, and mark which ones a person must make.</li>
+  <li><strong>Map the inputs and uses.</strong> Check each data source and each model's outputs against the proposal's banned list, and remove what doesn't belong.</li>
+  <li><strong>Fix the review screen.</strong> Make rejecting as easy as accepting, show the evidence, and hold every action until a person decides.</li>
+  <li><strong>Start the record now.</strong> The first time you need a year of decision history is the first time someone challenges a decision.</li>
+  <li><strong>Watch the overrides.</strong> Put the override rate in front of the people who own the system, and ask hard questions when it sits at zero.</li>
+</ul>
+<p>The proposal says a human must decide. The next question, from a court, a regulator, or a works council, will be how you know one did. The only good answer is a record that shows it.</p>
+
+<p class="muted">Sources: <a href="https://commission.europa.eu/news-and-media/news/job-improving-peoples-working-conditions-2026-12-15_en">European Commission announcement</a> · <a href="https://employment-social-affairs.ec.europa.eu/news/commission-proposes-quality-jobs-act-strengthen-workers-rights-and-give-businesses-clearer-rules-2026-12-15_en">Commission press release</a> · <a href="https://employment-social-affairs.ec.europa.eu/document/download/2e4e1407-74c5-4b47-a36b-b5c86b7dbd83_en?filename=2026_Quality+Jobs+Act.pdf">Quality Jobs Act proposal (PDF)</a> · <a href="https://www.euronews.com/2026/12/09/youre-fired-eu-moves-to-ban-algorithmic-sacking">Euronews on the leaked draft</a> · <a href="https://eur-lex.europa.eu/eli/dir/2024/2831/oj/eng">Platform Work Directive (EU) 2024/2831</a> · <a href="https://agenceurope.eu/en/bulletin/article/14000/18/european-commission-to-seek-to-strengthen-workers-rights-in-face-of-ai-subcontracting-abuses-and-psychosocial-risks">Agence Europe on the leaked draft</a> · <a href="https://euobserver.com/253585/only-four-eu-countries-meet-deadline-to-implement-law-protecting-delivery-drivers/">EUobserver on the transposition deadline</a> · <a href="https://twobirds.com/en/insights/2023/global/key-takeaways-from-the-schufa-case-of-the-cjeu">Bird &amp; Bird on the SCHUFA ruling</a> · <a href="https://www.whitecase.com/insight-alert/eu-ai-omnibus-enters-force-amending-ai-act">White &amp; Case on the AI Act high-risk delay</a></p>
+</article>
+<p><a href="/writing/">← All writing</a></p>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
