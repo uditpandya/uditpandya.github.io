@@ -14,7 +14,7 @@
     patient: "62-year-old man with long-standing high blood pressure",
     sex: "m",
     keywords: ["aortic dissection", "dissection", "tearing (chest|back) pain"],
-    code: ["I71.01", "Dissection of thoracic aorta"],
+    code: ["I71.010", "Dissection of ascending aorta"],
     where: "Ascending aorta, tearing down toward the arch and beyond",
     mechanism: "A tear in the inner lining lets blood force the layers of the aortic wall apart. The false channel can rupture, block branch arteries, or tear back into the heart.",
     facts: {

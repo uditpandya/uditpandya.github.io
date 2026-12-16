@@ -34,7 +34,13 @@ Each condition belongs to one of 20 physiology families (blood loss, low volume,
 
 The chemistry tab keeps any value a condition scripts (lactate, bicarbonate, potassium, sodium, glucose, osmolality, hemoglobin) and computes the rest from those and the circulation model, using the Henderson-Hasselbalch relation and the Winters formula for expected carbon dioxide.
 
-Drug profiles are typical adult figures rounded for teaching: time to effect, half-life, the share cleared by the kidneys and the liver, and what to watch for. The level curve is a one-compartment sketch shown as a share of the peak. It is not a dose, it is not dosing guidance, and it does not change the patient's course in the simulator.
+Drug profiles are typical adult figures rounded for teaching: time to effect, half-life, the share cleared by the kidneys and the liver, and what to watch for. The level curve is a one-compartment sketch shown as a share of the peak. It is not a dose and it is not dosing guidance.
+
+Each profile also says what the drug does to the problem. A drug that only holds the problem works while it is in the body; one that removes or reverses the cause keeps its benefit after it has gone; one that clears the cause over days of repeated doses works as a course. Where a drug's effect is known to outlast its blood level, as with adrenaline, aspirin and the steroids, the effect curve is drawn separately from the level curve, and a single dose is taken to work until its effect has fallen to half.
+
+Ten conditions are led by a drug that only holds the problem and whose cause reliably outlasts one dose. For those, Explore can run the course with the drug not kept up: a single dose and no repeat, or an infusion stopped at the first sign of improvement. While the drug holds, the patient follows the written recovery; as the hold fades the two courses are blended and the patient slides back toward the untreated one, which then runs on from where it had been stopped. The chart draws the kept-up path alongside for comparison. This is a teaching device built from the condition's own written course, not a model of rebound pharmacology.
+
+Every profile names the FDA label it is drawn from, pulled from openFDA in December 2026, with that label's own half-life sentence where it gives one, how many FDA adverse event reports name the drug, whether any of its products are in shortage, and its RxNorm, UNII and ChEMBL identifiers. Where a profile stands for a class, the label is one example of it. Of the 55 profiles, 54 have a label and 28 of those labels state a half-life for the ordinary patient; 24 of those 28 agree with the teaching value within a factor of three, and the four that differ describe a different formulation or a different way of giving the drug. The labels were pulled to check the profiles, not to set them: no teaching value was changed to match a label.
 
 ## A changed patient
 

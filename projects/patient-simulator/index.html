@@ -159,7 +159,9 @@ button { cursor: pointer; }
 .drugrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; flex: none; }
 .drugchips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .drugchips .chip { cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; }
-#drugOrgan button { padding: 3px 8px; font-size: 12px; }
+#drugOrgan button, #drugWear button { padding: 3px 8px; font-size: 12px; } #drugWear[hidden] { display: none; } #drugWear button:disabled { opacity: 0.5; cursor: default; }
+.drugsegs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+#drugSrc { flex: none; margin: 0; } #drugSrc[hidden] { display: none; } #drugSrc a { color: var(--text-2); }
 .drugplot { flex: 1; min-height: 44px; position: relative; background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); overflow: hidden; }
 .drugplot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .drugplot text { font-size: 10.5px; fill: var(--text-3); }
@@ -475,9 +477,10 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
         </div>
         <div class="phygrid" id="phyGrid"></div>
         <div class="drugbox" id="drugBox" hidden>
-          <div class="drugrow"><div class="drugchips" id="drugChips" role="group" aria-label="Drug"></div><div class="seg" id="drugOrgan" role="group" aria-label="Organ function"></div></div>
+          <div class="drugrow"><div class="drugchips" id="drugChips" role="group" aria-label="Drug"></div><div class="drugsegs"><div class="seg" id="drugWear" role="group" aria-label="Is the drug kept up" hidden></div><div class="seg" id="drugOrgan" role="group" aria-label="Organ function"></div></div></div>
           <div class="drugplot"><svg id="drugSvg" role="img" aria-label="Drug level over time"></svg></div>
           <div class="drugfacts" id="drugFacts"></div>
+          <p class="note clamp2" id="drugSrc" hidden></p>
         </div>
         <div class="ptbox" id="ptBox" hidden>
           <div class="ptrow"><div class="ptl"><b>Kidneys</b><small>Potassium and acid build up. Kidney-cleared drugs last longer.</small></div><div class="seg" data-var="kidney" role="group" aria-label="Kidneys"><button type="button" data-val="0">Normal</button><button type="button" data-val="1">Reduced</button><button type="button" data-val="2">Failed</button></div></div>
@@ -528,6 +531,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
             <p class="note clamp3" id="evTopic"></p>
             <h3 id="evTrH">Recruiting now</h3>
             <ol class="evlist" id="evTrials"></ol>
+            <p class="note clamp2" id="evReg"></p>
           </section>
         </div>
         <p class="note clamp2" id="evCat"></p>
@@ -652,12 +656,11 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
 <dialog id="aboutDlg" aria-labelledby="aboutTitle"><div class="dlg">
   <header><h3 id="aboutTitle">About this simulator</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
   <div class="body">
-    <p><b>What it is.</b> 240 time-critical conditions, each a small rules model of one typical patient. Play a case, explore its course, or export synthetic cohorts. Nothing here is a real patient and nothing is sent to a server.</p>
-    <p><b>How a case works.</b> Every action costs time while the condition keeps moving. Oxygen, ventilation, fluids, a vasopressor and blood act on a shared circulation model: the right support slows the disease clock, the wrong one speeds it. The patient can be changed too.</p>
-    <p><b>Where the numbers come from.</b> Time courses, vital signs and lab values are simulator settings drawn from textbook descriptions; the physiology uses textbook equations fitted to them. Nothing is calibrated to patient data and no clinician has signed it off.</p>
-    <p><b>Reading, trials and counts.</b> Searched in PubMed, Europe PMC and ClinicalTrials.gov in December 2026, screened by title only. Catalogue: Mondo, CC BY 4.0.</p>
-    <p><b>Micrographs.</b> Real images of other cases: healthy tissue from the Human Protein Atlas (CC BY 4.0), lesions from Wikimedia Commons.</p>
-    <p><b>Anatomy.</b> BodyParts3D © The Database Center for Life Science; female organs: HuBMAP; female body: MakeHuman (CC0). Modified by open-anatomy-3d. CC BY 4.0.</p>
+    <p><b>What it is.</b> 240 time-critical conditions, each a small rules model of one typical patient. Play a case, explore its course, or export synthetic cohorts. No real patients, and nothing is sent to a server.</p>
+    <p><b>How a case works.</b> Every action costs time while the condition keeps moving. Oxygen, ventilation, fluids, a vasopressor and blood act on a shared circulation model: the right support slows the disease clock, the wrong one speeds it.</p>
+    <p><b>Where the numbers come from.</b> Time courses, vital signs and lab values are simulator settings drawn from textbook descriptions, with textbook equations fitted to them. Nothing is calibrated to patient data and no clinician has signed it off.</p>
+    <p><b>Reading, trials, drugs.</b> From PubMed, Europe PMC, ClinicalTrials.gov, Mondo (CC BY 4.0), openFDA and DailyMed, December 2026. Screened by title only.</p>
+    <p><b>Images.</b> Micrographs are real images of other cases: healthy tissue from the Human Protein Atlas (CC BY 4.0), lesions from Wikimedia Commons. Anatomy: BodyParts3D © The Database Center for Life Science; female organs HuBMAP; female body MakeHuman (CC0); modified by open-anatomy-3d, CC BY 4.0.</p>
     <p><b>Not medical advice.</b> Educational and synthetic only. Code under the Apache License 2.0.</p>
   </div>
   <footer><button type="button" class="btn" data-do="deep">Open the full DKA model</button></footer>
@@ -697,6 +700,8 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
 <script src="conditions-more.js"></script>
 <script src="research-data.js"></script>
 <script src="research-more.js"></script>
+    <script src="drug-source.js"></script>
+    <script src="sources.js"></script>
 <script src="micro-data.js"></script>
 <script src="lib-engine.js"></script>
 <script src="lib-app.js" defer></script>

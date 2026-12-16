@@ -6,7 +6,7 @@
  */
 (function () {
   "use strict";
-  var S = window.SimCore, E = window.LibEngine, Ph = window.Physio, Chem = window.Chem, Drugs = window.Drugs, RES = window.RESEARCH || {};
+  var S = window.SimCore, E = window.LibEngine, Ph = window.Physio, Chem = window.Chem, Drugs = window.Drugs, RES = window.RESEARCH || {}, DSRC = window.DRUGSRC || { meta: {}, d: {} }, SRC = window.SOURCES || { meta: {}, mesh: {}, isrctn: {}, papers: {}, icd: {} };
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
@@ -16,7 +16,7 @@
 
   var app = $("app"), NEED = { wide: [1100, 660], mid: [640, 720], phone: [360, 740] };
   var ui = { id: null, m: null, P: null, mode: "play", mystery: false, game: null, view: "body", scen: null, t: 0, run: null, body: null, bodyReady: false,
-    node: null, pick: { sys: "all", q: "", page: 0, per: 21 }, logPage: 0, exp: { scope: "condition", kind: "patients", list: null }, never: null, curves: {}, ref: null, graph: null, dl: undefined, v: { kidney: 0, liver: 0, anemia: 0, low: 0 }, paths: {}, pin: null, custom: null };
+    node: null, pick: { sys: "all", q: "", page: 0, per: 21 }, logPage: 0, exp: { scope: "condition", kind: "patients", list: null }, never: null, curves: {}, ref: null, graph: null, dl: undefined, v: { kidney: 0, liver: 0, anemia: 0, low: 0 }, paths: {}, pin: null, custom: null, wear: false, lead: null };
 
   // ---------- fit: pick a layout, then scale the whole page down if the frame is smaller than the design ----------
   function fit() {
@@ -38,6 +38,11 @@
     var s, g = ui.game;
     if (ui.mode === "play" && g) { s = g.state(); return { s: s, t: g.t, tau: g.tau, sc: { treatAt: g.tauTreat }, wallTreat: g.treatAt, treated: g.tauTreat != null, p: g.physio(), p0: g.physio(g.tau, Ph.NONE), sup: g.sup, speed: g.speed() }; }
     // Explore runs on the wall clock. A changed patient's disease clock runs ahead of it until the cause is treated.
+    if (wearOn(ui.scen)) {                                // the lead drug is left to wear off: the engine blends the two courses
+      var wp = wearFor(ui.scen), dm = wp.dom(ui.t); s = wp.state(ui.t);
+      var pw = Ph.compute(ui.pf, ui.pt, s, ui.ref, Ph.NONE, { bad: ui.P.bad(s) });
+      return { s: s, t: ui.t, tau: dm.tau, sc: dm.sc, wallTreat: ui.scen.treatAt, treated: dm.treated, p: pw, p0: pw, sup: Ph.NONE, speed: dm.treated ? 1 : pw.speed, hold: ui.t >= ui.scen.treatAt ? wp.at(ui.t).w : null };
+    }
     var pa = pathFor(ui.scen), tau = pa.tau(ui.t), dsc = pa.changed ? { treatAt: pa.tauTreat } : ui.scen, done = ui.scen.treatAt != null && ui.t >= ui.scen.treatAt;
     s = L.state(tau, dsc);
     var p = Ph.compute(ui.pf, ui.pt, s, ui.ref, Ph.NONE, { bad: ui.P.bad(s) });
@@ -49,7 +54,16 @@
     if (!ui.paths[k]) ui.paths[k] = E.path(ui.m, ui.pf, ui.P.watchOnly ? null : ui.pt, ui.ref, sc.treatAt);
     return ui.paths[k];
   }
-  function stateOn(sc, t) { var pa = pathFor(sc); return ui.m.lab.state(pa.tau(t), pa.changed ? { treatAt: pa.tauTreat } : sc); }
+  function stateOn(sc, t) { if (wearOn(sc)) return wearFor(sc).state(t); var pa = pathFor(sc); return ui.m.lab.state(pa.tau(t), pa.changed ? { treatAt: pa.tauTreat } : sc); }
+  // ---------- a drug that only holds the problem, left to wear off (Explore, the path in view) ----------
+  function wearOn(sc) { return !!(ui.wear && ui.lead && ui.mode === "explore" && sc === ui.scen && sc.treatAt != null); }
+  function leadLevel() { var org = Drugs.organOf(ui.lead.d); return org ? (ui.v[org] || 0) : 0; }
+  function wearFor(sc) {
+    var lv = leadLevel(), k = "w:" + sc.treatAt + ":" + lv;
+    if (!ui.paths[k]) ui.paths[k] = E.wear(ui.m, ui.pf, ui.pt, ui.ref, Drugs.effect(ui.lead.d, lv), ui.lead.word, pathFor(sc), sc.treatAt);
+    return ui.paths[k];
+  }
+  function wearWord() { return ui.lead.d.mode === "infusion" ? "stopped early" : "one dose only"; }
   function varKey() { var v = ui.v; return "k" + v.kidney + "l" + v.liver + "a" + v.anemia + "r" + v.low; }
   function varWords() {
     var v = ui.v, w = [];
@@ -85,6 +99,7 @@
     ui.scen = L.scenarios.filter(function (s) { return s.id === L.defaultScenario; })[0] || L.scenarios[0];
     ui.ref = ui.P.watchOnly ? L.state(L.clock.min || 0, L.scenarios[0]).vitals : L.state(ui.P.tMax, { treatAt: ui.P.bench[0].treatAt }).vitals;
     ui.pf = Ph.profile(id); ui.pt0 = Ph.patient(L.patient); ui.v = { kidney: 0, liver: 0, anemia: 0, low: 0 }; ui.pt = Ph.vary(ui.pt0, ui.v); ui.paths = {}; ui.pin = null; ui.custom = null;
+    ui.wear = false; ui.lead = ui.P.watchOnly ? null : Drugs.lead(m);
     ui.t = ui.P.watchOnly ? tOf(0) : ui.P.t0;
     ui.mystery = !!opts.mystery && !ui.P.watchOnly;
     if (ui.P.watchOnly) ui.mode = "explore"; else if (opts.mode) ui.mode = opts.mode;
@@ -307,48 +322,112 @@
   var SVGNS = "http://www.w3.org/2000/svg";
   function sv(tag, attrs, text) { var e = document.createElementNS(SVGNS, tag), k; for (k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
   function renderDrugs(c, hide, sp) {
-    var chips = clear($("drugChips")), facts = clear($("drugFacts")), organ = clear($("drugOrgan")), svg = clear($("drugSvg")), say = $("phySay"), note = $("phyNote");
-    var reg = hide ? [] : Drugs.regimen(ui.m), top = say.parentNode;
-    sp.className = "speed clamp3"; note.hidden = false;
-    note.textContent = "Typical adult values for one dose or a running infusion, shown as a share of the peak level. Not doses or dosing guidance, and the curve does not yet steer the patient's course.";
+    var chips = clear($("drugChips")), facts = clear($("drugFacts")), organ = clear($("drugOrgan")), wearSeg = clear($("drugWear")), svg = clear($("drugSvg")), say = $("phySay"), note = $("phyNote"), srcLine = clear($("drugSrc"));
+    srcLine.hidden = true;
+    var reg = hide ? [] : Drugs.regimen(ui.m), top = say.parentNode, tail = " Typical adult values, as a share of the peak. Not doses or dosing guidance.";
+    sp.className = "speed clamp3"; note.hidden = false; wearSeg.hidden = true;
+    note.textContent = tail.slice(1);
     if (!reg.length) {
       say.classList.remove("why"); top.classList.remove("sel"); $("drugBox").hidden = true; $("phyGrid").hidden = false;
       clear($("phyGrid")).appendChild(el("div", "none", hide ? "Solve the case to see the drugs in its treatment." : "This condition is treated with a procedure or with support such as oxygen, fluid and blood. No drug in its treatment has a profile here yet."));
       say.textContent = hide ? "The drugs are part of the answer." : ui.P.treatment; return;
     }
-    var d = reg.filter(function (x) { return x.id === ui.drug; })[0] || reg[0], org = Drugs.organOf(d), lv = org ? (ui.v[org] || 0) : 0, cv = Drugs.curve(d, lv), h0 = Drugs.halfLife(d, 0);
+    var d = reg.filter(function (x) { return x.id === ui.drug; })[0] || reg[0], org = Drugs.organOf(d), lv = org ? (ui.v[org] || 0) : 0, cv = Drugs.curve(d, lv), h0 = Drugs.halfLife(d, 0), fx = Drugs.effect(d, lv), fx0 = lv ? Drugs.effect(d, 0) : fx;
+    var inf = d.mode === "infusion", explore = ui.mode === "explore", isLead = !!(ui.lead && ui.lead.d.id === d.id), worn = isLead && wearOn(ui.scen), wp = worn ? wearFor(ui.scen) : null;
     reg.forEach(function (x) { var b = el("button", "chip", x.name); b.type = "button"; b.setAttribute("data-drug", x.id); b.setAttribute("aria-pressed", x.id === d.id ? "true" : "false"); chips.appendChild(b); });
     organ.hidden = !org;
     if (org) ["Normal " + (org === "kidney" ? "kidneys" : "liver"), "Reduced", "Failed"].forEach(function (t, i) { var b = el("button", null, t); b.type = "button"; b.setAttribute("data-organ", i); b.setAttribute("aria-pressed", i === lv ? "true" : "false"); organ.appendChild(b); });
+    // the drug that leads the treatment and only holds the problem can be left to wear off, in Explore
+    if (isLead && explore) {
+      wearSeg.hidden = false;
+      [[inf ? "Kept running" : "Kept up", "0"], [inf ? "Stopped early" : "One dose only", "1"]].forEach(function (x) {
+        var b = el("button", null, x[0]); b.type = "button"; b.setAttribute("data-wear", x[1]); b.setAttribute("aria-pressed", String((ui.wear ? "1" : "0") === x[1]));
+        if (ui.scen.treatAt == null) { b.disabled = true; b.title = "Pick a treated path first"; }
+        wearSeg.appendChild(b);
+      });
+      note.textContent = (worn ? "This path assumes the cause is still there when the " + ui.lead.word + " wears off, and that nobody " + (inf ? "restarts" : "repeats") + " it." : (ui.scen.treatAt == null ? "Pick a treated path, then choose " : "Choose ") + (inf ? "Stopped early" : "One dose only") + " to see what follows when this drug is not kept up.") + tail;
+    } else if (isLead) note.textContent = "This drug only holds the problem. Explore shows what follows if it is not kept up." + tail;
     // when was it given: the wall-clock time since treatment started
-    var g = ui.game, given = ui.mode === "play" && g ? (g.treatAt != null ? g.t - g.treatAt : null) : (c.treated ? c.t - c.wallTreat : null), now = cv.at(given);
-    var inf = d.mode === "infusion";
+    var g = ui.game, given = ui.mode === "play" && g ? (g.treatAt != null ? g.t - g.treatAt : null) : (c.wallTreat != null && c.t >= c.wallTreat ? c.t - c.wallTreat : null);
+    // the level curve; an infusion stopped early rises, then falls from the moment it stops
+    var pts = cv.pts, span = cv.T, levelAt = cv.at, stopRel = null;
+    if (worn && inf) {
+      stopRel = wp.stopAt - wp.T; span = stopRel + 6 * cv.h; pts = [];
+      levelAt = function (x) { if (x == null || x < 0) return null; var run = 1 - Math.exp(-0.693 * Math.min(x, stopRel) / cv.h); return x <= stopRel ? run : run * Math.exp(-0.693 * (x - stopRel) / cv.h); };
+      for (var q = 0; q <= 160; q++) pts.push([span * q / 160, levelAt(span * q / 160)]);
+    }
+    var now = levelAt(given);
     [["Starts working", "in " + E.fmtT(d.on)], [inf ? "Steady level after" : "Half-life", E.fmtT(inf ? 4 * cv.h : cv.h) + (lv ? " (normally " + E.fmtT(inf ? 4 * h0 : h0) + ")" : "")],
-     [inf ? "After it is stopped" : "Mostly gone after", inf ? "halves every " + E.fmtT(cv.h) : E.fmtT(5 * cv.h)], ["Cleared by", d.by]
+     inf ? ["After it is stopped", "halves every " + E.fmtT(cv.h)] : (d.kind === "fix" ? ["After the drug has gone", "the benefit stays"] : ["One dose works for", "about " + E.fmtT(fx.works) + (lv && fx.works > fx0.works * 1.05 ? " (normally " + E.fmtT(fx0.works) + ")" : "")]),
+     ["Cleared by", d.by]
     ].forEach(function (f) { var x = el("div"); x.appendChild(el("small", null, f[0])); var b = el("b", null, f[1]); b.title = f[1]; x.appendChild(b); facts.appendChild(x); });
-    say.textContent = d.acts + (d.note ? " " + d.note : ""); say.classList.add("why"); top.classList.add("sel");
+    // a value that wraps past its two lines loses its aside: the half-life fact already carries the comparison
+    [].forEach.call(facts.querySelectorAll("b"), function (b) {
+      if (b.scrollHeight <= b.clientHeight + 1) return;
+      var t = b.textContent.replace(/\s*\(normally [^)]*\)/, "").replace(/^about /, "");
+      if (t !== b.textContent) { b.textContent = t; }
+    });
+    say.textContent = d.acts + (d.note ? " " + d.note : "") + " " + Drugs.KIND_SAYS[d.kind]; say.classList.add("why"); top.classList.add("sel");
+    fitPhyLead(false); if (say.scrollHeight > say.clientHeight + 1) say.textContent = d.acts + " " + Drugs.KIND_SAYS[d.kind];       // no room for the aside
     sp.appendChild(el("b", null, "Watch for: ")); sp.appendChild(document.createTextNode(d.watch));
     facts.style.gridTemplateColumns = $("phyView").clientWidth < 540 ? "repeat(2, minmax(0, 1fr))" : "";
     // cramped frames: the note goes first, then two of the four facts
     if (svg.parentNode.clientHeight < 56) note.hidden = true;
-    if (svg.parentNode.clientHeight < 47) { facts.children[0].hidden = true; facts.children[2].hidden = true; }
-    if (svg.parentNode.clientHeight < 47) organ.hidden = true;
+    if (svg.parentNode.clientHeight < 47) { facts.children[0].hidden = true; facts.children[3].hidden = true; }
+    if (svg.parentNode.clientHeight < 47 && !isLead) organ.hidden = true;
     // the curve
-    var box = svg.parentNode, W = Math.max(120, box.clientWidth), H = Math.max(40, box.clientHeight), L = 8, R = 8, T = 14, B = 16, x = function (t) { return L + (W - L - R) * t / cv.T; }, y = function (v) { return T + (H - T - B) * (1 - v); };
+    var box = svg.parentNode, W = Math.max(120, box.clientWidth), H = Math.max(40, box.clientHeight), L = 8, R = 8, T = 14, B = 16, x = function (t) { return L + (W - L - R) * t / span; }, y = function (v) { return T + (H - T - B) * (1 - v); };
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-    var path = cv.pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
-    svg.appendChild(sv("path", { d: path + "L" + x(cv.T).toFixed(1) + " " + y(0) + "L" + x(0) + " " + y(0) + "Z", fill: "var(--accent)", "fill-opacity": "0.12" }));
+    function trace(list) { return list.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join(""); }
+    var path = trace(pts), holds = !inf && d.kind !== "fix" && !fx.outlasts && fx.works < span;
+    svg.appendChild(sv("path", { d: path + "L" + x(span).toFixed(1) + " " + y(0) + "L" + x(0) + " " + y(0) + "Z", fill: "var(--accent)", "fill-opacity": "0.12" }));
+    if (holds) { var early = pts.filter(function (p) { return p[0] <= fx.works; }); early.push([fx.works, levelAt(fx.works)]); svg.appendChild(sv("path", { d: trace(early) + "L" + x(fx.works).toFixed(1) + " " + y(0) + "L" + x(0) + " " + y(0) + "Z", fill: "var(--accent)", "fill-opacity": "0.16" })); }     // the stretch in which one dose still works
     svg.appendChild(sv("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: "var(--line-2)" }));
-    var marks = inf ? [1, 2, 3] : [1, 2, 3, 4], t0 = inf ? 0 : cv.tPeak;
-    marks.forEach(function (n) { var t = t0 + n * cv.h; if (t >= cv.T) return; svg.appendChild(sv("line", { x1: x(t), x2: x(t), y1: T, y2: y(0), stroke: "var(--line-2)", "stroke-dasharray": "2 3" })); if (H > 70 && (n < 3 || W > 420)) svg.appendChild(sv("text", { x: x(t) + 3, y: T + 9 }, inf ? Math.round(100 * (1 - Math.pow(0.5, n))) + "%" : Math.round(100 * Math.pow(0.5, n)) + "%")); });
+    if (stopRel != null) { svg.appendChild(sv("line", { x1: x(stopRel), x2: x(stopRel), y1: T, y2: y(0), stroke: "var(--line-2)", "stroke-dasharray": "2 3" })); svg.appendChild(sv("text", { x: x(stopRel) - 4, y: T + 9, "text-anchor": "end" }, "stopped")); }
+    else {
+      var marks = inf ? [1, 2, 3] : [1, 2, 3, 4], t0 = inf ? 0 : cv.tPeak;
+      marks.forEach(function (n) { var t = t0 + n * cv.h; if (t >= span) return; svg.appendChild(sv("line", { x1: x(t), x2: x(t), y1: T, y2: y(0), stroke: "var(--line-2)", "stroke-dasharray": "2 3" })); if (H > 70 && (n < 3 || W > 420)) svg.appendChild(sv("text", { x: x(t) + 3, y: T + 9 }, inf ? Math.round(100 * (1 - Math.pow(0.5, n))) + "%" : Math.round(100 * Math.pow(0.5, n)) + "%" + (n === 1 && holds && W > 460 ? ", works until here" : ""))); });
+    }
     svg.appendChild(sv("path", { d: path, fill: "none", stroke: "var(--accent)", "stroke-width": "2", "stroke-linejoin": "round" }));
-    svg.appendChild(sv("text", { x: L, y: H - 4 }, inf ? "infusion starts" : "dose given")); svg.appendChild(sv("text", { x: W - R, y: H - 4, "text-anchor": "end" }, E.fmtT(cv.T) + " later"));
+    if (fx.outlasts && !inf) {                       // the effect outlasts the level: draw it too
+      var eff = []; for (var e = 0; e <= 60; e++) eff.push([span * e / 60, fx.at(span * e / 60)]);
+      svg.appendChild(sv("path", { d: trace(eff), fill: "none", stroke: "var(--ok)", "stroke-width": "1.6", "stroke-dasharray": "5 3" }));
+      if (H > 60) svg.appendChild(sv("text", { x: W - R - 2, y: Math.min(y(0) - 4, y(eff[60][1]) + 12), "text-anchor": "end", style: "fill: var(--ok)" }, "effect"));
+    }
+    svg.appendChild(sv("text", { x: L, y: H - 4 }, inf ? "infusion starts" : "dose given")); svg.appendChild(sv("text", { x: W - R, y: H - 4, "text-anchor": "end" }, E.fmtT(span) + " later"));
     if (given != null && given >= 0) {
-      var gx = x(Math.min(given, cv.T)), gv = now == null ? 0 : now;
+      var gx = x(Math.min(given, span)), gv = now == null ? 0 : now;
       svg.appendChild(sv("line", { x1: gx, x2: gx, y1: T, y2: y(0), stroke: "var(--text-1)", "stroke-width": "1" })); svg.appendChild(sv("circle", { cx: gx, cy: y(gv), r: 4, fill: "var(--text-1)" }));
       svg.appendChild(sv("text", { x: gx > W - 90 ? gx - 5 : gx + 5, y: T - 3, "text-anchor": gx > W - 90 ? "end" : "start", style: "fill: var(--text-1)" }, "now: " + (gv < 0.01 ? "under 1%" : Math.round(gv * 100) + "%")));
     }
-    svg.setAttribute("aria-label", d.name + " level over time. " + (inf ? "Reaches a steady level after about " + E.fmtT(4 * cv.h) : "Half-life " + E.fmtT(cv.h)) + (given != null ? ". Now " + Math.round((now || 0) * 100) + " percent of peak." : ". Not given yet."));
+    renderDrugSrc(srcLine, d, box);
+    svg.setAttribute("aria-label", d.name + " level over time. " + (inf ? "Reaches a steady level after about " + E.fmtT(4 * cv.h) : "Half-life " + E.fmtT(cv.h) + (d.kind === "fix" ? "" : ". One dose works for about " + E.fmtT(fx.works))) + (given != null ? ". Now " + Math.round((now || 0) * 100) + " percent of peak." : ". Not given yet."));
+  }
+  // Where the profile comes from: the FDA label it is drawn from, and what that label and the public records say about it.
+  // Shortened a step at a time, the label's own half-life last of all, so the line is never cut in the middle of a sentence.
+  function drugSrcAt(line, r, level) {
+    var L = r.lab, bits = [], lead = level >= 3 ? "FDA label: " : "Drawn from the FDA label for ";
+    clear(line);
+    line.appendChild(document.createTextNode(lead));
+    var a = el("a", null, L.brand || L.gen || r.q);
+    a.href = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=" + encodeURIComponent(L.id); a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.title = r.half || ""; line.appendChild(a);
+    if (r.eg && level < 3) line.appendChild(document.createTextNode(", one example of this class"));
+    if (L.by && level < 1) bits.push(L.by);
+    if (L.eff && level < 3) bits.push("effective " + L.eff);
+    if (L.boxed) bits.push("boxed warning");
+    if (r.ae && level < 4) bits.push(r.ae.toLocaleString() + " adverse event reports");
+    if (r.short && r.short.cur) bits.push(r.short.cur + " of its products in shortage");
+    if (bits.length) { var t = bits.join(", "); line.appendChild(document.createTextNode(". " + t.charAt(0).toUpperCase() + t.slice(1) + ".")); }
+    else line.appendChild(document.createTextNode("."));
+    if (r.half && level < 2) { line.appendChild(document.createTextNode(" ")); line.appendChild(el("b", null, "The label says: ")); line.appendChild(document.createTextNode(r.half)); }
+    line.hidden = false;
+  }
+  function renderDrugSrc(line, d, plot) {
+    var r = DSRC.d[d.id]; if (!r || !r.lab) return;
+    var cut = function () { return line.scrollHeight > line.clientHeight + 1 || plot.getBoundingClientRect().height < 48; }, k;
+    for (k = 0; k < 5; k++) { line.className = "note clamp3"; drugSrcAt(line, r, k); if (!cut()) return; line.className = "note clamp2"; drugSrcAt(line, r, k); if (!cut()) return; }
+    line.hidden = true; clear(line);                                            // no room for even the shortest form, or it would squeeze the curve
   }
   function renderPhy(c) {
     var p = c.p, q = c.p0, grid = clear($("phyGrid")), hide = hidden(), any = c.sup.o2 || c.sup.vent || c.sup.fluid || c.sup.press || c.sup.blood;
@@ -503,6 +582,26 @@
   }
   function trimList(list) { while (list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) list.removeChild(list.lastChild); }
   var PHASE = { EARLY_PHASE1: "Early phase 1", PHASE1: "Phase 1", PHASE2: "Phase 2", PHASE3: "Phase 3", PHASE4: "Phase 4" };
+  // Both catalogue terms where they fit the two lines, else the MeSH label, then the MeSH term, gives way.
+  function catLine(e, md, msh) {
+    var forms = [], k;
+    if (md && msh) forms = ["Catalogue terms: " + md.id + ", " + md.label + " \u00b7 MeSH " + msh.id + ", " + msh.l, "Catalogue terms: " + md.id + ", " + md.label + " \u00b7 MeSH " + msh.id, "Catalogue term: " + md.id + ", " + md.label];
+    else if (md) forms = ["Nearest catalogue term: " + md.id + ", " + md.label, "Catalogue term: " + md.id];
+    else if (msh) forms = ["Catalogue term: MeSH " + msh.id + ", " + msh.l, "Catalogue term: MeSH " + msh.id];
+    else { e.textContent = ""; return; }
+    for (k = 0; k < forms.length; k++) { e.textContent = forms[k]; if (e.scrollHeight <= e.clientHeight + 1) return; }
+  }
+  // The second registry, in the longest form that fits its two lines.
+  function regLine(rl, reg) {
+    var n = reg.n.toLocaleString() + " stud" + (reg.n === 1 ? "y" : "ies"), k;
+    for (k = 0; k < 3; k++) {
+      clear(rl);
+      rl.appendChild(document.createTextNode(k === 0 ? "ISRCTN, the other registry searched, lists " + n : "ISRCTN lists " + n));
+      if (reg.top && k < 2) { rl.appendChild(document.createTextNode(", among them ")); var a = el("a", null, reg.top.id); a.href = "https://www.isrctn.com/" + reg.top.id; a.target = "_blank"; a.rel = "noopener noreferrer"; rl.appendChild(a); }
+      rl.appendChild(document.createTextNode("."));
+      if (rl.scrollHeight <= rl.clientHeight + 1) return;
+    }
+  }
   function renderEv() {
     var view = $("evView"), list = clear($("evList")), tl = clear($("evTrials")), hide = hidden();
     var rows = hide ? [] : (RES[ui.id] || []), meta = RES._meta || null, n = (RES._counts || {})[ui.id], md = (RES._mondo || {})[ui.id], trials = hide ? [] : ((RES._trials || {})[ui.id] || []);
@@ -513,23 +612,31 @@
     $("evStats").hidden = hide || !n;
     if (!hide && n) { $("evP").textContent = num(n.p); $("evT").textContent = num(n.t); $("evPP").textContent = num(n.pp); $("evPP").parentNode.hidden = n.pp == null; $("evStats").style.gridTemplateColumns = n.pp == null ? "repeat(2, minmax(0, 1fr))" : ""; }
     $("evTopic").textContent = hide || !n ? "" : "Searched \u201c" + n.q + "\u201d on " + (n.d || (meta ? meta.pulled : "the pull date")) + ": " + (n.src || "Europe PMC") + " titles, ClinicalTrials.gov conditions.";
-    $("evCat").textContent = hide || !md ? "" : "Nearest catalogue term: " + md.id + ", " + md.label;
+    var msh = SRC.mesh[ui.id];
+    catLine($("evCat"), hide ? null : md, hide ? null : msh);
     rows.slice(0, 6).forEach(function (r) {
-      list.appendChild(evCard(r.doi ? "https://doi.org/" + r.doi : "https://pubmed.ncbi.nlm.nih.gov/" + r.pmid + "/", r.t, r.kind, r.tier === 1, [r.y, r.c ? "cited " + r.c.toLocaleString() + " times" : "", r.j], r.oa));
+      var x = SRC.papers[r.pmid] || {}, cites = r.c != null ? r.c : x.c, oa = r.oa != null ? r.oa : !!x.oa;
+      list.appendChild(evCard(r.doi ? "https://doi.org/" + r.doi : "https://pubmed.ncbi.nlm.nih.gov/" + r.pmid + "/", r.t, r.kind, r.tier === 1, [r.y, cites ? "cited " + cites.toLocaleString() + " times" : "", r.j], oa));
     });
     if (!rows.length && !hide) list.appendChild(el("li", "none", "No reading list for this condition yet."));
     trials.forEach(function (t) {
       tl.appendChild(evCard("https://clinicaltrials.gov/study/" + t.nct, t.t, (t.phase || []).map(function (p) { return PHASE[p] || p; }).join("/") || "Trial", false, [t.n ? t.n.toLocaleString() + " people" : "", t.nct]));
     });
     if (!trials.length && !hide) tl.appendChild(el("li", "none", "No recruiting interventional study names this condition in its title or conditions."));
+    var reg = hide ? null : SRC.isrctn[ui.id], rl = clear($("evReg"));
+    rl.hidden = !reg;
+    if (reg) regLine(rl, reg);
     // narrow frames: show reading and research together when both fit, otherwise as two tabs
     if (view.dataset.narrow === "1" && !hide) { view.dataset.stack = "1"; var box = $("ev"); if (box.scrollHeight > box.clientHeight + 1) view.dataset.stack = "0"; }
     // cramped frames: give the lists room before anything is cut
-    var extras = [$("evProv"), $("evCat"), $("evTopic")], clipped = function () { return [list, tl].some(function (l) { return l.offsetParent && l.firstChild && l.scrollHeight > l.clientHeight + 1 && l.children.length === 1; }); };
-    extras.forEach(function (e) { e.hidden = false; }); $("evTrH").hidden = false; tl.hidden = false;
+    var extras = [$("evReg"), $("evProv"), $("evCat"), $("evTopic")], clipped = function () { return [list, tl].some(function (l) { return l.offsetParent && l.firstChild && l.scrollHeight > l.clientHeight + 1 && l.children.length === 1; }); };
+    extras.forEach(function (e) { if (e.id !== "evReg" || reg) e.hidden = false; }); $("evTrH").hidden = false; tl.hidden = false;
     trimList(list); trimList(tl);
     for (var i = 0; i < extras.length && clipped(); i++) extras[i].hidden = true;
     if (clipped() && tl.offsetParent && tl.scrollHeight > tl.clientHeight + 1) { tl.hidden = true; $("evTrH").hidden = true; }
+    // a long condition name gets a third line rather than being cut
+    var lead = $("evLead"); lead.className = "lead clamp2";
+    if (lead.scrollHeight > lead.clientHeight + 1) lead.className = "lead clamp3";
   }
 
   // ---------- left column ----------
@@ -549,7 +656,7 @@
     $("whoW").textContent = hide ? "Find out what this is, then treat it." : (m.region || "");
     $("harmLabel").textContent = hide ? "Harm so far" : (L.metric.label.length > 44 ? L.metric.label.replace(/\s*\([^)]*\)\s*$/, "") : L.metric.label); $("harmLabel").title = hide ? "" : L.metric.label;   // a note in brackets moves to the facts
     $("harmVal").textContent = hide ? pct(bad) : s.metric + (L.metric.unit || "");
-    $("harmNote").textContent = c.treated ? "treated" : (ui.P.invert ? "falls as harm grows" : "rises until treated");
+    $("harmNote").textContent = c.treated ? (c.hold != null && c.hold < 0.999 ? "the drug is wearing off" : "treated") : (c.hold != null ? "the drug has worn off" : (ui.P.invert ? "falls as harm grows" : "rises until treated"));
     $("harmBar").style.width = Math.max(2, bad * 100) + "%";
     $("harmBar").style.background = bad > 0.66 ? "var(--harm)" : (bad > 0.33 ? "var(--warn)" : "var(--ok)");
     $("stageText").textContent = hide ? "The condition keeps moving while you work." : s.stage;
@@ -575,8 +682,9 @@
     var card = $("facts").parentNode; $("whoW").className = "clamp3"; fillFacts();
     if (card.offsetParent && card.scrollHeight > card.clientHeight + 1) { $("whoW").className = "clamp1"; fillFacts(); }      // the facts card has no room for its own heading: shorten the line above
     var pill = $("pill"), dead = s.view && s.view.dead === true;
-    pill.className = "pill " + (dead ? "bad" : (c.treated ? "good" : (bad > 0.66 ? "bad" : (bad > 0.33 ? "warn" : "calm"))));
-    pill.textContent = dead ? "Died" : (c.treated ? "Treated" : (bad > 0.66 ? "Critical" : (bad > 0.33 ? "Worsening" : "Early")));
+    var fading = c.treated && c.hold != null && c.hold < 0.999;
+    pill.className = "pill " + (dead ? "bad" : (fading ? "warn" : (c.treated ? "good" : (bad > 0.66 ? "bad" : (bad > 0.33 ? "warn" : "calm")))));
+    pill.textContent = dead ? "Died" : (fading ? "Wearing off" : (c.treated ? "Treated" : (bad > 0.66 ? "Critical" : (bad > 0.33 ? "Worsening" : "Early"))));
     $("capText").textContent = hide ? (examined() ? "The exam points here. Confirm it and treat." : "Examine the patient to see where the problem is.") : s.stage;
   }
 
@@ -683,7 +791,11 @@
     $("pinBtn").textContent = ui.pin ? "Unpin" : "Pin to compare"; $("pinBtn").title = ui.pin ? "Pinned: " + ui.pin.label : "Keep this path on the chart while you look at another"; $("pinBtn").setAttribute("aria-pressed", ui.pin ? "true" : "false");
     [].forEach.call($("scens").children, function (ch) { if (ui.pin && ch.getAttribute("data-scen") === ui.pin.id) ch.setAttribute("data-pin", "1"); else ch.removeAttribute("data-pin"); });
     function val(s) { return s.metric + (L.metric.unit || ""); }
-    if (ui.pin) {
+    if (wearOn(ui.scen)) {
+      var wp = wearFor(ui.scen), inf = wp.infusion, from = inf ? wp.stopAt : wp.tWear;
+      hint.appendChild(el("b", null, inf ? "Stopped early. " : "One dose only. "));
+      hint.appendChild(document.createTextNode(from == null || from >= ui.P.tMax * 0.999 ? "The " + wp.word + " lasts to the end of this clock, so nothing changes." : (inf ? "The " + wp.word + " infusion stops at " + E.fmtT(from) : "The " + wp.word + " starts to wear off at " + E.fmtT(from)) + " and the condition returns. The green dashes show it kept up."));
+    } else if (ui.pin) {
       hint.appendChild(document.createTextNode("At " + E.fmtT(ui.t) + ": ")); hint.appendChild(el("b", null, val(c.s))); hint.appendChild(document.createTextNode(" on this path, "));
       hint.appendChild(el("b", null, val(stateOn(ui.pin, ui.t)))); hint.appendChild(document.createTextNode(" on the pinned path, ")); hint.appendChild(el("b", null, val(stateOn(ui.never, ui.t)))); hint.appendChild(document.createTextNode(" untreated."));
     } else hint.textContent = "Drag the slider or the chart to move through time. Treat at any moment to make your own path, and pin a path to compare it with another.";
@@ -718,6 +830,7 @@
   // ---------- feed and log ----------
   function entries() {
     if (ui.mode === "play" && ui.game) return ui.game.feed.slice();
+    if (wearOn(ui.scen)) return wearFor(ui.scen).events().filter(function (e) { return e.t <= ui.t; });
     var pa = pathFor(ui.scen), tau = pa.tau(ui.t);
     return ui.m.lab.events(pa.changed ? { treatAt: pa.tauTreat } : ui.scen).filter(function (e) { return e.t <= tau; }).map(function (e) { return pa.changed ? { t: pa.wall(e.t), kind: e.kind, text: e.text } : e; }).sort(function (a, b) { return a.t - b.t; });
   }
@@ -739,10 +852,12 @@
   }
 
   // ---------- bottom: harm over time ----------
-  function curveFor(sc, key) {
+  function curveFor(sc, key, kept) {
+    var wr = !kept && wearOn(sc); if (wr) key += ":w";
     if (ui.curves[key]) return ui.curves[key];
     var pa = pathFor(sc), out, i, t;
-    if (!pa.changed) out = E.curve(ui.m, sc, 90);
+    if (wr) { var wp = wearFor(sc); out = []; for (i = 0; i <= 180; i++) { t = tOf(i / 180); out.push({ t: t, v: ui.P.bad(wp.state(t)) }); } }
+    else if (!pa.changed) out = E.curve(ui.m, sc, 90);
     else { out = []; for (i = 0; i <= 90; i++) { t = tOf(i / 90); out.push({ t: t, v: ui.P.bad(ui.m.lab.state(pa.tau(t), { treatAt: pa.tauTreat })) }); } }
     return (ui.curves[key] = out);
   }
@@ -767,7 +882,8 @@
       area(ui.game.track, "77,163,255"); line(ui.game.track, "#4da3ff", null, 2.2);
     } else {
       if (ui.pt.changed && !ui.P.watchOnly) line(typicalCurve(ui.scen), "rgba(180,180,189,0.55)", [2, 3], 1.2);        // the same path in the typical patient
-      if (ui.pin) line(curveFor(ui.pin, "s:" + ui.pin.id), "#ffb340", [6, 3], 1.6);
+      if (ui.pin) line(curveFor(ui.pin, "s:" + ui.pin.id, ui.pin === ui.scen), "#ffb340", [6, 3], 1.6);
+      if (wearOn(ui.scen)) line(curveFor(ui.scen, "s:" + ui.scen.id, true), "rgba(76,217,139,0.8)", [5, 3], 1.4);           // the same path with the drug kept up
       var own = curveFor(ui.scen, "s:" + ui.scen.id); area(own, "77,163,255"); line(own, "#4da3ff", null, 2.2);
     }
     // legend, top left inside the plot
@@ -775,10 +891,9 @@
     var lx = L + 8, ly = T + 7, lab = ui.mode === "play" ? "this patient" : "this path"; if (pw >= 360) {
     x.strokeStyle = "#4da3ff"; x.lineWidth = 2.2; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + 14, ly); x.stroke(); x.fillStyle = "#b4b4bd"; x.fillText(lab, lx + 19, ly + 0.5);
     var lx2 = lx + 19 + x.measureText(lab).width + 12; x.strokeStyle = "rgba(255,105,97,0.75)"; x.lineWidth = 1.3; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(lx2, ly); x.lineTo(lx2 + 14, ly); x.stroke(); x.setLineDash([]); x.fillText("no treatment", lx2 + 19, ly + 0.5);
-    var extra = ui.mode !== "play" && (ui.pin || (ui.pt.changed && !ui.P.watchOnly));
-    if (extra && w > 520) { var lxe = lx2 + 19 + x.measureText("no treatment").width + 12, word = ui.pin ? "pinned" : "typical patient", col = ui.pin ? "#ffb340" : "rgba(180,180,189,0.8)";
-      x.strokeStyle = col; x.lineWidth = 1.6; x.setLineDash(ui.pin ? [6, 3] : [2, 3]); x.beginPath(); x.moveTo(lxe, ly); x.lineTo(lxe + 14, ly); x.stroke(); x.setLineDash([]); x.fillStyle = "#b4b4bd"; x.fillText(word, lxe + 19, ly + 0.5);
-      if (ui.pin && ui.pt.changed && !ui.P.watchOnly && w > 700) { var lxf = lxe + 19 + x.measureText(word).width + 12; x.strokeStyle = "rgba(180,180,189,0.8)"; x.lineWidth = 1.2; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(lxf, ly); x.lineTo(lxf + 14, ly); x.stroke(); x.setLineDash([]); x.fillText("typical patient", lxf + 19, ly + 0.5); } }
+    var more = []; if (ui.mode !== "play") { if (ui.pin) more.push(["pinned", "#ffb340", [6, 3], 1.6]); if (wearOn(ui.scen)) more.push(["kept up", "rgba(76,217,139,0.8)", [5, 3], 1.4]); if (ui.pt.changed && !ui.P.watchOnly) more.push(["typical patient", "rgba(180,180,189,0.8)", [2, 3], 1.2]); }
+    if (more.length && w > 520) { var lxe = lx2 + 19 + x.measureText("no treatment").width + 12;
+      more.slice(0, w > 700 ? 2 : 1).forEach(function (e) { x.strokeStyle = e[1]; x.lineWidth = e[3]; x.setLineDash(e[2]); x.beginPath(); x.moveTo(lxe, ly); x.lineTo(lxe + 14, ly); x.stroke(); x.setLineDash([]); x.fillStyle = "#b4b4bd"; x.fillText(e[0], lxe + 19, ly + 0.5); lxe += 19 + x.measureText(e[0]).width + 12; }); }
     else if (ui.P.bench && w > 520) { var lx3 = lx2 + 19 + x.measureText("no treatment").width + 12; x.fillStyle = "#8c8c96"; x.beginPath(); x.moveTo(lx3 + 4, ly - 4); x.lineTo(lx3, ly + 3); x.lineTo(lx3 + 8, ly + 3); x.fill(); x.fillStyle = "#b4b4bd"; x.fillText("benchmark treatment times", lx3 + 13, ly + 0.5); } }
     x.textBaseline = "alphabetic";
     var X = px(c.t), Y = py(ui.P.bad(c.s));
@@ -799,7 +914,7 @@
     var h = "";
     if (!ui.mystery && ui.id) {
       h = ui.id;
-      if (ui.mode === "explore" && !ui.P.watchOnly) h += "&s=" + ui.scen.id + "&t=" + (Math.round(ui.t * 1000) / 1000) + (ui.pin ? "&p=" + ui.pin.id : "");
+      if (ui.mode === "explore" && !ui.P.watchOnly) h += "&s=" + ui.scen.id + "&t=" + (Math.round(ui.t * 1000) / 1000) + (ui.pin ? "&p=" + ui.pin.id : "") + (ui.wear && ui.lead ? "&w=1" : "");
       if (ui.pt.changed && !ui.P.watchOnly) h += "&pt=" + varKey();
       if (ui.view && ui.view !== "body") h += "&v=" + ui.view + (ui.view === "phy" && (ui.phyTab === "chem" || ui.phyTab === "drug" || ui.phyTab === "pt") ? "." + ui.phyTab : "");
     }
@@ -814,7 +929,7 @@
     renderFeed(); paintBody(c); paintMap(c);
     if (ui.view === "phy") renderPhy(c); else if (ui.view === "cell") renderCell(c); else if (ui.view === "ev") renderEv();
     $("clock").textContent = E.fmtT(c.t); syncHash();
-    $("clockSub").textContent = ui.mode === "play" && ui.game ? (ui.game.treatAt != null ? "treated at " + E.fmtT(ui.game.treatAt) : E.fmtT(Math.max(0, c.t - ui.P.t0)) + " since arrival" + (Math.abs(c.speed - 1) > 0.03 ? ", disease at " + Math.round(c.speed * 100) + "%" : "")) : ui.scen.label;
+    $("clockSub").textContent = ui.mode === "play" && ui.game ? (ui.game.treatAt != null ? "treated at " + E.fmtT(ui.game.treatAt) : E.fmtT(Math.max(0, c.t - ui.P.t0)) + " since arrival" + (Math.abs(c.speed - 1) > 0.03 ? ", disease at " + Math.round(c.speed * 100) + "%" : "")) : ui.scen.label + (wearOn(ui.scen) ? ", " + wearWord() : "");
     drawChart();
   }
 
@@ -991,6 +1106,8 @@
       var b = ev.target.closest("#phySeg button"), g = ev.target.closest("button.gauge");
       var dc = ev.target.closest("[data-drug]"), oc = ev.target.closest("[data-organ]");
       if (dc) { ui.drug = dc.getAttribute("data-drug"); render(); return; }
+      var wc = ev.target.closest("[data-wear]");
+      if (wc) { if (!wc.disabled && ui.lead) { stopRun(); ui.wear = wc.getAttribute("data-wear") === "1"; render(); } return; }
       if (oc) { var od = Drugs.regimen(ui.m).filter(function (x) { return x.id === ui.drug; })[0] || Drugs.regimen(ui.m)[0], ok = od && Drugs.organOf(od), nv = { kidney: ui.v.kidney, liver: ui.v.liver, anemia: ui.v.anemia, low: ui.v.low };
         if (ok) { nv[ok] = +oc.getAttribute("data-organ"); setVariant(nv); buildStatic(); render(); } return; }
       var pv = ev.target.closest("#ptBox .seg button");
@@ -1059,6 +1176,7 @@
       if (sc) { ui.scen = sc; if (sc.custom) ui.custom = sc; }
       if (pin) ui.pin = pin.custom && ui.custom && pin.id === ui.custom.id ? ui.custom : pin;
       if (isFinite(t)) ui.t = Math.max(ui.P.tMin, Math.min(ui.P.tMax, t));
+      if (q.w === "1" && ui.lead) ui.wear = true;
     }
     if (pm || linked) buildStatic();
     if (S.MODELS[want] && q.v) {

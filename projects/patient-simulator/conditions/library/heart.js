@@ -14,7 +14,7 @@
     patient: "62-year-old man with long-standing high blood pressure",
     sex: "m",
     keywords: ["aortic dissection", "dissection", "tearing (chest|back) pain"],
-    code: ["I71.01", "Dissection of thoracic aorta"],
+    code: ["I71.010", "Dissection of ascending aorta"],
     where: "Ascending aorta, tearing down toward the arch and beyond",
     mechanism: "A tear in the inner lining lets blood force the layers of the aortic wall apart. The false channel can rupture, block branch arteries, or tear back into the heart.",
     facts: {
@@ -235,7 +235,7 @@
     region: ["aorta"],
     patient: "72-year-old man who smokes, with an aneurysm never found",
     keywords: ["ruptured aaa", "abdominal aortic aneurysm", "aaa rupture", "triple a"],
-    code: ["I71.3", "Abdominal aortic aneurysm, ruptured"],
+    code: ["I71.30", "Abdominal aortic aneurysm, ruptured, unspecified"],
     where: "Abdominal aorta below the kidney arteries, bleeding into the back of the belly",
     mechanism: "A ballooned section of the abdominal aorta tears. Tissue at the back of the belly briefly holds the bleeding in, until the clot gives way and the patient bleeds freely into the belly.",
     facts: {
