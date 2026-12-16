@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Play Button Is a Disclosure: Video Privacy After Salazar v. Paramount · Udit Pandya</title>
+<title>The Play Button Can Be a Disclosure: Video Privacy After Salazar v. Paramount · Udit Pandya</title>
 <meta name="description" content="The Supreme Court just widened who can sue under a 1988 video privacy law. The fix starts with knowing what leaves the page when someone presses play.">
 <link rel="canonical" href="https://uditpandya.github.io/writing/vppa-salazar/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="The Play Button Is a Disclosure: Video Privacy After Salazar v. Paramount · Udit Pandya">
+<meta property="og:title" content="The Play Button Can Be a Disclosure: Video Privacy After Salazar v. Paramount · Udit Pandya">
 <meta property="og:description" content="The Supreme Court just widened who can sue under a 1988 video privacy law. The fix starts with knowing what leaves the page when someone presses play.">
 <meta property="og:url" content="https://uditpandya.github.io/writing/vppa-salazar/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
@@ -30,29 +30,29 @@
 <main id="main"><div class="wrap">
 <article class="post">
   <p class="tag"><time datetime="2026-12-16">December 16, 2026</time></p>
-  <h1>The Play Button Is a Disclosure: Video Privacy After Salazar v. Paramount</h1>
-  <p>On December 9, the Supreme Court decided Salazar v. Paramount Global, 9 to 0. Michael Salazar had signed up for a free email newsletter from 247Sports, a college sports site Paramount owns. He later watched videos on the site while signed in to Facebook in the same browser. According to his complaint, a Meta pixel on the page let Facebook identify him and see what he was watching. He sued under the Video Privacy Protection Act, the 1988 law Congress passed after a reporter got hold of Robert Bork's video rental records during his Supreme Court nomination.</p>
-<p>The lower courts threw the case out because a newsletter isn't a video service. The Supreme Court disagreed. The law protects any "renter, purchaser, or subscriber of goods or services from a video tape service provider," and Justice Neil Gorsuch wrote that nothing in those words limits them to video. Subscribe to the newsletter, and you count as a consumer.</p>
-<p>The Court called this "a limited, if consequential, dispute about who can qualify as a consumer under the Act." The consequential part is money. The law sets damages at no less than $2,500 per violation, and allows punitive damages and legal fees on top. At argument in October, Paramount's lawyer, Paul Clement, did the math: $2,500 for each member of a class of at least a hundred thousand people "is $250 million of liability in this case alone."</p>
+  <h1>The Play Button Can Be a Disclosure: Video Privacy After Salazar v. Paramount</h1>
+  <p>On December 9, the Supreme Court decided Salazar v. Paramount Global, 9 to 0. Michael Salazar had signed up for an email newsletter from 247Sports, a college sports site Paramount owns. He later watched videos on the site while signed in to Facebook in the same browser. According to his complaint, a Meta pixel on the page let Facebook identify him and see what he was watching. He sued under the Video Privacy Protection Act, the 1988 law Congress passed after a reporter got hold of Robert Bork's video rental records during his Supreme Court nomination.</p>
+<p>The lower courts threw the case out because a newsletter isn't a video service. The Supreme Court disagreed. The law protects any "renter, purchaser, or subscriber of goods or services from a video tape service provider," and Justice Neil Gorsuch wrote that nothing in those words limits them to video. Subscribe to the newsletter, and you can count as a consumer, as long as the site itself turns out to be a video provider. That part is still undecided.</p>
+<p>The Court called this "a limited, if consequential, dispute about who can qualify as a consumer under the Act." The consequential part is money. A court can award at least $2,500 in liquidated damages, which the Court described as $2,500 for each violation, plus punitive damages and attorney's fees. At argument in October, Paramount's lawyer, Paul Clement, did the math: $2,500 for each member of a class of at least a hundred thousand people "is $250 million of liability in this case alone."</p>
 
 <h2>What the Court left open</h2>
 <p>The case goes back to the lower courts, and three questions are still live:</p>
 <ul>
   <li><strong>Is the site a video provider at all?</strong> The law covers businesses that deal in tapes "or similar audio visual materials." Paramount argues that short clips on a sports site aren't that.</li>
-  <li><strong>Is pixel data personally identifiable?</strong> In 2025 the Second Circuit upheld the dismissal of a similar pixel case, holding that a video title and a Facebook ID buried in lines of code wouldn't let an ordinary person identify anyone.</li>
-  <li><strong>Was the disclosure knowing?</strong> The law covers a provider that "knowingly discloses" viewing information, and here the data left through another company's code.</li>
+  <li><strong>Is pixel data personally identifiable?</strong> In 2025 the Second Circuit upheld the dismissal of a similar pixel case, holding that a video title and a Facebook ID buried in lines of code wouldn't let an ordinary person, with little or no effort, tell who watched what. That ruling doesn't bind the Sixth Circuit, where this case goes back.</li>
+  <li><strong>Was the disclosure knowing?</strong> The law covers a provider that "knowingly discloses" viewing information. Paramount argues it didn't knowingly disclose anything, because the pixel sent raw code that an ordinary person couldn't read.</li>
 </ul>
-<p>These are real defenses, but I wouldn't build a product strategy around winning them. A defense you win after two years in court still costs two years in court. Gorsuch pointed to the cheaper path: nothing prevents a company from complying "by restricting the data it discloses" or "by securing consent before sharing."</p>
+<p>These are real defenses, but I wouldn't build a product strategy around winning them. A defense you win after two years in court still costs two years in court. Gorsuch pointed to the cheaper path: nothing prevents Paramount from complying going forward "by restricting the data it discloses or by securing consent before sharing." The same goes for everyone else.</p>
 
 <h2>This kind of consent isn't a cookie banner</h2>
-<p>At argument, Justice Elena Kagan asked about consent: "It's just one of those cookies boxes that comes up, right?" Clement, at another point, said he was "not sure the consent is going to be easy as you imagine." The statute supports his doubt. Consent to share viewing information has to be:</p>
+<p>At argument, Clement told the justices he was "not sure the consent is going to be easy as you imagine." Justice Elena Kagan thought it would be: "It's just one of those cookies boxes that comes up, right?" Clement answered that Congress asked for informed, written consent, and the statute supports his doubt. Consent to share viewing information has to be:</p>
 <ul>
   <li>informed and written, which can be done online</li>
   <li>in a form "distinct and separate" from any form that sets out other legal or financial obligations</li>
-  <li>given at the time of the disclosure, or in advance for no more than two years or until withdrawn, whichever comes first</li>
+  <li>given at the time the disclosure is sought, or in advance for no more than two years or until withdrawn, whichever comes first</li>
   <li>paired with a clear and conspicuous way to withdraw, case by case or for all future sharing</li>
 </ul>
-<p>A banner that asks once about "cookies for analytics and advertising" and never expires doesn't clearly meet any of those. That's my reading, not a court's. The safe design treats video consent as its own thing, with its own record and its own clock.</p>
+<p>A banner that asks once about "cookies for analytics and advertising" and never expires doesn't clearly meet all of those. It fails the two-year limit outright, and a general advertising purpose is a weak case for informed consent to sharing what someone watched. That's my reading, not a court's. The safe design treats video consent as its own thing, with its own record and its own clock.</p>
 
 <figure class="fig">
   <svg viewBox="0 0 480 486" role="img" aria-labelledby="fig-vppa-title fig-vppa-desc">
@@ -142,7 +142,7 @@
   <li>video consents older than two years still treated as valid, which should also be zero</li>
   <li>time from a withdrawal to the last request it should have stopped</li>
 </ul>
-<p>The law has one more clock. Viewing information has to be destroyed within a year of no longer being needed for the reason it was collected. Put retention in the same test.</p>
+<p>The law has one more clock. Personally identifiable viewing information has to be destroyed as soon as practicable, and no later than a year after it's no longer needed for the reason it was collected. Put retention in the same test.</p>
 
 <h2>Before the next complaint</h2>
 <p>Salazar didn't create a new obligation. It widened the group of people who can enforce an old one. Any team that runs video on its site should:</p>
