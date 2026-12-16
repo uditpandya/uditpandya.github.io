@@ -89,6 +89,91 @@
     return { tau: function (t) { return Math.max(0, interp(ts, taus, t)); }, wall: function (x) { return Math.max(0, interp(taus, ts, x)); }, tauTreat: tauTreat, changed: true };
   }
 
+  // Two states of the same patient blended: w is the share of the treated one. Numbers are mixed; words come from the larger share.
+  function mix(a, b, w, word) {
+    if (w >= 0.999) return a;
+    var bDead = !!(b.view && b.view.dead);
+    if (bDead) return w >= 0.5 ? a : b;
+    function lp(x, y) { return y + (x - y) * w; }
+    var dom = w >= 0.5 ? a : b, v = {}, view = {}, k;
+    ["hr", "sbp", "rr", "spo2"].forEach(function (key) { v[key] = Math.round(lp(a.vitals[key], b.vitals[key])); });
+    v.temp = Math.round(lp(a.vitals.temp, b.vitals.temp) * 10) / 10;
+    for (k in dom.view) view[k] = dom.view[k];
+    view.harm = lp(a.view.harm, b.view.harm); view.hr = v.hr; view.rr = v.rr; view.spo2 = v.spo2; view.sbp = v.sbp; view.healing = (a.view.healing || 0) * w;
+    var markers = (a.markers || []).map(function (m, i) {
+      var y = (b.markers || [])[i], p = /^(-?\d+(?:\.\d+)?)(.*)$/.exec(m.value), q = y && /^(-?\d+(?:\.\d+)?)(.*)$/.exec(y.value);
+      if (!p || !q) return dom.markers[i] || m;
+      var digits = (p[1].split(".")[1] || "").length;
+      return { label: m.label, value: lp(+p[1], +q[1]).toFixed(digits) + p[2] };
+    });
+    return { stage: w >= 0.5 ? "The " + word + " is wearing off" : b.stage, ecg: dom.ecg, view: view, vitals: v, markers: markers, metric: Math.round(lp(a.metric, b.metric)) };
+  }
+
+  // What follows when a drug that only holds the problem is not kept up: one dose and no more, or an infusion stopped at the
+  // first sign of improvement. While the drug holds, recovery follows the written course. As the hold fades the patient slides
+  // back toward the untreated course, which then runs on from where it had been stopped. fx is Drugs.effect(drug, organ level).
+  function wear(m, pf, pt, ref, fx, word, pa, treatAt) {
+    var L = m.lab, P = plan(m), T = treatAt, end = P.tMax, tau0 = Math.min(end, pa.tauTreat != null ? pa.tauTreat : T), inf = fx.mode === "infusion";
+    function badAt(tau, tr) { return P.bad(L.state(tau, { treatAt: tr })); }
+    function sp(x) { if (!pt || !pt.changed) return 1; var s = L.state(x, { treatAt: null }); return Physio.compute(pf, pt, s, ref, Physio.NONE, { bad: P.bad(s) }).speed; }
+    var stopAt = null, i, r = null;
+    if (inf) {                                               // the first test or milestone after treatment starts; failing that, halfway to recovery
+      L.events({ treatAt: tau0 }).forEach(function (e) { if (r == null && e.t > tau0 + 1e-6 && (e.kind === "test" || e.kind === "milestone")) r = e.t - tau0; });
+      if (r == null) { var b0 = badAt(tau0, tau0), bF = badAt(end, tau0); for (i = 1; i <= 600; i++) { r = (end - tau0) * i / 600; if (badAt(tau0 + r, tau0) <= b0 - 0.5 * (b0 - bF)) break; } }
+      stopAt = Math.min(end, T + r);
+    }
+    function hold(t) { return inf ? (t < stopAt ? 1 : fx.hold(t - stopAt)) : fx.hold(t - T); }
+    var span = Math.max(0, end - T), N = 360, s0 = Math.min(span, Math.max(1e-4, Math.min(fx.h, fx.on) / 20)), ts = [T], ws = [1], us = [tau0], Rs = [0], tauU = tau0, R = 0, tWear = null, tGone = null, k, j, n, t0, t1, dt, w;
+    for (k = 1; k <= N && span > 0; k++) {
+      t0 = ts[k - 1]; t1 = k === N ? end : T + s0 * Math.pow(span / s0, (k - 1) / (N - 1));
+      if (t1 <= t0) t1 = t0 + 1e-9;
+      n = Math.max(1, Math.min(40, Math.ceil((t1 - t0) / (fx.h / 6)))); dt = (t1 - t0) / n;
+      for (j = 0; j < n; j++) { w = hold(t0 + (j + 0.5) * dt); tauU = Math.min(end, tauU + (1 - w) * sp(tauU) * dt); R = Math.max(0, R + (2 * w - 1) * dt); }
+      w = hold(t1);
+      if (tWear == null && w < 0.999) tWear = t1; if (tGone == null && w < 0.5) tGone = t1;
+      ts.push(t1); ws.push(w); us.push(tauU); Rs.push(R);
+    }
+    function at(t) {
+      if (t <= ts[0]) return { w: 1, tauU: tau0, R: 0 };
+      var lo = 0, hi = ts.length - 1, mid, f;
+      if (t >= ts[hi]) return { w: ws[hi], tauU: us[hi], R: Rs[hi] };
+      while (hi - lo > 1) { mid = (lo + hi) >> 1; if (ts[mid] <= t) lo = mid; else hi = mid; }
+      f = (t - ts[lo]) / (ts[hi] - ts[lo]);
+      return { w: ws[lo] + (ws[hi] - ws[lo]) * f, tauU: us[lo] + (us[hi] - us[lo]) * f, R: Rs[lo] + (Rs[hi] - Rs[lo]) * f };
+    }
+    function state(t) {
+      if (t < T) return L.state(pa.tau(t), { treatAt: null });
+      var x = at(t), a = L.state(Math.min(end, x.tauU + x.R), { treatAt: x.tauU });
+      return x.w >= 0.999 ? a : mix(a, L.state(x.tauU, { treatAt: null }), x.w, word);
+    }
+    // Which course is in charge at this moment, for the views that follow one clock.
+    function dom(t) {
+      if (t < T) return { w: 0, tau: pa.tau(t), sc: { treatAt: null }, treated: false };
+      var x = at(t); return x.w >= 0.5 ? { w: x.w, tau: Math.min(end, x.tauU + x.R), sc: { treatAt: x.tauU }, treated: true } : { w: x.w, tau: x.tauU, sc: { treatAt: null }, treated: false };
+    }
+    function first(test) { for (var q = 1; q < ts.length; q++) if (test(q)) return ts[q]; return null; }
+    function events() {
+      var out = [];
+      L.events({ treatAt: null }).forEach(function (e) { if (e.t < tau0) out.push({ t: pa.wall(e.t), kind: e.kind, text: e.text }); });
+      L.events({ treatAt: tau0 }).forEach(function (e) {                                    // the treated course, for as long as the drug holds
+        if (e.t < tau0) return;
+        if (!inf && e.kind === "treatment" && e.t - tau0 > 1e-9) return;                 // later steps of the full treatment are not given on this path
+        var need = e.t - tau0, when = need <= 1e-9 ? T : inf && Math.abs(need - (stopAt - T)) < 1e-6 ? stopAt : first(function (q) { return ws[q] >= 0.5 && Rs[q] >= need - 1e-9 && (tGone == null || ts[q] < tGone); });
+        if (when != null) out.push({ t: when, kind: e.kind, text: e.text });
+      });
+      if (inf && stopAt < end) out.push({ t: stopAt + 1e-6, kind: "warning", text: "The first improvement shows and the " + word + " infusion is stopped early." });
+      else if (tWear != null) out.push({ t: tWear, kind: "warning", text: "The " + word + " is wearing off and is not repeated." });
+      if (tGone != null) out.push({ t: tGone, kind: "warning", text: "The " + word + " no longer holds. The condition returns." });
+      if (tGone != null) L.events({ treatAt: null }).forEach(function (e) {                 // the untreated course, picked up where it was stopped
+        if (e.t <= tau0) return;
+        var when = first(function (q) { return ts[q] >= tGone && us[q] >= e.t; });
+        if (when != null) out.push({ t: when, kind: e.kind, text: e.text });
+      });
+      return out.sort(function (x, y) { return x.t - y.t; });
+    }
+    return { T: T, stopAt: stopAt, tWear: tWear, tGone: tGone, infusion: inf, word: word, at: at, state: state, dom: dom, events: events };
+  }
+
   function hash(str) { var h = 2166136261, i; for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
   // Three look-alikes for a mystery case: same system first, then anything sharing a region.
@@ -287,5 +372,5 @@
     return out;
   }
 
-  return { plan: plan, curve: curve, path: path, create: create, lookalikes: lookalikes, fmtT: fmtT, ecgLabel: ecgLabel, REGION_KEYS: REGION_KEYS, REGION_NAMES: REGION_NAMES, meshesFor: meshesFor };
+  return { plan: plan, curve: curve, path: path, wear: wear, mix: mix, create: create, lookalikes: lookalikes, fmtT: fmtT, ecgLabel: ecgLabel, REGION_KEYS: REGION_KEYS, REGION_NAMES: REGION_NAMES, meshesFor: meshesFor };
 });

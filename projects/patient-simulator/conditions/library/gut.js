@@ -690,7 +690,7 @@
     region: ["appendix", "colon"],
     patient: "22-year-old man",
     keywords: ["appendicitis", "perforated appendix", "burst appendix", "ruptured appendix"],
-    code: ["K35.20", "Acute appendicitis with generalized peritonitis, without abscess"],
+    code: ["K35.201", "Acute appendicitis with generalized peritonitis, with perforation, without abscess"],
     where: "Appendix, in the lower right belly, bursting into the abdominal cavity",
     mechanism: "A blocked appendix fills with mucus and bacteria, swells and loses its blood supply. Its wall dies and bursts, spilling pus across the belly.",
     facts: {

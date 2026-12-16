@@ -16,7 +16,7 @@
     patient: "28-year-old woman, 7 weeks after her last period",
     sex: "f",
     keywords: ["ectopic", "ruptured ectopic", "tubal pregnancy", "ectopic pregnancy"],
-    code: ["O00.10", "Tubal pregnancy without intrauterine pregnancy"],
+    code: ["O00.109", "Unspecified tubal pregnancy without intrauterine pregnancy"],
     where: "Fallopian tube, where the pregnancy implanted instead of in the womb",
     mechanism: "The pregnancy grows in the narrow fallopian tube until it bursts through the wall. Blood from torn vessels pours into the belly, and a young woman hides the loss until she suddenly collapses.",
     facts: {

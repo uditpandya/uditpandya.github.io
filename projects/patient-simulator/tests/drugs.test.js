@@ -25,3 +25,28 @@ ok(R('dka') === 'insulin', 'dka ' + R('dka')); ok(!/betablocker/.test(R('cocaine
 ok(/naloxone/.test(R('opioid-overdose')) && /epinephrine/.test(R('anaphylaxis')) && /magnesium/.test(R('torsades')), 'key regimens');
 console.log('checks', checks, 'fails', fails.length); console.log(fails.slice(0, 20).join('\n'));
 if (process.argv[2] === 'list') for (const id of S.ORDER) console.log(id.padEnd(28), R(id).padEnd(44), '|', (S.MODELS[id].diff.treatment || '').slice(0, 150));
+
+// Where each profile comes from: a real FDA label, its identifiers, and nothing invented.
+const SRC = require('../drug-source.js');
+let sChecks = 0, sFails = [], withLabel = 0, withHalf = 0;
+const sok = (c, m) => { sChecks++; if (!c) sFails.push(m); };
+sok(Object.keys(SRC.d).length === D.LIST.length, 'a source row for every drug: ' + Object.keys(SRC.d).length + ' of ' + D.LIST.length);
+sok(/openFDA/.test(SRC.meta.via) && /\d{4}$/.test(SRC.meta.pulled), 'source meta');
+for (const d of D.LIST) {
+  const r = SRC.d[d.id]; sok(!!r, d.id + ' has no source row'); if (!r) continue;
+  sok(!/—|undefined|NaN/.test(JSON.stringify(r)), d.id + ' source wording');
+  if (r.lab) {
+    withLabel++;
+    sok(/^[0-9a-f-]{20,}$/i.test(r.lab.id), d.id + ' set id ' + r.lab.id);
+    sok(!r.lab.eff || /^\d{4}-\d{2}-\d{2}$/.test(r.lab.eff), d.id + ' effective date ' + r.lab.eff);
+    sok(!!(r.lab.brand || r.lab.gen), d.id + ' label has no name');
+    sok(typeof r.lab.boxed === 'boolean', d.id + ' boxed');
+  }
+  if (r.half) { withHalf++; sok(/half[- ]?li(fe|ves)/i.test(r.half) && r.half.length < 260, d.id + ' half-life sentence'); }
+  if (r.ae != null) sok(Number.isInteger(r.ae) && r.ae >= 0, d.id + ' adverse event count');
+  if (r.short) sok(r.short.n > 0 && r.short.cur <= r.short.n, d.id + ' shortage');
+  if (r.ids && r.ids.chembl) sok(/^CHEMBL\d+$/.test(r.ids.chembl), d.id + ' chembl id');
+  if (r.ids && r.ids.rx) sok(/^\d+$/.test(r.ids.rx), d.id + ' rxcui');
+}
+console.log('source rows', Object.keys(SRC.d).length, '| with an FDA label', withLabel, '| with the label\'s own half-life', withHalf);
+console.log('source checks', sChecks, 'fails', sFails.length); console.log(sFails.slice(0, 15).join('\n'));

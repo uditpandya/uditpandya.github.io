@@ -35,12 +35,16 @@ Nothing is sent to a server. The page makes no request to another host.
 | `lib-engine.js` | The case engine behind Play: actions, time costs, the coach and the debrief |
 | `physio.js` | Shared circulation and gas-exchange model, in 20 families |
 | `chem.js` | Blood gas and chemistry computed from the scripted values and the circulation model |
-| `drugs.js` | 54 drug profiles with a one-compartment level curve. Typical adult values, not doses |
+| `drugs.js` | 55 drug profiles with a level curve, an effect curve and what each drug does to the problem. Typical adult values, not doses |
+| `drug-source.js` | The FDA label each profile is drawn from, that label's own half-life, adverse event report counts, shortages and identifiers |
 | `lib-app.js` | Page wiring and views |
 | `body3d.js` | The 3D body, built with three.js |
 | `dka.html`, `dka-engine.js`, `dka-app.js` | The full physiology model for diabetic ketoacidosis, which the DKA case opens in a frame: fluids, insulin, potassium and dextrose acting on a running chemistry model |
 | `micro/`, `micro-data.js` | Micrographs and their captions. Credits and licences are in `micro/ATTRIBUTION.txt` |
 | `research-data.js`, `research-more.js` | Reading lists, search counts, trials and catalogue terms |
+| `sources.js` | ICD-10-CM and MeSH terms, ISRCTN registry counts, and citation and open-access facts for each paper on a reading list |
+
+Public sources used: PubMed and Europe PMC (reading lists), ClinicalTrials.gov (recruiting studies), the Mondo ontology via EBI OLS (catalogue terms), openFDA labels, adverse event reports and shortages with DailyMed, RxNorm and ChEMBL (drug profiles), the Human Protein Atlas and Wikimedia Commons (micrographs), NLM Clinical Tables and MeSH, ISRCTN and OpenAlex (codes, registry counts and citation facts). Everything is pulled once and vendored, so the page makes no request off its own host.
 | `catalogue.json` | Disease names from the Mondo ontology (CC BY 4.0), loaded on demand by the search |
 | `fonts/` | Inter, self-hosted (SIL Open Font License, see `fonts/Inter-OFL.txt`) |
 | `models/body/anatomy-male.glb`, `anatomy-female.glb` | The whole-body models from open-anatomy-3d 0.1.0, unchanged (CC BY 4.0, see `models/body/ATTRIBUTION.md` and `models/body/LICENSE`) |

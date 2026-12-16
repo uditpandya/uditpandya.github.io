@@ -41,7 +41,7 @@
     system: "heart",
     regions: ["heart"],
     keywords: ["\\blad\\b", "left anterior descending", "anterior (stemi|mi|infarct)", "heart attack", "stemi", "myocardial infarction", "heart blockage"],
-    codes: [{ code: "I21.0", display: "ST elevation myocardial infarction of anterior wall" }],
+    codes: [{ code: "I21.02", display: "ST elevation (STEMI) myocardial infarction involving left anterior descending coronary artery" }],
     region: "Left anterior descending artery; septum, front wall and apex of the left ventricle",
     mechanism: "A clot forms on a ruptured plaque and closes the LAD. The muscle it feeds stops squeezing within a minute and starts to die within about half an hour, from the inner wall outward.",
     diff: {
