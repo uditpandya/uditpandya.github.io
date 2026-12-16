@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Play Button Is a Disclosure: Video Privacy After Salazar v. Paramount · Udit Pandya</title>
+<meta name="description" content="The Supreme Court just widened who can sue under a 1988 video privacy law. The fix starts with knowing what leaves the page when someone presses play.">
+<link rel="canonical" href="https://uditpandya.github.io/writing/vppa-salazar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Play Button Is a Disclosure: Video Privacy After Salazar v. Paramount · Udit Pandya">
+<meta property="og:description" content="The Supreme Court just widened who can sue under a 1988 video privacy law. The fix starts with knowing what leaves the page when someone presses play.">
+<meta property="og:url" content="https://uditpandya.github.io/writing/vppa-salazar/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=4">
+<script src="/assets/site.js?v=3" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <nav><a href="/">Home</a><a href="/writing/" aria-current="page">Writing</a><a href="/work/">Work</a><a href="/projects/">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+<article class="post">
+  <p class="tag"><time datetime="2026-12-16">December 16, 2026</time></p>
+  <h1>The Play Button Is a Disclosure: Video Privacy After Salazar v. Paramount</h1>
+  <p>On December 9, the Supreme Court decided Salazar v. Paramount Global, 9 to 0. Michael Salazar had signed up for a free email newsletter from 247Sports, a college sports site Paramount owns. He later watched videos on the site while signed in to Facebook in the same browser. According to his complaint, a Meta pixel on the page let Facebook identify him and see what he was watching. He sued under the Video Privacy Protection Act, the 1988 law Congress passed after a reporter got hold of Robert Bork's video rental records during his Supreme Court nomination.</p>
+<p>The lower courts threw the case out because a newsletter isn't a video service. The Supreme Court disagreed. The law protects any "renter, purchaser, or subscriber of goods or services from a video tape service provider," and Justice Neil Gorsuch wrote that nothing in those words limits them to video. Subscribe to the newsletter, and you count as a consumer.</p>
+<p>The Court called this "a limited, if consequential, dispute about who can qualify as a consumer under the Act." The consequential part is money. The law sets damages at no less than $2,500 per violation, and allows punitive damages and legal fees on top. At argument in October, Paramount's lawyer, Paul Clement, did the math: $2,500 for each member of a class of at least a hundred thousand people "is $250 million of liability in this case alone."</p>
+
+<h2>What the Court left open</h2>
+<p>The case goes back to the lower courts, and three questions are still live:</p>
+<ul>
+  <li><strong>Is the site a video provider at all?</strong> The law covers businesses that deal in tapes "or similar audio visual materials." Paramount argues that short clips on a sports site aren't that.</li>
+  <li><strong>Is pixel data personally identifiable?</strong> In 2025 the Second Circuit upheld the dismissal of a similar pixel case, holding that a video title and a Facebook ID buried in lines of code wouldn't let an ordinary person identify anyone.</li>
+  <li><strong>Was the disclosure knowing?</strong> The law covers a provider that "knowingly discloses" viewing information, and here the data left through another company's code.</li>
+</ul>
+<p>These are real defenses, but I wouldn't build a product strategy around winning them. A defense you win after two years in court still costs two years in court. Gorsuch pointed to the cheaper path: nothing prevents a company from complying "by restricting the data it discloses" or "by securing consent before sharing."</p>
+
+<h2>This kind of consent isn't a cookie banner</h2>
+<p>At argument, Justice Elena Kagan asked about consent: "It's just one of those cookies boxes that comes up, right?" Clement, at another point, said he was "not sure the consent is going to be easy as you imagine." The statute supports his doubt. Consent to share viewing information has to be:</p>
+<ul>
+  <li>informed and written, which can be done online</li>
+  <li>in a form "distinct and separate" from any form that sets out other legal or financial obligations</li>
+  <li>given at the time of the disclosure, or in advance for no more than two years or until withdrawn, whichever comes first</li>
+  <li>paired with a clear and conspicuous way to withdraw, case by case or for all future sharing</li>
+</ul>
+<p>A banner that asks once about "cookies for analytics and advertising" and never expires doesn't clearly meet any of those. That's my reading, not a court's. The safe design treats video consent as its own thing, with its own record and its own clock.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 486" role="img" aria-labelledby="fig-vppa-title fig-vppa-desc">
+    <title id="fig-vppa-title">One video play, and where a consent gate belongs</title>
+    <desc id="fig-vppa-desc">A flow for one video play. A viewer who subscribes to the site and is signed in to a social site presses play. The play event carries what was watched, such as the video title and page address, and who watched it, such as a social ID cookie or a subscriber email. Next comes a consent gate that checks for video consent on file, in its own form, less than two years old, and easy to withdraw. Without consent, the data stays first party and the title and identity don't leave together. With consent, it can go to third parties: ad platform pixels, analytics tools, and ad bid requests. A dashed warning path shows the risky pattern: a pixel that loads with the page skips the gate and sends both halves straight to third parties. At the bottom, measurement checks what actually leaves on each play.</desc>
+    <defs>
+      <marker id="fig-vppa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-muted" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="fig-vppa-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-accent" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="fig-vppa-arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-warn" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+
+    <rect class="box" x="10" y="10" width="320" height="56" rx="8"/>
+    <text class="t-title" x="24" y="34">Viewer presses play</text>
+    <text class="t-small" x="24" y="54">a subscriber, signed in to a social site</text>
+    <path class="line" d="M170,70 L170,90" marker-end="url(#fig-vppa-arrow)"/>
+
+    <rect class="box" x="10" y="94" width="320" height="86" rx="8"/>
+    <text class="t-title" x="24" y="118">Play event</text>
+    <rect class="fill-accent" opacity="0.14" x="22" y="128" width="296" height="20" rx="10"/>
+    <text class="t-small" x="34" y="142">what: video title, page address</text>
+    <rect class="fill-warn" opacity="0.14" x="22" y="152" width="296" height="20" rx="10"/>
+    <text class="t-small" x="34" y="166">who: social ID cookie, subscriber email</text>
+    <path class="line-accent" d="M170,184 L170,204" marker-end="url(#fig-vppa-arrow-a)"/>
+
+    <rect class="box-accent" x="10" y="208" width="320" height="86" rx="8"/>
+    <path class="fill-accent" opacity="0.14" d="M18,208 H322 A8,8 0 0 1 330,216 V236 H10 V216 A8,8 0 0 1 18,208 Z"/>
+    <text class="t-title t-accent" x="24" y="228">Consent gate</text>
+    <text class="t-small" x="24" y="256">video consent on file? its own form,</text>
+    <text class="t-small" x="24" y="276">under two years old, easy to withdraw</text>
+
+    <path class="line-accent" d="M170,298 L170,312 L85,312 L85,332" marker-end="url(#fig-vppa-arrow-a)"/>
+    <path class="line" d="M170,312 L300,312 L300,332" marker-end="url(#fig-vppa-arrow)"/>
+    <text class="t-small" x="92" y="328">no</text>
+    <text class="t-small" x="308" y="328">yes</text>
+
+    <rect class="box-accent" x="10" y="336" width="162" height="92" rx="8"/>
+    <text class="t-title t-accent" x="24" y="360">First party only</text>
+    <text class="t-small" x="24" y="382">title and identity</text>
+    <text class="t-small" x="24" y="400">don't leave together</text>
+
+    <rect class="box" x="186" y="336" width="284" height="92" rx="8"/>
+    <text class="t-title" x="200" y="360">Third parties</text>
+    <text class="t-small" x="200" y="382">ad platform pixels, analytics tools,</text>
+    <text class="t-small" x="200" y="400">ad bid requests</text>
+    <text class="t-small" x="200" y="418">only what consent covers</text>
+
+    <path class="line-warn dash" d="M334,137 L462,137 L462,330" marker-end="url(#fig-vppa-arrow-w)"/>
+    <rect class="fill-warn" opacity="0.12" x="340" y="166" width="112" height="130" rx="8"/>
+    <text class="t-title t-warn" x="350" y="188">No gate</text>
+    <text class="t-small" x="350" y="210">the pixel loads</text>
+    <text class="t-small" x="350" y="230">with the page,</text>
+    <text class="t-small" x="350" y="250">sends both</text>
+    <text class="t-small" x="350" y="270">halves out</text>
+
+    <rect class="box" x="10" y="444" width="460" height="34" rx="8" stroke-dasharray="5 5"/>
+    <text class="t-title" x="24" y="466">Measure</text>
+    <text class="t-small" x="100" y="466">record every request that leaves on each play</text>
+  </svg>
+  <figcaption>The risk is the pair: something that names the video and something that names the person, leaving together. The gate has to sit in front of every tag that can see a play, not run after the page has loaded.</figcaption>
+</figure>
+
+<h2>Define: what is a viewing record in your stack?</h2>
+<p>In 1988 a viewing record was a rental card. Today it's spread across systems nobody thinks of as video systems. Start by listing where the two halves of a record can meet.</p>
+<ul>
+  <li><strong>What was watched:</strong> page addresses and titles, which often contain the video's name; player events like play, pause, and halfway watched; video IDs in the page's data layer; and content details passed along in ad requests.</li>
+  <li><strong>Who watched it:</strong> account IDs and subscriber emails, hashed or not; cookies a social or ad platform can tie to a profile; and device advertising IDs.</li>
+</ul>
+<p>Either half alone is mostly harmless. The problem is the two leaving together, which is what Salazar alleged: what he watched and who he was, sent to the same company.</p>
+
+<h2>Enforce: the gate goes before the tag</h2>
+<p>The common failure is order. The pixel loads with the page, and the consent check runs afterward, or not at all on video pages. The fix is to put the gate in front of every tag that can see a play:</p>
+<ul>
+  <li><strong>Off by default.</strong> On any page with video, third-party tags that receive page addresses or player events don't load until consent says yes.</li>
+  <li><strong>Split the pair.</strong> If a tool doesn't need the title, strip it and send a page type instead. If it doesn't need identity, don't send identifiers with it.</li>
+  <li><strong>A separate video consent.</strong> Ask for it in its own step, store it with a date, and treat it as expired at two years.</li>
+  <li><strong>Withdrawal that works.</strong> Saying no should be as easy as saying yes, and it should stop the sharing on the next page load.</li>
+</ul>
+
+<h2>Instrument: every tag, tool, and ad request</h2>
+<p>You can't gate what you don't know is there. Marketing adds tags through a tag manager, the video player often ships its own analytics, and ad requests from the player can carry content details to many bidders at once. For each one, write down what it receives on a play, which identifiers travel with it, who owns it, and which consent rule controls it. Keep that inventory next to the code, and fail a release when a tag shows up that isn't on it.</p>
+
+<h2>Measure: what actually leaves on play</h2>
+<p>The inventory is what you think happens. Measurement is what does happen. Run a scripted test on a schedule: open a video page in a clean browser, signed in as a test subscriber and to a test social account, press play, and capture every outgoing request. Run it twice, once with consent declined and once with it given. Then look for any request to a domain you don't own that carries both halves.</p>
+<p>Three numbers are worth watching:</p>
+<ul>
+  <li>requests that pair a title with an identifier while consent is declined, which should be zero</li>
+  <li>video consents older than two years still treated as valid, which should also be zero</li>
+  <li>time from a withdrawal to the last request it should have stopped</li>
+</ul>
+<p>The law has one more clock. Viewing information has to be destroyed within a year of no longer being needed for the reason it was collected. Put retention in the same test.</p>
+
+<h2>Before the next complaint</h2>
+<p>Salazar didn't create a new obligation. It widened the group of people who can enforce an old one. Any team that runs video on its site should:</p>
+<ul>
+  <li><strong>Find the video.</strong> List every page where video plays, including clips embedded in articles.</li>
+  <li><strong>Find the pairs.</strong> Check which third parties receive a title and an identity together while consent is declined.</li>
+  <li><strong>Gate or strip.</strong> Move those tags behind the gate, or remove one half of the pair.</li>
+  <li><strong>Separate the consent.</strong> Give video its own consent with a two-year expiry and a clear way out.</li>
+  <li><strong>Automate the play test.</strong> Run it on every release, not once a year.</li>
+</ul>
+<p>The Court answered who counts as a consumer. The question for anyone building a video site is simpler: when someone presses play, what leaves the page, and did they agree to it?</p>
+
+<p class="muted">Sources: <a href="https://www.law.cornell.edu/supremecourt/text/25%E2%80%93459">Salazar v. Paramount Global opinion (Cornell LII)</a> · <a href="https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-459_i425.pdf">Oral argument transcript, October 14, 2026</a> · <a href="https://www.law.cornell.edu/uscode/text/18/2710">18 U.S.C. § 2710</a> · <a href="https://www.scotusblog.com/2026/12/supreme-court-allows-suit-over-data-sharing-based-on-decades-old-video-privacy-law-to-proceed/">SCOTUSblog on the decision</a> · <a href="https://www.morganlewis.com/pubs/2025/07/second-circuit-shuts-the-door-on-meta-pixel-vppa-claims">Morgan Lewis on Solomon v. Flipps Media</a> · <a href="https://www.beneschlaw.com/insight/not-the-final-cut-the-supreme-court-broadens-the-vppa-but-the-fight-over-its-scope-continues/">Benesch on what's still contested</a></p>
+</article>
+<p><a href="/writing/">← All writing</a></p>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
