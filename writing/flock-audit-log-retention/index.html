@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Gets to Forget the Audit Trail? Retention After Flock's Planned Log Deletion · Udit Pandya</title>
+<meta name="description" content="Flock will delete police search logs older than two years. Short clocks fit the data police watch, not the record of who watched.">
+<link rel="canonical" href="https://uditpandya.github.io/writing/flock-audit-log-retention/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Who Gets to Forget the Audit Trail? Retention After Flock's Planned Log Deletion · Udit Pandya">
+<meta property="og:description" content="Flock will delete police search logs older than two years. Short clocks fit the data police watch, not the record of who watched.">
+<meta property="og:url" content="https://uditpandya.github.io/writing/flock-audit-log-retention/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=4">
+<script src="/assets/site.js?v=3" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <nav><a href="/">Home</a><a href="/writing/" aria-current="page">Writing</a><a href="/work/">Work</a><a href="/projects/">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+<article class="post">
+  <p class="tag"><time datetime="2026-12-19">December 19, 2026</time></p>
+  <h1>Who Gets to Forget the Audit Trail? Retention After Flock's Planned Log Deletion</h1>
+  <p>On December 16, Flock Safety, which sells license plate reader cameras to police departments across the country, said it will stop keeping police search logs forever. Starting January 1, 2027, Flock will keep license plate search and video audit logs for two years. On that day, every log dated before January 1, 2025 will be permanently deleted from Flock's platform. Agencies that want to keep older records have to download them first, using bulk export tools Flock has added.</p>
+<p>Flock's reasons are reasonable on their face. State license plate reader laws vary a lot, one platform needs one policy, and records should have a defined retention period instead of sitting around with no end date. Two days later, the ACLU asked Flock to drop the plan, asked state attorneys general to make sure evidence isn't destroyed, and asked, "what does Flock have to hide?"</p>
+<p>Flock is using the language of data minimization, and that's where the problem is. Short clocks are right for the data police watch. They're wrong for the record of who watched.</p>
+
+<h2>What the logs are for</h2>
+<p>A Flock audit log records each search: who ran it, when, which plate or vehicle description, and the reason or case number the officer entered. Since 2025, audit logs obtained through records requests and internal reviews have exposed searches run for immigration enforcement, a Texas sheriff's nationwide search for a woman who self-managed an abortion, and officers stalking former partners. The Institute for Justice, in figures the ACLU cites, has documented more than 330 abuses of license plate reader systems since 2018. This year in Georgia, a former deputy and two former investigators in Habersham and Hall counties were charged after reviews of their Flock searches, one prompted by a reporter's records request. One of them is accused of about 250 searches for personal reasons. None of those allegations has been proven in court.</p>
+<p>Flock agrees the logs matter. Its own announcement says "historical audit logs can play an important role in identifying and investigating misuse." The camera images are surveillance data about the public. The audit log is a record of government using that surveillance. One is the thing a privacy program should shrink. The other is how anyone checks the people doing the watching.</p>
+
+<h2>Minimization meets accountability</h2>
+<p>Data minimization says to keep personal data only as long as you need it. For plate images and locations, the law already applies it hard. Virginia requires captured plate data to be purged after 21 days, and Utah caps it at nine months, both with exceptions such as investigations and court orders.</p>
+<p>An audit log isn't immune. It does hold personal data, including the plate someone searched for, and a log kept forever is its own privacy risk. But its value runs the other way from plate data. Plate data gets less useful with time. An audit log can matter more with time, because misuse tends to come out late: a stalking victim figures out how they were found, a lawsuit gets to discovery, a reporter's records request comes back a year after the searches. Past a point, a shorter clock on the log protects the person who ran the search more than the person searched for.</p>
+<p>The right answer for an audit log is a clock long enough to cover the time it takes to find misuse, with access limited to the people whose job is checking.</p>
+
+<h2>Whose clock is it?</h2>
+<p>A Flock spokesperson told 404 Media the change answers strict legal requirements that vendors must follow in certain states. Flock's announcement names two states, and they point in opposite directions.</p>
+<ul>
+  <li><strong>Virginia.</strong> Its 2025 license plate reader law says audit trail data "shall be purged after two years," destroyed so that neither the vendor nor the agency can recover it, and vendors have to certify that their systems can do that. But the law keeps anything that's part of an ongoing investigation, prosecution, or civil action until the matter is over.</li>
+  <li><strong>Utah.</strong> State law makes each police agency keep a record of how many searches it ran and the crime type and incident number for each search, for at least five years.</li>
+</ul>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 300" role="img" aria-labelledby="fig-flock-title fig-flock-desc">
+    <title id="fig-flock-title">What each rule keeps on January 1, 2027</title>
+    <desc id="fig-flock-desc">A timeline from 2022 to 2027 with three rows. Flock's platform keeps logs from January 1, 2025 to January 1, 2027, and deletes everything older on January 1, 2027. Virginia law requires audit data to be purged after two years, so it also keeps only the last two years, unless older records are part of an investigation, prosecution, or civil action. Utah requires police agencies to keep a record of their searches for at least five years, back to January 1, 2022, so the three years before 2025 have to come from the agency's own export.</desc>
+    <text class="t-title" x="10" y="22">Search records on January 1, 2027</text>
+    <text class="t-small" x="10" y="42">what each rule keeps, by date of the search</text>
+    <path class="line-accent dash" d="M336,62 L336,248"/>
+    <path class="line" opacity="0.5" d="M150,244 L460,244"/>
+    <path class="line" opacity="0.5" d="M150,240 L150,248"/>
+    <path class="line" opacity="0.5" d="M212,240 L212,248"/>
+    <path class="line" opacity="0.5" d="M274,240 L274,248"/>
+    <path class="line" opacity="0.5" d="M398,240 L398,248"/>
+    <path class="line" d="M460,62 L460,248"/>
+    <text class="t-title t-accent" x="10" y="84">Flock</text>
+    <text class="t-small" x="10" y="102">its platform</text>
+    <rect class="line dash" x="150.75" y="70.75" width="184.5" height="24.5" rx="4"/>
+    <text class="t-small" x="243" y="88" text-anchor="middle">deleted Jan 1, 2027</text>
+    <rect class="fill-accent" x="336" y="70" width="124" height="26" rx="4"/>
+    <text class="t-small" x="398" y="112" text-anchor="middle">kept 2 years</text>
+    <text class="t-title" x="10" y="144">Virginia</text>
+    <text class="t-small" x="10" y="162">vendors and police</text>
+    <rect class="line dash" x="150.75" y="130.75" width="184.5" height="24.5" rx="4"/>
+    <text class="t-small" x="243" y="148" text-anchor="middle">purged, unless on hold</text>
+    <rect class="fill-muted" x="336" y="130" width="124" height="26" rx="4"/>
+    <text class="t-small" x="398" y="172" text-anchor="middle">kept 2 years</text>
+    <text class="t-title t-warn" x="10" y="204">Utah</text>
+    <text class="t-small" x="10" y="222">police agencies</text>
+    <rect class="box-warn" x="150.75" y="190.75" width="184.5" height="24.5" rx="4"/>
+    <text class="t-small t-warn" x="243" y="208" text-anchor="middle">agency's own export</text>
+    <rect class="fill-warn" x="336" y="190" width="124" height="26" rx="4"/>
+    <text class="t-small" x="243" y="232" text-anchor="middle">kept at least 5 years</text>
+    <text class="t-small" x="150" y="262" text-anchor="middle">2022</text>
+    <text class="t-small" x="212" y="262" text-anchor="middle">2023</text>
+    <text class="t-small" x="274" y="262" text-anchor="middle">2024</text>
+    <text class="t-small t-accent" x="336" y="262" text-anchor="middle">2025</text>
+    <text class="t-small" x="398" y="262" text-anchor="middle">2026</text>
+    <text class="t-small" x="460" y="262" text-anchor="middle">2027</text>
+    <text class="t-small" x="336" y="286" text-anchor="middle">Flock's cutoff: logs before Jan 1, 2025 go</text>
+  </svg>
+  <figcaption>Flock's two-year default matches Virginia, the shortest clock, and falls three years short of Utah. Utah's rule covers a narrower record, the count of searches and the crime type and incident number for each one, and it binds the agency, not Flock. Virginia's purge has an exception for investigations, prosecutions, and civil actions and Flock's announcement doesn't say how the platform will honor it.</figcaption>
+</figure>
+
+<p>On January 1, a Utah agency that never exported may be relying on a vendor that has deleted part of what the agency must keep.</p>
+<p>Where state law sets no clock for these logs, the agency's own retention schedule and its state's public records law are the place to look, and a vendor's new default doesn't change either one. Export also puts the only copy in the hands of the agency whose searches the log exists to check. And even in Virginia, the law keeps what's tied to an investigation, prosecution, or civil action. Flock's announcement offers export as the way to keep records longer. It doesn't describe a way to put a hold on records inside the platform.</p>
+<p>Flock is right that "forever" isn't a retention policy. But a defined period isn't the same as the shortest one. One default for every customer means the vendor's clock replaces the customer's legal duty.</p>
+
+<h2>Define: audit logs are accountability records</h2>
+<p>Treat the audit log as its own class of record, separate from the surveillance data it describes:</p>
+<ul>
+  <li><strong>Its own schedule.</strong> Captured data and audit logs get separate retention rules, and nobody should copy one onto the other.</li>
+  <li><strong>The customer's clock.</strong> Each log record carries the jurisdiction and the rule that governs it, because the duty belongs to the agency and its state, not to the vendor.</li>
+  <li><strong>Narrow access.</strong> Keep the log long, and limit who can read it: auditors, oversight bodies, courts, and records requests under the law.</li>
+</ul>
+
+<h2>Enforce: the longest duty wins, and holds stop the purge</h2>
+<p>A platform that serves many states needs a purge that follows each customer's rule, not one rule for everyone:</p>
+<ul>
+  <li><strong>Per-jurisdiction purges.</strong> Purge Virginia records at two years, because Virginia requires it. Keep Utah's required fields at least five. Where the law is silent, default to the agency's own schedule, and make the agency set it.</li>
+  <li><strong>Holds in the platform.</strong> An investigation, a lawsuit, an internal affairs case, or a pending records request should freeze the affected records. Virginia's own law has this exception. A purge job that can't see a hold will destroy records the law says to keep.</li>
+  <li><strong>No silent backfill purge.</strong> Deleting years of history on one date is a different act from deleting each record when it reaches its age. It deserves its own notice to every customer, and time to act.</li>
+</ul>
+
+<h2>Instrument: export and proof before any purge</h2>
+<p>Before records are deleted, the system should leave evidence of what happened:</p>
+<ul>
+  <li>a notice to each agency with the date range and number of records about to go</li>
+  <li>a confirmed export, or a recorded decision by the agency not to export</li>
+  <li>a deletion receipt: the date range, the record count, and a hash of the exported file, kept after the records themselves are gone</li>
+  <li>a log of the purge itself, so the deletion is auditable too</li>
+</ul>
+<p>A deletion receipt doesn't bring the records back. It does let anyone see later what existed, when it was removed, and whether the agency kept a copy, so the deletion itself can be checked.</p>
+
+<h2>Measure: can misuse still be proven when it comes out late?</h2>
+<p>The test of an audit log retention policy is whether a misuse case found late can still be proven. Four numbers get at that:</p>
+<ul>
+  <li>the time between a misused search and its discovery, across known cases, compared with the retention window</li>
+  <li>the share of agencies that exported before a purge, and the share that chose not to</li>
+  <li>records under hold that were purged anyway, which should be zero</li>
+  <li>records requests answered with "no longer exists," counted and dated</li>
+</ul>
+<p>If misuse routinely surfaces after two years, then two years is too short as a default, and states with a two-year purge should revisit it.</p>
+
+<h2>What buyers should ask their vendor</h2>
+<p>Any agency, city council, or oversight board using a surveillance vendor should ask:</p>
+<ul>
+  <li><strong>Who sets the clock?</strong> Is audit log retention set by our legal duties, or by your platform default?</li>
+  <li><strong>Can we hold records?</strong> Can we freeze records for an investigation, a lawsuit, or a records request inside the platform?</li>
+  <li><strong>What notice do we get?</strong> How far ahead, and with what counts, before anything is deleted?</li>
+  <li><strong>What proof is left?</strong> What record of a deletion survives the deletion?</li>
+  <li><strong>Whose records are these?</strong> Does the contract say the logs are ours, subject to our retention schedule and our state's public records law?</li>
+</ul>
+<p>January 1 is less than two weeks away. Agencies that want their pre-2025 history should export it now, and anyone with a pending complaint, lawsuit, or records request about Flock searches should ask for those records to be preserved. Shrink the data you watch. Keep the record of who watched for as long as it takes to check them.</p>
+
+<p class="muted">Sources: <a href="https://www.flocksafety.com/blog/updating-lpr-and-video-audit-log-retention">Flock Safety, Updating LPR and video audit log retention, December 16, 2026</a> · <a href="https://www.aclu.org/press-releases/aclu-slams-flocks-new-policy-auto-deleting-audit-logs-after-two-years">ACLU press release, December 18, 2026</a> · <a href="https://www.404media.co/flock-to-delete-records-that-show-what-cops-use-flock-for/">404 Media, December 18, 2026</a> · <a href="https://law.lis.virginia.gov/vacode/title2.2/chapter55.6/section2.2-5517/">Virginia Code § 2.2-5517</a> · <a href="https://le.utah.gov/xcode/Title41/Chapter6A/C41-6a-P20_1800010118000101.pdf">Utah Code Title 41, Chapter 6a, Part 20</a> · <a href="https://www.aclu.org/news/privacy-technology/police-audit-logs">ACLU on the limits of police audit logs</a> · <a href="https://www.newsbreak.com/now-georgia-385585442/5078223158208-flock-to-erase-search-records-that-helped-expose-northeast-georgia-deputies">NowGeorgia on the Habersham and Hall County cases</a></p>
+</article>
+
+<p><a href="/writing/">← All writing</a></p>
+</div></main>
+
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
