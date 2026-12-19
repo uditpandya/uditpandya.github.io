@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Default On Is a Decision: Children's Consent After the FTC's Gemini Settlement · Udit Pandya</title>
+<meta name="description" content="The FTC says Google turned Gemini on by default for children under 13. In an AI product, the default setting is the consent decision.">
+<link rel="canonical" href="https://uditpandya.github.io/writing/default-on-is-a-decision/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Default On Is a Decision: Children's Consent After the FTC's Gemini Settlement · Udit Pandya">
+<meta property="og:description" content="The FTC says Google turned Gemini on by default for children under 13. In an AI product, the default setting is the consent decision.">
+<meta property="og:url" content="https://uditpandya.github.io/writing/default-on-is-a-decision/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=4">
+<script src="/assets/site.js?v=3" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <nav><a href="/">Home</a><a href="/writing/" aria-current="page">Writing</a><a href="/work/">Work</a><a href="/projects/">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+<article class="post">
+  <p class="tag"><time datetime="2026-12-19">December 19, 2026</time></p>
+  <h1>Default On Is a Decision: Children's Consent After the FTC's Gemini Settlement</h1>
+  <p>On December 16, the FTC sued Google and filed a proposed settlement that would have Google pay $1 billion, the largest amount the agency has ever obtained for violating the Children's Online Privacy Protection Act. The commission voted 2 to 0. A federal judge in San Jose still has to sign the order, and Google neither admits nor denies the allegations.</p>
+<p>The complaint turns on one setting. In May 2025, Google launched its Gemini chatbot for children under 13 with supervised accounts, and turned it on by default. By the end of that month, according to the FTC, Gemini was on for about 4.7 million children in the United States. In October 2025, after the FTC had opened an investigation, Google switched it off for those accounts and left it to parents to turn back on. By May 1, 2026, Gemini was still off for more than 99 percent of them.</p>
+<p>Same product, same kind of account, opposite default. Maybe most parents decided against it, and maybe most never got around to it. Either way, the default did the deciding. That's the whole argument of this piece: in an AI product, a feature flag is a data collection decision, and the rollout plan is the consent record.</p>
+
+<h2>What the FTC alleged</h2>
+<p>COPPA requires an operator to give parents direct notice and get verifiable parental consent before collecting personal information from a child under 13. It also requires fresh consent for a material change in what is collected or how it's used. The FTC's case is that adding a chatbot that takes a child's questions, photos, and files was that kind of change, and Google skipped the consent step. The complaint lays it out in a few moves:</p>
+<ul>
+  <li><strong>Parents were taken out of the loop.</strong> According to the complaint, Google decided in February 2025 to "cut parents out of the decision" about turning Gemini on for children.</li>
+  <li><strong>The notice was hard to find.</strong> The FTC says the parental notice sat about 20 screens into account setup, with the AI details behind "Show more" buttons, and that the email to parents before launch didn't clearly say Gemini would be on by default.</li>
+  <li><strong>Schools got a promise, then a flip.</strong> In June 2024, Google said Gemini would be "off by default for teens until admins choose to turn it on." A year later it emailed school administrators that Gemini was available for all ages and would be turned on. About 27 percent opened that email. Starting August 1, 2025, Gemini was on by default for K-12 student accounts. Google doesn't track which of those students are under 13, and the FTC alleges more than a million children used it.</li>
+  <li><strong>Search changed with no off switch.</strong> In May 2025, AI Overviews and AI Mode came to children's Google Search. Unlike the Gemini app, the complaint says, parents and schools couldn't turn them off.</li>
+</ul>
+<p>Christopher Mufarrige, who runs the FTC's consumer protection bureau, summed up the agency's view: "Parents, not technology companies, get to decide when and how their children interact with powerful new technologies."</p>
+
+<h2>The default is the decision</h2>
+<p>This isn't the first time the FTC has made a default the remedy. In 2022, Epic Games paid a $275 million COPPA penalty, and its order required Fortnite's voice and text chat to be off by default for children and teens, turned on only with affirmative consent. The FTC called that a first-of-its-kind provision. Google's order makes the same move for AI. For child accounts created after the order takes effect, Google can't enable Gemini without a parent's or school's affirmative consent through a supervisory control.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 362" role="img" aria-labelledby="fig-coppa-title fig-coppa-desc">
+    <title id="fig-coppa-title">The largest COPPA penalties and settlements, 2019 to 2026</title>
+    <desc id="fig-coppa-desc">A horizontal bar chart in millions of dollars. Musical.ly, February 2019, 5.7 million. YouTube and Google, September 2019, with the FTC and New York, 170 million. Epic Games, December 2022, 275 million. TikTok, August 2026, with the Justice Department, 400 million, of which 100 million depends on a court order. Google, for Gemini, December 2026, a proposed order, 1 billion, highlighted and far longer than the others.</desc>
+    <text class="t-title" x="10" y="22">COPPA penalties and settlements</text>
+    <text class="t-small" x="10" y="42">millions of dollars, by date announced</text>
+    <path class="line dash" opacity="0.35" d="M176,56 L176,332"/>
+    <path class="line dash" opacity="0.35" d="M243.5,56 L243.5,332"/>
+    <path class="line dash" opacity="0.35" d="M311,56 L311,332"/>
+    <path class="line dash" opacity="0.35" d="M378.5,56 L378.5,332"/>
+    <path class="line dash" opacity="0.35" d="M446,56 L446,332"/>
+    <text class="t-title" x="10" y="82">Musical.ly</text>
+    <text class="t-small" x="10" y="100">Feb 2019, FTC</text>
+    <rect class="fill-muted" x="176" y="70" width="3" height="26" rx="4"/>
+    <text class="t-body" x="187" y="88">$5.7M</text>
+    <text class="t-title" x="10" y="136">YouTube and Google</text>
+    <text class="t-small" x="10" y="154">Sep 2019, FTC and NY</text>
+    <rect class="fill-muted" x="176" y="124" width="45.9" height="26" rx="4"/>
+    <text class="t-body" x="229.9" y="142">$170M</text>
+    <text class="t-title" x="10" y="190">Epic Games</text>
+    <text class="t-small" x="10" y="208">Dec 2022, FTC</text>
+    <rect class="fill-muted" x="176" y="178" width="74.25" height="26" rx="4"/>
+    <text class="t-body" x="258.25" y="196">$275M</text>
+    <text class="t-title" x="10" y="244">TikTok</text>
+    <text class="t-small" x="10" y="262">Aug 2026, Justice Dept.</text>
+    <rect class="fill-muted" x="176" y="232" width="81" height="26" rx="4"/>
+    <rect class="box dash" x="257" y="232" width="27" height="26" rx="4"/>
+    <text class="t-small" x="176" y="274">$100M of it depends on a court order</text>
+    <text class="t-body" x="292" y="250">$400M</text>
+    <text class="t-title t-accent" x="10" y="298">Google, Gemini</text>
+    <text class="t-small" x="10" y="316">Dec 2026, proposed</text>
+    <rect class="fill-accent" x="176" y="286" width="270" height="26" rx="4"/>
+    <text class="t-accent" x="454" y="304">$1B</text>
+    <text class="t-small" x="176" y="352" text-anchor="middle">0</text>
+    <text class="t-small" x="243.5" y="352" text-anchor="middle">250</text>
+    <text class="t-small" x="311" y="352" text-anchor="middle">500</text>
+    <text class="t-small" x="378.5" y="352" text-anchor="middle">750</text>
+    <text class="t-small" x="446" y="352" text-anchor="middle">1,000</text>
+  </svg>
+  <figcaption>Google's proposed penalty is two and a half times the next largest. Musical.ly's $5.7 million was the record in early 2019. The YouTube amount was shared between the FTC and New York, and part of TikTok's settlement depends on a court vacating its earlier order.</figcaption>
+</figure>
+
+<p>The money has climbed fast, and Google has been here before. The $170 million YouTube settlement in 2019 was against YouTube and Google, and it was the record until Epic.</p>
+<p>What's new is the shape of the case. It's about switching on a new AI feature for accounts that already existed. When a feature ships, the flag that turns it on for a set of accounts decides whose questions, photos, and files start flowing into a model. For adult accounts, that's a product call with privacy consequences. For child accounts under COPPA, it's the consent question, and the answer has to come from a parent, not from a rollout config.</p>
+
+<h2>Define: the default is a primitive, set per account class</h2>
+<p>Most teams decide defaults once, in a launch review, and then forget them. Treat the default as a thing you name and own:</p>
+<ul>
+  <li><strong>Account classes.</strong> Adult, teen, supervised under 13, school managed, and age unknown. Each class gets its own default for each AI feature, with an owner and a reason written down.</li>
+  <li><strong>Under 13 starts off.</strong> On only when a parent, or a school acting within its authority, says yes.</li>
+  <li><strong>Unknown age is a class.</strong> Google didn't know which school accounts belonged to children under 13. If you can't tell, my view is that you should treat the account as the strictest class until you can.</li>
+  <li><strong>Embedded features count.</strong> AI Overviews inside Search is an AI feature, even when it ships inside a product parents already approved.</li>
+</ul>
+
+<h2>Enforce: a rollout can't flip it</h2>
+<p>Rollout tools are built to turn features on for more people: a percentage, a region, a customer segment. That's exactly why the default can't live in the rollout tool. Put the gate in the code that serves the feature, keyed to the age signal. A feature whose default for a class is off can't be turned on for that class by a rollout at all. Only a consent record can do that.</p>
+<p>The off switch has to be real, too. The order requires Google to give parents and schools a version of Search without its Gemini chat features, and bars Google from charging more or retaliating against anyone who picks it. That matters because in November, Google told schools that turning AI off entirely would cost them Search, since "Search and AI are deeply integrated." A choice that costs you the whole product isn't much of a choice, and a feature nobody can turn off can't be consented to in any meaningful way.</p>
+
+<h2>Instrument: every rollout to a child account is a consent event</h2>
+<p>If a launch changes what a child's account collects or where it goes, the launch is a material change. So the launch record and the consent record should be the same record. For every rollout that reaches a child account class, log:</p>
+<ul>
+  <li>the feature, the account class, and the default before and after</li>
+  <li>what new data the feature collects and who receives it</li>
+  <li>the notice sent, to whom, and when</li>
+  <li>the consent captured, by whom, and for which accounts</li>
+</ul>
+<p>And log notice delivery separately from consent. The school email that 27 percent of administrators opened was sent. The parental notice 20 screens into setup was shown, technically. Neither is consent, and your records shouldn't let anyone read them that way.</p>
+
+<h2>Measure: before the launch, not after the complaint</h2>
+<p>Four numbers would have told Google where it stood in May 2025:</p>
+<ul>
+  <li>the share of under-13 accounts with an AI feature on that have consent on record, which should be 100 percent</li>
+  <li>the count of accounts with the feature on and no consent record, which should be zero, checked every day</li>
+  <li>the count of age-unknown accounts with the feature on, each one explained</li>
+  <li>the opt-in rate once parents are actually asked</li>
+</ul>
+<p>The last one is the honest test. If almost nobody opts in when asked, as happened here, that tells you what the default was doing. The order also requires Google to delete what it collected from children through Gemini unless parents consented or a school handles it, so add one more number: the time from a parent saying no to the data being gone.</p>
+
+<h2>Before the next AI launch</h2>
+<p>Any team shipping AI features into a product with child or student users should:</p>
+<ul>
+  <li><strong>List the features.</strong> Include the AI that's built into other products, like answers inside search.</li>
+  <li><strong>Write the defaults.</strong> One per account class, with age unknown treated as the strictest.</li>
+  <li><strong>Gate in code.</strong> Key the gate to the age signal, where a rollout can't override it.</li>
+  <li><strong>Merge the records.</strong> Make the launch record and the consent record the same record.</li>
+  <li><strong>Ship the off switch.</strong> Put it in with the feature, with no penalty for using it.</li>
+  <li><strong>Check coverage.</strong> Run the consent coverage numbers before and after every rollout.</li>
+</ul>
+<p>Google's own numbers make the case. With the default on, Gemini reached millions of children in weeks. With the default off and parents asked, it reached almost none of them. Whatever you think of that outcome, the default chose it. If your product has AI features and children use it, you already have a default. The question is whether a parent set it or a rollout did.</p>
+
+<p class="muted">Sources: <a href="https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-will-require-google-pay-record-1-billion-settle-charges-it-violated-childrens-privacy-law">FTC press release, December 16, 2026</a> · <a href="https://www.ftc.gov/system/files/ftc_gov/pdf/2423011-AlphabetInc-Complaint.pdf">FTC v. Google complaint</a> · <a href="https://www.ftc.gov/system/files/ftc_gov/pdf/2423011-Alphabet-StipulatedOrder.pdf">Proposed stipulated order</a> · <a href="https://blog.google/products-and-platforms/products/education/ai-products-controls/">Google's announcement for schools and parents</a> · <a href="https://techcrunch.com/2026/11/03/google-will-let-schools-disable-its-ai-tools-but-not-without-sacrificing-search/">TechCrunch on the November plan for schools</a> · <a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312">COPPA Rule, 16 CFR Part 312</a> · <a href="https://www.ftc.gov/news-events/news/press-releases/2022/12/fortnite-video-game-maker-epic-games-pay-more-half-billion-dollars-over-ftc-allegations">FTC on the Epic Games settlement</a> · <a href="https://www.ftc.gov/business-guidance/blog/2019/09/170-million-ftc-ny-youtube-settlement-offers-coppa-compliance-tips-platforms-providers">FTC on the YouTube settlement</a> · <a href="https://www.ftc.gov/news-events/news/press-releases/2019/02/video-social-networking-app-musically-agrees-settle-ftc-allegations-it-violated-childrens-privacy">FTC on the Musical.ly settlement</a> · <a href="https://www.justice.gov/opa/pr/justice-department-secures-400m-settlement-tiktok-and-bytedance-resolve-childrens-privacy">Justice Department on the TikTok settlement</a></p>
+</article>
+
+<p><a href="/writing/">← All writing</a></p>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
