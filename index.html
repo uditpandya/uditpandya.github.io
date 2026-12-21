@@ -12,86 +12,160 @@
 <meta property="og:url" content="https://uditpandya.github.io/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/udit.jpg">
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css?v=4">
-<script src="/assets/site.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=5">
+<script src="/assets/site.js?v=4" defer></script>
+<script src="/assets/stage.js?v=1" type="module"></script>
 </head>
-<body>
+<body class="home" data-page="home">
+<div class="glow"></div>
+<div id="stage" aria-hidden="true"><span data-label="-1.35,.12,0">Who owns it</span><span data-label="1.35,.12,0">What it is</span><span data-label="-1.35,-2.72,.3">Where it flows</span><span data-label="1.35,-2.72,.3">What was promised</span></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
   <a class="brand" href="/">udit<span>.</span></a>
-  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">Search</a>
   <nav><a href="/" aria-current="page">Home</a><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
 </div></header>
 
-<main id="main"><div class="wrap">
-<h1>Udit Pandya</h1>
-  <p class="lede">I build privacy, data, and AI products that people can trust. Senior Product Manager for Consent at <a href="https://www.datagrail.io/">DataGrail</a>, founder of <a href="https://sagn.ai">SAGN.ai</a>.</p>
-  <p class="muted">Previously at BigID, the State of Maryland's Office of Enterprise Data, Allegis Group, TEKsystems, and UPMC.</p>
+<nav class="rail" aria-label="On this page"><ol>
+  <li><a href="#top">Start</a></li>
+  <li><a href="#define">Define</a></li>
+  <li><a href="#enforce">Enforce</a></li>
+  <li><a href="#instrument">Instrument</a></li>
+  <li><a href="#measure">Measure</a></li>
+  <li><a href="#consent">Consent</a></li>
+  <li><a href="#minimization">Minimization</a></li>
+  <li><a href="#maryland">Maryland</a></li>
+  <li><a href="#allegis">Allegis</a></li>
+  <li><a href="#simulator">Simulator</a></li>
+  <li><a href="#writing">Writing</a></li>
+  <li><a href="#about">About</a></li>
+</ol></nav>
 
-  <h2>Trust by Design</h2>
-  <ul class="timeline">
-    <li><span class="when">01 Define</span><div>Name the primitives first: who owns the data, what it is, where it flows, what was promised.</div></li>
-    <li><span class="when">02 Enforce</span><div>Turn policy into product behavior, so the right outcome is the default and not a manual step.</div></li>
-    <li><span class="when">03 Instrument</span><div>Make every decision observable and every claim verifiable.</div></li>
-    <li><span class="when">04 Measure</span><div>Judge the work by outcomes: risk reduced, footprint shrunk, time returned to the team.</div></li>
-  </ul>
-
-  <h2>Selected work</h2>
-  <div class="cards">
-    <article class="card">
-      <span class="tag">DataGrail</span>
-      <h3>Consent</h3>
-      <p>Product owner for how companies collect, honor, and prove customer consent across their systems.</p>
-    </article>
-    <article class="card">
-      <span class="tag">BigID</span>
-      <h3>Data Minimization, 0 to 1</h3>
-      <p>Built from zero into the product that anchored BigID's privacy suite.</p>
-    </article>
-    <article class="card">
-      <span class="tag">State of Maryland</span>
-      <h3>Statewide data governance</h3>
-      <p>Data maturity, KPIs, and cybersecurity analytics across agencies.</p>
-    </article>
-    <article class="card">
-      <span class="tag">Allegis Group</span>
-      <h3>Governance across 60+ business units</h3>
-      <p>Built the enterprise data governance program from zero.</p>
-    </article>
+<main id="main">
+<section class="scene hero" id="top" data-form="silk">
+  <div class="txt">
+    <h1>Udit Pandya</h1>
+    <div>
+      <p class="lede">I build privacy, data, and AI products that people can trust. Senior Product Manager for Consent at <a href="https://www.datagrail.io/">DataGrail</a>, founder of <a href="https://sagn.ai">SAGN.ai</a>.</p>
+      <p class="muted">Previously at BigID, the State of Maryland's Office of Enterprise Data, Allegis Group, TEKsystems, and UPMC.</p>
+      <button class="ask" type="button" role="switch" aria-checked="false"><i></i><span>Let the tiles follow me<small>Off until you say so. Nothing is stored or sent.</small></span></button>
+    </div>
   </div>
-  <p><a href="/work/">All work →</a></p>
+</section>
 
-  <h2>Projects</h2>
-  <div class="cards">
-    <article class="card">
-      <span class="tag">Open source · 2026</span>
-      <h3><a href="/projects/patient-simulator/">Synthetic patient simulator</a></h3>
-      <p>A browser-only simulator of 240 time-critical conditions. Play a case against the clock on a 3D body, compare treated and untreated courses, and export synthetic cohorts as CSV, JSON or FHIR-shaped JSON. Synthetic data for education and product testing.</p>
-    </article>
+<section class="scene" id="define" data-form="define">
+  <div class="txt">
+    <p class="tag">Trust by Design, step 1 of 4</p>
+    <h2>Define</h2>
+    <p>Name the primitives first: who owns the data, what it is, where it flows, what was promised.</p>
   </div>
-  <p><a href="/projects/">All projects →</a></p>
-
-  <h2>Latest writing</h2>
-  <ul class="timeline">
-    <li><span class="when"><time datetime="2026-12-21">2026-12-21</time></span><div><h3><a href="/writing/att-settlement-retention/">The Data You Kept Is the Breach: Reading the AT&amp;T Settlement</a></h3><span class="where">Forty-three states made AT&amp;T fix its locks. The order never asks how long AT&amp;T should keep the call records that were stolen.</span></div></li>
-    <li><span class="when"><time datetime="2026-12-19">2026-12-19</time></span><div><h3><a href="/writing/flock-audit-log-retention/">Who Gets to Forget the Audit Trail? Retention After Flock's Planned Log Deletion</a></h3><span class="where">Flock will delete police search logs older than two years. Short clocks fit the data police watch, not the record of who watched.</span></div></li>
-    <li><span class="when"><time datetime="2026-12-19">2026-12-19</time></span><div><h3><a href="/writing/default-on-is-a-decision/">Default On Is a Decision: Children's Consent After the FTC's Gemini Settlement</a></h3><span class="where">The FTC says Google turned Gemini on by default for kids under 13. In an AI product, the default is the consent decision.</span></div></li>
-    <li><span class="when"><time datetime="2026-12-16">2026-12-16</time></span><div><h3><a href="/writing/vppa-salazar/">The Play Button Can Be a Disclosure: Video Privacy After Salazar v. Paramount</a></h3><span class="where">The Supreme Court widened who can sue under a 1988 video privacy law. The fix starts with knowing what leaves the page on play.</span></div></li>
-    <li><span class="when"><time datetime="2026-12-14">2026-12-14</time></span><div><h3><a href="/writing/algorithmic-firing-rule/">A Human Must Decide: Building for the EU's Algorithmic Firing Rule</a></h3><span class="where">The EU's proposed Quality Jobs Act says software can't fire people. Putting a person in the loop is easy. Proving the person decided takes a record.</span></div></li>
-    <li><span class="when"><time datetime="2026-12-12">2026-12-12</time></span><div><h3><a href="/writing/opt-out-signal-sweep/">The Signal Is the Request: What the Multistate Opt-Out Sweep Means</a></h3><span class="where">Nine regulators are checking whether websites honor Global Privacy Control. Most failures are plumbing, not policy.</span></div></li>
-    <li><span class="when"><time datetime="2026-12-06">2026-12-06</time></span><div><h3><a href="/writing/rsa-2048-and-privacy/">When RSA-2048 Falls: What It Means for Privacy</a></h3><span class="where">RSA-2048 hasn't been broken, but the data we encrypt today may outlive it. What that means for privacy teams.</span></div></li>
-    <li><span class="when"><time datetime="2026-12-04">2026-12-04</time></span><div><h3><a href="/writing/trust-by-design/">Trust by Design</a></h3><span class="where">The four steps I use to build privacy and data products people can rely on.</span></div></li>
-  </ul>
-</div></main>
+</section>
+<section class="scene" id="enforce" data-form="enforce">
+  <div class="txt">
+    <p class="tag">Trust by Design, step 2 of 4</p>
+    <h2>Enforce</h2>
+    <p>Turn policy into product behavior, so the right outcome is the default and not a manual step.</p>
+  </div>
+</section>
+<section class="scene" id="instrument" data-form="instrument">
+  <div class="txt">
+    <p class="tag">Trust by Design, step 3 of 4</p>
+    <h2>Instrument</h2>
+    <p>Make every decision observable and every claim verifiable.</p>
+  </div>
+</section>
+<section class="scene" id="measure" data-form="measure">
+  <div class="txt">
+    <p class="tag">Trust by Design, step 4 of 4</p>
+    <h2>Measure</h2>
+    <p>Judge the work by outcomes: risk reduced, footprint shrunk, time returned to the team.</p>
+    <p class="more"><a href="/writing/trust-by-design/">Read the method</a></p>
+  </div>
+</section>
+<section class="scene" id="consent" data-form="consent">
+  <div class="txt">
+    <p class="tag">DataGrail</p>
+    <h2>Consent</h2>
+    <p>Product owner for how companies collect, honor, and prove customer consent across their systems.</p>
+    <button class="ask" type="button" role="switch" aria-checked="false"><i></i><span>Let the tiles follow me<small>Off until you say so. Nothing is stored or sent.</small></span></button>
+  </div>
+</section>
+<section class="scene long" id="minimization" data-form="whole core">
+  <div class="txt">
+    <p class="tag">BigID</p>
+    <h2>Data Minimization, 0 to 1</h2>
+    <p>Built from zero into the product that anchored BigID's privacy suite.</p>
+  </div>
+</section>
+<section class="scene" id="maryland" data-form="levels">
+  <div class="txt">
+    <p class="tag">State of Maryland</p>
+    <h2>Statewide data governance</h2>
+    <p>Data maturity, KPIs, and cybersecurity analytics across agencies.</p>
+  </div>
+</section>
+<section class="scene" id="allegis" data-form="units">
+  <div class="txt">
+    <p class="tag">Allegis Group</p>
+    <h2>Governance across 60+ business units</h2>
+    <p>Built the enterprise data governance program from zero.</p>
+    <p class="more"><a href="/work/">All work</a></p>
+  </div>
+</section>
+<section class="scene" id="simulator" data-form="heart">
+  <div class="txt">
+    <p class="tag">Open source, 2026</p>
+    <h2><a href="/projects/patient-simulator/">Synthetic patient simulator</a></h2>
+    <p>A browser-only simulator of 240 time-critical conditions. Play a case against the clock on a 3D body, compare treated and untreated courses, and export synthetic cohorts as CSV, JSON or FHIR-shaped JSON. Synthetic data for education and product testing.</p>
+    <p class="more"><a href="/projects/patient-simulator/">Open the simulator</a><a href="/projects/">All projects</a></p>
+  </div>
+</section>
+<section class="scene list" id="writing" data-form="writing">
+  <div class="txt">
+    <p class="tag">Latest writing</p>
+    <h2>Writing</h2>
+    <ul class="index">
+      <li><a href="/writing/att-settlement-retention/"><time datetime="2026-12-21">Dec 21</time><span>The Data You Kept Is the Breach: Reading the AT&amp;T Settlement</span></a></li>
+      <li><a href="/writing/flock-audit-log-retention/"><time datetime="2026-12-19">Dec 19</time><span>Who Gets to Forget the Audit Trail? Retention After Flock's Planned Log Deletion</span></a></li>
+      <li><a href="/writing/default-on-is-a-decision/"><time datetime="2026-12-19">Dec 19</time><span>Default On Is a Decision: Children's Consent After the FTC's Gemini Settlement</span></a></li>
+      <li><a href="/writing/vppa-salazar/"><time datetime="2026-12-16">Dec 16</time><span>The Play Button Can Be a Disclosure: Video Privacy After Salazar v. Paramount</span></a></li>
+      <li><a href="/writing/algorithmic-firing-rule/"><time datetime="2026-12-14">Dec 14</time><span>A Human Must Decide: Building for the EU's Algorithmic Firing Rule</span></a></li>
+      <li><a href="/writing/opt-out-signal-sweep/"><time datetime="2026-12-12">Dec 12</time><span>The Signal Is the Request: What the Multistate Opt-Out Sweep Means</span></a></li>
+      <li><a href="/writing/rsa-2048-and-privacy/"><time datetime="2026-12-06">Dec 6</time><span>When RSA-2048 Falls: What It Means for Privacy</span></a></li>
+      <li><a href="/writing/trust-by-design/"><time datetime="2026-12-04">Dec 4</time><span>Trust by Design</span></a></li>
+    </ul>
+    <p class="more"><a href="/writing/">All writing</a></p>
+  </div>
+</section>
+<section class="scene" id="about" data-form="portrait">
+  <div class="txt">
+    <p class="tag">About</p>
+    <h2>Hi, I'm Udit</h2>
+    <p>My background spans healthcare, cybersecurity, and product, and one idea ties it together, which I call Trust by Design: define the primitives, enforce the policy, instrument the system, measure the outcome.</p>
+    <p class="more"><a href="/about/">More about me</a><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="mailto:pandyaua@gmail.com">Email</a></p>
+  </div>
+</section>
+<section class="why" id="design">
+  <h2>Why it looks like this</h2>
+  <dl>
+    <div><dt>One material</dt><dd>Every scene is the same set of tiles, rearranged. Nothing is swapped out as you scroll.</dd></div>
+    <div><dt>Gold means you</dt><dd>Your place on the page, your links and your choices. The design keeps gold for the reader.</dd></div>
+    <div><dt>Off by default</dt><dd>The tiles ignore your pointer until you flip the switch, because a default is a decision.</dd></div>
+    <div><dt>Nothing extra</dt><dd>No cookies, no analytics, no outside fonts. If your device asks for less motion, it holds still.</dd></div>
+  </dl>
+</section>
+</main>
 
 <footer class="site"><div class="wrap">
   <p>Product leader for privacy, data, and AI, building on trust by design.</p>
   <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
   <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+  <p>Heart shape adapted from BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 </div></footer>
 </body>
 </html>

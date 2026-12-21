@@ -1,0 +1,5 @@
+# Attribution
+
+- `tiles.bin`: surface points sampled from `projects/patient-simulator/models/heart/heart.bin`, adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0 (see that folder's ATTRIBUTION.md), followed by `udit.jpg` at 128 and 96 pixels square.
+- `fonts/`: Newsreader and Hanken Grotesk, SIL Open Font License 1.1 (licences alongside).
+- `stage.js` uses the three.js build already in `projects/patient-simulator/vendor/` (MIT).
