@@ -6,6 +6,13 @@
   <description>Writing on privacy, data, AI, and trust by design.</description>
   <language>en-us</language>
   <item>
+    <title>The Data You Kept Is the Breach: Reading the AT&amp;T Settlement</title>
+    <link>https://uditpandya.github.io/writing/att-settlement-retention/</link>
+    <guid>https://uditpandya.github.io/writing/att-settlement-retention/</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 -0500</pubDate>
+    <description>Forty-three states made AT&amp;T fix its locks. The order never asks how long AT&amp;T should keep the call records that were stolen.</description>
+  </item>
+  <item>
     <title>Who Gets to Forget the Audit Trail? Retention After Flock's Planned Log Deletion</title>
     <link>https://uditpandya.github.io/writing/flock-audit-log-retention/</link>
     <guid>https://uditpandya.github.io/writing/flock-audit-log-retention/</guid>

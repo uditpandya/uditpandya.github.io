@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Data You Kept Is the Breach: Reading the AT&amp;T Settlement · Udit Pandya</title>
+<meta name="description" content="Forty-three states made AT&amp;T fix its locks. The order never asks how long AT&amp;T should keep the call records that were stolen.">
+<link rel="canonical" href="https://uditpandya.github.io/writing/att-settlement-retention/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Data You Kept Is the Breach: Reading the AT&amp;T Settlement · Udit Pandya">
+<meta property="og:description" content="Forty-three states made AT&amp;T fix its locks. The order never asks how long AT&amp;T should keep the call records that were stolen.">
+<meta property="og:url" content="https://uditpandya.github.io/writing/att-settlement-retention/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=4">
+<script src="/assets/site.js?v=3" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">/search/</a>
+  <nav><a href="/">Home</a><a href="/writing/" aria-current="page">Writing</a><a href="/work/">Work</a><a href="/projects/">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+<article class="post">
+  <p class="tag"><time datetime="2026-12-21">December 21, 2026</time></p>
+  <h1>The Data You Kept Is the Breach: Reading the AT&amp;T Settlement</h1>
+  <p>On December 17, attorneys general from 43 states announced a $59 million settlement with AT&amp;T over two data breaches. The first exposed about 73 million records, including roughly 39 million Social Security numbers. The second exposed the call and text records of nearly all of AT&amp;T's wireless customers, about 110 million customers by California's count. The deal is a proposed consent judgment, and AT&amp;T doesn't admit any wrongdoing.</p>
+<p>I read the proposed consent judgment. It's a serious security program: phishing-resistant multi-factor authentication, encryption, logging, penetration testing, vendor oversight, and an outside assessment, most of it binding for about seven years. It even sets retention rules, but only minimums: AT&amp;T has to keep logs of security alerts for at least 18 months and its compliance records for at least five years.</p>
+<p>What it never asks is how long AT&amp;T should keep the customer data that was stolen, or where all the copies of it live. That's the gap this piece is about. A security order without a retention rule fixes the lock and leaves the warehouse full.</p>
+
+<h2>Two breaches, both about data AT&amp;T kept</h2>
+<p>The first breach happened between June 2019 and May 2020, according to the states. The data, which AT&amp;T said in 2024 "appears to be from 2019 or earlier," showed up in pieces on the dark web for years. Until 2024, AT&amp;T maintained it hadn't come from its systems, which is why the states also allege late notice. When AT&amp;T acknowledged the data set in March 2024, it said the set covered about 7.6 million current and 65.4 million former account holders, though it didn't yet know whether the data came from AT&amp;T or a vendor. By that count, about nine in ten people in the set were no longer AT&amp;T customers.</p>
+<p>The second breach is the clearer case. In April 2024, attackers used stolen credentials to get into an AT&amp;T workspace on a third-party cloud platform, the one the order calls Snowflake. California's announcement says AT&amp;T "did not enable multi-factor authentication." Mandiant, which investigated the wider campaign against Snowflake customers that spring, found the same thing across the accounts it looked at: no MFA, and passwords that in some cases hadn't changed in years.</p>
+<p>What the attackers took were records of calls and texts from May 1 to October 31, 2022. No call content and no names, but the numbers each customer called or texted, how often, for how long, and for some records, the cell site that handled the call. Names are easy to look up from numbers. By the time the records were stolen, most of them were a year and a half to two years old.</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 480 586" role="img" aria-labelledby="fig-att-title fig-att-desc">
+<title id="fig-att-title">What the AT&amp;T breaches exposed, and what the 43-state order requires</title>
+<desc id="fig-att-desc">Top: a bar chart of the two breaches. The 2019 breach, about 73 million records from 2019 or earlier, most of them about people AT&amp;T counted as former account holders. The 2024 breach, call and text records from 2022 for about 110 million customers, taken in April 2024, when the records were about a year and a half to two years old. Bottom: the main controls the order requires, each with a check mark: Phishing-resistant MFA for staff with data access; Encryption, or equivalent controls; Logging, with alert logs kept 18+ months; Zero trust, where reasonably feasible; Penetration testing and vulnerability management; Data loss prevention; Vendor management, with MFA for vendor access; A written incident response plan; Annual phishing and security training. Two items marked as missing from the order: A limit on how long customer records are kept; An inventory of where customer data lives.</desc>
+<text class="t-title" x="10" y="22">What was taken</text>
+<text class="t-small" x="10" y="42">millions of people or records</text>
+<text class="t-title" x="10" y="80">2019 breach</text>
+<text class="t-small" x="10" y="98">data from 2019 or earlier</text>
+<rect class="fill-muted" x="200" y="66" width="165.91" height="26" rx="4"/>
+<text class="t-body" x="373.91" y="84">~73M records</text>
+<text class="t-small" x="200" y="110">most about former account holders</text>
+<text class="t-title" x="10" y="142">2024 breach</text>
+<text class="t-small" x="10" y="160">call and text records, 2022</text>
+<rect class="fill-accent" x="200" y="128" width="250.0" height="26" rx="4"/>
+<text class="t-body" x="442" y="146" text-anchor="end" style="fill:var(--bg)">~110M customers</text>
+<text class="t-small" x="200" y="172">mostly 1.5 to 2 years old when taken</text>
+<path class="line" opacity="0.35" d="M10,200 L470,200"/>
+<text class="t-title" x="10" y="230">What the order requires</text>
+<text class="t-small" x="10" y="250">main controls, most last about seven years</text>
+<path class="line-accent" d="M12,271 L17,276 L26,266"/>
+<text class="t-body" x="38" y="276">Phishing-resistant MFA for staff with data access</text>
+<path class="line-accent" d="M12,295 L17,300 L26,290"/>
+<text class="t-body" x="38" y="300">Encryption, or equivalent controls</text>
+<path class="line-accent" d="M12,319 L17,324 L26,314"/>
+<text class="t-body" x="38" y="324">Logging, with alert logs kept 18+ months</text>
+<path class="line-accent" d="M12,343 L17,348 L26,338"/>
+<text class="t-body" x="38" y="348">Zero trust, where reasonably feasible</text>
+<path class="line-accent" d="M12,367 L17,372 L26,362"/>
+<text class="t-body" x="38" y="372">Penetration testing and vulnerability management</text>
+<path class="line-accent" d="M12,391 L17,396 L26,386"/>
+<text class="t-body" x="38" y="396">Data loss prevention</text>
+<path class="line-accent" d="M12,415 L17,420 L26,410"/>
+<text class="t-body" x="38" y="420">Vendor management, with MFA for vendor access</text>
+<path class="line-accent" d="M12,439 L17,444 L26,434"/>
+<text class="t-body" x="38" y="444">A written incident response plan</text>
+<path class="line-accent" d="M12,463 L17,468 L26,458"/>
+<text class="t-body" x="38" y="468">Annual phishing and security training</text>
+<text class="t-small" x="10" y="504">not in the order</text>
+<path class="line-warn" d="M13,519 L25,531 M25,519 L13,531"/>
+<text class="t-body t-warn" x="38" y="530">A limit on how long customer records are kept</text>
+<path class="line-warn" d="M13,543 L25,555 M25,543 L13,555"/>
+<text class="t-body t-warn" x="38" y="554">An inventory of where customer data lives</text>
+</svg>
+  <figcaption>The order covers the lock in detail. It doesn't set a limit on how long customer records are kept, or require a map of where they sit. The two bars count different things, records and customers. Figures from the California and Minnesota attorneys general and AT&amp;T's 2024 statements. The 110 million figure is California's estimate; the order says "nearly all" cellular customers.</figcaption>
+</figure>
+
+<h2>What the order says about keeping data</h2>
+<p>To be fair to the states, the order isn't silent on data lifecycle. It touches it in three places:</p>
+<ul>
+  <li><strong>State law.</strong> AT&amp;T has to follow state law on the collection, use, safeguarding, and disposal of covered information, and can't misrepresent how it deletes it.</li>
+  <li><strong>Vendors.</strong> Vendor contracts have to limit a vendor's use and retention of AT&amp;T's data to the contract's purpose, and require the vendor to destroy or return it when the contract ends.</li>
+  <li><strong>Security logs.</strong> Alert logs have to be kept for at least 18 months, so investigators have something to work with.</li>
+</ul>
+<p>None of those would have changed what was sitting in that workspace in April 2024. The contract with the platform was still running, and the purpose of a data platform is to hold data. Nothing in the order sets a retention period for AT&amp;T's own customer records, asks AT&amp;T to keep less, or requires an inventory of where customer data is stored. The only formal inventories are of user accounts and vendors. The data loss prevention section asks AT&amp;T to identify the data assets it will monitor, but not to map where customer records live or how old they are.</p>
+<p>It isn't even clear that the order's controls reach the stolen call records. They attach to "Covered Information," which the order defines by pointing to each state's breach notification and personal information laws. Those laws mostly cover things like a name paired with a Social Security or account number. Phone logs without names may not qualify, and the order never mentions call records, metadata, or location as such.</p>
+<p>This isn't the first time a regulator has looked at AT&amp;T's data lifecycle, either. In September 2024, AT&amp;T paid the FCC $13 million over a January 2023 breach at a vendor that made personalized billing videos. The vendor was supposed to return or destroy the data of about 9 million wireless accounts when its contract ended years earlier, and it hadn't. According to the FCC's announcement as reported at the time, that consent decree requires better tracking of customer data shared with vendors and holds vendors to retention and disposal rules. So two orders now put retention duties on AT&amp;T's vendors. Neither, as far as the public record shows, puts a ceiling on AT&amp;T's own copies.</p>
+<p>So the states' order sets a floor for the records that help after a breach and no ceiling for the records that hurt during one.</p>
+
+<h2>Define: retention is a security control</h2>
+<p>Some of this data had to exist. Federal rules require carriers that bill toll calls to keep those billing records, including the number called and the date, time, and length of each call, for 18 months. The newest of the stolen records were still inside that window when they were taken. Law enforcement requests and fraud work need history too. I can't tell from the public record whether AT&amp;T needed those 2022 records in that workspace in 2024, and the order doesn't say. Nothing in it makes anyone answer the question.</p>
+<p>A legal duty to keep a record somewhere isn't a reason to keep a full copy everywhere. Retention belongs in the security program as a defined thing, not in a records policy nobody reads:</p>
+<ul>
+  <li><strong>Name the data classes.</strong> Call and text detail records, location data, identity data for former customers. Each one gets an owner.</li>
+  <li><strong>Write the purpose and the clock.</strong> Why each class is kept, the legal minimum, and the ceiling. The ceiling matters as much as the minimum.</li>
+  <li><strong>Name the allowed places.</strong> The system of record holds the full history. Analytics copies hold what the analysis needs, for as long as it needs it.</li>
+</ul>
+<p>The order already asks AT&amp;T to classify data by how sensitive it is. Adding how old it may get and where it may sit is a small step from there.</p>
+
+<h2>Enforce and Instrument: what the order gets right</h2>
+<p>Here the order is strong. MFA on that workspace would very likely have stopped the 2024 attack, and the order requires phishing-resistant MFA for employees who can reach covered data. MFA for vendor access and a move toward zero trust where it's feasible close other obvious doors, and encryption limits what some other attacks can read. Logging significant system events and keeping alert logs means the next investigation starts with evidence instead of guesses. Data loss prevention is meant to catch the bulk download while it's happening.</p>
+<p>The same tools can enforce retention. A copy of call records in an analytics workspace can expire by default, the way a session token does. Deletion can run as a scheduled job with alerts when it fails, logged like any other control. And the order's vendor rule, destroy the data when the contract ends, can grow into a rule that says destroy it when the purpose ends.</p>
+
+<h2>Measure: know how much risky data sits where</h2>
+<p>The order measures through one outside assessment of AT&amp;T's program over a year. That checks whether the controls exist. It doesn't track how much exposure the company is carrying. A few numbers would:</p>
+<ul>
+  <li>the number of places that hold call and text detail records, and which ones are copies</li>
+  <li>the age of the oldest record in each of those places, against its ceiling</li>
+  <li>the count of records past their ceiling, which should be zero</li>
+  <li>the count of former customers whose Social Security numbers are still on file, and why</li>
+</ul>
+<p>If those numbers had existed, someone would have had to explain why a cloud data workspace held six months of call records for nearly every customer, and whether that copy needed to exist at all.</p>
+
+<h2>What other companies should take from it</h2>
+<p>Security teams will read this order as a benchmark for what states now expect. If you're building from it:</p>
+<ul>
+  <li><strong>Do the whole list.</strong> MFA everywhere customer data lives, including the data platforms your analysts use.</li>
+  <li><strong>Add the missing line.</strong> Put retention ceilings in the security program, next to encryption and access control.</li>
+  <li><strong>Inventory the data, not only the vendors.</strong> Know where every copy of your riskiest records sits.</li>
+  <li><strong>Expire the copies.</strong> Make analytics and export copies short-lived by default.</li>
+  <li><strong>Count what you're carrying.</strong> Track old records past their ceiling the way you track open vulnerabilities.</li>
+</ul>
+<p>Locks fail. Credentials get stolen and settings get missed. When that happens, the size of the breach is the size of what you kept. MFA would likely have stopped this attack. A retention ceiling is what shrinks the next one.</p>
+
+<p class="muted">Sources: <a href="https://oag.ca.gov/node/634606">California Attorney General, December 17, 2026</a> · <a href="https://www.ag.state.mn.us/Office/Communications/2026/12/17_ATT.asp">Minnesota Attorney General, December 17, 2026</a> · <a href="https://www.michigan.gov/ag/news/press-releases/2026/12/17/attorney-general-nessel-joins-coalition-in-securing-59-million-from-att">Michigan Attorney General, December 17, 2026</a> · <a href="https://www.michigan.gov/ag/-/media/Project/Websites/AG/releases/2026/December/SOM-ATT-Consent-Judgment-Proposed.pdf">Proposed consent judgment (Michigan copy)</a> · <a href="https://about.att.com/story/2024/addressing-data-set-released-on-dark-web.html">AT&amp;T statement, March 30, 2024</a> · <a href="https://www.pbs.org/newshour/nation/att-says-data-of-nearly-all-customers-downloaded-in-a-2022-security-breach">PBS NewsHour on AT&amp;T's July 2024 disclosure</a> · <a href="https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion">Mandiant on the Snowflake campaign</a> · <a href="https://www.bleepingcomputer.com/news/security/atandt-pays-13-million-fcc-settlement-over-2023-data-breach/">BleepingComputer on the FCC's 2024 AT&amp;T settlement</a> · <a href="https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-42/section-42.6">47 CFR 42.6, retention of toll records</a></p>
+</article>
+
+<p><a href="/writing/">← All writing</a></p>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
