@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cost of an hour · Udit Pandya</title>
+<meta name="description" content="An hour of delay, measured across 239 simulated emergencies: which ones cannot wait, which look calm and then collapse, and how the simulator compares with published studies.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/patient-simulator/delay.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The cost of an hour · Udit Pandya">
+<meta property="og:description" content="An hour of delay, measured across 239 simulated emergencies: which ones cannot wait, which look calm and then collapse, and how the simulator compares with published studies.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/patient-simulator/delay.html">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=5">
+<script src="/assets/site.js?v=4" defer></script>
+<link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=1">
+<script src="/projects/patient-simulator/delay.js?v=1" type="module"></script>
+<style>
+.wk > p.big { font: 500 46px/1 var(--serif); margin: 12px 0 6px; color: var(--fg); } .big small { font: 400 15px/1.35 var(--sans); color: var(--muted); display: inline; }
+.ln { width: 100%; height: auto; display: block; margin: 8px 0 4px; } .ln text { font: 12px var(--sans); fill: var(--low); } .ln .gr { stroke: var(--rule); } .ln .cv { fill: none; stroke: var(--magenta); stroke-width: 2.5; stroke-linejoin: round; } .ln .me { stroke: var(--gold); stroke-dasharray: 3 3; } .ln .dot { fill: var(--gold); }
+.wk dl { margin: 8px 0 14px; font-size: 14px; line-height: 1.45; } .wk dt { color: var(--low); border-top: 1px solid var(--rule); padding-top: 8px; } .wk dd { margin: 0 0 8px; }
+.bar label { font-size: 15px; color: var(--muted); display: inline-flex; align-items: center; gap: 10px; } .bar input, .bar select { font: 500 16px var(--sans); color: var(--fg); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 12px; min-height: 44px; padding: 0 12px; max-width: 100%; } .bar input { width: 270px; }
+.scrub.one { grid-template-columns: auto minmax(0, 1fr); } .scrub.one label { font-size: 15px; } .scrub.one b { display: inline-block; min-width: 88px; font-weight: 600; }
+.note { max-width: 1320px; margin: 0 auto; padding: 0 20px 14px; color: var(--muted); font-size: 15px; }
+.bars, .quiet { list-style: none; margin: 0; padding: 0; } .bars button, .quiet button { width: 100%; font: 500 16px/1.3 var(--sans); color: var(--fg); background: none; border: 0; text-align: left; cursor: pointer; padding: 9px 0; display: grid; gap: 6px 12px; align-items: center; } .bars button { grid-template-columns: minmax(0, 1fr) auto; } .bars i { grid-column: 1 / -1; display: block; height: 10px; border-radius: 4px; background: linear-gradient(90deg, var(--violet), var(--magenta)); }
+.bars button:hover, .quiet button:hover { color: var(--gold-text); } .vl { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; font-weight: 400; }
+.quiet li { border-top: 1px solid var(--rule); } .quiet button { grid-template-columns: minmax(0, 1fr) 120px 150px; } .quiet svg { width: 120px; height: 36px; }
+.ck { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; } .ck th { text-align: left; font-size: 14px; font-weight: 500; color: var(--low); padding: 8px 20px 8px 0; } .ck td { border-top: 1px solid var(--rule); padding: 14px 20px 14px 0; vertical-align: top; } .ck td:first-child { font-weight: 600; } .ck td:last-child { color: var(--muted); }
+@media (max-width: 720px) { .bar label { width: 100%; } .bar input, .bar select { flex: 1; width: auto; } .quiet button { grid-template-columns: minmax(0, 1fr) 120px; } .quiet .vl { grid-column: 1 / -1; } .ck thead { display: none; } .ck tr { display: block; border-top: 1px solid var(--rule); padding: 12px 0; } .ck td { display: block; border: 0; padding: 3px 0; } .ck td[data-l]::before { content: attr(data-l) ": "; color: var(--low); } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">Search</a>
+  <nav><a href="/">Home</a><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main">
+<div class="mon-head"><h1>The cost of an hour</h1><p id="finding"><noscript>This page needs JavaScript to draw its charts.</noscript></p></div>
+<p class="note">A result about a teaching model, not about real patients, and not medical advice. A small number here never means it is safe to wait.</p>
+<div class="bar">
+  <label>Condition <input id="find" list="names" autocomplete="off" spellcheck="false"></label><datalist id="names"></datalist>
+  <label>Show <select id="area"><option value="">All body systems</option></select></label>
+  <div class="seg"><button id="land" aria-pressed="true">Landscape</button><button id="side" aria-pressed="false">From above</button></div>
+</div>
+<div class="board" id="board">
+  <div class="view" id="view"></div>
+  <div class="scrub one"><label for="delay">Treatment is late by <b id="dlab"></b></label><input id="delay" type="range" step="1"></div>
+  <aside class="wk" id="card" aria-live="polite"></aside>
+</div>
+<div class="mon-body">
+  <p>Each row is one condition. Left to right, treatment starts later than the simulator's fastest benchmark. Height is the harm that delay adds, in points on that condition's own scale of 0 to 100: most often the chance of death, sometimes muscle, brain, bowel or sight lost. Gold is your choice of delay and condition.</p>
+  <div class="two">
+    <section><h2 id="listH"></h2><ul class="bars" id="top"></ul></section>
+    <section><h2>The quiet first hour</h2>
+      <p>These lose fewer than 10 points in the first hour and at least 50 by the sixth. In the model they are the easiest to misjudge, because the first hour barely moves the outcome. <span id="frag"></span></p>
+      <ul class="quiet" id="quiet"></ul></section>
+  </div>
+  <h2>Checked against real studies</h2>
+  <p>The simulator's timings come from textbook descriptions, so five were compared with published patient data. It gets some shapes about right. It is far too gentle on infection.</p>
+  <table class="ck"><thead><tr><th>Condition</th><th>What the study found</th><th>What the simulator does</th><th>Reading</th></tr></thead><tbody><tr><td>Septic shock</td><td data-l="Study">Survival fell 7.6% on average for each hour antibiotics were delayed over six hours, in 2,154 patients. <a href="https://doi.org/10.1097/01.CCM.0000217961.75225.E9">Source</a></td><td data-l="Simulator" id="ck1"></td><td>Much too gentle. Septic shock should sit far higher in this ranking than it does.</td></tr>
+<tr><td>Bacterial meningitis</td><td data-l="Study">In-hospital death was 14% in patients diagnosed at admission and 30% in those diagnosed later. The estimate per hour was too uncertain to use. <a href="https://doi.org/10.1186/s12879-016-1711-z">Source</a></td><td data-l="Simulator" id="ck5"></td><td>Too gentle. Treated patients do better here than they do in life.</td></tr>
+<tr><td>Large vessel stroke</td><td data-l="Study">Each hour to reopening the artery meant 5.2% fewer people living independently. <a href="https://doi.org/10.1001/jama.2016.13647">Source</a></td><td data-l="Simulator" id="ck2"></td><td>A similar pace, though the two measure different things.</td></tr>
+<tr><td>Testicular torsion</td><td data-l="Study">The testis was lost in 3%, 21%, 39% and 58% of cases treated at 0 to 6, 7 to 12, 13 to 18 and 19 to 24 hours. <a href="https://doi.org/10.1097/PEC.0000000000001287">Source</a></td><td data-l="Simulator" id="ck3"></td><td>The right shape, but too harsh after six hours.</td></tr>
+<tr><td>Aortic dissection</td><td data-l="Study">23.7% had died at 48 hours when managed without surgery, about 0.5% an hour. <a href="https://doi.org/10.1001/jamacardio.2022.2718">Source</a></td><td data-l="Simulator" id="ck4"></td><td>Harsher, partly because the study patients still had medicine.</td></tr></tbody></table>
+  <div class="two">
+    <section><h2>How it was worked out</h2>
+      <p>The simulator's own engine was run for 239 of its 240 conditions, with treatment starting at 20 different delays. Mitral valve prolapse is left out because it unfolds over decades.</p>
+      <p>One scripted patient has one scripted moment of death, which would make the hour before it look like the worst of all. So each result is an average over 41 patients whose illness runs faster or slower than the script.</p>
+      <p>Then every condition was tested 400 times with its timing and its treatment effect both changed. The panel shows how often it stayed in the same group. Below about 70%, treat its place as a guess.</p></section>
+    <section><h2>What this can and cannot say</h2>
+      <p>It can show which conditions the simulator treats as urgent, where its logic turns suddenly, and where it disagrees with evidence. The disagreement on septic shock is the most useful thing it found, because it says what to fix next.</p>
+      <p>It cannot rank real emergencies. No clinician has reviewed these settings. Different conditions measure different harms, so 10 points of muscle is not 10 points of survival. The studies are observational or pooled, found through PubMed, and read from their abstracts.</p>
+      <p><a href="index.html">Open the simulator</a>. The <a href="delay.json">data</a> and the <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/tools/build_delay.js">code that made it</a> are open.</p></section>
+  </div>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
