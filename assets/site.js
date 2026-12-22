@@ -13,7 +13,7 @@
   if (!input || !list) return;
 
   var docs = [];
-  fetch("/search.json?v=2")
+  fetch("/search.json?v=3")
     .then(function (r) { return r.json(); })
     .then(function (d) { docs = d; run(); })
     .catch(function () { list.innerHTML = '<li class="muted">Search is unavailable right now.</li>'; });
@@ -54,4 +54,33 @@
   if (params.get("q")) input.value = params.get("q");
   input.addEventListener("input", run);
   input.focus();
+})();
+
+// The switch: off by default, one choice shared by every copy of it on the page, and forgotten on reload.
+(function () {
+  var asks = document.querySelectorAll(".ask");
+  asks.forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      var on = b.getAttribute("aria-checked") !== "true";
+      asks.forEach(function (x) { x.setAttribute("aria-checked", on); });
+      var r = b.getBoundingClientRect();
+      document.dispatchEvent(new CustomEvent("consentchange", { detail: { on: on, x: e.clientX || r.left + 30, y: e.clientY || r.top + 16 } }));
+    });
+  });
+  document.querySelectorAll(".index a").forEach(function (a, i) {
+    function set(v) { return function () { window.__hot = v; document.dispatchEvent(new Event("hotchange")); }; }
+    a.addEventListener("pointerenter", set(i)); a.addEventListener("focus", set(i));
+    a.addEventListener("pointerleave", set(-9)); a.addEventListener("blur", set(-9));
+  });
+  var links = [].slice.call(document.querySelectorAll(".rail a"));
+  if (links.length && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) links.forEach(function (l) {
+          if (l.hash === "#" + e.target.id) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-49% 0px -50% 0px" });
+    links.forEach(function (l) { var s = document.getElementById(l.hash.slice(1)); if (s) io.observe(s); });
+  }
 })();

@@ -1,0 +1,121 @@
+{
+ "privacy": [
+  {
+   "date": "2025-01-01",
+   "t": "Delaware Personal Data Privacy Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2025-01-01",
+   "t": "Iowa Consumer Data Protection Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2025-01-01",
+   "t": "Nebraska Data Privacy Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2025-01-01",
+   "t": "New Hampshire Expectation of Privacy Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2025-01-15",
+   "t": "New Jersey Data Privacy Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2025-07-01",
+   "t": "Tennessee Information Protection Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2025-07-31",
+   "t": "Minnesota Consumer Data Privacy Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2025-10-01",
+   "t": "Maryland Online Data Privacy Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2026-01-01",
+   "t": "Indiana Consumer Data Protection Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2026-01-01",
+   "t": "Kentucky Consumer Data Protection Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2026-01-01",
+   "t": "Rhode Island Data Transparency and Privacy Protection Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2027-01-01",
+   "t": "Oklahoma's Act Relating to Data Privacy",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2027-01-01",
+   "t": "Louisiana Data Privacy Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2027-05-01",
+   "t": "Alabama Personal Data Protection Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  },
+  {
+   "date": "2028-01-01",
+   "t": "Vermont Data Privacy and Online Surveillance Act",
+   "u": "https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker"
+  }
+ ],
+ "ai": [
+  {
+   "date": "2025-02-02",
+   "t": "EU AI Act: prohibited practices and AI literacy apply",
+   "u": "https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus"
+  },
+  {
+   "date": "2025-08-02",
+   "t": "EU AI Act: general-purpose model rules apply",
+   "u": "https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus"
+  },
+  {
+   "date": "2026-01-01",
+   "t": "Texas Responsible AI Governance Act",
+   "u": "https://www.arckadl.com/insights/us-state-ai-laws-2026/"
+  },
+  {
+   "date": "2026-01-01",
+   "t": "California Transparency in Frontier AI Act (SB 53)",
+   "u": "https://www.arckadl.com/insights/us-state-ai-laws-2026/"
+  },
+  {
+   "date": "2026-01-01",
+   "t": "Illinois HB 3773, AI in employment",
+   "u": "https://www.arckadl.com/insights/us-state-ai-laws-2026/"
+  },
+  {
+   "date": "2026-07-27",
+   "t": "EU AI Omnibus in force, most high-risk duties moved to Dec 2027",
+   "u": "https://fpf.org/wp-content/uploads/2026/07/FPF-EU-AI-Act-Timeline-2026-R2.pdf"
+  },
+  {
+   "date": "2026-08-02",
+   "t": "EU AI Act: general application and transparency rules",
+   "u": "https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus"
+  },
+  {
+   "date": "2026-12-02",
+   "t": "EU AI Act: ban on AI-made intimate and child abuse imagery applies",
+   "u": "https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus"
+  }
+ ]
+}

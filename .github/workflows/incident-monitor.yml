@@ -1,0 +1,27 @@
+name: Refresh incident monitor
+on:
+  schedule:
+    - cron: "23 13 * * 2"   # Tuesdays, after the weekly AI Incident Database snapshot
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild from the public sources
+        run: python3 tools/build_incidents.py
+      - name: Commit if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- projects/incident-monitor && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Refresh incident monitor data"
+          git push
+          # Commits made with this token do not start a Pages build on their own.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
