@@ -29,7 +29,8 @@ Nothing is sent to a server. The page makes no request to another host.
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The page and its styles |
+| `index.html` | The front door: the bedside view and its styles |
+| `chart.html` | The full chart: physiology, chemistry, drugs, evidence and data export, in one dashboard |
 | `sim-core.js` | Engine: clock, random numbers, question parser |
 | `library.js` | Turns a short condition spec into a full model: clock, scenarios, vitals, markers, ECG, timeline and cause chain |
 | `conditions/*.js` | Five hand-built conditions |
@@ -42,7 +43,7 @@ Nothing is sent to a server. The page makes no request to another host.
 | `drugs.js` | 55 drug profiles with a level curve, an effect curve and what each drug does to the problem. Typical adult values, not doses |
 | `drug-source.js` | The FDA label each profile is drawn from, that label's own half-life, adverse event report counts, shortages and identifiers |
 | `lib-app.js` | Page wiring and views |
-| `bedside.html`, `bedside.js`, `bedside3d.js` | The bedside view: one patient in one 3D room, run on the same engine. Touch the body to act, scan to see inside, then compare with the same patient untreated |
+| `bedside.js`, `bedside3d.js` | The bedside view: one patient in one 3D room, run on the same engine. Touch the body to act, scan to see inside, then compare with the same patient untreated |
 | `signs.js` | Splits each written exam line into findings, places them on the body, keeps late or occasional ones apart, and names the confirming test. Adds no medical content |
 | `listen.js` | Heart and breath sounds made in the browser at the patient's own rates. None is a recording |
 | `body3d.js` | The 3D body, built with three.js |

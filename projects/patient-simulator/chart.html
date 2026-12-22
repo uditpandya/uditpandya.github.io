@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Full chart, synthetic patient simulator · Udit Pandya</title>
+<meta name="description" content="240 time-critical conditions on a 3D body. Play a case against the clock or explore how it unfolds with and without treatment, with the physiology, blood chemistry, drugs and tissue behind it. Export synthetic patient cohorts as CSV, JSON or FHIR-shaped JSON.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/patient-simulator/chart.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Synthetic patient simulator · Udit Pandya">
+<meta property="og:description" content="240 time-critical conditions on a 3D body: play a case against the clock, or explore it treated and untreated. Synthetic data only.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/patient-simulator/chart.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face { font-family: "Hanken Grotesk"; src: url("../../assets/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; } @font-face { font-family: "Newsreader"; src: url("../../assets/fonts/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+/* One screen that never scrolls: what you know on the left, the patient in the middle, what you do on the right,
+   time along the bottom. Narrow frames restack; frames smaller than the design size scale to fit. */
+:root {
+  color-scheme: dark;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif; --font: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bg: #0B0D12; --surface-1: #11141B; --surface-2: #181C25; --surface-3: #232836;
+  --text-1: #EEF1F6; --text-2: #A6AEBC; --text-3: #8D97A5;
+  --line-1: rgba(255,255,255,0.08); --line-2: rgba(255,255,255,0.16);
+  --fill-1: rgba(255,255,255,0.06); --fill-2: rgba(255,255,255,0.10); --fill-3: rgba(255,255,255,0.16);
+  --accent: #2196F3; --accent-fill: #0a6cdf; --accent-ring: rgba(33,150,243,0.55);  /* the site keeps gold for the reader; here amber already means caution, so controls are blue */
+  --harm: #FF6A6A; --warn: #ffb340; --ok: #3CCB7F;
+  --r-1: 6px; --r-2: 10px; --r-3: 16px; --r-pill: 999px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
+body { color: var(--text-1); font: 400 13px/18px var(--font); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.clamp1, .clamp2, .clamp3, .clamp4 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp1 { -webkit-line-clamp: 1; } .clamp2 { -webkit-line-clamp: 2; } .clamp3 { -webkit-line-clamp: 3; } .clamp4 { -webkit-line-clamp: 4; }
+.app { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; transform-origin: 0 0; overflow: hidden; background: var(--bg); }
+
+.seg { display: inline-flex; background: var(--fill-1); border-radius: var(--r-pill); padding: 2px; gap: 1px; max-width: 100%; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; border-radius: var(--r-pill); color: var(--text-2); font-weight: 500; white-space: nowrap; flex: 1 1 auto; }
+.seg button:hover { color: var(--text-1); }
+.seg button[aria-pressed="true"] { background: var(--fill-3); color: var(--text-1); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-fill); color: #fff; }
+.seg.fill { display: flex; }
+.btn { border: 1px solid var(--line-2); background: var(--fill-1); border-radius: var(--r-pill); padding: 6px 12px; font-weight: 500; white-space: nowrap; }
+.btn:hover { background: var(--fill-2); }
+.btn.primary { background: #f5f5f7; color: #000; border-color: transparent; }
+.btn.primary:hover { background: #fff; }
+.btn.go { background: var(--accent-fill); color: #fff; border-color: transparent; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.linkish { color: var(--accent); border: 0; background: none; padding: 0; text-decoration: none; }
+.linkish:hover { text-decoration: underline; }
+
+.top { flex: none; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line-1); }
+.brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.brand a { color: inherit; text-decoration: none; }
+.brand b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.brand span { color: var(--text-2); font-weight: 500; }
+.brand b i { color: var(--accent); font-style: normal; }
+.spacer { flex: 1; min-width: 0; }
+.pick { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 330px; padding: 6px 10px 6px 12px; }
+.pick span { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.pick svg { flex: none; opacity: 0.7; }
+#moreBtn { display: none; }
+[data-layout="mid"] .brand, [data-layout="phone"] .brand, [data-layout="mid"] .hd-wide, [data-layout="phone"] .hd-wide { display: none; }
+[data-layout="mid"] #moreBtn, [data-layout="phone"] #moreBtn { display: inline-flex; }
+[data-layout="phone"] .top { gap: 6px; padding: 0 8px; }
+[data-layout="phone"] .pick { max-width: 170px; }
+[data-layout="phone"] #modes button { padding: 5px 8px; }
+
+.main { flex: 1; min-height: 0; display: grid; gap: 10px; padding: 10px 14px; }
+[data-layout="wide"] .main { grid-template-columns: 288px minmax(0, 1fr) 336px; grid-template-rows: minmax(0, 1fr); grid-template-areas: "status stage orders"; }
+[data-layout="mid"] .main { grid-template-columns: minmax(0, 1fr) 312px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage orders" "status orders"; }
+[data-layout="phone"] .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "tabs" "pane"; gap: 8px; padding: 8px 10px; }
+#status { grid-area: status; } #stage { grid-area: stage; } #ordersCol { grid-area: orders; }
+#paneTabs { grid-area: tabs; display: none; }
+[data-layout="phone"] #paneTabs { display: flex; }
+[data-layout="phone"] #status, [data-layout="phone"] #ordersCol, [data-layout="phone"] #stage { grid-area: pane; }
+[data-layout="phone"]:not([data-pane="status"]) #status, [data-layout="phone"]:not([data-pane="orders"]) #ordersCol, [data-layout="phone"]:not([data-pane="stage"]) #stage { display: none; }
+.col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.card { background: var(--surface-1); border: 1px solid var(--line-1); border-radius: var(--r-3); min-width: 0; overflow: hidden; }
+.card h2 { margin: 0; font-size: 12px; line-height: 14px; font-weight: 600; letter-spacing: 0; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 4px; }
+.card h2#harmLabel { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; text-overflow: clip; }   /* the measure being tracked is never cut */
+
+/* left: what you know */
+.who { flex: none; padding: 9px 12px; color: var(--text-2); }
+.who b { color: var(--text-1); font-weight: 600; }
+.whov { display: block; margin-top: 3px; font-size: 12px; text-align: left; } .whov[hidden] { display: none; } .whov.changed { color: var(--warn); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.harm { flex: none; padding-bottom: 10px; }
+.harm .big { display: flex; align-items: baseline; gap: 8px; padding: 0 12px; }
+.harm .big b { font-size: 26px; line-height: 30px; font-weight: 650; letter-spacing: -0.02em; }
+.harm .big span { color: var(--text-3); font-size: 11.5px; }
+.bar { height: 6px; border-radius: 3px; background: var(--fill-1); margin: 6px 12px 0; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--ok); transition: width 0.4s, background 0.4s; }
+.harm p { margin: 8px 12px 0; color: var(--text-2); }
+.vit { flex: none; padding-bottom: 8px; }
+.vitals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 8px; }
+.vital { padding: 2px 4px; min-width: 0; }
+.vital small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 13px; white-space: nowrap; }
+.vital b { font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.vital.warn b { color: var(--warn); } .vital.bad b { color: var(--harm); }
+.labs { margin: 6px 12px 0; padding-top: 6px; border-top: 1px solid var(--line-1); display: grid; gap: 2px; }
+.labs div { display: flex; justify-content: space-between; gap: 10px; color: var(--text-2); }
+.labs div span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.labs div b { color: var(--text-1); font-weight: 600; white-space: nowrap; }
+.labs .none { color: var(--text-3); }
+.facts { flex: 1; min-height: 0; padding-bottom: 8px; display: flex; flex-direction: column; }
+.facts dl { margin: 0; padding: 0 12px; display: block; overflow: hidden; flex: 1; min-height: 0; }
+.facts dt { font-size: 12px; line-height: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-3); margin-top: 6px; }
+.facts dt:first-child { margin-top: 0; }
+.factsall { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.factsall dt { font-size: 12px; line-height: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-3); }
+.factsall dd { margin: 3px 0 0; color: var(--text-2); font-size: 13px; line-height: 18px; }
+[data-layout="phone"] ~ dialog .factsall, .factsall.one { grid-template-columns: minmax(0, 1fr); }
+.facts dd { margin: 2px 0 0; color: var(--text-2); }
+[data-layout="mid"] #status { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+[data-layout="mid"] .who, [data-layout="mid"] .facts { display: none; }
+[data-layout="mid"] .vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 2px; }
+
+/* middle: the patient */
+.stage { display: flex; flex-direction: column; position: relative; min-height: 0; }
+.stagebar { flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 10px 0; position: relative; z-index: 3; }
+.stagebar .btn { padding: 6px 9px; }
+.view { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl.picking { cursor: pointer; }
+.caption { position: absolute; left: 12px; right: 12px; top: 8px; z-index: 2; pointer-events: none; display: flex; gap: 8px; align-items: flex-start; }
+.pill { flex: none; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-pill); padding: 2px 9px; font-size: 11.5px; font-weight: 600; background: var(--fill-2); white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.bad { color: var(--harm); } .pill.warn { color: var(--warn); } .pill.good { color: var(--ok); } .pill.calm { color: var(--text-2); }
+.caption p { margin: 0; font-size: 14px; line-height: 19px; font-weight: 500; text-shadow: 0 1px 8px #000; max-width: 52ch; }
+.organs { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 5px; flex-wrap: wrap; z-index: 2; max-height: 58px; overflow: hidden; }
+.chip { border: 1px solid var(--line-2); background: rgba(14,14,17,0.8); border-radius: var(--r-pill); padding: 3px 9px; font-size: 12px; font-weight: 500; color: var(--text-2); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.chip:hover { color: var(--text-1); border-color: var(--text-3); }
+.chip[aria-pressed="true"] { background: var(--accent-fill); border-color: transparent; color: #fff; }
+.chip[data-pin] { border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+.viewtools { position: absolute; right: 8px; top: 6px; z-index: 3; display: flex; gap: 4px; }
+.caption { right: 132px; }
+.stagebar .seg button { padding: 5px 9px; }
+[data-layout="phone"] .stagebar .seg { display: flex; flex: 1; } [data-layout="phone"] .stagebar .seg button { padding: 5px 4px; }
+.view.pad { padding: 10px 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+.lead { margin: 0; font-size: 14px; line-height: 19px; font-weight: 500; flex: none; }
+.note { margin: 0; color: var(--text-3); font-size: 11.5px; line-height: 15px; flex: none; }
+.phygrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px 10px; max-height: 400px; }
+.gauge { background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 5px 9px; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+.phygrid .gauge { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.phygrid.tight .gauge { padding-top: 1px; padding-bottom: 1px; } .phygrid.tight .gauge .track { margin-top: 2px; }
+.phygrid .gauge:hover { border-color: var(--line-2); } .phygrid .gauge[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.phygrid[hidden], .seg[hidden] { display: none; }
+.drugbox { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; } .drugbox[hidden] { display: none; }
+.drugrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; flex: none; }
+.drugchips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.drugchips .chip { cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; }
+#drugOrgan button, #drugWear button { padding: 3px 8px; font-size: 12px; } #drugWear[hidden] { display: none; } #drugWear button:disabled { opacity: 0.5; cursor: default; }
+.drugsegs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+#drugSrc { flex: none; margin: 0; } #drugSrc[hidden] { display: none; } #drugSrc a { color: var(--text-2); }
+.drugplot { flex: 1; min-height: 44px; position: relative; background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); overflow: hidden; }
+.drugplot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.drugplot text { font-size: 10.5px; fill: var(--text-3); }
+.drugfacts { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.drugfacts > div { background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 4px 8px; min-width: 0; }
+.drugfacts small { display: block; color: var(--text-3); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drugfacts b { font-size: 13px; line-height: 16px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+[data-layout="phone"] .drugfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#phyView .evtop { align-items: flex-start; } #phyView .evtop.sel, #phyView .evtop.stack { flex-direction: column-reverse; align-items: stretch; gap: 6px; } #phyView .evtop.sel .seg, #phyView .evtop.stack .seg { align-self: flex-end; }
+#phyView .evtop.stack .lead, [data-layout="phone"] #phyView .lead { -webkit-line-clamp: 4; } #phySay[hidden] { display: none; }
+#phyView .lead.why { font-size: 12.5px; line-height: 17px; font-weight: 400; color: var(--text-1); -webkit-line-clamp: 5; }
+[data-layout="phone"] #phyView .evtop { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+[data-layout="phone"] #phyView .lead.why { -webkit-line-clamp: 7; }
+.phygrid .none { grid-column: 1 / -1; align-self: center; text-align: center; color: var(--text-3); }
+.gauge .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.gauge small { color: var(--text-3); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gauge b { font-size: 15px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.gauge b i { font-style: normal; font-weight: 500; font-size: 11px; color: var(--text-3); margin-left: 3px; }
+.gauge .track { position: relative; height: 4px; border-radius: 2px; background: var(--fill-1); margin-top: 4px; }
+.gauge .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--ok); }
+.gauge .track u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text-3); }
+.gauge.warn b { color: var(--warn); } .gauge.warn .track i { background: var(--warn); }
+.gauge.bad b { color: var(--harm); } .gauge.bad .track i { background: var(--harm); }
+.speed { margin: 0; flex: none; font-weight: 500; color: var(--text-2); }
+.speed b { color: var(--text-1); } .speed.good b { color: var(--ok); } .speed.bad b { color: var(--harm); }
+#cellView:not([hidden]) { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#cellCv, .micro { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; display: block; }
+.micro { margin: 0; padding: 8px 10px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.micro[hidden] { display: none; }
+.micro.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.micro.two.stack { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.mfig { margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.mfig[hidden] { display: none; }
+.mimg { flex: 1; min-height: 0; position: relative; }
+.mfig img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-2); background: #050506; border: 1px solid var(--line-1); }
+.mfig .mtag { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); background: rgba(14,14,17,0.86); backdrop-filter: blur(6px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mstages { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+.mstages:empty { display: none; }
+.mstages button { border-radius: 999px; padding: 2px 9px; font-size: 11px; line-height: 17px; font-weight: 500; color: var(--text-2); background: rgba(14,14,17,0.86); border: 1px solid var(--line-2); backdrop-filter: blur(6px); }
+.mstages button[aria-pressed="true"] { color: #fff; background: var(--accent-fill); border-color: transparent; }
+.mfig figcaption { flex: none; padding-top: 2px; font-size: 11px; line-height: 15px; color: var(--text-3); }
+.mfig figcaption a { color: var(--text-3); text-decoration: underline; text-decoration-color: var(--line-2); } .mfig figcaption a:hover { color: var(--accent); }
+#microCap:empty, #microCapB:empty, #cellNote:empty { display: none; }
+.cellcap { grid-area: 2 / 1; margin: 8px 10px 8px; border-radius: var(--r-2); background: var(--surface-2); border: 1px solid var(--line-1); padding: 7px 10px; overflow: hidden; }
+.cellhead { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; } .cellhead b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cellcap p { margin: 0 0 3px; color: var(--text-2); font-size: 12.5px; line-height: 17px; }
+.evtop { flex: none; display: flex; align-items: center; gap: 10px; } .evtop .lead { flex: 1; min-width: 0; }
+.evseg { display: none; flex: none; }
+.ev { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 12px; }
+.evcol { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.evcol h3, .evprov dt { margin: 0; font-size: 12px; line-height: 14px; font-weight: 600; letter-spacing: 0; color: var(--text-3); flex: none; }
+#evView[data-narrow="1"] .evseg { display: inline-flex; }
+#evView[data-narrow="1"] .ev { grid-template-columns: minmax(0, 1fr); }
+#evView[data-narrow="1"][data-evtab="read"] #evRes, #evView[data-narrow="1"][data-evtab="res"] #evRead { display: none; }
+#evView[data-narrow="1"][data-stack="1"] .evseg { display: none; }
+#evView[data-narrow="1"][data-stack="1"] .ev { grid-template-rows: auto auto; align-content: start; gap: 10px; }
+#evView[data-narrow="1"][data-stack="1"] #evRes, #evView[data-narrow="1"][data-stack="1"] #evRead { display: flex; }
+#evView[data-narrow="1"][data-stack="1"] .evlist { flex: none; overflow: visible; }
+#evView.locked .ev, #evView.locked .evprov, #evView.locked .evseg { display: none; }
+.evstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: none; }
+.evstats[hidden] { display: none; }
+.evstats .gauge small { white-space: normal; }
+.evlist { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: hidden; display: grid; gap: 6px; align-content: start; }
+.evlist li { background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 7px 10px; min-width: 0; transition: border-color 0.2s; }
+.evlist li:hover { border-color: var(--line-2); }
+.evlist a { color: var(--text-1); font-weight: 500; text-decoration: none; } .evlist a:hover { color: var(--accent); text-decoration: underline; }
+.evlist small { display: block; margin-top: 3px; color: var(--text-3); font-size: 11px; line-height: 16px; }
+.evlist .kind { display: inline-block; border-radius: 4px; padding: 0 5px; margin-right: 6px; font-size: 10.5px; font-weight: 600; background: var(--fill-2); color: var(--text-2); }
+.evlist .kind.k1 { background: rgba(33,150,243,0.16); color: var(--accent); }
+.evlist .oa { color: var(--ok); font-weight: 600; }
+.evlist .none { background: none; border-style: dashed; color: var(--text-3); font-size: 12px; }
+.evprov { flex: none; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.evprov > div { border-top: 1px solid var(--line-1); padding-top: 6px; min-width: 0; }
+.evprov dt i { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 5px; border-radius: 4px; background: var(--fill-2); color: var(--text-2); font-style: normal; font-size: 9.5px; letter-spacing: 0; vertical-align: 1px; }
+.evprov dd { margin: 2px 0 0; color: var(--text-3); font-size: 11.5px; line-height: 15px; }
+#evView[data-narrow="1"] .evprov { grid-template-columns: minmax(0, 1fr); gap: 0; } #evView[data-narrow="1"] .evprov > div:not(:last-child) { display: none; }
+.suphead { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px 4px; font-size: 12px; line-height: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-3); white-space: nowrap; }
+.suphead span:last-child { text-transform: none; letter-spacing: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.sup { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 12px; }
+.sup .chip { background: var(--fill-1); padding: 3px 8px; }
+.sup .chip b { font-weight: 600; color: var(--text-1); }
+.sup .chip.on { border-color: rgba(76,217,139,0.5); background: rgba(76,217,139,0.12); }
+.sup .chip.next { border-color: var(--accent-ring); background: rgba(33,150,243,0.14); }
+.sup .chip:disabled { opacity: 0.45; cursor: default; }
+.pop { position: absolute; right: 10px; top: 40px; z-index: 6; background: var(--surface-3); border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); }
+.switch { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); cursor: pointer; white-space: nowrap; font-size: 12px; }
+.switch input { accent-color: var(--accent); margin: 0; }
+.tip { position: absolute; pointer-events: none; background: #f5f5f7; color: #000; font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; transform: translate(12px, 12px); z-index: 4; white-space: nowrap; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); text-align: center; padding: 20px; pointer-events: none; }
+.pw { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 10px; }
+.pw.locked { display: none; }
+.pw.dense { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+.pwrows { list-style: none; margin: 0; padding: 0; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 6px; position: relative; }
+.pwrows::before { content: ""; position: absolute; left: 62px; top: 14px; bottom: 14px; width: 2px; border-radius: 1px; background: var(--line-2); }
+.pwrow { display: grid; grid-template-columns: 50px 10px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 0; position: relative; }
+.pwwhen { text-align: right; font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.pwdot { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); border: 2px solid var(--line-2); position: relative; z-index: 1; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.pwrow[data-k="on"] .pwdot { background: var(--harm); border-color: var(--harm); box-shadow: 0 0 0 4px rgba(255,105,97,0.18); }
+.pwrow[data-k="easing"] .pwdot { background: var(--warn); border-color: var(--warn); }
+.pwrow[data-k="saved"] .pwdot, .pwrow[data-k="done"] .pwdot { background: var(--surface-1); border-color: var(--ok); }
+.pwrow[data-k="on"] .pwwhen { color: var(--text-1); }
+.pwcards { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 6px; min-width: 0; height: 100%; min-height: 0; }
+.pwstep.nowhy small, .pwstep.nostate .pwstate { display: none; } .pwstep.small b { font-size: 11.5px; line-height: 14px; } .pwstep.small { padding: 3px 8px 5px; }
+.pwstep.tiny b { font-size: 10.5px; line-height: 12px; } .pwstep.tiny { padding: 2px 6px 4px; }
+.pw.noside { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .pw.noside .pwside { display: none; }
+.pwstep { min-width: 0; min-height: 0; height: 100%; position: relative; overflow: hidden; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 5px 10px 7px; border-radius: var(--r-2); background: var(--surface-2); border: 1px solid var(--line-1); transition: border-color 0.2s, background 0.2s; }
+.pwstep:hover { border-color: var(--line-2); }
+.pwstep b { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--text-2); }
+.pwstep small { font-size: 11.5px; line-height: 15px; color: var(--text-3); }
+.pwstate { font-size: 12px; line-height: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-3); }
+.pwbar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--harm); transition: width 0.35s; }
+.pwstep[data-k="on"] { background: linear-gradient(90deg, rgba(255,105,97,0.16), rgba(255,105,97,0.05)); border-color: rgba(255,105,97,0.45); }
+.pwstep[data-k="on"] b { color: var(--text-1); } .pwstep[data-k="on"] .pwstate { color: var(--harm); }
+.pwstep[data-k="easing"] { background: rgba(255,179,64,0.08); border-color: rgba(255,179,64,0.35); }
+.pwstep[data-k="easing"] b { color: var(--text-1); } .pwstep[data-k="easing"] .pwstate { color: var(--warn); } .pwstep[data-k="easing"] .pwbar { background: var(--warn); }
+.pwstep[data-k="saved"] .pwstate, .pwstep[data-k="done"] .pwstate { color: var(--ok); }
+.pwstep[data-k="saved"] b { text-decoration: line-through; text-decoration-color: rgba(76,217,139,0.6); }
+.pwstep[data-k="next"] .pwstate { color: var(--warn); }
+.pwstep[data-rel="sel"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.pwstep[data-rel="cause"], .pwstep[data-rel="effect"] { border-color: var(--accent-ring); }
+.pwside { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 9px; background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 10px 12px; }
+.pwside h3 { margin: 0 0 3px; font-size: 12px; line-height: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-3); }
+.pwhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pwhead b { font-size: 15px; line-height: 19px; font-weight: 600; text-wrap: balance; }
+.pwmeta { margin: 0; color: var(--text-2); font-size: 12.5px; line-height: 17px; }
+.pwwhy { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; color: var(--text-2); font-size: 12.5px; line-height: 17px; }
+.pwwhy li span { display: block; color: var(--text-1); font-weight: 600; }
+.pwnext { display: flex; flex-wrap: wrap; gap: 4px; } .pwnext .chip { white-space: normal; text-align: left; border-radius: var(--r-2); }
+.pwcare { margin-top: auto; border-top: 1px solid var(--line-1); padding-top: 8px; }
+.pwcare p { margin: 0; color: var(--text-2); font-size: 12.5px; line-height: 17px; }
+[data-layout="phone"] .pw { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px; }
+[data-layout="phone"] .pwside { gap: 6px; padding: 8px 10px; }
+
+/* right: what you do */
+.orders { flex: none; padding-bottom: 10px; }
+.coach { margin: 0 12px 6px; font-size: 14px; line-height: 19px; font-weight: 500; min-height: 38px; }
+.acts { display: grid; gap: 5px; padding: 0 12px; }
+.act { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; border: 1px solid var(--line-1); background: var(--fill-1); border-radius: var(--r-2); padding: 4px 10px; height: 40px; }
+.act:hover:not(:disabled) { background: var(--fill-2); border-color: var(--line-2); }
+.act i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--fill-2); color: var(--text-2); }
+.act b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act small { display: block; color: var(--text-3); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act em { font-style: normal; color: var(--text-3); font-size: 11.5px; white-space: nowrap; }
+.act.next { border-color: var(--accent-ring); background: rgba(33,150,243,0.12); }
+.act.next i { background: var(--accent-fill); color: #fff; }
+.act.done { opacity: 0.55; }
+.act.done i { background: rgba(76,217,139,0.2); color: var(--ok); }
+.act:disabled { cursor: default; }
+.rowline { display: flex; gap: 6px; align-items: center; padding: 8px 12px 0; }
+.rowline .btn { flex: 1; text-align: center; padding: 6px 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px; }
+.scrub { padding: 8px 12px 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.scrub input { width: 100%; accent-color: var(--accent); margin: 0; }
+.hint { margin: 8px 12px 0; color: var(--text-3); font-size: 12px; } .hint b { color: var(--text-1); font-weight: 600; }
+.fork { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; } .fork[hidden] { display: none; }
+.ptbox { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 6px; max-height: 320px; } .ptbox[hidden] { display: none; }
+.ptrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 5px 10px; min-height: 0; overflow: hidden; }
+.ptrow .ptl { min-width: 0; } .ptrow b { display: block; font-weight: 600; } .ptrow small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text-3); font-size: 11.5px; line-height: 15px; }
+.ptrow .seg { flex: none; } .ptbox.tight .ptrow small { display: none; } .ptbox.tight .ptrow { padding: 1px 10px; } .ptbox.tight .seg button { padding: 2px 9px; }
+.msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.msgs ol { list-style: none; margin: 0; padding: 0 6px 6px; flex: 1; min-height: 0; overflow: hidden; }
+.msgs li, .log li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 6px; padding: 3px 6px; border-radius: var(--r-1); font-size: 12px; line-height: 16px; color: var(--text-2); }
+.msgs li time, .log li time { color: var(--text-3); font-size: 11px; white-space: nowrap; }
+li.result, li.test { color: var(--text-1); } li.treatment { color: var(--ok); } li.milestone { color: var(--text-2); }
+li.warning { background: rgba(255,179,64,0.10); color: var(--warn); }
+
+/* bottom: time */
+.dock { flex: none; height: 92px; border-top: 1px solid var(--line-1); display: grid; grid-template-columns: 150px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 4px; padding: 6px 14px 8px; }
+.dock .clock small { display: block; color: var(--text-3); font-size: 12px; line-height: 13px; letter-spacing: 0; font-weight: 600; }
+.dock .clock b { display: block; font-size: 22px; line-height: 26px; font-weight: 650; letter-spacing: -0.02em; white-space: nowrap; }
+.dock .clock span { display: block; color: var(--text-3); font-size: 11px; line-height: 14px; }
+.plot { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#chart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[data-layout="phone"] .dock { height: 76px; grid-template-columns: 96px minmax(0, 1fr); padding: 4px 10px 6px; }
+[data-layout="phone"] .dock .clock b { font-size: 17px; line-height: 21px; }
+
+/* dialogs */
+dialog { border: 1px solid var(--line-2); border-radius: var(--r-3); background: var(--surface-2); color: var(--text-1); padding: 0; max-width: 94vw; max-height: 94vh; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.7); }
+dialog::backdrop { background: rgba(0,0,0,0.62); }
+.dlg { display: flex; flex-direction: column; overflow: hidden; }
+.dlg header { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px 8px; }
+.dlg header h3 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.dlg .body { flex: 1; min-height: 0; padding: 0 16px; overflow: hidden; }
+.dlg footer { flex: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px 14px; }
+.dlg p { margin: 0 0 8px; color: var(--text-2); }
+.dlg p b { color: var(--text-1); }
+#pickDlg .dlg { width: min(920px, 94vw); height: min(560px, 90vh); }
+.syschips { display: flex; flex-wrap: wrap; gap: 5px; max-height: 58px; overflow: hidden; }
+.search { width: 100%; background: var(--fill-1); border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 7px 10px; margin: 8px 0; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 40px; gap: 6px; overflow: hidden; }
+.cond { text-align: left; border: 1px solid var(--line-1); background: var(--fill-1); border-radius: var(--r-2); padding: 3px 10px; min-width: 0; }
+.cond:hover { background: var(--fill-2); border-color: var(--line-2); }
+.cond[aria-current="true"] { border-color: var(--accent-ring); background: rgba(33,150,243,0.12); }
+.cond b { display: block; font-weight: 600; font-size: 12.5px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cond small { display: block; color: var(--text-3); font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cond.deep { border-color: rgba(76,217,139,0.4); }
+.cond.idx { border-style: dashed; } .cond.idx small { color: var(--text-3); }
+.cond.deep small { color: var(--ok); }
+#expDlg .dlg { width: min(760px, 94vw); }
+.form { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.form label { color: var(--text-2); }
+.form input[type="number"], .form input[type="text"], .form select { background: var(--fill-1); border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 5px 8px; min-width: 0; width: 100%; }
+.form .two { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.preview { margin-top: 10px; border: 1px solid var(--line-1); border-radius: var(--r-2); background: var(--surface-1); padding: 8px 10px; height: 104px; overflow: hidden; font: 11px/15px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-2); white-space: pre; }
+.status { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#debDlg .dlg { width: min(640px, 94vw); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.tile { background: var(--surface-1); border: 1px solid var(--line-1); border-radius: var(--r-2); padding: 8px 10px; min-width: 0; }
+.tile small { display: block; color: var(--text-3); font-size: 12px; line-height: 13px; letter-spacing: 0; font-weight: 600; }
+.tile b { display: block; font-size: 17px; line-height: 22px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 44px; gap: 4px 10px; align-items: center; margin-bottom: 10px; color: var(--text-2); font-size: 12px; }
+.cmp span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp .meter { height: 8px; border-radius: 4px; background: var(--fill-1); overflow: hidden; }
+.cmp .meter i { display: block; height: 100%; border-radius: 4px; background: var(--text-3); }
+.cmp .you { color: var(--text-1); font-weight: 600; } .cmp .you + .meter i { background: var(--accent); }
+.cmp b { text-align: right; font-weight: 600; color: var(--text-1); }
+#logDlg .dlg, #aboutDlg .dlg, #dxDlg .dlg, #menuDlg .dlg { width: min(560px, 94vw); }
+.log { list-style: none; margin: 0; padding: 0; height: 330px; overflow: hidden; }
+.dx { display: grid; gap: 8px; }
+.dx .cond { height: 50px; }
+.menu { display: grid; gap: 8px; padding-bottom: 14px; }
+#deep { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
+#deep .bar2 { flex: none; height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-bottom: 1px solid var(--line-1); color: var(--text-2); white-space: nowrap; overflow: hidden; }
+#deep iframe { flex: 1; min-height: 0; border: 0; width: 100%; }
+.syssel { display: none; margin: 0; }
+@media (max-width: 640px) {
+  .syschips { display: none; } .syssel { display: block; }
+  .form { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .form label { font-size: 11px; margin-top: 4px; }
+  .form .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .form .seg button { padding: 5px 4px; font-size: 12px; }
+  .seednote { display: none; }
+  .preview { height: 72px; margin-top: 8px; }
+  .dlg header { padding: 12px 12px 6px; } .dlg .body { padding: 0 12px; } .dlg footer { padding: 10px 12px 12px; gap: 6px; }
+  .dlg footer .btn { padding: 6px 10px; }
+  .tiles { gap: 6px; } .tile b { font-size: 15px; }
+  .cmp { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i, .pwbar, .pwdot, .pwstep { transition: none; } }
+
+/* the site's display face: names, dialogs and the numbers that matter most */
+.brand b { font: 600 23px/1 var(--serif); letter-spacing: 0; } .brand b i { color: #D9A441; }
+.harm .big b, .dock .clock b, .clock b { font-family: var(--serif); font-weight: 500; }
+.dlg header h3, .dialog h2 { font-family: var(--serif); font-weight: 500; font-size: 22px; letter-spacing: -0.005em; }
+.stage { background: radial-gradient(46% 42% at 50% 36%, rgba(139,92,246,.20), transparent 72%), radial-gradient(40% 36% at 78% 74%, rgba(229,57,159,.12), transparent 72%), radial-gradient(44% 40% at 20% 76%, rgba(33,150,243,.15), transparent 72%), var(--surface-1); }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-layout="wide" data-pane="orders">
+  <header class="top">
+    <div class="brand"><a href="../../" aria-label="Udit Pandya, home"><b>udit<i>.</i></b></a><span>Full chart</span></div>
+    <button type="button" class="btn pick" id="pickBtn" aria-haspopup="dialog" title="Choose a condition"><span id="condName" class="clamp1">Loading</span><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <div class="seg accent" id="modes" role="group" aria-label="Mode">
+      <button type="button" data-mode="play" aria-pressed="true">Play</button>
+      <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="btn hd-wide" data-do="mystery">Mystery patient</button>
+    <button type="button" class="btn hd-wide" data-do="export">Export data</button>
+    <a class="btn ghost" id="toBed" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Bedside</a>
+    <button type="button" class="btn ghost hd-wide" data-do="about">About</button>
+    <button type="button" class="btn" id="moreBtn" aria-haspopup="dialog">More</button>
+  </header>
+
+  <main class="main">
+    <div class="seg fill" id="paneTabs" role="group" aria-label="Panel">
+      <button type="button" data-pane="orders" aria-pressed="true">Do</button>
+      <button type="button" data-pane="stage" aria-pressed="false">Body</button>
+      <button type="button" data-pane="status" aria-pressed="false">Patient</button>
+    </div>
+
+    <section class="col" id="status" aria-label="What you know">
+      <div class="card who"><b id="whoP"></b> <span id="whoW" class="clamp3"></span><button type="button" class="linkish whov" id="ptBtn">Change patient</button></div>
+      <div class="card harm">
+        <div class="head"><h2 id="harmLabel">Harm</h2></div>
+        <div class="big"><b class="num" id="harmVal">0%</b><span id="harmNote"></span></div>
+        <div class="bar"><i id="harmBar" style="width:0%"></i></div>
+        <p class="clamp2" id="stageText"></p>
+      </div>
+      <div class="card vit">
+        <div class="head"><h2>Vital signs</h2></div>
+        <div class="vitals" id="vitals"></div>
+        <div class="labs" id="labs"></div>
+      </div>
+      <div class="card facts">
+        <div class="head"><h2>Know this</h2><button type="button" class="linkish" id="factsBtn">All facts</button></div>
+        <dl id="facts"></dl>
+      </div>
+    </section>
+
+    <section class="card stage" id="stage" aria-label="The patient">
+      <div class="stagebar">
+        <div class="seg" id="views" role="group" aria-label="View">
+          <button type="button" data-view="body" aria-pressed="true">Body</button>
+          <button type="button" data-view="phy" aria-pressed="false">Physiology</button>
+          <button type="button" data-view="cell" aria-pressed="false">Cell</button>
+          <button type="button" data-view="map" aria-pressed="false">Chain</button>
+          <button type="button" data-view="ev" aria-pressed="false">Evidence</button>
+        </div>
+      </div>
+      <div class="pop" id="layers" hidden>
+        <label class="switch"><input type="checkbox" data-layer="skin" checked> Skin outline</label>
+        <label class="switch"><input type="checkbox" data-layer="skeleton" checked> Skeleton</label>
+        <label class="switch"><input type="checkbox" data-layer="organs" checked> Organs</label>
+        <label class="switch"><input type="checkbox" data-layer="vessels"> Vessels</label>
+        <label class="switch"><input type="checkbox" data-layer="muscles"> Muscles</label>
+      </div>
+      <div class="view" id="bodyView">
+        <canvas id="gl" aria-label="3D body. Drag to turn, scroll to zoom, click a structure to select it."></canvas>
+        <div class="viewtools"><button type="button" class="chip" id="layersBtn" aria-expanded="false">Layers</button><button type="button" class="chip" id="homeBtn" title="Reset the view">Reset</button></div>
+        <div class="caption"><span class="pill calm" id="pill">Arrived</span><p class="clamp2" id="capText"></p></div>
+        <div class="loading" id="loading">Loading the body model</div>
+        <div class="tip" id="tip" hidden></div>
+        <div class="organs" id="regions"></div>
+      </div>
+      <div class="view pad" id="phyView" hidden>
+        <div class="evtop">
+          <p class="lead clamp2" id="phySay"></p>
+          <div class="seg" id="phySeg" role="group" aria-label="Physiology section"><button type="button" data-phy="flow" aria-pressed="true">Flow and gas</button><button type="button" data-phy="chem" aria-pressed="false">Chemistry</button><button type="button" data-phy="drug" aria-pressed="false">Drugs</button><button type="button" data-phy="pt" aria-pressed="false">Patient</button></div>
+        </div>
+        <div class="phygrid" id="phyGrid"></div>
+        <div class="drugbox" id="drugBox" hidden>
+          <div class="drugrow"><div class="drugchips" id="drugChips" role="group" aria-label="Drug"></div><div class="drugsegs"><div class="seg" id="drugWear" role="group" aria-label="Is the drug kept up" hidden></div><div class="seg" id="drugOrgan" role="group" aria-label="Organ function"></div></div></div>
+          <div class="drugplot"><svg id="drugSvg" role="img" aria-label="Drug level over time"></svg></div>
+          <div class="drugfacts" id="drugFacts"></div>
+          <p class="note clamp2" id="drugSrc" hidden></p>
+        </div>
+        <div class="ptbox" id="ptBox" hidden>
+          <div class="ptrow"><div class="ptl"><b>Kidneys</b><small>Potassium and acid build up. Kidney-cleared drugs last longer.</small></div><div class="seg" data-var="kidney" role="group" aria-label="Kidneys"><button type="button" data-val="0">Normal</button><button type="button" data-val="1">Reduced</button><button type="button" data-val="2">Failed</button></div></div>
+          <div class="ptrow"><div class="ptl"><b>Liver</b><small>Lactate clears slowly. Liver-cleared drugs last longer.</small></div><div class="seg" data-var="liver" role="group" aria-label="Liver"><button type="button" data-val="0">Normal</button><button type="button" data-val="1">Reduced</button><button type="button" data-val="2">Failed</button></div></div>
+          <div class="ptrow"><div class="ptl"><b>Blood</b><small>Hemoglobin about 40% lower, so less oxygen is delivered.</small></div><div class="seg" data-var="anemia" role="group" aria-label="Blood"><button type="button" data-val="0">Normal</button><button type="button" data-val="1">Anemic</button></div></div>
+          <div class="ptrow"><div class="ptl"><b>Reserve</b><small>Frail or already ill. The disease clock runs 15% faster.</small></div><div class="seg" data-var="low" role="group" aria-label="Reserve"><button type="button" data-val="0">Typical</button><button type="button" data-val="1">Low</button></div></div>
+        </div>
+        <p class="speed clamp2" id="phySpeed"></p>
+        <p class="note clamp2" id="phyNote"></p>
+      </div>
+      <div class="view" id="cellView" hidden>
+        <canvas id="cellCv" aria-label="Illustration of the injured cell"></canvas>
+        <div class="micro" id="micro" hidden>
+          <figure class="mfig" id="microA">
+            <div class="mimg"><img id="microImg" alt=""><span class="chip mtag" id="microTag"></span></div>
+            <figcaption><a id="microCred" target="_blank" rel="noopener noreferrer"></a></figcaption>
+          </figure>
+          <figure class="mfig" id="microB" hidden>
+            <div class="mimg"><img id="microImgB" alt=""><span class="chip mtag" id="microTagB"></span><div class="mstages" id="microStages" role="group" aria-label="Stage of the lesion"></div></div>
+            <figcaption><a id="microCredB" target="_blank" rel="noopener noreferrer"></a></figcaption>
+          </figure>
+        </div>
+        <div class="cellcap">
+          <div class="cellhead"><b id="cellName"></b><span class="pill calm" id="cellStage"></span></div>
+          <p id="cellText"></p>
+          <p id="microCap"></p>
+          <p id="microCapB"></p>
+          <p class="note" id="cellNote"></p>
+        </div>
+      </div>
+      <div class="view pad" id="evView" hidden data-evtab="read">
+        <div class="evtop">
+          <p class="lead clamp2" id="evLead"></p>
+          <div class="seg evseg" role="group" aria-label="Evidence section"><button type="button" data-evtab="read" aria-pressed="true">Reading</button><button type="button" data-evtab="res" aria-pressed="false">Research</button></div>
+        </div>
+        <div class="ev" id="ev">
+          <section class="evcol" id="evRead" aria-labelledby="evReadH">
+            <h3 id="evReadH">Guidelines and reviews</h3>
+            <ol class="evlist" id="evList"></ol>
+          </section>
+          <section class="evcol" id="evRes" aria-labelledby="evResH">
+            <h3 id="evResH">Research activity</h3>
+            <div class="evstats" id="evStats" hidden>
+              <div class="gauge"><b class="num" id="evP"></b><small>papers since 2022</small></div>
+              <div class="gauge"><b class="num" id="evT"></b><small>studies recruiting</small></div>
+              <div class="gauge"><b class="num" id="evPP"></b><small>preprints since 2025</small></div>
+            </div>
+            <p class="note clamp3" id="evTopic"></p>
+            <h3 id="evTrH">Recruiting now</h3>
+            <ol class="evlist" id="evTrials"></ol>
+            <p class="note clamp2" id="evReg"></p>
+          </section>
+        </div>
+        <p class="note clamp2" id="evCat"></p>
+        <dl class="evprov" id="evProv">
+          <div><dt><i>S</i>Time course, vital signs, labs</dt><dd>Simulator settings drawn from textbook descriptions.</dd></div>
+          <div><dt><i>C</i>Pressures, flows, blood gases</dt><dd>Computed from textbook equations fitted to those settings.</dd></div>
+          <div><dt><i>R</i>Reading and trials</dt><dd>Found by search and screened by title. Not reviewed by a clinician.</dd></div>
+        </dl>
+      </div>
+      <div class="view pad" id="mapView" hidden>
+        <p class="note clamp2" id="pwSum"></p>
+        <div class="pw" id="pw">
+          <ol class="pwrows" id="pwRows" aria-label="Chain of cause and effect, in order"></ol>
+          <aside class="pwside" id="pwSide" aria-live="polite">
+            <div class="pwhead"><b id="pwName"></b><span class="pill calm" id="pwPill"></span></div>
+            <p class="pwmeta" id="pwWhen"></p>
+            <div><h3 id="pwWhyH">Caused by</h3><ul class="pwwhy" id="pwWhy"></ul></div>
+            <div id="pwNextBox"><h3 id="pwNextH">Leads to</h3><div class="pwnext" id="pwNext"></div></div>
+            <div class="pwcare" id="pwCareBox"><h3>What breaks the chain</h3><p id="pwCare"></p></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="col" id="ordersCol" aria-label="What you do">
+      <div class="card orders" id="playCard">
+        <div class="head"><h2 id="moveTitle">Your move</h2><button type="button" class="linkish" id="restartBtn">Restart</button></div>
+        <p class="coach clamp2" id="coach"></p>
+        <div class="acts" id="acts"></div>
+        <div class="suphead"><span>Support while you work</span><span id="supNote"></span></div>
+        <div class="sup" id="sup"></div>
+        <div class="rowline"><button type="button" class="btn" id="waitBtn">Wait and watch</button><button type="button" class="btn" id="endBtn">Skip to outcome</button></div>
+      </div>
+      <div class="card orders" id="exploreCard" hidden>
+        <div class="head"><h2>When is it treated?</h2></div>
+        <div class="chips" id="scens"></div>
+        <div class="scrub"><button type="button" class="btn" id="runBtn">Run</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time"><span class="num" id="scrubT"></span></div>
+        <div class="fork" id="forkRow"><button type="button" class="chip" id="forkBtn">Treat at this moment</button><button type="button" class="chip" id="pinBtn" aria-pressed="false">Pin to compare</button></div>
+        <p class="hint clamp3" id="exploreHint">Drag the slider or the chart below to move through time. Nothing is hidden in Explore.</p>
+      </div>
+      <div class="card orders" id="deepCard" hidden>
+        <div class="rowline" style="padding-top:10px"><button type="button" class="btn go" data-do="deep">Open the full DKA physiology model</button></div>
+      </div>
+      <div class="card msgs">
+        <div class="head"><h2>What has happened</h2><button type="button" class="linkish" id="logBtn">Full log</button></div>
+        <ol id="feed" aria-live="polite"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dock">
+    <div class="clock"><small id="clockLabel">Since it began</small><b class="num" id="clock">0 min</b><span id="clockSub"></span></div>
+    <div class="plot"><canvas id="chart" aria-label="Harm over time. Dashed: never treated. Solid: this run."></canvas></div>
+  </footer>
+</div>
+
+<dialog id="pickDlg" aria-labelledby="pickTitle"><div class="dlg">
+  <header><h3 id="pickTitle">Choose a condition</h3><div class="spacer"></div><span class="status" id="pickCount"></span><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body">
+    <div class="syschips" id="sysChips"></div>
+    <select class="search syssel" id="sysSel" aria-label="Body system"></select>
+    <input class="search" id="search" type="search" placeholder="Search 240 conditions, for example stroke, sepsis, I26" aria-label="Search conditions" autocomplete="off">
+    <div class="grid" id="grid"></div>
+  </div>
+  <footer><button type="button" class="btn" id="pgPrev">Previous</button><span class="status num" id="pgInfo"></span><button type="button" class="btn" id="pgNext">Next</button><div class="spacer"></div><button type="button" class="btn go" data-do="mystery">Mystery from this list</button></footer>
+</div></dialog>
+
+<dialog id="idxDlg" aria-labelledby="idxTitle"><div class="dlg" style="width:min(520px,94vw)">
+  <header><h3 id="idxTitle" class="clamp2"></h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body">
+    <p><b id="idxId"></b> in the Mondo disease ontology.</p>
+    <p class="clamp3" id="idxSyn"></p>
+    <p><b>Depth: indexed.</b> This disease is in the catalogue by name only. It has no profile and no simulation yet.</p>
+  </div>
+  <footer><a class="btn" id="idxLink" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open its ontology page</a></footer>
+</div></dialog>
+
+<dialog id="dxDlg" aria-labelledby="dxTitle"><div class="dlg">
+  <header><h3 id="dxTitle">What are you treating?</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Not yet</button></header>
+  <div class="body"><p>Pick the diagnosis. The right treatment starts at once. A wrong one costs time.</p><div class="dx" id="dxList"></div></div>
+  <footer></footer>
+</div></dialog>
+
+<dialog id="debDlg" aria-labelledby="debTitle"><div class="dlg">
+  <header><h3 id="debTitle">Debrief</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body" id="debBody"></div>
+  <footer><button type="button" class="btn primary" id="againBtn">Play again</button><button type="button" class="btn" id="nextBtn">New mystery</button><button type="button" class="btn" id="toExplore">Explore it</button></footer>
+</div></dialog>
+
+<dialog id="logDlg" aria-labelledby="logTitle"><div class="dlg">
+  <header><h3 id="logTitle">Full log</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body"><ol class="log" id="logList"></ol></div>
+  <footer><button type="button" class="btn" id="logPrev">Earlier</button><span class="status num" id="logInfo"></span><button type="button" class="btn" id="logNext">Later</button></footer>
+</div></dialog>
+
+<dialog id="factsDlg" aria-labelledby="factsTitle"><div class="dlg">
+  <header><h3 id="factsTitle" class="clamp2"></h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body"><dl class="factsall" id="factsAll"></dl></div>
+  <footer id="factsFoot"><button type="button" class="btn" id="factsPrev">Back</button><span class="status num" id="factsInfo"></span><button type="button" class="btn" id="factsNext">More</button></footer>
+</div></dialog>
+
+<dialog id="expDlg" aria-labelledby="expTitle"><div class="dlg">
+  <header><h3 id="expTitle">Export synthetic patient data</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body">
+    <div class="form">
+      <label for="exPrompt">Describe it</label><input type="text" id="exPrompt" placeholder="For example: 500 women over 65 with stroke, treated late, as FHIR" autocomplete="off">
+      <label>Conditions</label><div class="seg fill" id="exScope" role="group" aria-label="Conditions"><button type="button" data-v="condition" aria-pressed="true">This condition</button><button type="button" data-v="system" aria-pressed="false">This body system</button><button type="button" data-v="all" aria-pressed="false">All 240</button></div>
+      <label>Table</label><div class="seg fill" id="exKind" role="group" aria-label="Table"><button type="button" data-v="patients" aria-pressed="true">Patient records</button><button type="button" data-v="timeline" aria-pressed="false">Vitals over time</button><button type="button" data-v="summary" aria-pressed="false">Cohort summary</button></div>
+      <label>Who and how</label><div class="two">
+        <input type="number" id="exCount" min="1" max="10000" value="1000" aria-label="Number of patients">
+        <select id="exAge" aria-label="Age group"><option value="any">Any age</option><option value="newborn">Newborns</option><option value="child">Children</option><option value="adult">Adults 18 to 64</option><option value="older">Adults 65 and over</option></select>
+        <select id="exSex" aria-label="Sex"><option value="any">Any sex</option><option value="female">Female</option><option value="male">Male</option></select>
+        <select id="exCare" aria-label="Timing of care"><option value="mixed">Mixed timing</option><option value="early">Treated early</option><option value="late">Treated late</option><option value="never">Never treated</option></select>
+      </div>
+      <label for="exSeed">Seed</label><div class="two"><input type="number" id="exSeed" min="1" max="999999" value="1" aria-label="Seed"><span class="status seednote" style="grid-column: span 3">The same seed and settings always give the same file.</span></div>
+    </div>
+    <div class="preview" id="exPreview" aria-label="Preview of the first rows"></div>
+  </div>
+  <footer><button type="button" class="btn primary" data-fmt="csv">Download CSV</button><button type="button" class="btn" data-fmt="json">JSON</button><button type="button" class="btn" data-fmt="fhir" id="exFhir">FHIR bundle</button><button type="button" class="btn ghost" id="exCopy">Copy CSV</button><span class="status" id="exStatus" aria-live="polite"></span></footer>
+</div></dialog>
+
+<dialog id="aboutDlg" aria-labelledby="aboutTitle"><div class="dlg">
+  <header><h3 id="aboutTitle">About this simulator</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body">
+    <p><b>What it is.</b> 240 time-critical conditions, each a small rules model of one typical patient. Play a case, explore its course, or export synthetic cohorts. No real patients, and nothing is sent to a server.</p>
+    <p><b>How a case works.</b> Every action costs time while the condition keeps moving. Oxygen, ventilation, fluids, a vasopressor and blood act on a shared circulation model: the right support slows the disease clock, the wrong one speeds it.</p>
+    <p><b>Where the numbers come from.</b> Time courses, vital signs and lab values are simulator settings drawn from textbook descriptions, with textbook equations fitted to them. Nothing is calibrated to patient data and no clinician has signed it off.</p>
+    <p><b>Reading, trials, drugs.</b> From PubMed, Europe PMC, ClinicalTrials.gov, Mondo (CC BY 4.0), openFDA and DailyMed, December 2026. Screened by title only.</p>
+    <p><b>Images.</b> Micrographs are real images of other cases: healthy tissue from the Human Protein Atlas (CC BY 4.0), lesions from Wikimedia Commons. Anatomy: BodyParts3D © The Database Center for Life Science; female organs HuBMAP; female body MakeHuman (CC0); modified by open-anatomy-3d, CC BY 4.0.</p>
+    <p><b>Not medical advice.</b> Educational and synthetic only. Code under the Apache License 2.0.</p>
+  </div>
+  <footer><button type="button" class="btn" data-do="deep">Open the full DKA model</button><a class="btn" href="delay.html" style="text-decoration:none">The cost of an hour</a></footer>
+</div></dialog>
+
+<dialog id="menuDlg" aria-labelledby="menuTitle"><div class="dlg">
+  <header><h3 id="menuTitle">More</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
+  <div class="body"><div class="menu"><button type="button" class="btn" data-do="mystery">Mystery patient</button><button type="button" class="btn" data-do="export">Export data</button><button type="button" class="btn" data-do="about">About</button></div></div>
+</div></dialog>
+
+<div id="deep" hidden>
+  <div class="bar2"><button type="button" class="btn" id="deepBack">Back to the library</button><span>Diabetic ketoacidosis: full physiology model</span></div>
+</div>
+
+<noscript><p style="padding:20px">The simulator needs JavaScript to run.</p></noscript>
+<script src="sim-core.js"></script>
+<script src="conditions/lad-occlusion.js"></script>
+<script src="conditions/mitral-valve-prolapse.js"></script>
+<script src="conditions/intussusception.js"></script>
+<script src="conditions/midgut-volvulus.js"></script>
+<script src="conditions/sigmoid-volvulus.js"></script>
+<script src="library.js"></script>
+<script src="conditions/library/heart.js"></script>
+<script src="conditions/library/lungs.js"></script>
+<script src="conditions/library/brain.js"></script>
+<script src="conditions/library/gut.js"></script>
+<script src="conditions/library/infection.js"></script>
+<script src="conditions/library/metabolic.js"></script>
+<script src="conditions/library/toxic.js"></script>
+<script src="conditions/library/women.js"></script>
+<script src="conditions/library/children.js"></script>
+<script src="conditions/library/blood.js"></script>
+<script src="cohort.js"></script>
+<script src="physio.js"></script>
+<script src="chem.js"></script>
+<script src="drugs.js"></script>
+<script src="conditions-more.js"></script>
+<script src="research-data.js"></script>
+<script src="research-more.js"></script>
+    <script src="drug-source.js"></script>
+    <script src="sources.js"></script>
+<script src="micro-data.js"></script>
+<script src="lib-engine.js"></script>
+<script src="lib-app.js" defer></script>
+<script>document.getElementById("toBed").addEventListener("click", function () { var id = (location.hash || "").slice(1).split("&")[0], m = SimCore.MODELS[id]; this.href = m && !LibEngine.plan(m).watchOnly ? "./#" + id : "./"; });</script>
+<script type="module" src="body3d.js"></script>
+</body>
+</html>

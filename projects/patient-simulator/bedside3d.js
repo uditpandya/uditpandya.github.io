@@ -285,7 +285,7 @@ export function create(canvas, opts) {
     arm.setFromMatrixPosition(new THREE.Matrix4().setPosition(marks.arm)); bags.redraw();
     const box = new THREE.Box3(); patients[0].root.updateMatrixWorld(true); let any = false; Object.values(patients[0].parts).forEach(m => { if (m.userData.must && (m.userData.w === 1)) { box.expandByObject(m); any = true; } });
     marks.organ = any ? box.getCenter(new THREE.Vector3()) : marks.chest.clone(); marks.size = any ? clamp(box.getSize(new THREE.Vector3()).length(), 0.22, 0.9) : 0.6;
-    setTwin(false); win = null; probe.visible = false; arch.position.x = OPEN; Object.values(trays).forEach(g => { g.visible = false; }); if (trays[tool]) trays[tool].visible = true; dimT = dim = 0; ready = true; go("bed", 0); canvas.style.opacity = 1; support({}); return true;
+    setTwin(false); win = null; probe.visible = false; arch.position.x = OPEN; Object.values(trays).forEach(g => { g.visible = false; }); if (trays[tool]) trays[tool].visible = true; dimT = dim = 0; ready = true; renderer.shadowMap.needsUpdate = true; go("bed", 0); canvas.style.opacity = 1; support({}); return true;
   }
   function setTwin(on) {
     if (on && patients.length < 2) { const p = patient(patients[0].data, FAR); p.U.uSignA.value.copy(patients[0].U.uSignA.value); patients.push(p); }
@@ -343,6 +343,7 @@ export function create(canvas, opts) {
     d *= zoom; return { pos: tgt.clone().addScaledVector(dir, d), tgt };
   }
   function go(v, ms) {
+    renderer.shadowMap.needsUpdate = true;
     view = v; yaw = pitch = 0; zoom = 1; if (!ready && !patients.length) return; to = shot(v);
     if (still || !ms) { camNow.pos.copy(to.pos); camNow.tgt.copy(to.tgt); tw = null; } else { from = { pos: camNow.pos.clone(), tgt: camNow.tgt.clone() }; tw = { t0: performance.now(), ms }; }
   }
@@ -403,14 +404,20 @@ export function create(canvas, opts) {
     renderer.render(scene, camera);
     if (opts.onFrame) opts.onFrame();
   }
-  let running = true; const loop = now => { requestAnimationFrame(loop); if (running && !document.hidden) step(now); }; requestAnimationFrame(loop);
+  // Watch how long frames really take and step down until the room moves: fewer pixels, then a still shadow, then half the frames.
+  let tier = 0, slow = 0, seen = 0, prev = 0, skip = false;
+  function pace(now) {
+    const gap = now - prev; prev = now; if (gap > 2500 || !ready || tw || sweep) { slow = seen = 0; return; }
+    seen++; if (gap > 30) slow++; if (seen < 50 && !(gap > 90 && slow > 10)) return; if (slow > seen / 2 && tier < 3) { tier++; if (tier < 3) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier === 1 ? 1.4 : 1)); if (tier >= 2) renderer.shadowMap.autoUpdate = false; resize(); } slow = seen = 0;
+  }
+  let running = true; const loop = now => { requestAnimationFrame(loop); if (!running || document.hidden) return; pace(now); skip = tier === 3 && !skip; if (!skip) step(now); }; requestAnimationFrame(loop);
 
   return {
     admit, scan, close, support, go, twin: setTwin, step,
     tool(t) { tool = t; }, run(on) { running = on; last = performance.now(); },
     set(i, s) { if (patients[i]) Object.assign(patients[i].st, s); },
     at(name) { const m = name === "scan" ? (scanner() ? v3.set(arch.position.x, 1.36, 0) : v3.copy(marks.test || v3)) : marks[name] && v3.copy(marks[name]); if (!m) return null; m.project(camera); return { x: (m.x + 1) / 2 * canvas.clientWidth, y: (1 - m.y) / 2 * canvas.clientHeight, ok: m.z < 1 }; },
-    insets(o) { insets = o; resize(); }, isOpen: () => scanned, kid: () => kid, ready: () => ready
+    insets(o) { insets = o; resize(); }, isOpen: () => scanned, tier: () => tier, kid: () => kid, ready: () => ready
   };
 }
 window.Room3D = { create };

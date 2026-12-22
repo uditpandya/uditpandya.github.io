@@ -11,7 +11,7 @@
   var LATER = /\b(later|late|when severe|sometimes|rare|once|may|can|if|in some|occasional\w*|in severe cases|possible|until|then|after)\b/i;
   // First match wins, so the specific places come before the general ones.
   var SITES = [
-    ["belly", /cough impulse|coughing or bumps/i], ["head", /temple/i],
+    ["belly", /cough impulse|coughing or bumps/i], ["head", /temple/i], ["skin", /jaundice/i],
     ["pelvis", /womb|uterus|uterine|vagina|cervix|perineum|testis|cremaster|shaft|soft tip|rectal|anal|saddle|genital|contraction|baby'?s (heart|head)|baby often|placenta|birth/i],
     ["eyes", /\b(eye|eyes|eyelid|lids?|pupils?|cornea|retina|optic|visual|vision)\b/i],
     ["mouth", /mouth|tongue|lips|tonsil|throat|uvula|palate|gums|jaw|gag|membrane|drool|breath$|fruity|musty|grin|swallow/i],
