@@ -535,7 +535,7 @@
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
     var names = ["Stressed", "Reversible injury", "Membrane failing", "Cell death"], cls = ["calm", "warn", "bad", "bad"];
     $("cellName").textContent = hide ? "Injured cell" : cell.name; $("cellStage").textContent = hide ? "Hidden" : (c.treated && stage < 2 ? "Recovering" : names[stage]); $("cellStage").className = "pill " + (hide ? "calm" : (c.treated && stage < 2 ? "good" : cls[stage]));
-    if (hide) { x.fillStyle = "#8c8c96"; x.font = "14px Inter, sans-serif"; x.textAlign = "center"; x.fillText("Solve the case to see the cell.", w / 2, h / 2); $("cellText").textContent = ""; return; }
+    if (hide) { x.fillStyle = "#8D97A5"; x.font = "14px Hanken Grotesk, sans-serif"; x.textAlign = "center"; x.fillText("Solve the case to see the cell.", w / 2, h / 2); $("cellText").textContent = ""; return; }
     $("cellText").textContent = "Here the injury starts with " + (ui.pf.cause || CAUSE[ui.pf.arch] || "loss of supply") + ". " + [
       "Oxygen and fuel still arrive. Mitochondria keep ATP up and the membrane pumps hold sodium out.",
       "ATP is falling. The sodium pump slows, sodium and water enter and the cell swells. This stage can still reverse.",
@@ -552,12 +552,12 @@
     var capY = Math.max(16, cy - ry - 34), satv = Math.max(0, Math.min(1, (c.p.spo2 - 60) / 40)), flow = Math.max(0.15, Math.min(1, c.p.do2 / 100)), n = Math.max(2, Math.round(9 * flow)), i;
     x.fillStyle = "rgba(196,51,47,0.16)"; x.fillRect(0, capY - 11, w, 22); x.strokeStyle = "rgba(255,255,255,0.14)"; x.lineWidth = 1; x.strokeRect(-1, capY - 11, w + 2, 22);
     for (i = 0; i < n; i++) { var bx = (i + 0.5) * w / n; x.fillStyle = "rgb(" + Math.round(90 + 130 * satv) + "," + Math.round(40 + 10 * satv) + "," + Math.round(110 - 60 * satv) + ")"; x.beginPath(); x.ellipse(bx, capY, 9, 5.5, 0, 0, 6.283); x.fill(); }
-    x.fillStyle = "#8c8c96"; x.font = "11px Inter, sans-serif"; x.textAlign = "left"; x.fillText("capillary: oxygen delivery " + c.p.do2 + "% of normal", 8, capY - 16 < 10 ? capY + 24 : capY - 16);
+    x.fillStyle = "#8D97A5"; x.font = "11px Hanken Grotesk, sans-serif"; x.textAlign = "left"; x.fillText("capillary: oxygen delivery " + c.p.do2 + "% of normal", 8, capY - 16 < 10 ? capY + 24 : capY - 16);
     // membrane
     function outline() { x.beginPath(); if (cell.shape === "disc") x.ellipse(cx, cy, rx * 0.8, ry * 0.55, 0, 0, 6.283); else if (long) { var r = Math.min(ry, 40); x.moveTo(cx - rx + r, cy - ry); x.lineTo(cx + rx - r, cy - ry); x.quadraticCurveTo(cx + rx, cy - ry, cx + rx, cy); x.quadraticCurveTo(cx + rx, cy + ry, cx + rx - r, cy + ry); x.lineTo(cx - rx + r, cy + ry); x.quadraticCurveTo(cx - rx, cy + ry, cx - rx, cy); x.quadraticCurveTo(cx - rx, cy - ry, cx - rx + r, cy - ry); } else x.ellipse(cx, cy, rx, ry, 0, 0, 6.283); }
     if (cell.shape === "neuron") { x.strokeStyle = "rgba(160,170,190,0.5)"; x.lineWidth = 5; x.beginPath(); x.moveTo(cx + rx * 0.9, cy); x.lineTo(w - 6, cy + 8); x.stroke(); x.lineWidth = 3; [[-1, -1], [-1, 1], [-0.3, -1.25]].forEach(function (d) { x.beginPath(); x.moveTo(cx + d[0] * rx * 0.7, cy + d[1] * ry * 0.7); x.lineTo(cx + d[0] * rx * 1.5, cy + d[1] * ry * 1.35); x.stroke(); }); }
     outline(); x.fillStyle = stage === 3 ? "rgba(90,70,74,0.5)" : "rgba(" + Math.round(70 + 60 * inj) + ",96,130,0.42)"; x.fill();
-    x.lineWidth = 3; x.strokeStyle = stage >= 2 ? "#ff6961" : (stage === 1 ? "#ffb340" : "#9fb4d8"); x.setLineDash(stage === 3 ? [7, 9] : (stage === 2 ? [16, 6] : [])); outline(); x.stroke(); x.setLineDash([]);
+    x.lineWidth = 3; x.strokeStyle = stage >= 2 ? "#FF6A6A" : (stage === 1 ? "#ffb340" : "#9fb4d8"); x.setLineDash(stage === 3 ? [7, 9] : (stage === 2 ? [16, 6] : [])); outline(); x.stroke(); x.setLineDash([]);
     if (stage >= 1 && cell.shape !== "disc") for (i = 0; i < 3 + stage * 2; i++) { var a = 0.6 + i * 1.07; x.beginPath(); x.arc(cx + Math.cos(a) * rx * 0.98, cy + Math.sin(a) * ry * 0.98, 6 + stage * 2, 0, 6.283); x.fillStyle = "rgba(120,140,180,0.35)"; x.fill(); }   // blebs
     // nucleus and mitochondria
     if (cell.shape !== "disc") {
@@ -567,10 +567,10 @@
     }
     // readouts
     var atp = Math.round(100 * Math.max(0.03, 1 - inj * 1.05));
-    x.fillStyle = "#f5f5f7"; x.font = "600 12px Inter, sans-serif"; x.textAlign = "center"; x.fillText("ATP " + atp + "%", cx + rx * 0.3, cy + 4);
-    x.font = "11px Inter, sans-serif"; x.fillStyle = stage === 0 ? "#4cd98b" : "#ffb340"; x.textAlign = "left";
+    x.fillStyle = "#EEF1F6"; x.font = "600 12px Hanken Grotesk, sans-serif"; x.textAlign = "center"; x.fillText("ATP " + atp + "%", cx + rx * 0.3, cy + 4);
+    x.font = "11px Hanken Grotesk, sans-serif"; x.fillStyle = stage === 0 ? "#3CCB7F" : "#ffb340"; x.textAlign = "left";
     x.fillText(stage === 0 ? "Na⁺ pump holding" : (stage === 1 ? "Na⁺ and water entering" : "Ca²⁺ entering"), Math.max(6, cx - rx - 8), Math.min(h - 6, cy + ry + 18));
-    if (stage >= 2 && cell.leak) { x.fillStyle = "#ff6961"; x.textAlign = "right"; x.fillText(cell.leak + " leaking out", Math.min(w - 6, cx + rx + 8), Math.min(h - 6, cy + ry + 18)); for (i = 0; i < 6; i++) { x.beginPath(); x.arc(cx + rx + 8 + i * 9 % 40, cy - ry * 0.5 + (i * 17) % (ry * 1.2), 2.4, 0, 6.283); x.fill(); } }
+    if (stage >= 2 && cell.leak) { x.fillStyle = "#FF6A6A"; x.textAlign = "right"; x.fillText(cell.leak + " leaking out", Math.min(w - 6, cx + rx + 8), Math.min(h - 6, cy + ry + 18)); for (i = 0; i < 6; i++) { x.beginPath(); x.arc(cx + rx + 8 + i * 9 % 40, cy - ry * 0.5 + (i * 17) % (ry * 1.2), 2.4, 0, 6.283); x.fill(); } }
   }
 
   // ---------- evidence view ----------
@@ -868,7 +868,7 @@
     var x = cv.getContext("2d"), c = cur(), L = 34, R = 10, T = 8, B = 18, pw = w - L - R, ph = h - T - B;
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
     function px(t) { return L + xOf(t) * pw; } function py(v) { return T + (1 - v) * ph; }
-    x.font = "10.5px Inter, sans-serif"; x.fillStyle = "#8c8c96"; x.strokeStyle = "rgba(255,255,255,0.08)"; x.lineWidth = 1;
+    x.font = "10.5px Hanken Grotesk, sans-serif"; x.fillStyle = "#8D97A5"; x.strokeStyle = "rgba(255,255,255,0.08)"; x.lineWidth = 1;
     [0, 0.5, 1].forEach(function (v) { x.beginPath(); x.moveTo(L, py(v) + 0.5); x.lineTo(w - R, py(v) + 0.5); x.stroke(); });
     x.textAlign = "right"; x.textBaseline = "middle"; x.fillText("worst", L - 5, py(1) + 3); x.fillText("none", L - 5, py(0) - 2);
     x.textBaseline = "alphabetic";
@@ -876,30 +876,30 @@
     function area(pts, rgb) { if (pts.length < 2) return; var g = x.createLinearGradient(0, T, 0, T + ph); g.addColorStop(0, "rgba(" + rgb + ",0.28)"); g.addColorStop(1, "rgba(" + rgb + ",0)"); x.beginPath(); pts.forEach(function (p, i) { var X = px(p.t), Y = py(p.v); if (i) x.lineTo(X, Y); else x.moveTo(X, Y); }); x.lineTo(px(pts[pts.length - 1].t), py(0)); x.lineTo(px(pts[0].t), py(0)); x.closePath(); x.fillStyle = g; x.fill(); }
     function line(pts, color, dash, wd) { x.beginPath(); pts.forEach(function (p, i) { var X = px(p.t), Y = py(p.v); if (i) x.lineTo(X, Y); else x.moveTo(X, Y); }); x.setLineDash(dash || []); x.strokeStyle = color; x.lineWidth = wd || 1.5; x.stroke(); x.setLineDash([]); }
     line(curveFor(ui.never, "never"), "rgba(255,105,97,0.75)", [4, 4], 1.3);
-    if (ui.P.bench) ui.P.bench.forEach(function (b) { x.fillStyle = "#8c8c96"; x.beginPath(); x.moveTo(px(b.treatAt), py(0) + 1); x.lineTo(px(b.treatAt) - 4, py(0) + 8); x.lineTo(px(b.treatAt) + 4, py(0) + 8); x.fill(); });
+    if (ui.P.bench) ui.P.bench.forEach(function (b) { x.fillStyle = "#8D97A5"; x.beginPath(); x.moveTo(px(b.treatAt), py(0) + 1); x.lineTo(px(b.treatAt) - 4, py(0) + 8); x.lineTo(px(b.treatAt) + 4, py(0) + 8); x.fill(); });
     if (ui.mode === "play" && ui.game) {
       x.strokeStyle = "rgba(255,255,255,0.25)"; x.beginPath(); x.moveTo(px(ui.P.t0) + 0.5, T); x.lineTo(px(ui.P.t0) + 0.5, T + ph); x.stroke();
-      area(ui.game.track, "77,163,255"); line(ui.game.track, "#4da3ff", null, 2.2);
+      area(ui.game.track, "33,150,243"); line(ui.game.track, "#2196F3", null, 2.2);
     } else {
       if (ui.pt.changed && !ui.P.watchOnly) line(typicalCurve(ui.scen), "rgba(180,180,189,0.55)", [2, 3], 1.2);        // the same path in the typical patient
       if (ui.pin) line(curveFor(ui.pin, "s:" + ui.pin.id, ui.pin === ui.scen), "#ffb340", [6, 3], 1.6);
       if (wearOn(ui.scen)) line(curveFor(ui.scen, "s:" + ui.scen.id, true), "rgba(76,217,139,0.8)", [5, 3], 1.4);           // the same path with the drug kept up
-      var own = curveFor(ui.scen, "s:" + ui.scen.id); area(own, "77,163,255"); line(own, "#4da3ff", null, 2.2);
+      var own = curveFor(ui.scen, "s:" + ui.scen.id); area(own, "33,150,243"); line(own, "#2196F3", null, 2.2);
     }
     // legend, top left inside the plot
-    x.textAlign = "left"; x.textBaseline = "middle"; x.font = "10.5px Inter, sans-serif";
+    x.textAlign = "left"; x.textBaseline = "middle"; x.font = "10.5px Hanken Grotesk, sans-serif";
     var lx = L + 8, ly = T + 7, lab = ui.mode === "play" ? "this patient" : "this path"; if (pw >= 360) {
-    x.strokeStyle = "#4da3ff"; x.lineWidth = 2.2; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + 14, ly); x.stroke(); x.fillStyle = "#b4b4bd"; x.fillText(lab, lx + 19, ly + 0.5);
+    x.strokeStyle = "#2196F3"; x.lineWidth = 2.2; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + 14, ly); x.stroke(); x.fillStyle = "#A6AEBC"; x.fillText(lab, lx + 19, ly + 0.5);
     var lx2 = lx + 19 + x.measureText(lab).width + 12; x.strokeStyle = "rgba(255,105,97,0.75)"; x.lineWidth = 1.3; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(lx2, ly); x.lineTo(lx2 + 14, ly); x.stroke(); x.setLineDash([]); x.fillText("no treatment", lx2 + 19, ly + 0.5);
     var more = []; if (ui.mode !== "play") { if (ui.pin) more.push(["pinned", "#ffb340", [6, 3], 1.6]); if (wearOn(ui.scen)) more.push(["kept up", "rgba(76,217,139,0.8)", [5, 3], 1.4]); if (ui.pt.changed && !ui.P.watchOnly) more.push(["typical patient", "rgba(180,180,189,0.8)", [2, 3], 1.2]); }
     if (more.length && w > 520) { var lxe = lx2 + 19 + x.measureText("no treatment").width + 12;
-      more.slice(0, w > 700 ? 2 : 1).forEach(function (e) { x.strokeStyle = e[1]; x.lineWidth = e[3]; x.setLineDash(e[2]); x.beginPath(); x.moveTo(lxe, ly); x.lineTo(lxe + 14, ly); x.stroke(); x.setLineDash([]); x.fillStyle = "#b4b4bd"; x.fillText(e[0], lxe + 19, ly + 0.5); lxe += 19 + x.measureText(e[0]).width + 12; }); }
-    else if (ui.P.bench && w > 520) { var lx3 = lx2 + 19 + x.measureText("no treatment").width + 12; x.fillStyle = "#8c8c96"; x.beginPath(); x.moveTo(lx3 + 4, ly - 4); x.lineTo(lx3, ly + 3); x.lineTo(lx3 + 8, ly + 3); x.fill(); x.fillStyle = "#b4b4bd"; x.fillText("benchmark treatment times", lx3 + 13, ly + 0.5); } }
+      more.slice(0, w > 700 ? 2 : 1).forEach(function (e) { x.strokeStyle = e[1]; x.lineWidth = e[3]; x.setLineDash(e[2]); x.beginPath(); x.moveTo(lxe, ly); x.lineTo(lxe + 14, ly); x.stroke(); x.setLineDash([]); x.fillStyle = "#A6AEBC"; x.fillText(e[0], lxe + 19, ly + 0.5); lxe += 19 + x.measureText(e[0]).width + 12; }); }
+    else if (ui.P.bench && w > 520) { var lx3 = lx2 + 19 + x.measureText("no treatment").width + 12; x.fillStyle = "#8D97A5"; x.beginPath(); x.moveTo(lx3 + 4, ly - 4); x.lineTo(lx3, ly + 3); x.lineTo(lx3 + 8, ly + 3); x.fill(); x.fillStyle = "#A6AEBC"; x.fillText("benchmark treatment times", lx3 + 13, ly + 0.5); } }
     x.textBaseline = "alphabetic";
     var X = px(c.t), Y = py(ui.P.bad(c.s));
     x.strokeStyle = "rgba(255,255,255,0.5)"; x.beginPath(); x.moveTo(X + 0.5, T); x.lineTo(X + 0.5, T + ph); x.stroke();
-    x.fillStyle = c.treated ? "rgba(76,217,139,0.22)" : "rgba(77,163,255,0.22)"; x.beginPath(); x.arc(X, Y, 9, 0, Math.PI * 2); x.fill();
-    x.fillStyle = c.treated ? "#4cd98b" : "#4da3ff"; x.beginPath(); x.arc(X, Y, 4.5, 0, Math.PI * 2); x.fill(); x.strokeStyle = "#000"; x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = c.treated ? "rgba(76,217,139,0.22)" : "rgba(33,150,243,0.22)"; x.beginPath(); x.arc(X, Y, 9, 0, Math.PI * 2); x.fill();
+    x.fillStyle = c.treated ? "#3CCB7F" : "#2196F3"; x.beginPath(); x.arc(X, Y, 4.5, 0, Math.PI * 2); x.fill(); x.strokeStyle = "#000"; x.lineWidth = 1.5; x.stroke();
     cv._map = { L: L, pw: pw };
   }
   function chartScrub(ev) {

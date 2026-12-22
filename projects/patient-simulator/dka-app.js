@@ -232,10 +232,10 @@
   var NS = "http://www.w3.org/2000/svg";
   function sv(tag, attrs, text) { var e = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; }
   function buildMap() {
-    var svg = $("map"), ink = "#f5f5f7", quiet = "#8c8c96";
+    var svg = $("map"), ink = "#EEF1F6", quiet = "#8D97A5";
     function cell(x, y, w, h, label, fill) { svg.appendChild(sv("rect", { x: x, y: y, width: w, height: h, rx: 16, fill: fill || "rgba(255,255,255,0.03)", stroke: "rgba(255,255,255,0.14)" })); svg.appendChild(sv("text", { x: x + 12, y: y + 17, "font-size": 10.5, "font-weight": 600, fill: quiet, "letter-spacing": "0.05em" }, label.toUpperCase())); }
     function edge(d, key, color) { var p = sv("path", { d: d, class: "flux", stroke: color || "#f2a33a", "stroke-width": 2 }); svg.appendChild(p); map.edges.push({ p: p, key: key }); }
-    function ctrl(d, kind) { var p = sv("path", { d: d, fill: "none", stroke: "#4da3ff", "stroke-width": 1.4, "stroke-dasharray": kind === "block" ? "none" : "5 4", "marker-end": "url(#" + (kind === "block" ? "mBlock" : "mGo") + ")" }); svg.appendChild(p); map.edges.push({ p: p, key: "insulin", ctrl: true }); }
+    function ctrl(d, kind) { var p = sv("path", { d: d, fill: "none", stroke: "#2196F3", "stroke-width": 1.4, "stroke-dasharray": kind === "block" ? "none" : "5 4", "marker-end": "url(#" + (kind === "block" ? "mBlock" : "mGo") + ")" }); svg.appendChild(p); map.edges.push({ p: p, key: "insulin", ctrl: true }); }
     function node(id, x, y, w, h, label, sub) {
       var g = sv("g", { class: "node", tabindex: 0, role: "button", "aria-label": label });
       g.appendChild(sv("rect", { x: x, y: y, width: w, height: h, rx: 8 }));
@@ -246,8 +246,8 @@
       g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick("node", id); } });
       svg.appendChild(g); map.nodes[id] = { g: g, val: val, meter: meter, w: w - 4 };
     }
-    var defs = sv("defs"); var m1 = sv("marker", { id: "mBlock", viewBox: "0 0 10 10", refX: 5, refY: 5, markerWidth: 9, markerHeight: 9, orient: "auto" }); m1.appendChild(sv("path", { d: "M5 0V10", stroke: "#4da3ff", "stroke-width": 2.4, fill: "none" }));
-    var m2 = sv("marker", { id: "mGo", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }); m2.appendChild(sv("path", { d: "M0 0L10 5L0 10z", fill: "#4da3ff" }));
+    var defs = sv("defs"); var m1 = sv("marker", { id: "mBlock", viewBox: "0 0 10 10", refX: 5, refY: 5, markerWidth: 9, markerHeight: 9, orient: "auto" }); m1.appendChild(sv("path", { d: "M5 0V10", stroke: "#2196F3", "stroke-width": 2.4, fill: "none" }));
+    var m2 = sv("marker", { id: "mGo", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }); m2.appendChild(sv("path", { d: "M0 0L10 5L0 10z", fill: "#2196F3" }));
     defs.appendChild(m1); defs.appendChild(m2); svg.appendChild(defs);
 
     cell(10, 62, 160, 160, "Fat cell"); cell(186, 62, 320, 228, "Liver cell"); cell(196, 86, 170, 194, "Mitochondrion", "rgba(242,163,58,0.05)");
@@ -255,15 +255,15 @@
 
     edge("M90 118V132", "lipolysis"); edge("M90 162V176", "lipolysis"); edge("M158 191H175V122H206", "lipolysis");
     edge("M281 136V148", "keto"); edge("M281 176V188", "keto"); edge("M281 216V228", "keto"); edge("M356 242H380", "keto"); edge("M438 264V302H86V332", "keto");
-    edge("M496 130H514V304H500V332", "gout", "#ff6961");
+    edge("M496 130H514V304H500V332", "gout", "#FF6A6A");
     ctrl("M262 40V52H181V147H161", "block"); ctrl("M281 40V105", "block"); ctrl("M438 40V105", "block"); ctrl("M470 23H616V59", "go");
 
     var bar = sv("g", { class: "node", tabindex: 0, role: "button", "aria-label": "Insulin effect" });
     bar.appendChild(sv("rect", { x: 250, y: 6, width: 220, height: 34, rx: 8 }));
     bar.appendChild(sv("text", { x: 260, y: 21, "font-size": 12, "font-weight": 600, fill: ink }, "Insulin effect"));
-    map.insTxt = sv("text", { x: 460, y: 21, "font-size": 12, "font-weight": 600, fill: "#4da3ff", "text-anchor": "end" }, ""); bar.appendChild(map.insTxt);
+    map.insTxt = sv("text", { x: 460, y: 21, "font-size": 12, "font-weight": 600, fill: "#2196F3", "text-anchor": "end" }, ""); bar.appendChild(map.insTxt);
     var track = sv("rect", { x: 260, y: 28, width: 200, height: 5, rx: 2.5 }); track.style.fill = "rgba(255,255,255,0.1)"; track.style.stroke = "none"; bar.appendChild(track);
-    map.insBar = sv("rect", { x: 260, y: 28, width: 0, height: 5, rx: 2.5 }); map.insBar.style.fill = "#4da3ff"; map.insBar.style.stroke = "none"; bar.appendChild(map.insBar);
+    map.insBar = sv("rect", { x: 260, y: 28, width: 0, height: 5, rx: 2.5 }); map.insBar.style.fill = "#2196F3"; map.insBar.style.stroke = "none"; bar.appendChild(map.insBar);
     bar.addEventListener("click", function () { pick("node", "insulin"); }); svg.appendChild(bar); map.nodes.insulin = { g: bar };
 
     node("tg", 22, 88, 136, 30, "Stored fat"); node("hsl", 22, 132, 136, 30, "Lipase (HSL)"); node("ffa", 22, 176, 136, 30, "Free fatty acids");
@@ -476,9 +476,9 @@
     }
     Array.prototype.forEach.call($("organChips").children, function (ch) {
       var n = ch.dataset.organ; ch.setAttribute("aria-pressed", String(!!sel && sel.kind === "organ" && sel.id.replace(/_[lr]$/, "") === n.replace(/_[lr]$/, "")));
-      var col = "#8c8c96";
+      var col = "#8D97A5";
       if (reveal) { if (n === "liver" && d.fx.ketoMake > 0.02) col = "#f2a33a"; if (n === "kidney_l" && d.urine > 120) col = "#5ac8e6"; }
-      if (n === "heart" && (d.K < 3.3 || d.K > 5.9)) col = "#ff6961"; if (n === "brain" && d.gcs < 15) col = "#ffb340";
+      if (n === "heart" && (d.K < 3.3 || d.K > 5.9)) col = "#FF6A6A"; if (n === "brain" && d.gcs < 15) col = "#ffb340";
       ch.firstChild.style.background = col;
     });
     if (view === "map") renderMap(d);
@@ -527,19 +527,19 @@
     hist.forEach(function (r) { if (r.v > hi) hi = r.v; });
     function X(t) { return padL + (w - padL - padR) * t / tMax; }
     function Y(v) { return padT + (h - padT - padB) * (1 - (clamp(v, S.lo, hi) - S.lo) / (hi - S.lo)); }
-    g.font = "10.5px Inter, sans-serif"; g.textBaseline = "middle"; g.lineWidth = 1;
-    S.lines.forEach(function (ln) { g.strokeStyle = "rgba(255,255,255,0.10)"; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(padL, Y(ln[0])); g.lineTo(w - padR, Y(ln[0])); g.stroke(); g.setLineDash([]); g.fillStyle = "#8c8c96"; g.textAlign = "right"; g.fillText(ln[1], padL - 5, Y(ln[0])); });
-    g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = "#8c8c96";
+    g.font = "10.5px Hanken Grotesk, sans-serif"; g.textBaseline = "middle"; g.lineWidth = 1;
+    S.lines.forEach(function (ln) { g.strokeStyle = "rgba(255,255,255,0.10)"; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(padL, Y(ln[0])); g.lineTo(w - padR, Y(ln[0])); g.stroke(); g.setLineDash([]); g.fillStyle = "#8D97A5"; g.textAlign = "right"; g.fillText(ln[1], padL - 5, Y(ln[0])); });
+    g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = "#8D97A5";
     for (var t = 0; t <= tMax; t += tMax > 12 ? 4 : 2) g.fillText(t + " h", clamp(X(t), padL + 8, w - padR - 10), h - 3);
     if (reveal && sim.series.length > 1) {
       g.beginPath(); sim.series.forEach(function (r, i) { var x = X(r.t), y = Y(r[seriesKey]); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
-      g.strokeStyle = "rgba(77,163,255,0.9)"; g.lineWidth = 1.8; g.stroke();
-      var grad = g.createLinearGradient(0, padT, 0, h - padB); grad.addColorStop(0, "rgba(77,163,255,0.22)"); grad.addColorStop(1, "rgba(77,163,255,0)");
+      g.strokeStyle = "rgba(33,150,243,0.9)"; g.lineWidth = 1.8; g.stroke();
+      var grad = g.createLinearGradient(0, padT, 0, h - padB); grad.addColorStop(0, "rgba(33,150,243,0.22)"); grad.addColorStop(1, "rgba(33,150,243,0)");
       g.lineTo(X(sim.series[sim.series.length - 1].t), h - padB); g.lineTo(X(0), h - padB); g.closePath(); g.fillStyle = grad; g.fill();
     }
     if (hist.length > 1 && !reveal) { g.beginPath(); hist.forEach(function (r, i) { if (i) g.lineTo(X(r.t), Y(r.v)); else g.moveTo(X(r.t), Y(r.v)); }); g.strokeStyle = "rgba(245,245,247,0.35)"; g.lineWidth = 1.2; g.stroke(); }
-    hist.forEach(function (r, i) { g.beginPath(); g.arc(X(r.t), Y(r.v), i === hist.length - 1 ? 3.5 : 2.5, 0, Math.PI * 2); g.fillStyle = "#f5f5f7"; g.fill(); });
-    if (!hist.length && !reveal) { g.fillStyle = "#8c8c96"; g.textAlign = "center"; g.fillText("No result yet", (padL + w - padR) / 2, h / 2); }
+    hist.forEach(function (r, i) { g.beginPath(); g.arc(X(r.t), Y(r.v), i === hist.length - 1 ? 3.5 : 2.5, 0, Math.PI * 2); g.fillStyle = "#EEF1F6"; g.fill(); });
+    if (!hist.length && !reveal) { g.fillStyle = "#8D97A5"; g.textAlign = "center"; g.fillText("No result yet", (padL + w - padR) / 2, h / 2); }
   }
   function render() {
     if (!sim) return;
