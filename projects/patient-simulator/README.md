@@ -46,6 +46,7 @@ Nothing is sent to a server. The page makes no request to another host.
 | `lib-app.js` | Page wiring and views |
 | `bedside.js`, `bedside3d.js` | The bedside view: one patient in one 3D room, run on the same engine. Touch the body to act, scan to see inside, then compare with the same patient untreated |
 | `signs.js` | Splits each written exam line into findings, places them on the body, keeps late or occasional ones apart, and names the confirming test. Adds no medical content |
+| `reason.js` | How sure each finding made you among the four likely diagnoses, and how many wrong treatments that spared. Teaching weights, not measured ones |
 | `listen.js` | Heart and breath sounds made in the browser at the patient's own rates. None is a recording |
 | `body3d.js` | The 3D body, built with three.js |
 | `dka.html`, `dka-engine.js`, `dka-app.js` | The full physiology model for diabetic ketoacidosis, which the DKA case opens in a frame: fluids, insulin, potassium and dextrose acting on a running chemistry model |
@@ -72,6 +73,7 @@ node tests/chem.test.js
 node tests/drugs.test.js
 node tests/variant.test.js
 node tests/signs.test.js
+node tests/reason.test.js
 ```
 
 Each prints its number of checks and failures. They cover every condition: the case can be won on the reference path, earlier treatment is never worse, the physiology and chemistry stay in range and agree with each other, each drug profile is complete, and a changed patient is never better off than the typical one.

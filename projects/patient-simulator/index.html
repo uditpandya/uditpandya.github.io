@@ -96,7 +96,8 @@ body.exam .mon { display: none; }
 /* No 3D here: the same places to touch, as a plain column. */
 body.flat #pins { position: fixed; left: 50%; top: 46%; translate: -50% -30%; display: grid; gap: 10px; justify-items: center; z-index: 2; } body.flat .pin, body.flat .tag { position: static; transform: none !important; flex-direction: row; } body.flat .pin i { margin: 0; } body.flat .tag { text-align: center; margin: 6px 0; }
 body.flat #wires { display: none; } body.flat #finds { position: fixed; z-index: 3; left: 50%; top: 46%; translate: -50% -40%; display: grid; grid-template-columns: repeat(2, auto); gap: 10px; } body.flat .find { position: static; }
-.card .step { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; } .card .step b { font-weight: 550; } .card .step em { font-style: normal; font-weight: 600; text-align: right; } .card .step em.cost { color: var(--bad); } .card .step em.gain { color: var(--ok); } .card .step small { grid-column: 1 / -1; } .card.wide { width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 100px); overflow: auto; }
+.card .step { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; } .card .step b { font-weight: 550; } .card .step em { font-style: normal; font-weight: 600; text-align: right; } .card .step em.cost { color: var(--bad); } .card .step em.gain { color: var(--ok); } .card .step small { grid-column: 1 / -1; } .belief { grid-column: 1 / -1; position: relative; display: block; height: 6px; margin: 5px 0 3px; border-radius: 3px; background: var(--line); overflow: hidden; } .belief i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); } .belief i + i { background: var(--gold); } .card .sure { margin: 0 0 4px; }
+.card.wide { width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 100px); overflow: auto; }
 .legal { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 
 #book { position: fixed; z-index: 5; right: 20px; top: 72px; width: min(440px, 40vw); display: flex; flex-direction: column; border-radius: 22px; background: var(--bg2); border: 1px solid var(--line); box-shadow: 0 18px 50px var(--shade); overflow: hidden; animation: rise .35s; }
@@ -161,7 +162,7 @@ dialog input { width: 100%; height: 48px; border-radius: 24px; border: 1px solid
 <script src="library.js"></script>
 <script src="conditions/library/heart.js"></script><script src="conditions/library/lungs.js"></script><script src="conditions/library/brain.js"></script><script src="conditions/library/gut.js"></script><script src="conditions/library/infection.js"></script><script src="conditions/library/metabolic.js"></script><script src="conditions/library/toxic.js"></script><script src="conditions/library/women.js"></script><script src="conditions/library/children.js"></script><script src="conditions/library/blood.js"></script>
 <script src="cohort.js"></script><script src="physio.js"></script><script src="chem.js"></script><script src="conditions-more.js"></script><script src="micro-data.js"></script><script src="lib-engine.js"></script>
-<script src="signs.js"></script><script src="bedside-chart.js"></script><script src="listen.js"></script>
+<script src="signs.js"></script><script src="reason.js"></script><script src="bedside-chart.js"></script><script src="listen.js"></script>
 <script src="bedside.js"></script>
 <script type="module" src="bedside3d.js"></script>
 </body>

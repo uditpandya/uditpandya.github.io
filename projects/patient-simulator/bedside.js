@@ -9,7 +9,7 @@
  */
 (function () {
   "use strict";
-  var S = window.SimCore, E = window.LibEngine, Ph = window.Physio, G = window.Signs, MIC = window.MICRO || { images: {}, cell: {}, cond: {} };
+  var S = window.SimCore, E = window.LibEngine, Ph = window.Physio, G = window.Signs, R = window.Reason, MIC = window.MICRO || { images: {}, cell: {}, cond: {} };
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(cls, text, fn) { var b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; }
@@ -227,6 +227,7 @@
     for (var i = 0; i <= 120; i++) { var t = tOf(i / 120); curves.you.push(yours(t).bad); curves.other.push(theirs(t).bad); }
     var r = g.result(), P = g.plan; document.body.classList.add("dark");
     $("name").textContent = r.died ? (r.treated ? "Treated, but too late" : "The patient died") : { "Fast": "Treated in time", "Some delay": "Treated, with some delay", "Late": "Treated late", "Very late": "Treated very late" }[r.grade] || "Not treated";
+    var K0 = knowing(); if (K0 && r.treated && !r.died && K0.sure < 0.5) $("name").textContent += ", on a guess";
     say("It was " + low(m.label) + ". " + (r.treated ? "You started treatment " + E.fmtT(r.sinceArrival) + " after arrival." : "Treatment never started."), m.lab.metric.label.replace(/ without (care|treatment)/i, "") + ", simulated: " + pct(r.final) + " for your patient, " + pct(r.never) + " untreated.");
     if (room) { room.scan(0, true); room.twin(true); room.go("twin", 2200); } refresh(); show(from);
     var a = xOf(from); await pass(0, 0, 6500, function (k) { return tOf(a + (1 - a) * k); });
@@ -253,6 +254,21 @@
     }), first = ending([{ kind: "treat", arg: m.id }]);
     return { rows: rows, base: Math.round(base.final * 100), first: Math.round(first.final * 100) };
   }
+  // What you knew after each step. Only for a case met blind: going back to one you have solved proves nothing.
+  function knowing() {
+    if (!g.blind) return null; var b = R.level(g.choices), out = [], codes = {};
+    hist.forEach(function (x) {
+      var was = b, clues = [];
+      if (x.kind === "exam") { var e = R.exam(S.MODELS, b, m.id, found.found.map(function (f) { return f.text; }).join("; ")); b = e.belief; clues = e.clues; }
+      else if (x.kind === "bloods") { g.choices.forEach(function (id) { var k = S.MODELS[id], P = E.plan(k); codes[id] = id === m.id ? yours(x.to).ecg : k.lab.state(P.t0, { treatAt: null }).ecg; }); var y = R.ecg(b, m.id, codes); b = y.belief; clues = y.clues; }
+      else if (x.kind === "key") b = R.test(b, m.id);
+      else if (x.kind === "treat" && x.arg !== m.id && b[x.arg] != null) b = R.rule(b, x.arg);
+      out.push({ from: was[m.id], to: b[m.id], spared: R.wrongCalls(was) - R.wrongCalls(b), clues: clues, info: /exam|bloods|key/.test(x.kind) });
+    });
+    var last = hist.map(function (x) { return x.kind === "treat" && x.arg === m.id; }).indexOf(true);
+    return { steps: out, sure: last >= 0 ? out[last].from : b[m.id] };
+  }
+  function clueLine(c) { var a = c.against.map(function (i) { return low(S.MODELS[i].label); }); return "Best clue: " + c.sign + ". Not listed for " + (a.length > 1 ? a.slice(0, -1).join(", ") + " or " : "") + a[a.length - 1] + "."; }
   function nameOf(x) {
     if (x.kind === "exam") return "Examined"; if (x.kind === "bloods") return "Blood and ECG"; if (x.kind === "key") return test.name; if (x.kind === "wait") return "Waited";
     if (x.kind === "treat") return x.arg === m.id ? "Treated it" : "Treated for " + low(S.MODELS[x.arg].label);
@@ -260,13 +276,22 @@
   }
   $("why").addEventListener("click", function () {
     if (!$("card").hidden && opener === this) return closeCard();
-    var c = openCard(this, "What mattered"), L = ledger(); c.classList.add("wide");
+    var c = openCard(this, "What mattered"), L = ledger(), K = knowing(); c.classList.add("wide");
+    if (K && hist.some(function (x) { return x.kind === "treat" && x.arg === m.id; })) c.appendChild(el("p", "sure", "You treated it " + pct(K.sure) + " sure." + (K.sure < 0.5 ? " That was mostly a guess." : "")));
     if (!L.rows.length) c.appendChild(el("p", "note", "Nothing was done before the end."));
     L.rows.forEach(function (r) {
       var b = btn("pickrow step", null, function () { closeCard(); rewind(r.x.from, r.i); }); b.appendChild(el("b", null, nameOf(r.x)));
-      b.appendChild(el("em", r.d > 0 ? "cost" : r.d < 0 ? "gain" : "", r.d > 0 ? "cost " + pts(r.d) : r.d < 0 ? "saved " + pts(-r.d) : "no change")); b.appendChild(el("small", null, (r.time > 0 ? "Took " + E.fmtT(r.time) + ". " : "") + "Go back to just before this")); c.appendChild(b);
+      b.appendChild(el("em", r.d > 0 ? "cost" : r.d < 0 ? "gain" : "", r.d > 0 ? "cost " + pts(r.d) : r.d < 0 ? "saved " + pts(-r.d) : "no change")); 
+      var k = K && K.steps[r.i];
+      if (k && k.info) {                       // a step that teaches is judged on what it taught; its time is shown beside it
+        b.children[1].className = k.to - k.from > 0.005 ? "gain" : ""; b.children[1].textContent = k.to - k.from > 0.005 ? pct(k.from) + " to " + pct(k.to) + " sure" : k.from >= 0.95 ? "confirmed it" : "did not split them";
+        var bar = el("i", "belief"), was = el("i"), is = el("i"); was.style.width = pct(k.from); is.style.width = pct(k.to); bar.appendChild(is); bar.appendChild(was); b.appendChild(bar);
+        if (k.clues[0]) b.appendChild(el("small", null, clueLine(k.clues[0])));
+      }
+      b.appendChild(el("small", null, (r.time > 0 ? "Took " + E.fmtT(r.time) + (k && k.info && r.d > 0 ? ", which cost " + pts(r.d) + " of risk" : "") + ". " : "") + "Go back to just before this")); c.appendChild(b);
     });
-    c.appendChild(el("p", "note", "Each line replays the case without that one step and compares the final risk, in percentage points. A test can cost time and still be worth it for what it tells you. " + (L.first < L.base ? "Treating correctly at the door would have ended at " + L.first + "% instead of " + L.base + "%." : "Treating correctly at the door would have ended no better.")));
+    if (K) { var sp = K.steps.reduce(function (q, k) { return q + (k.info ? k.spared : 0); }, 0); c.appendChild(el("p", "note", "Working blind through the four likely diagnoses means 1.5 wrong treatments on average. " + (sp > 0.05 ? "What you learned spared about " + (Math.round(sp * 10) / 10) + " of them." : "You learned nothing that narrowed it.") + " The simulator charges a wrong treatment only in minutes. A real one can also do harm.")); }
+    c.appendChild(el("p", "note", "Risk is found by replaying the case without that one step. How sure you were is worked out from the signs the library lists for each diagnosis, with teaching weights, not measured ones." + (L.first < L.base ? " Treating correctly at the door would have ended at " + L.first + "% instead of " + L.base + "%." : "")));
     settle(c);
   });
   function pts(n) { return n + (n === 1 ? " point" : " points"); }
@@ -302,7 +327,7 @@
 
   // ---------- who is in the bed ----------
   function another() { var id; do { id = PLAYABLE[Math.floor(Math.random() * PLAYABLE.length)]; } while (m && id === m.id); return id; }
-  function start(o) { closeBook(true); g = E.create(m, S, { mystery: o.mystery, seed: ++seed }); g.seed0 = seed; known = !o.mystery; hist = []; log = []; curves = null; mode = "play"; mark(); $("name").textContent = cap(m.lab.patient); $("name").classList.toggle("wordy", m.lab.patient.length > 62); }
+  function start(o) { closeBook(true); g = E.create(m, S, { mystery: o.mystery, seed: ++seed }); g.seed0 = seed; g.blind = o.mystery; known = !o.mystery; hist = []; log = []; curves = null; mode = "play"; mark(); $("name").textContent = cap(m.lab.patient); $("name").classList.toggle("wordy", m.lab.patient.length > 62); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function child(s) { var y = G.age(s); return y != null && y < 16; }
   async function admit(id, o) {
