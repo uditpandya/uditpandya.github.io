@@ -42,6 +42,7 @@ Nothing is sent to a server. The page makes no request to another host.
 | `drugs.js` | 55 drug profiles with a level curve, an effect curve and what each drug does to the problem. Typical adult values, not doses |
 | `drug-source.js` | The FDA label each profile is drawn from, that label's own half-life, adverse event report counts, shortages and identifiers |
 | `lib-app.js` | Page wiring and views |
+| `bedside.html`, `bedside.js`, `bedside3d.js` | The bedside view: one patient in one 3D room, run on the same engine. Touch the body to act, scan to see inside, then compare with the same patient untreated |
 | `body3d.js` | The 3D body, built with three.js |
 | `dka.html`, `dka-engine.js`, `dka-app.js` | The full physiology model for diabetic ketoacidosis, which the DKA case opens in a frame: fluids, insulin, potassium and dextrose acting on a running chemistry model |
 | `micro/`, `micro-data.js` | Micrographs and their captions. Credits and licences are in `micro/ATTRIBUTION.txt` |

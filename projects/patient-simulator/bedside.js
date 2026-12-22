@@ -1,0 +1,253 @@
+/*
+ * Synthetic Patient Simulator: the bedside page.
+ * Licensed under the Apache License, Version 2.0. Synthetic and educational. Not medical advice.
+ *
+ * The case engine (lib-engine.js) is unchanged. This file only decides what is shown and when:
+ *   during the case   the patient, four numbers, the last thing you learned, and the places you can touch
+ *   after the case    the same patient beside the one nobody treated, and one time control that moves both
+ * The future, the harm score and the diagnosis stay hidden until the case has earned them.
+ */
+(function () {
+  "use strict";
+  var S = window.SimCore, E = window.LibEngine, Ph = window.Physio, MIC = window.MICRO || { images: {}, cell: {}, cond: {} };
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(cls, text, fn) { var b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  var CHART = /(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname) ? "./index.html#" : "https://uditpandya.github.io/projects/patient-simulator/#";
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PLAYABLE = S.ORDER.filter(function (id) { return !E.plan(S.MODELS[id]).watchOnly; });
+
+  var room = null, g = null, m = null, mode = "play", hist = [], log = [], shown = 0, busy = false, run = 0, seed = 0, known = false, failed = false;
+
+  // ---------- the clock: wall time to disease time, from what was done ----------
+  function mark() { log.push({ t: g.t, tau: g.tau, sup: Object.assign({}, g.sup) }); }
+  function tauAt(t) {
+    if (t <= log[0].t) return Math.max(0, log[0].tau - (log[0].t - t));
+    for (var i = 1; i < log.length; i++) if (t <= log[i].t) { var a = log[i - 1], b = log[i]; return b.t > a.t ? a.tau + (b.tau - a.tau) * (t - a.t) / (b.t - a.t) : b.tau; }
+    var z = log[log.length - 1]; return z.tau + t - z.t;
+  }
+  function supAt(t) { var s = Ph.NONE; for (var i = 0; i < log.length; i++) if (log[i].t <= t + 1e-9) s = log[i].sup; return s; }
+  function vitals(s, sup) {
+    var bad = g.plan.bad(s), p = Ph.compute(g.profile, g.patient, s, g.ref, sup, { bad: bad }), dead = !!(s.view && s.view.dead), v = p.arrest ? s.vitals : p;
+    return { hr: v.hr || 0, sbp: v.sbp || 0, rr: v.rr || 0, spo2: v.spo2 || 0, temp: s.vitals.temp, bad: bad, dead: dead, ecg: s.ecg };
+  }
+  function yours(t) {
+    var tau = Math.min(g.plan.tMax, tauAt(t)), v = vitals(m.lab.state(tau, { treatAt: g.tauTreat }), supAt(t)); v.treated = g.tauTreat != null && t >= g.treatAt - 1e-9; return v;
+  }
+  function theirs(t) { var v = vitals(m.lab.state(Math.min(g.plan.tMax, t), { treatAt: null }), Ph.NONE); v.treated = false; return v; }
+
+  // ---------- showing a moment ----------
+  var now = { hr: 80, sbp: 120, rr: 16, spo2: 98, dead: false };
+  function show(t) {
+    shown = t; now = yours(t);
+    var R = g.ref, W = { hr: now.hr > R.hr * 1.35 || now.hr < R.hr * 0.65, sbp: now.sbp < R.sbp * 0.8 || now.sbp > R.sbp * 1.4, rr: now.rr > R.rr * 1.5 || now.rr < R.rr * 0.6, spo2: now.spo2 < 92 };   // against this patient's own recovered values, so a newborn is not judged as an adult
+    ["hr", "sbp", "rr", "spo2"].forEach(function (k) { $("v-" + k).textContent = now[k]; $("v-" + k).className = "num" + (W[k] ? " w" : ""); });
+    if (room) { room.set(0, now); room.support(now.dead ? {} : supAt(t)); }
+    if (mode === "play") $("clock").textContent = E.fmtT(Math.max(0, t - g.plan.t0));
+    else {
+      var o = theirs(t); if (room) room.set(1, o);
+      tags.you.firstChild.textContent = now.dead ? "Died" : pct(now.bad); tags.other.firstChild.textContent = o.dead ? "Died" : pct(o.bad);
+      $("tNow").textContent = E.fmtT(t) + " after it began"; $("scrub").value = Math.round(xOf(t) * 1000); $("scrub").setAttribute("aria-valuetext", E.fmtT(t) + ". Your patient " + tags.you.firstChild.textContent + ", untreated " + tags.other.firstChild.textContent);
+      $("retry").disabled = t > hist0End() + 1e-9; $("retry").style.opacity = $("retry").disabled ? 0.45 : 1; drawRail();
+    }
+  }
+  function pct(v) { return Math.round(v * 100) + "%"; }
+  function say(text, sub, fresh) {
+    var p = $("say"); p.textContent = text; p.className = (text.length > 150 ? "long" : "") + (fresh === false ? "" : " new"); if (fresh !== false) { p.style.animation = "none"; void p.offsetWidth; p.style.animation = ""; }
+    $("sub").textContent = sub || ""; fit();
+  }
+  // Let time pass on screen between two moments the engine has already worked out.
+  function pass(from, to, ms, map) {
+    var id = ++run; if (still || !ms) { show(to); return Promise.resolve(true); }
+    return new Promise(function (ok) {
+      var t0 = performance.now(); (function f() {
+        if (id !== run) return ok(false);
+        var k = Math.min(1, (performance.now() - t0) / ms), e = k * k * (3 - 2 * k); show(map ? map(e) : from + (to - from) * e);
+        if (k < 1) requestAnimationFrame(f); else ok(true);
+      })();
+    });
+  }
+  function setBusy(b) { busy = b; document.body.classList.toggle("busy", b); }
+
+  // ---------- places to touch ----------
+  var pins = {}, tags = {};
+  function pin(key, at, text, side, fn) { var b = btn("pin" + (side ? " left" : ""), null, fn); b.appendChild(el("i")); b.appendChild(el("span", null, text)); b._at = at; $("pins").appendChild(b); pins[key] = b; }
+  pin("face", "face", "Airway", true, function () { supportCard("face"); });
+  pin("chest", "chest", "Examine", false, function () { doAct("exam"); });
+  pin("arm", "arm", "Arm", false, function () { supportCard("arm"); });
+  pin("scan", "scan", "Scan", true, function () { doAct("key"); });
+  [["you", "Your patient"], ["other", "Left untreated"]].forEach(function (x) { var d = el("div", "tag " + x[0]); d.appendChild(el("b", "num")); d.appendChild(el("span", null, x[1])); d.hidden = true; $("pins").appendChild(d); tags[x[0]] = d; });
+  function place() {
+    if (!room || !room.ready()) return;
+    var k, p, W = innerWidth, H = innerHeight;
+    for (k in pins) if (!pins[k].hidden) { p = room.at(pins[k]._at); if (p) { var w = pins[k].offsetWidth, left = pins[k].classList.contains("left"); pins[k].style.transform = "translate(" + Math.round(left ? Math.max(8, p.x - w) : Math.min(W - w - 8, Math.max(12, p.x))) + "px," + Math.round(Math.max(60, Math.min(H - 60, p.y)) - 22) + "px)"; } }
+    for (k in tags) if (!tags[k].hidden) { p = room.at(k); if (p) { var tw = tags[k].offsetWidth; tags[k].style.transform = "translate(" + Math.round(Math.max(8, Math.min(W - tw - 8, narrow() ? p.x - tw / 2 : p.x - tw - 22))) + "px," + Math.round(narrow() ? p.y - 66 : p.y - 28) + "px)"; } }
+  }
+  function refresh() {
+    var play = mode === "play", c = play && !g.over ? g.coach() : null, want = null;
+    if (c) want = c.step === "support" ? (c.key === "o2" || c.key === "vent" ? "face" : "arm") : c.step === "exam" ? "chest" : c.step === "key" ? "scan" : "decide";
+    for (var k in pins) { pins[k].hidden = !play || (k === "chest" && g.did.exam != null) || (k === "scan" && g.did.key != null); pins[k].classList.toggle("next", k === want); }
+    pins.arm.classList.toggle("done", play && g.did.bloods != null);
+    $("decide").classList.toggle("go", want === "decide"); $("decide").textContent = known ? "Treat" : "Decide";
+    pins.chest.lastChild.textContent = "Examine, " + E.fmtT(g.plan.dur.exam); pins.scan.lastChild.textContent = "Scan, " + E.fmtT(g.plan.dur.key);
+    $("play").hidden = !play; $("after").hidden = play; tags.you.hidden = tags.other.hidden = play; document.body.classList.toggle("done", !play); fit();
+  }
+  // Tell the room how much of the screen the words and controls take, so the patient is framed in what is left.
+  function narrow() { return innerWidth <= 820 || innerWidth / innerHeight < 0.95; }
+  function fit() {
+    if (!room) return;
+    var tall = narrow(), foot = document.querySelector(".foot").offsetHeight, who = document.querySelector(".who").getBoundingClientRect().bottom, mon = document.querySelector(".mon").getBoundingClientRect();
+    room.insets(tall ? { top: who + (mode === "play" ? 10 : 56), bottom: Math.max(foot, mode === "play" ? innerHeight - mon.top : 0) + 8, left: 10, right: 10 } : { top: mode === "play" ? 130 : 84, bottom: mode === "play" ? 60 : foot + 6, left: mode === "play" ? 60 : Math.min(250, innerWidth * 0.19), right: mode === "play" ? 300 : 40 });
+  }
+
+  // ---------- doing things ----------
+  function perform(kind, arg) { var t0 = g.t, r = g.act(kind, arg); if (r.ok) { hist.push({ kind: kind, arg: arg, from: t0, to: g.t }); mark(); } return r; }
+  function hist0End() { return g.treatAt != null ? g.treatAt : g.t; }
+  async function doAct(kind) {
+    if (busy || g.did[kind] != null) return; closeCard(); setBusy(true);
+    var t0 = g.t; perform(kind); var D = m.diff, first = g.t - t0;
+    if (kind === "key") { say("Looking inside", E.fmtT(first) + " pass", true); document.body.classList.add("dark"); await Promise.all([room ? room.scan(4200).then(function () { room.go("look", 1500); }) : 0, pass(t0, g.t, 4000)]); }
+    else await pass(t0, g.t, 1500);
+    setBusy(false);
+    if (g.over) return finish();
+    if (kind === "exam") say(D.exam + ".", "What you found, " + E.fmtT(first) + " later");
+    else if (kind === "key") say(D.sign + ".", D.test);
+    else { var f = g.feed.filter(function (x) { return /^Bedside tests: /.test(x.text); }).pop(); say(f ? f.text.replace("Bedside tests: ", "").replace(/; /g, ". ") + "." : "Nothing specific.", "Blood and ECG, " + E.fmtT(first) + " later"); }
+    refresh();
+  }
+  async function doSupport(key, level) {
+    if (busy) return; closeCard(); var t0 = g.t, r = perform("support", { key: key, level: level }); if (!r.ok) return;
+    setBusy(true); await pass(t0, g.t, g.t > t0 ? 900 : 0); setBusy(false); if (g.over) return finish();
+    var def = Ph.SUPPORTS.filter(function (x) { return x.key === key; })[0]; say(def.says[level] + ".", g.t > t0 ? E.fmtT(g.t - t0) + " to set up" : ""); refresh();
+  }
+  async function doWait() {
+    if (busy) return; closeCard(); setBusy(true); var t0 = g.t; perform("wait"); await pass(t0, g.t, 1800); setBusy(false); if (g.over) return finish();
+    var f = g.feed[g.feed.length - 1]; say(f ? f.text + (/[.!?]$/.test(f.text) ? "" : ".") : "Nothing changed.", "You waited " + E.fmtT(g.t - t0)); refresh();
+  }
+  async function doTreat(id) {
+    closeCard(); setBusy(true); var t0 = g.t, r = perform("treat", id); await pass(t0, g.t, 1400); setBusy(false);
+    if (r.wrong && !g.over) { say("No better. It was not " + S.MODELS[id].label.toLowerCase() + ".", E.fmtT(g.t - t0) + " lost"); return refresh(); }
+    finish();
+  }
+
+  // ---------- cards that open where you touched ----------
+  var opener = null;
+  function openCard(from, title) { var c = $("card"); c.textContent = ""; c.appendChild(el("h2", null, title)); c.setAttribute("aria-label", title); c.hidden = false; opener = from; return c; }
+  function settle(c) {
+    var r = opener.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight; c.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + 14)) + "px"; c.style.top = Math.max(12, Math.min(innerHeight - h - 12, r.top + (r.top > innerHeight * 0.6 ? -h - 10 : 50))) + "px";
+    var b = c.querySelector("button:not(:disabled)"); if (b) b.focus({ preventScroll: true });
+  }
+  function closeCard() { var c = $("card"); if (c.hidden) return; c.hidden = true; if (opener && c.contains(document.activeElement)) opener.focus({ preventScroll: true }); }
+  function supportCard(where) {
+    if (busy) return; if (!$("card").hidden && opener === pins[where]) return closeCard();
+    var c = openCard(pins[where], where === "face" ? "Airway and breathing" : "Blood and lines");
+    if (where === "arm") { var b = btn("pickrow", g.did.bloods != null ? "Blood and ECG done" : "Take blood and an ECG", function () { doAct("bloods"); }); b.disabled = g.did.bloods != null; b.appendChild(el("small", null, E.fmtT(g.plan.dur.bloods))); c.appendChild(b); }
+    Ph.SUPPORTS.forEach(function (s) {
+      if ((s.key === "o2" || s.key === "vent") !== (where === "face")) return;
+      var row = el("div", "row"), seg = el("div", "seg"); row.appendChild(el("span", null, s.label)); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.label);
+      s.levels.forEach(function (l, i) { var x = btn(null, l, function () { doSupport(s.key, i); }); x.setAttribute("aria-pressed", String(g.sup[s.key] === i)); seg.appendChild(x); }); row.appendChild(seg); c.appendChild(row);
+    });
+    c.appendChild(el("p", "note", "Starting one takes " + E.fmtT(g.plan.dur.support) + ". It holds the patient. It does not fix the cause.")); settle(c);
+  }
+  $("decide").addEventListener("click", function () {
+    if (busy) return; if (!$("card").hidden && opener === this) return closeCard();
+    var c = openCard(this, known ? "Treat" : "What is wrong?");
+    (known ? [m.id] : g.choices).forEach(function (id) { var x = S.MODELS[id], P = E.plan(x), b = btn("pickrow", x.label, function () { doTreat(id); }); b.appendChild(el("small", null, P.watchOnly ? "Watch and repair" : P.short)); b.disabled = g.wrong.indexOf(id) >= 0; c.appendChild(b); });
+    c.appendChild(el("p", "note", "Setting up treatment takes " + E.fmtT(g.plan.dur.prep) + (known ? "." : ". A wrong call costs the same.")));
+    c.appendChild(btn("pickrow", "Wait and watch", doWait)); settle(c);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeCard(); if (!$("lens").hidden) closeLens(); } });
+  $("gl").addEventListener("pointerdown", closeCard);
+
+  // ---------- after: two beds, one clock ----------
+  function A() { var P = g.plan; return P.log ? Math.max(P.tMin, P.t0 * 0.35, 1e-3) : P.tMin; }
+  function tOf(x) { var a = A(), b = g.plan.tMax; return g.plan.log ? a * Math.pow(b / a, x) : a + (b - a) * x; }
+  function xOf(t) { var a = A(), b = g.plan.tMax; t = Math.max(a, Math.min(b, t)); return g.plan.log ? Math.log(t / a) / Math.log(b / a) : (t - a) / (b - a); }
+  var curves = null;
+  async function finish() {
+    var from = shown; if (!g.over) { g.act("outcome"); mark(); } known = true; mode = "after"; curves = { you: [], other: [] };
+    for (var i = 0; i <= 120; i++) { var t = tOf(i / 120); curves.you.push(yours(t).bad); curves.other.push(theirs(t).bad); }
+    var r = g.result(), P = g.plan; document.body.classList.add("dark");
+    $("name").textContent = r.died ? (r.treated ? "Treated, but too late" : "The patient died") : { "Fast": "Treated in time", "Some delay": "Treated, with some delay", "Late": "Treated late", "Very late": "Treated very late" }[r.grade] || "Not treated";
+    say("It was " + low(m.label) + ". " + (r.treated ? "You started treatment " + E.fmtT(r.sinceArrival) + " after arrival." : "Treatment never started."), m.lab.metric.label.replace(/ without (care|treatment)/i, "") + ", simulated: " + pct(r.final) + " for your patient, " + pct(r.never) + " untreated.");
+    if (room) { room.scan(0); room.twin(true); room.go("twin", 2200); } refresh(); show(from);
+    var a = xOf(from); await pass(0, 0, 6500, function (k) { return tOf(a + (1 - a) * k); });
+  }
+  function low(s) { return /^[A-Z][a-z]/.test(s) && !/^(Addison|Boerhaave|Brugada|Guillain|Wernicke|Kawasaki|Fournier|Ludwig|Rocky|Burkitt|Stevens|Hirschsprung|Reye|Cushing|Wolff|Lyme|Ebola|Legionn|Goodpasture|Budd|Lemierre|Graves)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  $("scrub").addEventListener("input", function () { run++; show(tOf(this.value / 1000)); });
+  function drawRail() {
+    var c = $("rail"), w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !curves) return; if (c.width !== Math.round(w * d)) c.width = Math.round(w * d); if (c.height !== Math.round(h * d)) c.height = Math.round(h * d);
+    var x = c.getContext("2d"), st = getComputedStyle(document.body), col = function (n) { return st.getPropertyValue(n).trim(); }, top = 12, base = h - 22; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+    var X = function (k) { return 9 + k * (w - 18); }, Y = function (v) { return base - v * (base - top); };
+    function line(a, color, fill) { x.beginPath(); a.forEach(function (v, i) { x[i ? "lineTo" : "moveTo"](X(i / 120), Y(v)); }); x.strokeStyle = color; x.lineWidth = 2.5; x.lineJoin = "round"; x.stroke(); if (fill) { x.lineTo(X(1), base); x.lineTo(X(0), base); x.closePath(); x.globalAlpha = 0.14; x.fillStyle = color; x.fill(); x.globalAlpha = 1; } }
+    line(curves.other, col("--bad"), true); line(curves.you, col("--gold"));
+    x.strokeStyle = col("--line"); x.lineWidth = 1; x.beginPath(); x.moveTo(X(0), base); x.lineTo(X(1), base); x.stroke();
+    x.font = "13px " + col("--sans"); x.fillStyle = col("--muted"); x.textBaseline = "alphabetic"; x.textAlign = "left"; x.fillText(E.fmtT(A()), X(0), h - 4); x.textAlign = "right"; x.fillText(E.fmtT(g.plan.tMax), X(1), h - 4);
+    var marks = [[g.plan.t0, "arrived"]]; if (g.treatAt != null) marks.push([g.treatAt, "treated"]); var prev = X(0) + 46; marks.forEach(function (q) { var p = X(xOf(q[0])); x.strokeStyle = col("--gold"); x.beginPath(); x.moveTo(p, base - 5); x.lineTo(p, base + 5); x.stroke(); var tw = x.measureText(q[1]).width, l = Math.max(prev + 8, p - tw / 2); x.textAlign = "left"; x.fillStyle = col("--goldt"); x.fillText(q[1], l, h - 4); prev = l + tw; });
+    var n = X(xOf(shown)); x.strokeStyle = col("--fg"); x.lineWidth = 1.5; x.beginPath(); x.moveTo(n, 4); x.lineTo(n, base); x.stroke(); x.beginPath(); x.arc(n, base, 8, 0, 7); x.fillStyle = col("--gold"); x.fill(); x.strokeStyle = col("--bg"); x.lineWidth = 3; x.stroke();
+  }
+  // Take over again from a moment: replay what had been done by then, on a fresh copy of the same patient.
+  $("retry").addEventListener("click", function () {
+    var t = Math.max(g.plan.t0, shown), old = hist.slice(); run++; start({ mystery: false });
+    old.forEach(function (h) { if (h.kind !== "treat" && h.to <= t + 1e-9) perform(h.kind, h.arg); }); if (g.t < t) { g.advance(t); mark(); }
+    var seen = g.did.key != null; if (room) { room.twin(false); if (!seen) room.close(); room.go(seen ? "look" : "bed", 1400); } document.body.classList.toggle("dark", seen);
+    show(g.t); if (g.over) return finish(); say("You are back at " + E.fmtT(g.t - g.plan.t0) + " after arrival. You know what this is now.", "Try a different next move."); refresh();
+  });
+  $("next").addEventListener("click", function () { admit(another()); });
+  $("chart").addEventListener("click", function () { var a = el("a"); a.href = CHART + m.id; if (/^https/.test(CHART)) a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); });
+
+  // ---------- down to the cell ----------
+  $("cell").addEventListener("click", function () {
+    if (room) room.go("close", 1300); var box = $("lens"), T = MIC.tissue || {}, k = m.id in T ? T[m.id] : MIC.cell[g.profile.cellKey], a = MIC.images[k], seq = (MIC.cond[m.id] || []).filter(function (e) { return MIC.images[e.k]; }), b = seq.length ? MIC.images[seq[seq.length - 1].k] : null;
+    box.textContent = ""; var hd = el("div", "hd"), two = el("div", "two" + (a && b ? "" : " one")); hd.appendChild(el("h2", null, "Under the microscope")); hd.firstChild.style.cssText = "font:500 28px/1.1 var(--serif);margin:0;flex:1"; hd.appendChild(btn("btn", "Back", closeLens)); box.appendChild(hd);
+    [a, b].forEach(function (im) { if (!im) return; var f = el("figure"), i = el("img"), c = el("figcaption"), l = el("a", null, im.credit + ", " + im.lic); i.src = im.src; i.alt = im.alt; l.href = im.href; l.target = "_blank"; l.rel = "noopener"; c.appendChild(el("b", null, im.tag)); c.appendChild(el("span", null, im.shows + " ")); c.appendChild(l); f.appendChild(i); f.appendChild(c); two.appendChild(f); });
+    box.appendChild(two); box.appendChild(el("p", "note", a && b ? "Real micrographs from other people, for comparison." : a ? "Healthy tissue from another person. There is no lesion image for this condition." : b ? "A real micrograph from another person." : "There is no micrograph for this condition yet."));
+    document.body.classList.add("lensing"); setTimeout(function () { box.hidden = false; hd.lastChild.focus({ preventScroll: true }); }, still ? 0 : 900);
+  });
+  function closeLens() { $("lens").hidden = true; document.body.classList.remove("lensing"); if (room) room.go("twin", 900); $("cell").focus({ preventScroll: true }); }
+
+  // ---------- who is in the bed ----------
+  function another() { var id; do { id = PLAYABLE[Math.floor(Math.random() * PLAYABLE.length)]; } while (m && id === m.id); return id; }
+  function start(o) { g = E.create(m, S, { mystery: o.mystery, seed: ++seed }); known = !o.mystery; hist = []; log = []; curves = null; mode = "play"; mark(); $("name").textContent = cap(m.lab.patient); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function child(s) { var y = /(\d+)-year-old/.exec(s); return /newborn|infant|baby|(day|week|month)s?-old/.test(s) || (y && +y[1] < 13); }
+  async function admit(id, o) {
+    run++; closeCard(); $("lens").hidden = true; document.body.classList.remove("lensing"); if ($("ward").open) $("ward").close(); m = S.MODELS[id]; start({ mystery: !(o && o.known) }); document.body.classList.remove("dark");
+    var kid = child(m.lab.patient) ? "Shown on an adult body." : "", f = g.feed[g.feed.length - 1]; say(f.text + (/[.!?]$/.test(f.text) ? "" : "."), kid); refresh(); show(g.t);
+    try { history.replaceState(null, "", "#" + id); } catch (e) { /* framed */ }
+    if (room) { setBusy(true); var ok = await room.admit(m.sex === "f" || (!m.sex && /\b(woman|girl|female|pregnan|birth)/i.test(m.lab.patient)) ? "f" : "m", E.meshesFor(m.regions), E.meshesFor(m.regions.slice(0, 1))); if (ok !== false || failed) setBusy(false); if (ok) $("sub").textContent = kid; show(g.t); }
+  }
+  function renderList() {
+    var q = $("q").value.trim().toLowerCase(), box = $("list"); box.textContent = "";
+    if (!q) box.appendChild(btn("pickrow", "Whoever comes next", function () { admit(another()); }));
+    var hits = PLAYABLE.filter(function (id) { var x = S.MODELS[id]; return !q || (x.lab.patient + " " + x.label + " " + x.keywords.map(String).join(" ")).toLowerCase().indexOf(q) >= 0; });
+    if (!hits.length) box.appendChild(el("p", "note", "No match. Try an everyday word, such as chest or poison."));
+    hits.forEach(function (id) { var x = S.MODELS[id], named = q && (x.label + " " + x.keywords.map(String).join(" ")).toLowerCase().indexOf(q) >= 0, b = btn("pickrow", cap(x.lab.patient), function () { admit(id, { known: named }); }); if (named) b.appendChild(el("small", null, x.label)); box.appendChild(b); });
+  }
+  $("patients").addEventListener("click", function () { closeCard(); $("q").value = ""; renderList(); $("ward").showModal(); }); $("wardX").addEventListener("click", function () { $("ward").close(); }); $("q").addEventListener("input", renderList);
+
+  // ---------- the monitor trace ----------
+  var ph = 0, lastF = 0, buf = [], WIDE = 2.6;
+  function beat(p, code) {
+    function b(c, w, a) { var d = (p - c) / w; return a * Math.exp(-d * d); }
+    if (code === "vf") return 0.35 * Math.sin(p * 21) + 0.3 * Math.sin(p * 33 + 1);
+    var wide = /vt|wide|chb/.test(code || ""), y = wide ? b(0.4, 0.09, 0.9) - b(0.62, 0.1, 0.45) : b(0.18, 0.035, /af|svt|vt/.test(code || "") ? 0 : 0.12) - b(0.33, 0.012, /q/.test(code || "") ? 0.4 : 0.12) + b(0.36, 0.014, code === "low" ? 0.4 : 1) - b(0.395, 0.014, 0.25);
+    if (wide) return y; if (/^ste|hyper/.test(code || "")) y += b(0.5, 0.08, 0.32); if (code === "std") y -= b(0.48, 0.06, 0.18);
+    return y + b(0.64, 0.06, /tinv/.test(code || "") ? -0.22 : /peaked|hyper/.test(code || "") ? 0.6 : 0.2);
+  }
+  function trace(t) {
+    var c = $("trace"), w = c.clientWidth, h = c.clientHeight; if (!w || document.hidden) return; var dt = Math.min(0.1, (t - lastF) / 1000); lastF = t; for (var i = 0, n = still && buf.length > 200 ? 0 : still ? 300 : Math.max(1, Math.round(dt * 110)), q = still ? WIDE / 300 : dt / n; i < n; i++) { ph += q * now.hr / 60; if (ph > 1) ph -= 1; buf.push(now.hr > 0 && !now.dead ? beat(ph, g && (g.did.bloods != null || mode !== "play") ? now.ecg : null) : 0); } while (buf.length > WIDE * 110) buf.shift();
+    var d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } var x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); x.beginPath();
+    buf.forEach(function (v, k) { x[k ? "lineTo" : "moveTo"](w - (buf.length - k) / (WIDE * 110) * w, h * 0.72 - v * h * 0.6); }); x.strokeStyle = getComputedStyle(document.body).color; x.lineWidth = 1.6; x.lineJoin = "round"; x.stroke();
+  }
+  (function loop(t) { requestAnimationFrame(loop); if (g) trace(t || 0); })();
+
+  function boot() {
+    room = window.Room3D.create($("gl"), { models: window.BODY_MODELS, fetchModel: window.BODY_FETCH, onFrame: place, onProgress: function (p) { if (!room || !room.ready()) $("sub").textContent = "Bringing the patient in, " + Math.round(p * 100) + "%"; }, onError: function (t) { failed = true; setBusy(false); $("sub").textContent = t; document.body.classList.add("flat"); } });
+    var id = (location.hash || "").slice(1); admit(PLAYABLE.indexOf(id) >= 0 ? id : "pulmonary-embolism");
+  }
+  addEventListener("resize", function () { closeCard(); fit(); if (mode !== "play") drawRail(); });
+  addEventListener("hashchange", function () { var id = location.hash.slice(1); if (m && id !== m.id && PLAYABLE.indexOf(id) >= 0) admit(id); });
+  window.Bedside = { state: function () { return { mode: mode, busy: busy, t: g && g.t, over: g && g.over, id: m && m.id }; }, room: function () { return room; } };
+  if (window.Room3D) boot(); else addEventListener("room3d-ready", boot);
+})();
