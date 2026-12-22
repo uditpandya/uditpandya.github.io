@@ -48,7 +48,15 @@ const pick = (i, scroll) => { cur = i; panel(); redraw(); if (scroll) $("board")
   $("area").addEventListener("change", e => { area = e.target.value; list(); redraw(); });
   $("delay").max = ND - 1; $("delay").min = 1; $("delay").value = dl; const set = () => { dl = +$("delay").value; $("delay").setAttribute("aria-valuetext", long(DL[dl])); panel(); list(); redraw(); }; $("delay").addEventListener("input", set); set();
   const k = D.checks, p = x => Math.round(x * 100); $("ck1").textContent = `${(k.septicPerHour * 100).toFixed(1)}`; $("ck2").textContent = `${(k.strokePerHour * 100).toFixed(1)} points of brain tissue an hour`; $("ck3").textContent = k.torsion.map(p).join("%, ") + "%"; $("ck4").textContent = p(k.dissection48) + "% dead at 48 hours, untreated"; 
-  $("ev").replaceChildren(...D.evidence.map(e => { const tr = el("tr"), n = el("td", "", e.l), st = el("td", "", `${e.pct}% `), was = el("td", "", e.was == null ? "Not changed" : p(e.was / 100) + "%"), now = el("td", "", p(e.now / 100) + "%"), a = el("a", "", "Source"); n.append(el("br"), el("small", "", e.who)); a.href = e.src; st.append(a); st.dataset.l = "Study"; was.dataset.l = "Before"; now.dataset.l = "Now"; tr.append(n, st, was, now); return tr; }));
+  const EV = D.evidence.filter(e => !e.why), NO = D.evidence.filter(e => e.why), fixed = new Set(EV.filter(e => e.was).map(e => e.id));
+  $("cover").replaceChildren("The treated outcome of ", el("b", "", `${new Set(EV.map(e => e.id)).size} of ${R.length} conditions`), ` is now held against published patient data: ${EV.length} comparisons across ${new Set(EV.map(e => e.s)).size} body systems. `, el("b", "", `${fixed.size} were out by more than a factor of two`), ", every one of them because the simulator was too kind to a treated patient. None was more than twice too harsh.");
+  $("ev").replaceChildren(...EV.slice().sort((x, y) => (fixed.has(y.id) - fixed.has(x.id)) || y.pct - x.pct).map(e => {
+    const tr = el("tr"), n = el("td", "", e.l), who = el("td", "", e.who), st = el("td", "", `${e.pct}% `), was = el("td", "", e.was == null ? "Not changed" : p(e.was / 100) + "%"), now = el("td", "", p(e.now / 100) + "%"), a = el("a", "", "Source");
+    n.append(el("span", "sys", sys[e.s] || "")); a.href = e.src; st.append(a);
+    who.dataset.l = "Study"; st.dataset.l = "They had"; was.dataset.l = "Before"; now.dataset.l = "Now";
+    tr.append(n, who, st, was, now); return tr;
+  }));
+  $("nope").replaceChildren(...NO.map(e => { const li = el("li"); li.append(el("b", "", `${e.l}: ${e.who}, ${e.pct}%`), e.why + " "); const a = el("a", "", "Source"); a.href = e.src; li.append(a); return li; }));
 }
 
 /* ---------- the coast ---------- */

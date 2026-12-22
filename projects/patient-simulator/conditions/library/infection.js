@@ -440,7 +440,7 @@
       at: [1 * DAY, 5 * DAY, 10 * DAY],
       default: 0,
       recover: 6 * 7 * DAY,
-      keep: 0.3,
+      keep: 0.65,
       events: [
         [-1, "test", "Three sets of blood cultures taken before antibiotics"],
         [0, "treatment", "IV anti-staph antibiotic started"],

@@ -574,7 +574,7 @@
       at: [0.5, 1.5, 3],
       default: 0,
       recover: 5 * DAY,
-      keep: 0.1,
+      keep: 0.3,
       ecg: "normal",
       events: [
         [-0.1, "treatment", "Clothes removed and skin washed; staff wear protection"],

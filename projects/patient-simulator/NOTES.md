@@ -54,13 +54,19 @@ Micrographs are real images of other cases, shown for comparison: healthy tissue
 
 Reading lists, counts and trials were found by search in PubMed, Europe PMC and ClinicalTrials.gov in December 2026 and screened by title only. They point to further reading and are not the source of any number in the simulator. Catalogue terms come from the Mondo ontology (CC BY 4.0).
 
-## Checked against published death rates
+## Checked against published patient data
 
-Sixteen infections are compared with published death rates for treated patients. `tools/evidence.js` lists each study, the stretch of the simulated course it is matched to, and the rule: a setting changes only when the simulator is out by more than a factor of two. Six were, all too gentle, and their `treat.keep` was reset in December 2026: septic shock, spontaneous bacterial peritonitis, tuberculous meningitis, cryptococcal meningitis, Rocky Mountain spotted fever and typhoid perforation. `tests/evidence.test.js` holds all sixteen to the rule. The shape of each untreated course is still a simulator setting.
+The treated outcome of 24 of the 239 playable conditions is held against published studies, 27 comparisons across 9 of the 10 body systems. Three further comparisons, on two more conditions, were found and cannot judge the model. `tools/evidence.js` lists each study, which patients it counted, and the stretch of the simulated course it is matched to. The rule: a setting changes only when the simulator is out by more than a factor of two, and then `treat.keep` moves to the nearest 0.05 that matches.
 
-The studies were found through PubMed and read from abstracts. The match between a study's patients and a stage of the simulated course is a judgment. For herpes encephalitis, cholangitis, Fournier gangrene, botulism, neutropenic sepsis, newborn sepsis and diphtheria, the studies found gave no death rate that fits the simulated patient. The remaining infections have not been checked.
+Eight conditions were out, every one because the simulator was too kind to a treated patient: septic shock, spontaneous bacterial peritonitis, tuberculous meningitis, cryptococcal meningitis, Rocky Mountain spotted fever, typhoid perforation, infective endocarditis and organophosphate poisoning. Nothing in the set was more than twice too harsh. One septic shock study was held back from fitting and used as a test.
 
-Each condition's clock now runs until recovery from the latest treatment is complete. Before, 69 conditions were read partway through recovery, which made late treatment look worse than their settings intended.
+A matched window has to sit inside that condition's own benchmark treatment times; an earlier version of this check used windows that ran past them, which made the model look closer to the evidence than it was. `tests/evidence.test.js` enforces the window, the factor of two, and that every treated outcome is read after recovery ends.
+
+Three comparisons were found but cannot judge the model, and say so in the file: anaphylaxis (most admissions are not the airway-threatening case), cyanide poisoning (most of that cohort were already in cardiac arrest), and surgical necrotizing enterocolitis (the sicker half of a group, not a later-treated one).
+
+The studies were found through PubMed and read from abstracts. Matching a study's patients to a stage of a simulated course is a judgment. The other 215 conditions have no usable comparison.
+
+Each condition's clock runs until recovery from the latest treatment is complete. Before, 69 conditions were read partway through recovery, which made late treatment look worse than their settings intended.
 
 ## Known limits
 
