@@ -10,7 +10,7 @@ const LAYERS = [
   { id: "breaches", set: "attacks", name: "Account breaches", unit: ["breach", "breaches"], note: "Breaches added to Have I Been Pwned, by the date they were added. The breach itself can be months or years older." },
   { id: "exploited", set: "attacks", name: "Flaws under active attack", unit: ["flaw", "flaws"], note: "Added to the US government's Known Exploited Vulnerabilities list. Better detection raises this count as well as more attacks." },
   { id: "filings", set: "attacks", name: "Material company incidents", unit: ["filing", "filings"], note: "US public companies' first filings under Item 1.05 of SEC Form 8-K, found by text search. The company itself decided the incident was material, so this is the strictest record here." },
-  { id: "fines", set: "privacy", name: "GDPR fines", unit: ["fine", "fines"], part: 8, note: "Publicly known fines, by decision date. Many are published weeks later and some never are, so the faint weeks will still rise." },
+  { id: "fines", set: "privacy", name: "Privacy fines", unit: ["fine", "fines"], part: 8, note: "Publicly known European privacy fines, by decision date, from the GDPR Enforcement Tracker. Not all of them are GDPR fines: the tracker also lists fines under national privacy and cookie rules, such as the French ones under Article 82 of the loi Informatique et Libertés. Many are published weeks later and some never are, so the faint weeks will still rise." },
   { id: "ai_incidents", set: "ai", name: "AI incidents", unit: ["incident", "incidents"], part: 26, note: "Harms or near harms in the AI Incident Database, by the date they happened. Volunteers add older events for months, so a falling line here means unfinished work, not safer AI." },
 ];
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -36,7 +36,11 @@ const yearly = l => { const o = {}; l.all.forEach((n, w) => { if (n == null) ret
 {
   const by = Object.fromEntries(LAYERS.map(l => [l.id, l])), pc = l => Math.round((sum(l.n.slice(52)) / sum(l.n.slice(0, 52)) - 1) * 100);
   const say = p => p > 1 ? `up ${p}%` : p < -1 ? `down ${-p}%` : "flat", f = $("finding");
-  f.append("Ransomware claims are ", el("b", "", say(pc(by.ransomware))), " on the year before. GDPR fines are ", el("b", "", say(pc(by.fines))), " so far. Six public records, on one timeline, back to 2018.");
+  const S0 = D.layers.ransomware.stress, g0 = ([a, b]) => Math.round((b / a - 1) * 100), sg0 = n => (n > 0 ? "+" : "") + n + "%";
+  const tested = S0 && ["all", "norepeat", "nodump", "both", "median"].filter(k => S0[k]).map(k => g0(S0[k]));
+  f.append("Ransomware claims are ", el("b", "", say(pc(by.ransomware))), " on the year before",
+    tested && tested.length > 1 ? `, and between ${sg0(Math.min(...tested))} and ${sg0(Math.max(...tested))} across the five ways of testing it below` : "",
+    ". Privacy fines are ", el("b", "", say(pc(by.fines))), " so far, against a year that is not finished. Six public records, on one timeline, back to 2018.");
     for (const l of LAYERS) {
     const r = el("article", "row"), a = el("div"), b = el("div"), y1 = sum(l.n.slice(0, 52)), y2 = sum(l.n.slice(52)); r.style.setProperty("--c", C[l.set]);
     const p = pc(l); a.append(el("h3", "", l.name), el("p", "", l.note));
@@ -191,7 +195,7 @@ $("reset").onclick = () => { $("period").value = D.weeks - T; $("period").onchan
   }
   const fines = R.filter(r => r[0] === 4 && r[4]).sort((a, b) => b[4] - a[4]), all = sum(fines.map(r => r[4])), by = {}; for (const r of fines) { const o = by[r[5]] ??= [0, 0]; o[0]++; o[1] += r[4]; }
   const most = Object.entries(by).sort((a, b) => b[1][0] - a[1][0])[0], rich = Object.entries(by).sort((a, b) => b[1][1] - a[1][1])[0];
-  put("privacy", pct(sum(fines.slice(0, 10).map(r => r[4])), all) + "%", "Ten fines make up most of the GDPR money", `There are ${fmt(fines.length)} fines with a known amount, worth €${money(all)}. The ten largest are ${pct(sum(fines.slice(0, 10).map(r => r[4])), all)}% of it. The typical fine is €${fmt(mid(fines.map(r => r[4])))}.`,
+  put("privacy", pct(sum(fines.slice(0, 10).map(r => r[4])), all) + "%", "Ten fines make up most of the fine money", `There are ${fmt(fines.length)} fines with a known amount, worth €${money(all)}. The ten largest are ${pct(sum(fines.slice(0, 10).map(r => r[4])), all)}% of it. The typical fine is €${fmt(mid(fines.map(r => r[4])))}.`,
     bars([[`${most[0]}, share of fines`, pct(most[1][0], fines.length)], [`${most[0]}, share of money`, pct(most[1][1], all)], [`${rich[0]}, share of fines`, pct(rich[1][0], fines.length)], [`${rich[0]}, share of money`, pct(rich[1][1], all)]], "%"), `${most[0]} fines most often. ${rich[0]} fines the most money, because large technology companies have their EU base there.`.replace(rich[0] === "Ireland" ? "" : ", because large technology companies have their EU base there", ""));
   const ys = [...new Set(R.map(r => r[1].slice(0, 4)))].sort(), lag = y => R.filter(r => r[0] === 1 && r[1].startsWith(y)).map(r => { const m = /Breached (\d{4})-(\d\d)/.exec(r[3]); return m && (y - m[1]) * 12 + +r[1].slice(5, 7) - m[2]; }).filter(x => x != null && x >= 0);
   const L = ys.map(y => [y, lag(y)]).filter(x => x[1].length >= 20).map(([y, a]) => [y, mid(a), a.length]), worst = [...L].sort((a, b) => b[1] - a[1])[0], mo = n => n < 1 ? "under 1 month" : `${+n.toFixed(1)} ${n === 1 ? "month" : "months"}`;
@@ -210,7 +214,7 @@ $("reset").onclick = () => { $("period").value = D.weeks - T; $("period").onchan
 
 /* ---------- the records: filter, sort, read ---------- */
 {
-  const KIND = ["Ransomware group", "Account breach", "Flaw under attack", "Company filing", "GDPR fine", "AI incident"], CAT = ["Group", "What was exposed", "Vendor", "State or country", "Country", "Kind of harm"];
+  const KIND = ["Ransomware group", "Account breach", "Flaw under attack", "Company filing", "Privacy fine", "AI incident"], CAT = ["Group", "What was exposed", "Vendor", "State or country", "Country", "Kind of harm"];
   const PAGE = innerWidth < 900 ? 15 : 50, st = { kind: "", cat: "", year: "", min: 0, q: "", sort: 1, down: true, more: PAGE };
   const COLS = [[1, "Date", true], [0, "Record", false], [2, "Name", false], [4, "Size", true], [5, "Category", false]];
   R.forEach(r => r.low = `${r[2]} ${r[3]} ${r[5]}`.toLowerCase());
