@@ -5,15 +5,18 @@ Licensed under the Apache License, Version 2.0.
 
 Nothing about a disease is written here. The signs, how often each occurs, the age it starts, the inheritance, the genes and
 the one-paragraph definition all come from Orphanet (Orphadata Science, CC BY 4.0). The wording of a sign comes from the Human
-Phenotype Ontology, in its own layperson's term where it has one. This file only decides, by rule, where a sign is met (asked
+Phenotype Ontology, in its own layperson's term where it has one. A second set of genetic diseases comes from the
+Human Phenotype Ontology's own annotations, where a sign is recorded as seen in, say, 5 of 8 published patients; only signs counted
+in three or more people are used. Their names and descriptions are Mondo's (CC BY 4.0). A disease already in the Orphanet set, a
+subtype of one, and all but the best described of a numbered series are left out. This file only decides, by rule, where a sign is met (asked
 about, seen on the body, or found by a test), which part of the body it sits on, and which three other diseases look most alike.
 
-  python3 -I build_rare.py <folder with the Orphadata xml files> <hp.obo> <MedlinePlus topics xml> <output folder>
+  python3 -I build_rare.py <folder with the Orphadata xml files> <hp.obo> <MedlinePlus topics xml> <phenotype.hpoa> <mondo.obo> <genes_to_disease.txt> <output folder>
 """
 import collections, html, json, os, re, sys
 import xml.etree.ElementTree as ET
 
-SRC, OBO, PLAIN, OUT = sys.argv[1:5]
+SRC, OBO, PLAIN, HPOA, MONDO, G2D, OUT = sys.argv[1:8]
 
 # ---------- which wording is plain: how often each word is used in MedlinePlus, which is written for patients ----------
 common = collections.Counter(re.findall(r"[a-z]+", re.sub(r"<[^>]+>", " ", html.unescape(html.unescape(open(PLAIN, encoding="utf8").read()))).lower()))
@@ -293,6 +296,74 @@ for c, s in sign.items():
 
 early = {c for c in D if any(name[t] in ("Death in infancy", "Neonatal death") for t in sign[c])}
 
+# ---------- genetic diseases with counted patients (Human Phenotype Ontology annotations, Mondo names) ----------
+mname, mdef, mup, momim, morph, dead, cur = {}, {}, collections.defaultdict(list), {}, collections.defaultdict(set), set(), None
+mver = ""
+for l in open(MONDO, encoding="utf8"):
+    l = l.rstrip("\n")
+    if l.startswith("data-version:"): mver = re.search(r"\d{4}-\d\d-\d\d", l).group(0)
+    elif l.startswith("["): cur = None
+    elif l.startswith("id: MONDO:"): cur = l[4:]
+    elif not cur: continue
+    elif l.startswith("name: "): mname[cur] = l[6:]
+    elif l.startswith("def: "): mdef[cur] = re.match(r'def: "(.*?)(?<!\\)"', l).group(1).replace('\\"', '"')
+    elif l.startswith("is_a: MONDO:"): mup[cur].append(l[6:19])
+    elif l.startswith("is_obsolete: true"): dead.add(cur)
+    elif l.startswith("xref: ") and "MONDO:equivalentTo" in l:
+        x = l[6:].split(" ")[0]
+        if x.startswith("OMIM:"): momim[x] = cur
+        elif x.startswith("Orphanet:"): morph[cur].add(int(x[9:]))
+def manc(t, seen=None):
+    seen = seen if seen is not None else set()
+    if t in seen: return seen
+    seen.add(t)
+    for p in mup[t]: manc(p, seen)
+    return seen
+ONSET = {"HP:0003577": "Neonatal", "HP:0003623": "Neonatal", "HP:0030674": "Antenatal", "HP:0003593": "Infancy", "HP:0011463": "Childhood", "HP:0003621": "Childhood", "HP:0011462": "Adult", "HP:0003581": "Adult", "HP:0003596": "Adult", "HP:0003584": "Elderly"}
+MODE = {"HP:0000006": "Autosomal dominant", "HP:0000007": "Autosomal recessive", "HP:0001419": "X-linked recessive", "HP:0001423": "X-linked dominant", "HP:0001427": "Mitochondrial inheritance", "HP:0001450": "Y-linked", "HP:0032113": "X-linked dominant"}
+raw, on2, in2, die, count = collections.defaultdict(dict), collections.defaultdict(set), collections.defaultdict(set), set(), {}
+for l in open(HPOA, encoding="utf8"):
+    c = l.rstrip("\n").split("\t")
+    if not c[0].startswith("OMIM:") or c[2] == "NOT": continue
+    if c[10] == "C":
+        if c[3] in ONSET: on2[c[0]].add(ONSET[c[3]])
+        if c[3] in ("HP:0001522", "HP:0003811"): die.add(c[0])
+    elif c[10] == "I" and c[3] in MODE: in2[c[0]].add(MODE[c[3]])
+    elif c[10] == "P" and c[3] in name and c[3] not in obsolete:
+        m = re.match(r"(\d+)/(\d+)$", c[7])
+        if m and int(m.group(2)) >= 3:
+            a, b = raw[c[0]].get(c[3], (0, 0)); raw[c[0]][c[3]] = (a + int(m.group(1)), b + int(m.group(2)))
+gx = collections.defaultdict(list)
+for l in open(G2D, encoding="utf8"):
+    c = l.split("\t")
+    if len(c) > 3: gx[c[3]].append(c[1])
+extra = {}; no = collections.Counter()
+for o, s in raw.items():
+    m = momim.get(o)
+    if not m or m in dead: no["no Mondo name"] += 1; continue
+    up_ = manc(m)
+    if any(x in D for t in up_ for x in morph[t]): no["already in, or a subtype of one that is"] += 1; continue
+    n = mname[m]
+    if SKIP.search(n) or re.search(r"susceptib|resistance to|protection|somatic|blood group|variation in|level|quantitative|cancer|carcinoma", n, re.I): no["left out by name"] += 1; continue
+    q = {t: max(.03, min(.97, round(a / b * 20) / 20)) for t, (a, b) in s.items() if a and not (anc(t) & DROP) and not DROPW.search(name[t])}
+    q = {t: f for t, f in q.items() if not any(t != u and t in anc(u) and q[u] >= f * .5 for u in q)}
+    c = "G" + o[5:]; ages[c] = (sorted(on2[o]), sorted(in2[o]))
+    if len(q) < 6 or not any(station(t) == "exam" for t in q) or sum(f for t, f in q.items() if station(t) in ("exam", "ask") and minage(t) < TOP[max(bands(c))]) < 1.6: no["too few counted signs to see or ask about"] += 1; continue
+    extra[c] = (q, n, m, o, max(b for a, b in s.values()))
+# One of a numbered series is enough: "cone-rod dystrophy 5" and "6" would be the same encounter.
+def series(n): return re.sub(r"\b(type|form|autosomal|dominant|recessive|x-linked|with or without.*|due to.*|susceptibility.*)\b|\b(\d+[a-z]*|[ivx]+|[a-z])\b|[^a-z ]", " ", n.lower()).split()
+best_of = {}
+for c, (q, n, m, o, k) in extra.items():
+    z = " ".join(sorted(series(n))) or n
+    if z not in best_of or (len(q), k) > best_of[z][0]: best_of[z] = ((len(q), k), c)
+keepers = {c for _, c in best_of.values()}
+for c, (q, n, m, o, k) in extra.items():
+    if c not in keepers: no["another of the same numbered series"] += 1; continue
+    D[c] = q; info[c] = {"n": re.sub(r"\bdna\b", "DNA", n[0].upper() + n[1:]), "syn": [], "g": "Disorder", "ty": "", "d": mdef.get(m, "")}; genes[c] = gx[o]; count[c] = [m, k]
+    sign[c] = dict(q)
+    if o in die: sign[c]["HP:0001522"] = 1; early.add(c)
+print("added from counted patients:", len(keepers), "| left out:", dict(no))
+
 # ---------- which three look most alike ----------
 import math
 df = collections.Counter(t for q in D.values() for t in {a for x in q for a in anc(x)})
@@ -336,7 +407,9 @@ ORDER = sorted(D, key=lambda c: info[c]["n"].lower()); at = {c: i for i, c in en
 used = sorted({t for c in ORDER for t in D[c]}); ti = {t: i for i, t in enumerate(used)}
 ST, SI = ["ask", "exam", "test", "note"], ["head", "eyes", "mouth", "neck", "heart", "chest", "belly", "back", "pelvis", "legs", "arm", "skin"]
 terms = [[words(t), ST.index(station(t)), SI.index(site(t)), minage(t), sorted(ti[a] for a in anc(t) if a in ti and a != t), (1 if MALE.search(name[t]) else 2 if FEMALE.search(name[t]) else 0), t[3:]] for t in used]
+FQ = [1, .9, .55, .17, .025]
 FC = {1.0: 0, .9: 1, .55: 2, .17: 3, .025: 4}
+for f in sorted({f for q in D.values() for f in q.values()} - set(FC)): FC[f] = len(FQ); FQ.append(f)
 INH = {"Autosomal dominant": "AD", "Autosomal recessive": "AR", "X-linked recessive": "XR", "X-linked dominant": "XD", "Mitochondrial inheritance": "MT", "Multigenic/multifactorial": "MF", "Not applicable": "NA", "Y-linked": "Y"}
 SYS = [("Brain and nerves", {"head"}, H("Abnormality of the nervous system")), ("Eyes", set(), H("Abnormality of the eye")), ("Skin, hair and nails", set(), H("Abnormality of the integument")), ("Bones and joints", set(), H("Abnormality of the skeletal system")), ("Muscles", set(), H("Abnormality of the musculature")), ("Heart and vessels", set(), H("Abnormality of the cardiovascular system")), ("Lungs and airway", set(), H("Abnormality of the respiratory system")), ("Belly", set(), H("Abnormality of the digestive system")), ("Kidneys and bladder", set(), H("Abnormality of the urinary system")), ("Blood and immune", set(), H("Abnormality of blood and blood-forming tissues", "Abnormality of the immune system")), ("Hormones and metabolism", set(), H("Abnormality of metabolism/homeostasis", "Abnormality of the endocrine system"))]
 rows = []
@@ -345,14 +418,14 @@ for c in ORDER:
     sc = [(sum(f for t, f in q.items() if anc(t) & ids) * (.6 if k == 0 else 1), k) for k, (_, _, ids) in enumerate(SYS)]
     p = prev.get(c); cl = p[1] if p else ""
     rows.append([c, i["n"], i["syn"][:3], bands(c), 1 if c in early else 0, sorted({INH.get(x, "") for x in inh} - {""}), max(sc)[1], [p[0], html.unescape(cl), p[2]] if p else 0, [at[o] for o in like[c]],
-                 [x for t, f in sorted(q.items(), key=lambda z: -z[1]) for x in (ti[t], FC[f])]])
+                 [x for t, f in sorted(q.items(), key=lambda z: -z[1]) for x in (ti[t], FC[f])]] + ([count[c]] if c in count else []))
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
     if re.match(r"(rare|about-\d+)\.json$", f): os.remove(os.path.join(OUT, f))
 def dump(f, o): open(os.path.join(OUT, f), "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
-dump("rare.json", {"about": "Diseases, signs, frequencies, ages, inheritance and prevalence: Orphadata Science, free access data from Orphanet. (c) INSERM 1999, CC BY 4.0, https://www.orphadata.com. Data version " + ver + ". Signs: Human Phenotype Ontology, release " + hpv + ", https://hpo.jax.org, said more plainly in places. Selection, body places and look-alikes added by this simulator; neither project endorses it.",
-    "orphanet": ver, "hpo": hpv, "stations": ST, "sites": SI, "systems": [s[0] for s in SYS], "freq": [1, .9, .55, .17, .025], "terms": terms, "rows": rows})
+dump("rare.json", {"about": "Diseases, signs, frequencies, ages, inheritance and prevalence: Orphadata Science, free access data from Orphanet. (c) INSERM 1999, CC BY 4.0, https://www.orphadata.com. Data version " + ver + ". Signs: Human Phenotype Ontology, release " + hpv + ", https://hpo.jax.org, said more plainly in places. Selection, body places and look-alikes added by this simulator; Genetic diseases with counted patients: signs and counts from the same ontology, names and descriptions from Mondo, release " + mver + ", CC BY 4.0, https://mondo.monarchinitiative.org. None of these projects endorses it.",
+    "orphanet": ver, "hpo": hpv, "stations": ST, "sites": SI, "systems": [s[0] for s in SYS], "mondo": mver, "freq": FQ, "terms": terms, "rows": rows})
 SH = 40
 for k in range(SH): dump("about-%02d.json" % k, {str(c): [info[c]["d"], genes.get(c, [])[:6]] for j, c in enumerate(ORDER) if j % SH == k})
 print("in:", len(ORDER), "signs used:", len(used), "| left out:", dict(why))
-print("stations", collections.Counter(ST[t[1]] for t in terms)); print("systems", collections.Counter(SYS[r[6]][0] for r in rows)); print("size KB", os.path.getsize(os.path.join(OUT, "rare.json")) // 1024, "no definition", sum(not info[c]["d"] for c in ORDER))
+print("stations", collections.Counter(ST[t[1]] for t in terms)); print("systems", collections.Counter(SYS[r[6]][0] for r in rows)); print("size KB", os.path.getsize(os.path.join(OUT, "rare.json")) // 1024, "with counted patients", sum(c in count for c in ORDER), "no definition", sum(not info[c]["d"] for c in ORDER))

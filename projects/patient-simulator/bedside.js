@@ -17,14 +17,14 @@
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PLAYABLE = S.ORDER.filter(function (id) { return !E.plan(S.MODELS[id]).watchOnly; });
 
-  var room = null, g = null, m = null, mode = "play", hist = [], log = [], shown = 0, busy = false, run = 0, seed = 0, known = false, failed = false, found = null, test = null, exam = false, book = false, day = 0, other = null;       // other: a rare or long-term encounter, run by clinic.js
+  var room = null, g = null, m = null, mode = "play", hist = [], log = [], shown = 0, busy = false, run = 0, seed = 0, known = false, failed = false, found = null, test = null, exam = false, book = false, day = 0, kin = "", base = null, other = null;       // kin: how this person differs from the typical one; other: a rare or long-term encounter, run by clinic.js
 
   // ---------- the clock: wall time to disease time, from what was done ----------
   function mark() { log.push({ t: g.t, tau: g.tau, sup: Object.assign({}, g.sup) }); }
   function tauAt(t) {
     if (t <= log[0].t) return Math.max(0, log[0].tau - (log[0].t - t));
-    for (var i = 1; i < log.length; i++) if (t <= log[i].t) { var a = log[i - 1], b = log[i]; return b.t > a.t ? a.tau + (b.tau - a.tau) * (t - a.t) / (b.t - a.t) : b.tau; }
-    var z = log[log.length - 1]; return z.tau + t - z.t;
+    var log2 = [log[0]].concat(g.track); for (var i = 1; i < log2.length; i++) if (t <= log2[i].t) { var a = log2[i - 1], b = log2[i]; return b.t > a.t ? a.tau + (b.tau - a.tau) * (t - a.t) / (b.t - a.t) : b.tau; }
+    var z = log2[log2.length - 1]; return z.tau + t - z.t;
   }
   function supAt(t) { var s = Ph.NONE; for (var i = 0; i < log.length; i++) if (log[i].t <= t + 1e-9) s = log[i].sup; return s; }
   function vitals(s, sup) {
@@ -34,7 +34,7 @@
   function yours(t) {
     var tau = Math.min(g.plan.tMax, tauAt(t)), v = vitals(m.lab.state(tau, { treatAt: g.tauTreat }), supAt(t)); v.treated = g.tauTreat != null && t >= g.treatAt - 1e-9; return v;
   }
-  function theirs(t) { var v = vitals(m.lab.state(Math.min(g.plan.tMax, t), { treatAt: null }), Ph.NONE); v.treated = false; return v; }
+  function theirs(t) { var v = vitals(m.lab.state(Math.min(g.plan.tMax, base ? base.tau(t) : t), { treatAt: null }), Ph.NONE); v.treated = false; return v; }
 
   // ---------- showing a moment ----------
   var now = { hr: 80, sbp: 120, rr: 16, spo2: 98, dead: false };
@@ -233,7 +233,7 @@
     $("name").textContent = r.died ? (r.treated ? "Treated, but too late" : "The patient died") : { "Fast": "Treated in time", "Some delay": "Treated, with some delay", "Late": "Treated late", "Very late": "Treated very late" }[r.grade] || "Not treated";
     var K0 = knowing(); if (g.blind && !g.kept) {
       g.kept = true; var wr = hist.filter(function (x) { return x.kind === "treat" && x.arg !== m.id; }).map(function (x) { return x.arg; }), done = { id: m.id, ok: !!r.treated && !r.died, sure: Math.round(K0.sure * 100), wrong: wr.length };
-      if (hist.length) { C.mine.add(m.id, done); C.commons.record({ id: m.id, ok: !!r.treated, sure: done.sure, wrong: wr, risk: Math.round(Math.max(0, Math.min(1, r.final)) * 100), steps: hist.map(function (x) { return x.kind === "treat" && x.arg !== m.id ? "wrong" : x.kind; }) }); }
+      if (hist.length) { C.mine.add(m.id, done); if (!kin) C.commons.record({ id: m.id, ok: !!r.treated, sure: done.sure, wrong: wr, risk: Math.round(Math.max(0, Math.min(1, r.final)) * 100), steps: hist.map(function (x) { return x.kind === "treat" && x.arg !== m.id ? "wrong" : x.kind; }) }); }
       story = { name: null, wrong: wr.length, sure: done.sure, treated: !!r.treated, died: !!r.died, final: pct(r.final), never: pct(r.never), word: m.lab.metric.label.replace(/ without (care|treatment)/i, "").toLowerCase() };
     }
     if (K0 && r.treated && !r.died && K0.sure < 0.5) $("name").textContent += ", on a guess";
@@ -267,7 +267,7 @@
     var n = X(xOf(shown)); x.strokeStyle = col("--fg"); x.lineWidth = 1.5; x.beginPath(); x.moveTo(n, 4); x.lineTo(n, base); x.stroke(); x.beginPath(); x.arc(n, base, 8, 0, 7); x.fillStyle = col("--gold"); x.fill(); x.strokeStyle = col("--bg"); x.lineWidth = 3; x.stroke();
   }
   // ---------- what mattered: play the case again with one step taken out, and see where it ends ----------
-  function ending(steps) { var h = E.create(m, S, { mystery: true, seed: g.seed0 }); steps.forEach(function (x) { h.act(x.kind, x.arg); }); if (!h.over) h.act("outcome"); return h.result(); }
+  function ending(steps) { var h = E.create(m, S, { mystery: true, seed: g.seed0, patient: g.patient }); steps.forEach(function (x) { h.act(x.kind, x.arg); }); if (!h.over) h.act("outcome"); return h.result(); }
   function ledger() {
     var base = ending(hist), rows = hist.map(function (x, i) {
       var r = ending(hist.filter(function (y, j) { return j !== i; })), right = x.kind === "treat" && E.plan(S.MODELS[x.arg]) && x.arg === m.id, d = base.final - r.final;
@@ -313,6 +313,8 @@
     });
     if (K) { var sp = K.steps.reduce(function (q, k) { return q + (k.info ? k.spared : 0); }, 0); c.appendChild(el("p", "note", "Working blind through the four likely diagnoses means 1.5 wrong treatments on average. " + (sp > 0.05 ? "What you learned spared about " + (Math.round(sp * 10) / 10) + " of them." : "You learned nothing that narrowed it.") + " The simulator charges a wrong treatment only in minutes. A real one can also do harm.")); }
     c.appendChild(el("p", "note", "Risk is found by replaying the case without that one step. How sure you were is worked out from the signs the library lists for each diagnosis, with teaching weights, not measured ones." + (L.first < L.base ? " Treating correctly at the door would have ended at " + L.first + "% instead of " + L.base + "%." : "")));
+    if (kin) { var q = pace(); c.appendChild(el("p", "note", C.KIN[kin].why + (q > 1.02 ? " made this illness run about " + Math.round((q - 1) * 100) + "% faster than it does in the typical patient, so the same delay cost more." : " hardly changed the speed of this illness. The difference is in the blood tests, on the chart.") + " How much is a teaching estimate.")); }
+    var kins = C.kin(m, G.age(m.lab.patient)).filter(function (k) { return k !== kin; }); if (kin || kins.length) { c.appendChild(el("p", "note", "The same illness in someone else:")); if (kin) c.appendChild(btn("pickrow", "The typical patient", function () { closeCard(); admit(m.id, { known: true }); })); kins.forEach(function (k) { c.appendChild(btn("pickrow", cap(C.KIN[k].name), function () { closeCard(); admit(m.id, { known: true, kin: k }); })); }); }
     c.appendChild(provenance(m.id));
     if (C.commons.here) {
       var others = btn("pickrow", "How did others do?", function () {
@@ -337,7 +339,7 @@
     var seen = g.did.key != null; if (room) { room.twin(false); room.close(); if (seen) room.scan(0); room.go(seen ? "look" : "bed", 1400); } document.body.classList.toggle("dark", seen);
     show(g.t); if (g.over) return finish(); say("You are back at " + E.fmtT(g.t - g.plan.t0) + " after arrival. You know what this is now.", "Try a different next move."); refresh();
   }
-  $("next").addEventListener("click", function () { admit(another()); });
+  $("next").addEventListener("click", function () { onward(PLAYABLE); });
   function provenance(id) { var x = window.CHECKED && window.CHECKED[id], p = el("p", "note"); if (!x) { p.textContent = "No reference article was matched to this case, and no clinician has reviewed it."; return p; } p.appendChild(document.createTextNode("Held against a reference: ")); var a = el("a", null, "StatPearls, " + x[1].replace(/ \(Archived\)$/, "")); a.href = "https://www.ncbi.nlm.nih.gov/books/n/statpearls/article-" + x[0] + "/"; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a); p.appendChild(document.createTextNode(". A machine check found " + x[2] + "% of this case's clinical words there. No clinician has reviewed it.")); return p; }
   // ---------- the chart: opens beside the beds and moves with the same time line ----------
   function moment() { return { you: yours(shown), other: theirs(shown), label: E.fmtT(shown), warn: warn }; }
@@ -361,26 +363,28 @@
   function closeLens() { $("lens").hidden = true; document.body.classList.remove("lensing"); if (room) room.go("twin", 900); $("cell").focus({ preventScroll: true }); }
 
   // ---------- who is in the bed ----------
-  function where() { return other ? other.where() : day ? "day-" + day : C.code(m.id); }
+  function where() { return other ? other.where() : day ? "day-" + day : C.code(m.id) + (kin ? "-" + kin : ""); }
   // An address can be a day, a coded patient, or (in older links) the condition itself.
   function resolve(h) {
     var d = /^day-(\d{1,5})$/.exec(h); if (d) { var n = +d[1]; return n >= 1 && n <= C.today() ? { id: dayId(n), day: n } : null; }
     if (/^[qv]-[0-9a-z]{5}$/.test(h)) return { id: h };                 // rare and long-term people, found once their list has loaded
-    if (/^p-/.test(h)) { var id = PLAYABLE.filter(function (i) { return C.code(i) === h; })[0]; return id ? { id: id } : null; }
+    if (/^p-/.test(h)) { var id = PLAYABLE.filter(function (i) { return C.code(i) === h.slice(0, 7); })[0]; return id ? { id: id, kin: h.slice(8) } : null; }
     return PLAYABLE.indexOf(h) >= 0 ? { id: h } : null;
   }
-  // Day 1 was chosen from the first library, before it grew, and keeps its patient.
-  function dayId(n) { return C.ofDay(n > 1 ? PLAYABLE : PLAYABLE.filter(function (i) { return S.MODELS[i].pack !== 4; }), n); }
+  // A day keeps the patient it was given, however much the library grows after it.
+  function dayId(n) { return C.ofDay(C.upTo(S.MODELS, PLAYABLE, n), n); }
   function admitDay(n) { admit(dayId(n), { day: n }); }
-  function another() { return C.next(PLAYABLE, m && m.id); }
-  function start(o) { closeBook(true); g = E.create(m, S, { mystery: o.mystery, seed: ++seed }); g.seed0 = seed; g.blind = o.mystery; known = !o.mystery; hist = []; log = []; curves = null; mode = "play"; mark(); $("name").textContent = cap(m.lab.patient); $("name").classList.toggle("wordy", m.lab.patient.length > 62); }
+  // Whoever comes next: half of those who could be less well to begin with are, which is about one patient in four overall.
+  function onward(ids) { var id = C.next(ids, m && m.id), k = C.kin(S.MODELS[id], G.age(S.MODELS[id].lab.patient)); admit(id, { kin: k.length && Math.random() < 0.5 ? k[Math.floor(Math.random() * k.length)] : "" }); }
+  function pace() { var a = g.plan.t0, b = g.plan.bench[g.plan.bench.length - 1].treatAt; return b > a && base ? (base.tau(b) - a) / (b - a) : 1; }
+  function start(o) { closeBook(true); g = E.create(m, S, { mystery: o.mystery, seed: ++seed, patient: kin ? Ph.vary(Ph.patient(m.lab.patient), C.KIN[kin].v) : undefined }); base = kin ? E.path(m, g.profile, g.patient, g.ref, null) : null; g.seed0 = seed; g.blind = o.mystery; known = !o.mystery; hist = []; log = []; curves = null; mode = "play"; mark(); $("name").textContent = cap(m.lab.patient); $("name").classList.toggle("wordy", m.lab.patient.length > 62); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function child(s) { var y = G.age(s); return y != null && y < 16; }
   function leave() { if (!other) return; if (book) closeBook(true); other.leave(); other = null; document.body.classList.remove("other"); if (room) { room.twin(false); room.close(); } }
   async function admit(id, o) {
     if (/^[qv]-/.test(id) || (o && o.kind)) return visit(id, o);
-    leave(); run++; closeCard(); $("lens").hidden = true; document.body.classList.remove("lensing"); if ($("ward").open) $("ward").close(); m = S.MODELS[id]; day = (o && o.day) || 0; found = G.read(m.diff.exam); test = G.tool(m.diff.test); if (exam) standBack(true); start({ mystery: !(o && o.known) }); document.body.classList.remove("dark");
-    var kid = child(m.lab.patient) ? "Adult anatomy, scaled to a child." : failed ? "This browser cannot show the 3D room. The case still plays." : "", f = bare(m) ? { text: m.diff.symptoms } : g.feed[g.feed.length - 1]; kid = (day ? "Patient of the day " + day + ". " : "") + kid; say(f.text + (/[.!?]$/.test(f.text) ? "" : "."), kid); refresh(); show(g.t);
+    leave(); run++; closeCard(); $("lens").hidden = true; document.body.classList.remove("lensing"); if ($("ward").open) $("ward").close(); m = S.MODELS[id]; day = (o && o.day) || 0; kin = o && o.kin && C.kin(m, G.age(m.lab.patient)).indexOf(o.kin) >= 0 ? o.kin : ""; found = G.read(m.diff.exam); test = G.tool(m.diff.test); if (exam) standBack(true); start({ mystery: !(o && o.known) }); document.body.classList.remove("dark");
+    var kid = child(m.lab.patient) ? "Adult anatomy, scaled to a child." : failed ? "This browser cannot show the 3D room. The case still plays." : "", f = bare(m) ? { text: m.diff.symptoms } : g.feed[g.feed.length - 1]; kid = (day ? "Patient of the day " + day + ". " : kin ? C.KIN[kin].line + ". " : "") + kid; say(f.text + (/[.!?]$/.test(f.text) ? "" : "."), kid); refresh(); show(g.t);
     try { history.replaceState(null, "", "#" + where()); } catch (e) { /* framed */ }
     if (room) { room.tool(test.kind); setBusy(true); var ok = await room.admit(m.sex === "f" || (!m.sex && /\b(woman|girl|female|pregnan|birth)/i.test(m.lab.patient)) ? "f" : "m", E.meshesFor(m.regions), E.meshesFor(m.regions.slice(0, 1)), G.age(m.lab.patient), found.look); if (ok !== false || failed) setBusy(false); if (ok) $("sub").textContent = kid; show(g.t); }
   }
@@ -399,7 +403,7 @@
   }
 
   // ---------- finding someone ----------
-  window.Ward.setup({ $: $, el: el, btn: btn, cap: cap, S: S, C: C, G: G, playable: PLAYABLE, bare: bare, admit: admit, admitDay: admitDay, another: another, close: closeCard });
+  window.Ward.setup({ $: $, el: el, btn: btn, cap: cap, S: S, C: C, G: G, playable: PLAYABLE, bare: bare, admit: admit, admitDay: admitDay, onward: onward, all: PLAYABLE, close: closeCard });
 
   // ---------- the monitor trace ----------
   var ph = 0, lastF = 0, buf = [], WIDE = 2.6;

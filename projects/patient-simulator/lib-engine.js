@@ -207,7 +207,7 @@
     function push(t, kind, text) { if (seen[kind + text]) return; seen[kind + text] = 1; g.feed.push({ t: t, kind: kind, text: text }); }
     function physio(tau, sup) { var s = state(tau); return Physio.compute(pf, pt, s, ref, sup || g.sup, { bad: P.bad(s) }); }
     function speed() { return g.tauTreat != null ? 1 : physio(g.tau).speed; }      // once the cause is treated, recovery follows its own course
-    function mark() { g.track.push({ t: g.t, v: P.bad(state()) }); }
+    function mark() { g.track.push({ t: g.t, tau: g.tau, v: P.bad(state()) }); }
     g.setPatient = function (p) { pt = p; g.patient = p; };        // a changed patient takes effect from this moment on
 
     // Move the wall clock. The disease clock follows at its current speed. Story events surface when the disease reaches them.

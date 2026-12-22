@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0. Synthetic and educational. Not medical advice.
  *
  *   rare    someone with a rare disease. No clock and no treatment, because the data gives neither. You ask, look and test, and
- *           work out which of four it is. Every sign comes from Orphanet's list for that disease, drawn at the frequency given
+ *           work out which of four it is. Every sign comes from Orphanet's or the Human Phenotype Ontology's list for that disease, drawn at the frequency given
  *           there, so two people with the same disease differ. Belief is worked out from those same frequencies.
  *   long    a long-term illness, eight visits over months or years (long.js).
  *
@@ -15,7 +15,7 @@
   function script(src) { return loading[src] || (loading[src] = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { delete loading[src]; no(new Error(src)); }; document.head.appendChild(s); })); }
   function json(u) { return loading[u] || (loading[u] = fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }).catch(function (e) { delete loading[u]; throw e; })); }
   function loadRare() { return json("rare/rare.json").then(function (d) { if (!Rare) Rare = make(d); return Rare; }); }
-  function loadLong() { return LongReady || (LongReady = Promise.all(["long/a.js", "long/b.js", "long/c.js"].map(script)).then(function () { return root.Long; }).catch(function (e) { LongReady = null; throw e; })); }
+  function loadLong() { return LongReady || (LongReady = Promise.all(["long/a.js", "long/b.js", "long/c.js", "long/d.js"].map(script)).then(function () { return root.Long; }).catch(function (e) { LongReady = null; throw e; })); }
 
   // ---------- rare disease data ----------
   function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -50,7 +50,8 @@
   }
   function code(orpha) { return "q-" + root.Rounds.code("orpha:" + orpha).slice(2); }
   function longCode(id) { return "v-" + root.Rounds.code("long:" + id).slice(2); }
-  var OFTEN = { 1: "always", 0.9: "very often", 0.55: "often", 0.17: "sometimes", 0.025: "rarely" }, NAMES = { head: "Mind, face and nerves", eyes: "Eyes", mouth: "Mouth", neck: "Neck", heart: "Heart", chest: "Chest", belly: "Belly", back: "Back", pelvis: "Pelvis", legs: "Body and legs", arm: "Hands and arms", skin: "Skin and hair" };
+  function often(f) { return f >= 1 ? "always" : f >= 0.8 ? "very often" : f >= 0.35 ? "often" : f >= 0.05 ? "sometimes" : "rarely"; }
+  var NAMES = { head: "Mind, face and nerves", eyes: "Eyes", mouth: "Mouth", neck: "Neck", heart: "Heart", chest: "Chest", belly: "Belly", back: "Back", pelvis: "Pelvis", legs: "Body and legs", arm: "Hands and arms", skin: "Skin and hair" };
   var INH = { AD: "One changed copy of a gene is enough", AR: "Both copies of a gene are changed, one from each parent", XR: "Carried on the X chromosome, so mostly boys are affected", XD: "Carried on the X chromosome; one changed copy is enough", MT: "Passed on by the mother, in the cell's own power plants", MF: "Several genes and other causes together", NA: "Not passed on in a simple way", Y: "Carried on the Y chromosome" };
   var STARTS = ["before or at birth", "in infancy", "in childhood", "in the teens", "in adult life", "in older age"];
 
@@ -114,13 +115,13 @@
     function about() {
       if (D.panelOpen()) return D.closePanel(); var r = Rare.R[i];
       D.panel(r[1], function (p) {
-        var df = D.el("p", null, "Loading"); p.appendChild(df); p.firstChild.style.marginTop = "14px"; Rare.about(i).then(function (a) { df.textContent = a[0] || "Orphanet has no short description of this one yet."; if (a[1].length) { dl.appendChild(D.el("dt", null, a[1].length > 1 ? "Genes" : "Gene")); dl.appendChild(D.el("dd", null, a[1].join(", "))); } }, function () { df.textContent = "The description could not be loaded."; });
+        var df = D.el("p", null, "Loading"); p.appendChild(df); p.firstChild.style.marginTop = "14px"; Rare.about(i).then(function (a) { df.textContent = a[0] || "There is no short description of this one yet."; if (a[1].length) { dl.appendChild(D.el("dt", null, a[1].length > 1 ? "Genes" : "Gene")); dl.appendChild(D.el("dd", null, a[1].join(", "))); } }, function () { df.textContent = "The description could not be loaded."; });
         var dl = D.el("dl"); p.appendChild(dl); function add(t, x) { if (!x) return; dl.appendChild(D.el("dt", null, t)); dl.appendChild(D.el("dd", null, x)); }
         add("Begins", D.cap(r[3].map(function (b) { return STARTS[b]; }).join(", or "))); add("How it is passed on", r[5].map(function (x) { return INH[x]; }).join(". ")); if (r[7]) add("How common", common(r[7][1]) + (r[7][2] && r[7][2] !== "Worldwide" ? " (" + r[7][2] + ")" : "") + (/birth/i.test(r[7][0]) ? ", counted at birth" : ""));
         if (!o.known) { var B = Rare.best(i, ids, seen).slice(0, 3); if (B.length) { p.appendChild(D.el("h3", null, "What gave it away")); B.forEach(function (x) { p.appendChild(D.el("p", null, D.cap(Rare.T[x.t][0]) + ". Not expected in " + x.against.map(function (q) { return Rare.R[q][1]; }).join(", ") + ".")); }); } }
         p.appendChild(D.el("h3", null, "How often each sign appears")); p.appendChild(D.el("p", "note", "Gold: your patient has it. The bar is how many people with this disease do."));
-        var ul = D.el("ul", "freq"); Rare.signs(i).forEach(function (s) { var li = D.el("li", P.signs.some(function (z) { return z.t === s.t; }) ? "has" : ""), bar = D.el("i"), a = D.el("a", null, D.cap(Rare.T[s.t][0])); a.href = "https://hpo.jax.org/browse/term/HP:" + Rare.T[s.t][6]; a.target = "_blank"; a.rel = "noopener"; bar.style.width = Math.max(2, s.f * 100) + "%"; li.appendChild(a); li.appendChild(D.el("span", null, OFTEN[s.f])); li.appendChild(bar); ul.appendChild(li); }); p.appendChild(ul);
-        var c = D.el("p", "note"), a2 = D.el("a", null, "Orphanet's page on this disease"); a2.href = "https://www.orpha.net/en/disease/detail/" + r[0]; a2.target = "_blank"; a2.rel = "noopener"; c.appendChild(a2); c.appendChild(document.createTextNode(". Disease data: Orphadata Science, Orphanet, © INSERM 1999, CC BY 4.0, version " + Rare.d.orphanet + ". Signs: Human Phenotype Ontology, release " + Rare.d.hpo + ", said more plainly in places. The patient is made up from those figures. No clinician has reviewed this page.")); p.appendChild(c);
+        var ul = D.el("ul", "freq"); Rare.signs(i).forEach(function (s) { var li = D.el("li", P.signs.some(function (z) { return z.t === s.t; }) ? "has" : ""), bar = D.el("i"), a = D.el("a", null, D.cap(Rare.T[s.t][0])); a.href = "https://hpo.jax.org/browse/term/HP:" + Rare.T[s.t][6]; a.target = "_blank"; a.rel = "noopener"; bar.style.width = Math.max(2, s.f * 100) + "%"; li.appendChild(a); li.appendChild(D.el("span", null, r[10] ? Math.round(s.f * 100) + "%" : often(s.f))); li.appendChild(bar); ul.appendChild(li); }); p.appendChild(ul);
+        var c = D.el("p", "note"), a2 = D.el("a", null, r[10] ? "The Monarch Initiative's page on this disease" : "Orphanet's page on this disease"); a2.href = r[10] ? "https://monarchinitiative.org/" + r[10][0] : "https://www.orpha.net/en/disease/detail/" + r[0]; a2.target = "_blank"; a2.rel = "noopener"; c.appendChild(a2); c.appendChild(document.createTextNode(r[10] ? ". Signs and how often: Human Phenotype Ontology, release " + Rare.d.hpo + ", counted in published patients, " + (r[10][1] < 20 ? "at most " + r[10][1] + " for any one sign, so read the percentages loosely" : "up to " + r[10][1] + " for one sign") + ". Name and description: Mondo, release " + Rare.d.mondo + ", CC BY 4.0. The patient is made up from those figures. No clinician has reviewed this page." : ". Disease data: Orphadata Science, Orphanet, © INSERM 1999, CC BY 4.0, version " + Rare.d.orphanet + ". Signs: Human Phenotype Ontology, release " + Rare.d.hpo + ", said more plainly in places. The patient is made up from those figures. No clinician has reviewed this page.")); p.appendChild(c);
       });
     }
     me.where = function () { return id; }; me.top = function () { return innerHeight; }; me.resize = function () {}; me.kind = "rare";

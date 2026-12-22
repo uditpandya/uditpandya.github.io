@@ -23,7 +23,8 @@
     var x = /^(\d+)-(day|week|month|year)-old|newborn/i.exec(pt), y = !x ? 40 : !x[2] ? 0.01 : +x[1] / { day: 365, week: 52, month: 12, year: 1 }[x[2]];
     return y < 0.1 ? [138, 70, 42, 97, 37] : y < 1 ? [128, 86, 36, 98, 37] : y < 5 ? [106, 94, 26, 98, 36.9] : y < 12 ? [90, 104, 20, 98, 36.8] : y > 64 ? [74, 132, 15, 97, 36.7] : [74, 122, 14, 98, 36.8];
   }
-  function add(text) {
+  // since: the first patient-of-the-day number that may draw from this batch, so that days already gone keep their patient.
+  function add(text, since) {
     text.trim().split("\n").forEach(function (line) {
       if (!line.trim()) return; var c = line.split("|").map(function (s) { return s.trim(); }); if (c.length !== 26) throw new Error(c[0] + ": " + c.length + " fields");
       var b = base(c[4]), way = c[20].split(":"), W = WAY[way[0]], H = +way[1], T = c[21].split(";"), max = +T[0], at = T[1].split(",").map(Number), rec = +T[2], keep = +T[3], st = c[23].split(";").map(function (s) { return s.trim(); }), mk = c[24] ? c[24].split(",") : null;
@@ -41,7 +42,7 @@
         treat: { name: facts.treatment, short: c[22], at: at, default: 0, recover: rec, keep: keep, events: [[0, "treatment", facts.treatment], [0.3 * rec, "milestone", "Responding to treatment"], [rec, "milestone", "Over the worst"]], stages: [[0, "Treatment under way"], [0.3 * rec, "Responding to treatment"], [rec, "Over the worst"]] },
         chain: st.map(function (s, i) { return { label: s, at: when[i] }; })
       });
-      Ph.MAP[c[0]] = c[25]; S.MODELS[c[0]].pack = 4;
+      Ph.MAP[c[0]] = c[25]; S.MODELS[c[0]].pack = 4; S.MODELS[c[0]].since = since || 2;
     });
   }
   S.acute = add;

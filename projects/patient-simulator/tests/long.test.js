@@ -1,5 +1,5 @@
 // Long-term cases: every row reads, every one can be played, treatment always helps, and leaving it alone lands where the row says.
-const L = require('../long.js'), G = require('../signs.js'); ['a', 'b', 'c'].forEach(f => require('../long/' + f + '.js'));
+const L = require('../long.js'), G = require('../signs.js'); ['a', 'b', 'c', 'd'].forEach(f => require('../long/' + f + '.js'));
 let n = 0; const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); }, out = [];
 L.ORDER.forEach(id => {
   const c = L.BY[id], w = L.replay(id, []); ok(Math.abs(w.harmAt(8) - c.harm.never) < 0.6 + c.harm.never * .12, id + ': left alone ' + w.harmAt(8) + ' vs ' + c.harm.never); ok(Math.abs(w.neverAt(8) - c.harm.never) < 1e-6, id + ': never');

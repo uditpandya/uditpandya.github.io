@@ -111,7 +111,28 @@ hands:hand""".split("\n")}
 STOP = set("the and with from that this then than when over under into both one two three some often after before during within without only very more less each every other than them they their there which while until about against once sooner later first second third days hours weeks months minutes years year month week daily normal side sides part area small large big new old may can not for are was were has have had its his her him she who all any out off down through across around between behind below above same several many most much little long short high low good bad well also give given gives take taken keep kept make made use used using treat treating treatment test tests show shows find found look looks if in on at by to of or is as be an it no so up see seen way ways usual usually still sign signs like name person patient patients people life time day week early late need needed needs start started stop place point points around almost nearly each such even just".split())
 
 # Titles settled by hand where the names differ. An empty title means the archive has no article on the subject, so the case stays unmatched.
-BYHAND = dict(l.split("=") for l in """opioid-overdose=Opioid Toxicity (Archived)
+BYHAND = dict(l.split("=") for l in """varicella-pneumonia=Varicella-Zoster Virus (Chickenpox)
+icans=Chimeric Antigen Receptor T-Cell Therapy
+third-nerve=Cranial Nerve III Palsy (Oculomotor Palsy)
+electrical-storm=Ventricular Tachycardia
+renal-laceration=Kidney Trauma
+inguinal-hernia=Inguinal Hernia (Archived)
+sinusoidal-obstruction=
+hemorrhagic-cystitis=
+glue-ear=Otitis Media With Effusion
+poi=Primary Ovarian Insufficiency
+lewy-body=Lewy Body Dementia
+long-qt=Long QT Syndrome
+hypertriglyceridemia=Hypertriglyceridemia
+food-impaction=Esophageal Foreign Body
+esophageal-coin=Esophageal Foreign Body
+shigella=Shigellosis
+fight-bite=Human Bites
+bee-swarm=Hymenoptera Envenomation
+pancreas-injury=Pancreatic Trauma
+pacemaker-failure=Pacemaker Malfunction
+malignant-effusion=Malignant Pleural Effusion
+opioid-overdose=Opioid Toxicity (Archived)
 organophosphate=Organophosphate Toxicity
 foreign-body-aspiration=Foreign Body Airway Obstruction
 choking=Foreign Body Airway Obstruction

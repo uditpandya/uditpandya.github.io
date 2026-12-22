@@ -34,12 +34,31 @@
     var from = again.length && (!fresh.length || rnd() < 0.33) ? again : fresh.length ? fresh : ids.filter(function (i) { return i !== last; }); return from[Math.floor(rnd() * from.length)];
   }
 
+  // ---------- the same illness in someone less well to begin with ----------
+  // A failing liver was tried and dropped: in most of these illnesses the model shows no difference, and saying otherwise would mislead.
+  // One change to the typical patient, worked through by physio.js and chem.js. Only offered where it is believable and is not the illness itself.
+  var KIN = {
+    r: { v: { low: 1 }, name: "frail, with little in reserve", line: "Frail, with little in reserve", why: "Being frail" },
+    a: { v: { anemia: 1 }, name: "anemic for months", line: "Also anemic for months", why: "Anemia" },
+    k: { v: { kidney: 2 }, name: "with failed kidneys", line: "Also living with failed kidneys", why: "Failed kidneys" }
+  };
+  function kin(m, years) {
+    var t = [m.lab.patient, m.label, m.where, m.mechanism, m.diff && m.diff.exam, m.keywords].join(" ").toLowerCase(), o = [], marks = (m.lab.markers || []).map(function (x) { return x.label; }).join(" "); if (years == null || years < 18 || /climb|runner|athlete|soldier|recruit|swim|player|div(er|ed)|rider|motorcycl|skier|surfer|hik(er|ing)|snorkel|healthy|marathon|trek/.test(t.split(m.label.toLowerCase())[0])) return o;
+    function near(r) { return m.regions.some(function (x) { return r.test(x); }); }
+    if (years >= 60) o.push("r");
+    if (m.system !== "blood" && !/an[a]?emi|bleed|pale\b/.test(t) && !/hemoglobin|hematocrit/i.test(marks)) o.push("a");
+    if (years >= 40 && m.system !== "women" && !/kidney|dialysis|urin|pregnan|birth/.test(t) && !near(/kidney|bladder/)) o.push("k");
+    return o;
+  }
+  // The list a given day draws from: whatever was in the library when that day came.
+  function upTo(models, ids, n) { return ids.filter(function (i) { return (models[i].since || 1) <= n; }); }
+
   function call(fn, body) { return fetch(AT.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", headers: { "content-type": "application/json", apikey: AT.key }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.text().then(function (t) { return t ? JSON.parse(t) : null; }); }); }
   var commons = {
     here: !!(AT.url && AT.key), on: function () { return commons.here && get(SEND) === true; }, set: function (on) { return put(SEND, on ? true : null); },
     record: function (r) { if (commons.on()) call("sim_record_run", { p_case: r.id, p_steps: r.steps.slice(0, 40), p_wrong: r.wrong.slice(0, 12), p_treated: r.ok, p_sure: r.sure, p_risk: r.risk }).catch(function () { /* a lost record is no loss to the player */ }); },
     summary: function (id) { return call("sim_case_summary", { p_case: id }); }, flag: function (f) { return call("sim_send_flag", { p_case: f.id, p_about: f.about, p_who: f.who, p_note: f.note }); }
   };
-  root.Rounds = { code: code, today: today, ofDay: ofDay, mine: mine, next: next, commons: commons };
+  root.Rounds = { code: code, today: today, ofDay: ofDay, mine: mine, next: next, KIN: KIN, kin: kin, upTo: upTo, commons: commons };
   if (typeof module === "object" && module.exports) module.exports = root.Rounds;
 })(typeof window !== "undefined" ? window : globalThis);

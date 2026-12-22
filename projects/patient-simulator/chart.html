@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Data explorer, synthetic patient simulator · Udit Pandya</title>
-<meta name="description" content="408 time-critical conditions on a 3D body. Play a case against the clock or explore how it unfolds with and without treatment, with the physiology, blood chemistry, drugs and tissue behind it. Export synthetic patient cohorts as CSV, JSON or FHIR-shaped JSON.">
+<meta name="description" content="539 time-critical conditions on a 3D body. Play a case against the clock or explore how it unfolds with and without treatment, with the physiology, blood chemistry, drugs and tissue behind it. Export synthetic patient cohorts as CSV, JSON or FHIR-shaped JSON.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/patient-simulator/chart.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Synthetic patient simulator · Udit Pandya">
-<meta property="og:description" content="408 time-critical conditions on a 3D body: play a case against the clock, or explore it treated and untreated. Synthetic data only.">
+<meta property="og:description" content="539 time-critical conditions on a 3D body: play a case against the clock, or explore it treated and untreated. Synthetic data only.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/patient-simulator/chart.html">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0B0D12">
@@ -600,7 +600,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
   <div class="body">
     <div class="syschips" id="sysChips"></div>
     <select class="search syssel" id="sysSel" aria-label="Body system"></select>
-    <input class="search" id="search" type="search" placeholder="Search 408 conditions, for example stroke, sepsis, I26" aria-label="Search conditions" autocomplete="off">
+    <input class="search" id="search" type="search" placeholder="Search 539 conditions, for example stroke, sepsis, I26" aria-label="Search conditions" autocomplete="off">
     <div class="grid" id="grid"></div>
   </div>
   <footer><button type="button" class="btn" id="pgPrev">Previous</button><span class="status num" id="pgInfo"></span><button type="button" class="btn" id="pgNext">Next</button><div class="spacer"></div><button type="button" class="btn go" data-do="mystery">Mystery from this list</button></footer>
@@ -645,7 +645,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
   <div class="body">
     <div class="form">
       <label for="exPrompt">Describe it</label><input type="text" id="exPrompt" placeholder="For example: 500 women over 65 with stroke, treated late, as FHIR" autocomplete="off">
-      <label>Conditions</label><div class="seg fill" id="exScope" role="group" aria-label="Conditions"><button type="button" data-v="condition" aria-pressed="true">This condition</button><button type="button" data-v="system" aria-pressed="false">This body system</button><button type="button" data-v="all" aria-pressed="false">All 408</button></div>
+      <label>Conditions</label><div class="seg fill" id="exScope" role="group" aria-label="Conditions"><button type="button" data-v="condition" aria-pressed="true">This condition</button><button type="button" data-v="system" aria-pressed="false">This body system</button><button type="button" data-v="all" aria-pressed="false">All 539</button></div>
       <label>Table</label><div class="seg fill" id="exKind" role="group" aria-label="Table"><button type="button" data-v="patients" aria-pressed="true">Patient records</button><button type="button" data-v="timeline" aria-pressed="false">Vitals over time</button><button type="button" data-v="summary" aria-pressed="false">Cohort summary</button></div>
       <label>Who and how</label><div class="two">
         <input type="number" id="exCount" min="1" max="10000" value="1000" aria-label="Number of patients">
@@ -663,7 +663,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
 <dialog id="aboutDlg" aria-labelledby="aboutTitle"><div class="dlg">
   <header><h3 id="aboutTitle">About this simulator</h3><div class="spacer"></div><button type="button" class="btn ghost" data-close>Close</button></header>
   <div class="body">
-    <p><b>What it is.</b> 408 time-critical conditions, each a small rules model of one typical patient. Play a case, explore its course, or export synthetic cohorts. No real patients, and nothing is sent to a server.</p>
+    <p><b>What it is.</b> 539 time-critical conditions, each a small rules model of one typical patient. Play a case, explore its course, or export synthetic cohorts. No real patients, and nothing is sent to a server.</p>
     <p><b>How a case works.</b> Every action costs time while the condition keeps moving. Oxygen, ventilation, fluids, a vasopressor and blood act on a shared circulation model: the right support slows the disease clock, the wrong one speeds it.</p>
     <p><b>Where the numbers come from.</b> Time courses, vital signs and lab values are simulator settings drawn from textbook descriptions, with textbook equations fitted to them. Nothing is calibrated to patient data and no clinician has signed it off.</p>
     <p><b>Reading, trials, drugs.</b> From PubMed, Europe PMC, ClinicalTrials.gov, Mondo (CC BY 4.0), openFDA and DailyMed, December 2026. Screened by title only.</p>
@@ -704,7 +704,7 @@ dialog::backdrop { background: rgba(0,0,0,0.62); }
 <script src="physio.js"></script>
 <script src="chem.js"></script>
 <script src="drugs.js"></script>
-<script src="conditions-more.js"></script><script src="conditions-acute.js"></script><script src="conditions/acute/a.js"></script><script src="conditions/acute/b.js"></script><script src="conditions/acute/c.js"></script>
+<script src="conditions-more.js"></script><script src="conditions-acute.js"></script><script src="conditions/acute/a.js"></script><script src="conditions/acute/b.js"></script><script src="conditions/acute/c.js"></script><script src="conditions/acute/d.js"></script>
 <script src="research-data.js"></script>
 <script src="research-more.js"></script>
     <script src="drug-source.js"></script>
