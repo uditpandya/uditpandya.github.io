@@ -56,15 +56,15 @@ Reading lists, counts and trials were found by search in PubMed, Europe PMC and 
 
 ## Checked against published patient data
 
-The treated outcome of 24 of the 239 playable conditions is held against published studies, 27 comparisons across 9 of the 10 body systems. Three further comparisons, on two more conditions, were found and cannot judge the model. `tools/evidence.js` lists each study, which patients it counted, and the stretch of the simulated course it is matched to. The rule: a setting changes only when the simulator is out by more than a factor of two, and then `treat.keep` moves to the nearest 0.05 that matches.
+The treated outcome of 26 of the 239 playable conditions is held against published studies, 29 comparisons across 9 of the 10 body systems. Six further comparisons were found and cannot judge the model, and 17 more conditions were searched with nothing usable found; `unmatched` in the same file records each gap and why. `tools/evidence.js` lists each study, which patients it counted, and the stretch of the simulated course it is matched to. The rule: a setting changes only when the simulator is out by more than a factor of two, and then `treat.keep` moves to the nearest 0.05 that matches.
 
 Eight conditions were out, every one because the simulator was too kind to a treated patient: septic shock, spontaneous bacterial peritonitis, tuberculous meningitis, cryptococcal meningitis, Rocky Mountain spotted fever, typhoid perforation, infective endocarditis and organophosphate poisoning. Nothing in the set was more than twice too harsh. One septic shock study was held back from fitting and used as a test.
 
 A matched window has to sit inside that condition's own benchmark treatment times; an earlier version of this check used windows that ran past them, which made the model look closer to the evidence than it was. `tests/evidence.test.js` enforces the window, the factor of two, and that every treated outcome is read after recovery ends.
 
-Three comparisons were found but cannot judge the model, and say so in the file: anaphylaxis (most admissions are not the airway-threatening case), cyanide poisoning (most of that cohort were already in cardiac arrest), and surgical necrotizing enterocolitis (the sicker half of a group, not a later-treated one).
+Six comparisons were found but cannot judge the model, and say so in the file: anaphylaxis (most admissions are not the airway-threatening case), cyanide poisoning and opioid overdose (those cohorts had already arrested), massive hemoptysis (the trials counted coughing blood of any size), surgical necrotizing enterocolitis (the sicker half of a group, not a later-treated one) and central retinal artery occlusion (the study counts whether sight improved, the model counts retina lost).
 
-The studies were found through PubMed and read from abstracts. Matching a study's patients to a stage of a simulated course is a judgment. The other 215 conditions have no usable comparison.
+The studies were found through PubMed and read from abstracts. Matching a study's patients to a stage of a simulated course is a judgment. The other 213 conditions have no usable comparison, 22 of them because the search came back empty rather than because nobody looked.
 
 Each condition's clock runs until recovery from the latest treatment is complete. Before, 69 conditions were read partway through recovery, which made late treatment look worse than their settings intended.
 

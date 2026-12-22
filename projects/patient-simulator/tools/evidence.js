@@ -19,7 +19,7 @@
  * Choosing the window, and judging whether a study's patients resemble the simulated one, are both judgment calls.
  */
 "use strict";
-module.exports = [
+const rows = [
   // Infection and immune
   { id: "septic-shock", who: "First hour of low blood pressure", pct: 20.1, from: 4, to: 5, doi: "10.1097/01.CCM.0000217961.75225.E9", was: .3 },
   { id: "septic-shock", who: "All septic shock, pooled", pct: 34.7, from: 4, to: 18, doi: "10.1186/s13054-020-02950-2", was: .3 },
@@ -54,5 +54,38 @@ module.exports = [
   { id: "heat-stroke", who: "Exertional heat stroke in intensive care, 90 days", pct: 12.2, from: .25, to: 2, doi: "10.1016/j.ajem.2022.08.042" },
   { id: "severe-hypoglycemia", who: "Admitted after an emergency visit", pct: 10, from: 1, to: 3, doi: "10.1016/j.numecd.2014.05.012" },
   { id: "organophosphate", who: "Pesticide self-poisoning, generally above 15%", pct: 15, from: .5, to: 3, doi: "10.1016/S0140-6736(07)61202-1", was: .1 },
-  { id: "cyanide-poisoning", who: "Smoke inhalation given hydroxocobalamin by a fire brigade", pct: 58.3, from: .2, to: .6, doi: "10.1080/15563650600811870", fair: false, why: "Thirty-eight of those 101 people were already in cardiac arrest when the crew reached them, so the group is far sicker than a patient treated within the hour." }
+  { id: "cyanide-poisoning", who: "Smoke inhalation given hydroxocobalamin by a fire brigade", pct: 58.3, from: .2, to: .6, doi: "10.1080/15563650600811870", fair: false, why: "Thirty-eight of those 101 people were already in cardiac arrest when the crew reached them, so the group is far sicker than a patient treated within the hour." },
+
+  // Checked after the first pass, and within range without a change
+  { id: "cord-prolapse", who: "Perinatal death, high-income countries, 6% to 10%", pct: 8, from: .1, to: .4, doi: "10.1016/j.ajog.2021.06.077" },
+  { id: "local-anesthetic-toxicity", who: "Deaths among published cases of the toxicity", pct: 4.3, from: .07, to: .2, doi: "10.1097/AAP.0000000000000721" },
+
+  // Found, and cannot judge the model
+  { id: "massive-hemoptysis", who: "Hemoptysis deaths after artery embolization", pct: .8, from: .5, to: 1, doi: "10.1186/s12890-024-03244-x", fair: false, why: "Those trials counted coughing blood of any size, most of it far short of the airway filling faster than it can be cleared, which is what this condition describes." },
+  { id: "opioid-overdose", who: "Survived to discharge after an opioid cardiac arrest", pct: 9, from: .05, to: .1166, doi: "10.1016/j.resuscitation.2026.111139", fair: false, why: "Everyone counted there had already arrested before the crew arrived, so the group cannot speak to a patient who still has a pulse when naloxone is given." },
+  { id: "crao", who: "Eyes whose sight improved on its own, 22%", pct: 78, from: 1, to: 4, doi: "10.1016/j.ajo.2005.03.038", fair: false, why: "That cohort counted whether sight improved at all; this condition measures how much retina dies, and the two do not convert." }
 ];
+
+// Conditions whose delay cost is large enough to matter and that were searched, where no published rate could be matched to a
+// patient treated at a known time. Kept so the gaps are visible rather than silent.
+const unmatched = [
+  { id: "blocked-tracheostomy", why: "Audits count airway events, not what became of the patient at a known minute." },
+  { id: "tension-pneumothorax", why: "Series report whether decompression relieved the signs, not survival by time to needle." },
+  { id: "air-embolism", why: "Reported as case series and incidence during surgery, with no treated death rate." },
+  { id: "massive-hemothorax", why: "Deaths are reported for chest trauma as a whole, not for this bleed alone." },
+  { id: "rv-infarction", why: "Outcome is reported for inferior heart attacks together, not for the right ventricle's own muscle." },
+  { id: "placental-abruption", why: "Large studies give the raised risk against other pregnancies, not a share of babies lost." },
+  { id: "postpartum-hemorrhage", why: "Death rates come from settings whose care differs too much to match one simulated patient." },
+  { id: "uterine-inversion", why: "Too rare: the literature is single cases and small series." },
+  { id: "status-epilepticus", why: "Studies count deaths; this condition measures brain injury from the seizures." },
+  { id: "intracerebral-hemorrhage", why: "Studies count deaths; this condition measures injury from the bleed." },
+  { id: "epidural-hematoma", why: "Reported mortality runs from 1% to 33% depending on who is operated on." },
+  { id: "tet-spell", why: "Reported as management advice, with no outcome rate by time." },
+  { id: "carcinoid-crisis", why: "Reported as case series around surgery, with no treated death rate." },
+  { id: "wpw-af", why: "The risk is reported as sudden death per patient-year, not per episode treated." },
+  { id: "tca-overdose", why: "Human outcome data is case series; the controlled work is in animals." },
+  { id: "scad", why: "Registries report in-hospital events, not a death rate by time to treatment." },
+  { id: "ruptured-ectopic", why: "Recent cohorts report fertility afterwards, not deaths." }
+];
+
+module.exports = { rows: rows, unmatched: unmatched };

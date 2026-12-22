@@ -49,14 +49,16 @@ const checks = {
   torsion: [3, 9, 15, 21].map(t => r3(F1("testicular-torsion", t))), dissection48: r3(U1("aortic-dissection", 48))
 };
 // Average outcome when treated across each study's window, now and with the setting it replaced.
-const evidence = require("./evidence.js").map(e => {
+const EVID = require("./evidence.js");
+const evidence = EVID.rows.map(e => {
   const m = S.MODELS[e.id], n = 60; let s = 0; for (let i = 0; i < n; i++) s += F1(e.id, e.from + (e.to - e.from) * (i + .5) / n);
   const now = s / n * 100, o = { id: e.id, l: m.label, s: m.system, who: e.who, pct: e.pct, now: Math.round(now * 10) / 10, src: e.doi ? "https://doi.org/" + e.doi : "https://pubmed.ncbi.nlm.nih.gov/" + e.pmid + "/" };
   if (e.fair === false) o.why = e.why;
   if (e.was) o.was = Math.round(now * e.was / S.SPEC_KEEP[e.id] * 10) / 10;
   return o;
 });
-fs.writeFileSync(path.join(__dirname, "..", "delay.json"), JSON.stringify({ checks, evidence, delays: DELAYS.map(r3), spread: SPREAD, trials: TRIALS, systems: S.SYSTEMS, rows: out }));
+const unmatched = EVID.unmatched.map(u => ({ id: u.id, l: S.MODELS[u.id].label, s: S.MODELS[u.id].system, why: u.why }));
+fs.writeFileSync(path.join(__dirname, "..", "delay.json"), JSON.stringify({ checks, evidence, unmatched, delays: DELAYS.map(r3), spread: SPREAD, trials: TRIALS, systems: S.SYSTEMS, rows: out }));
 module.exports = out;
 if (require.main === module) {
   const c = (r, i) => r.g[i] - r.g[0], i1 = DELAYS.indexOf(1), i6 = DELAYS.indexOf(6), tot = out.reduce((s, r) => s + c(r, i1), 0), top = out.slice().sort((a, b) => c(b, i1) - c(a, i1));

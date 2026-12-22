@@ -7,7 +7,7 @@
  * how the untreated course runs (key frames on the clock), what treatment does when it comes,
  * and the chain of cause and effect. Every number is a simulator setting chosen to mirror how
  * standard textbooks describe the condition, not a published estimate.
- * The treated outcome of 24 conditions is checked against published patient data (tools/evidence.js). See NOTES.md.
+ * The treated outcome of 26 conditions is checked against published patient data (tools/evidence.js). See NOTES.md.
  *
  * Spec fields
  *   id, label, system, region      system: one of S.SYSTEMS; region: a body region key or a list
