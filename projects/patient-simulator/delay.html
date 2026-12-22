@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The cost of an hour · Udit Pandya</title>
-<meta name="description" content="An hour of delay, measured across 239 simulated emergencies: which ones cannot wait, which look calm and then collapse, and how the simulator compares with published studies.">
+<meta name="description" content="An hour of delay, measured across 239 simulated emergencies: which ones cannot wait, which look calm and then collapse, and how 24 of them were checked against published patient data.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/patient-simulator/delay.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The cost of an hour · Udit Pandya">
-<meta property="og:description" content="An hour of delay, measured across 239 simulated emergencies: which ones cannot wait, which look calm and then collapse, and how the simulator compares with published studies.">
+<meta property="og:description" content="An hour of delay, measured across 239 simulated emergencies: which ones cannot wait, which look calm and then collapse, and how 24 of them were checked against published patient data.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/patient-simulator/delay.html">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
 <link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=1">
-<script src="/projects/patient-simulator/delay.js?v=2" type="module"></script>
+<script src="/projects/patient-simulator/delay.js?v=3" type="module"></script>
 <style>
 .wk > p.big { font: 500 46px/1 var(--serif); margin: 12px 0 6px; color: var(--fg); } .big small { font: 400 15px/1.35 var(--sans); color: var(--muted); display: inline; }
 .ln { width: 100%; height: auto; display: block; margin: 8px 0 4px; } .ln text { font: 12px var(--sans); fill: var(--low); } .ln .gr { stroke: var(--rule); } .ln .cv { fill: none; stroke: var(--magenta); stroke-width: 2.5; stroke-linejoin: round; } .ln .me { stroke: var(--gold); stroke-dasharray: 3 3; } .ln .dot { fill: var(--gold); }
@@ -31,7 +31,7 @@
 .bars, .quiet { list-style: none; margin: 0; padding: 0; } .bars button, .quiet button { width: 100%; font: 500 16px/1.3 var(--sans); color: var(--fg); background: none; border: 0; text-align: left; cursor: pointer; padding: 9px 0; display: grid; gap: 6px 12px; align-items: center; } .bars button { grid-template-columns: minmax(0, 1fr) auto; } .bars i { grid-column: 1 / -1; display: block; height: 10px; border-radius: 4px; background: linear-gradient(90deg, var(--violet), var(--magenta)); }
 .bars button:hover, .quiet button:hover { color: var(--gold-text); } .vl { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; font-weight: 400; }
 .quiet li { border-top: 1px solid var(--rule); } .quiet button { grid-template-columns: minmax(0, 1fr) 120px 150px; } .quiet svg { width: 120px; height: 36px; }
-#ev td:last-child { color: var(--fg); font-weight: 600; } #ev small { font-weight: 400; color: var(--low); } .ck { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; } .ck th { text-align: left; font-size: 14px; font-weight: 500; color: var(--low); padding: 8px 20px 8px 0; } .ck td { border-top: 1px solid var(--rule); padding: 14px 20px 14px 0; vertical-align: top; } .ck td:first-child { font-weight: 600; } .ck td:last-child { color: var(--muted); }
+#ev td:last-child { color: var(--fg); font-weight: 600; } #ev small { font-weight: 400; color: var(--low); } .ev-wrap { overflow-x: auto; } .ev { min-width: 660px; } .ev td:last-child { color: var(--fg); font-weight: 600; } #ev .sys { display: block; font-weight: 400; color: var(--low); font-size: 14px; } .nope { margin: 0 0 28px; padding: 0; list-style: none; } .nope li { border-top: 1px solid var(--rule); padding: 14px 0; } .nope b { display: block; } .ck { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; } .ck th { text-align: left; font-size: 14px; font-weight: 500; color: var(--low); padding: 8px 20px 8px 0; } .ck td { border-top: 1px solid var(--rule); padding: 14px 20px 14px 0; vertical-align: top; } .ck td:first-child { font-weight: 600; } .ck td:last-child { color: var(--muted); }
 @media (max-width: 720px) { .bar label { width: 100%; } .bar input, .bar select { flex: 1; width: auto; } .quiet button { grid-template-columns: minmax(0, 1fr) 120px; } .quiet .vl { grid-column: 1 / -1; } .ck thead { display: none; } .ck tr { display: block; border-top: 1px solid var(--rule); padding: 12px 0; } .ck td { display: block; border: 0; padding: 3px 0; } .ck td[data-l]::before { content: attr(data-l) ": "; color: var(--low); } }
 </style>
 </head>
@@ -64,11 +64,15 @@
       <p>These lose fewer than 10 points in the first hour and at least 50 by the sixth. In the model they are the easiest to misjudge, because the first hour barely moves the outcome. <span id="frag"></span></p>
       <ul class="quiet" id="quiet"></ul></section>
   </div>
-  <h2>Checked against real studies</h2>
-  <p>Sixteen infections were compared with published death rates, each at the stage of illness its study's patients were treated. Six were less than half as deadly as real life. Those were corrected, and the other ten were left alone. An automatic check now fails if any drifts beyond a factor of two.</p>
-  <table class="ck"><thead><tr><th>Infection</th><th>Deaths in the study</th><th>Simulator before</th><th>Simulator now</th></tr></thead><tbody id="ev"></tbody></table>
-  <p>One result was not used to set anything, so it is a fair test. In 35,000 patients with sepsis, each hour of delay added 1.8 points to the death rate in septic shock, with a likely range of 0.8 to 3.0. <a href="https://doi.org/10.1164/rccm.201609-1848OC">Source</a>. The corrected simulator adds <span id="ck1"></span>. An older study found a much steeper 7.6 points. <a href="https://doi.org/10.1097/01.CCM.0000217961.75225.E9">Source</a>.</p>
-  <p>Three conditions that are not infections were checked and not changed.</p>
+  <h2>Checked against real patients</h2>
+  <p id="cover"></p>
+  <p>The rule is the same everywhere: a setting changes only where the simulator is out by more than a factor of two. Each study is matched to the stretch of the simulated illness when its own patients were treated, and that stretch has to sit inside the condition's benchmark treatment times. A test enforces both, so the check cannot quietly rot.</p>
+  <div class="ev-wrap"><table class="ck ev"><thead><tr><th>Condition</th><th>Who the study counted</th><th>They had</th><th>Simulator before</th><th>Simulator now</th></tr></thead><tbody id="ev"></tbody></table></div>
+  <h3>Comparisons that could not judge the model</h3>
+  <ul class="nope" id="nope"></ul>
+  <h3>One result held back as a test</h3>
+  <p>The septic shock setting was fitted to two studies. A third was not used, so it is a fair test: in 35,000 patients with sepsis, each hour of delay added 1.8 points to the death rate in septic shock, with a likely range of 0.8 to 3.0. <a href="https://doi.org/10.1164/rccm.201609-1848OC">Source</a>. The corrected simulator adds <span id="ck1"></span>.</p>
+  <h3>Three conditions checked on shape rather than rate</h3>
   <table class="ck"><thead><tr><th>Condition</th><th>What the study found</th><th>What the simulator does</th><th>Reading</th></tr></thead><tbody><tr><td>Large vessel stroke</td><td data-l="Study">Each hour to reopening the artery meant 5.2% fewer people living independently. <a href="https://doi.org/10.1001/jama.2016.13647">Source</a></td><td data-l="Simulator" id="ck2"></td><td>A similar pace, though the two measure different things.</td></tr>
 <tr><td>Testicular torsion</td><td data-l="Study">The testis was lost in 3%, 21%, 39% and 58% of cases treated at 0 to 6, 7 to 12, 13 to 18 and 19 to 24 hours. <a href="https://doi.org/10.1097/PEC.0000000000001287">Source</a></td><td data-l="Simulator" id="ck3"></td><td>The right shape, but too harsh after six hours.</td></tr>
 <tr><td>Aortic dissection</td><td data-l="Study">23.7% had died at 48 hours when managed without surgery, about 0.5% an hour. <a href="https://doi.org/10.1001/jamacardio.2022.2718">Source</a></td><td data-l="Simulator" id="ck4"></td><td>Harsher, partly because the study patients still had medicine.</td></tr></tbody></table>
@@ -76,11 +80,12 @@
     <section><h2>How it was worked out</h2>
       <p>The simulator's own engine was run for 239 of its 240 conditions, with treatment starting at 20 different delays. Mitral valve prolapse is left out because it unfolds over decades.</p>
       <p>One scripted patient has one scripted moment of death, which would make the hour before it look like the worst of all. So each result is an average over 41 patients whose illness runs faster or slower than the script.</p>
-      <p>Then every condition was tested 400 times with its timing and its treatment effect both changed. The panel shows how often it stayed in the same group. Below about 70%, treat its place as a guess.</p></section>
+      <p>Then every condition was tested 400 times with its timing and its treatment effect both changed. The panel shows how often it stayed in the same group. Below about 70%, treat its place as a guess.</p>
+      <p>Separately, the treated outcome of 24 conditions is held against published patient data. That check runs with the tests, so a later edit that drifts away from the evidence fails the build.</p></section>
     <section><h2>What this can and cannot say</h2>
       <p>It can show which conditions the simulator treats as urgent, where its logic turns suddenly, and where it disagrees with evidence. That last use is what led to the corrections above.</p>
-      <p>It cannot rank real emergencies. No clinician has reviewed these settings. Different conditions measure different harms, so 10 points of muscle is not 10 points of survival. The studies were found through PubMed and read from their abstracts, most are observational, and matching each one to a stage of the simulated illness is a judgment. The remaining infections have not been checked.</p>
-      <p><b>Corrected on 21 December 2026.</b> The first version of this page stopped some clocks before recovery had finished. That overstated the cost of delay in 20 conditions by more than 2 points at one hour, most of all in uterine inversion, massive hemothorax and uterine rupture. It also called bacterial meningitis too gentle after comparing a 19-year-old with a study of all adults.</p>
+      <p>It cannot rank real emergencies, and 215 of the 239 conditions have no usable comparison with published data. No clinician has reviewed these settings. Different conditions measure different harms, so 10 points of muscle is not 10 points of survival. The studies were found through PubMed and read from their abstracts, most are observational, and matching each one to a stage of the simulated illness is a judgment. The remaining infections have not been checked.</p>
+      <p><b>Corrected twice on 21 December 2026.</b> The first version stopped some clocks before recovery had finished, which overstated the cost of delay in 20 conditions by more than 2 points at one hour, most of all in uterine inversion, massive hemothorax and uterine rupture. It also called bacterial meningitis too gentle after comparing a 19-year-old with a study of all adults. The second version matched some studies to stretches of illness outside the condition's own benchmark treatment times, which flattered the model; every window now sits inside them, and a test keeps it there.</p>
       <p><a href="index.html">Open the simulator</a>. The <a href="delay.json">data</a> and the <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/projects/patient-simulator/tools/build_delay.js">code that made it</a> are open.</p></section>
   </div>
 </div>
