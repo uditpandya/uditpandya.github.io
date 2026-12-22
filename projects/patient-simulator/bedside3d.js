@@ -51,15 +51,31 @@ export function create(canvas, opts) {
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   // ---------- a material that turns to glass once the scan line has passed ----------
-  function openable(mat, U, glass, breath) {
+  // A: jaundice, flush, spots, neck veins.  B: mottling, sweat, unused, unused.  Positions are in body metres.
+  const SKINFN = `float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+    float seg(vec2 p, vec2 a, vec2 b){ vec2 q = p-a, d = b-a; return length(q - d * clamp(dot(q,d)/dot(d,d), 0.0, 1.0)); }
+    vec3 signs(vec3 c){
+      c = mix(c, vec3(0.62, 0.42, 0.06), 0.62 * uSignA.x);
+      c = mix(c, vec3(0.66, 0.13, 0.10), (0.34 + 0.22 * vn(vBP.xy * 34.0)) * uSignA.y);
+      float web = smoothstep(0.09, 0.0, abs(vn(vBP.xy * 26.0) - 0.5)); c = mix(c, vec3(0.30, 0.10, 0.24), 0.55 * web * uSignB.x);
+      vec2 g = vBP.xy * 78.0, id = floor(g); float r = 0.16 + 0.22 * h21(id + 7.0), d = length(fract(g) - 0.5 - 0.22 * (vec2(h21(id), h21(id + 3.0)) - 0.5));
+      c = mix(c, vec3(0.20, 0.015, 0.07), uSignA.z * step(0.62, h21(id + 1.7)) * smoothstep(r, r - 0.1, d) * 0.9);
+      vec2 q = vec2(abs(vBP.x), vBP.y / uH); q.y = (q.y - 0.8) * uH; float wob = 0.003 * sin(q.y * 90.0), v = seg(q + vec2(wob, 0.0), vec2(0.052, 0.085 * uH), vec2(0.030, 0.022 * uH));
+      c = mix(c, vec3(0.16, 0.20, 0.44), uSignA.w * smoothstep(0.0062, 0.0018, v) * step(0.0, vBP.z + 0.06) * 0.8);
+      return c; }
+  `;
+  function openable(mat, U, glass, breath, hem) {
+    mat.customProgramCacheKey = () => [glass, hem, breath].join("|");
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
-      sh.vertexShader = "varying float vWX; uniform float uBreath;\n" + sh.vertexShader.replace("#include <begin_vertex>",
-        "#include <begin_vertex>\n" + (breath || "") + "\n vWX = (modelMatrix * vec4(transformed, 1.0)).x;");
-      sh.fragmentShader = "varying float vWX; uniform float uScan; uniform vec3 uTint; uniform float uTintK; uniform vec3 uSpot; uniform float uSpotK;\n" + sh.fragmentShader
-        .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n if (vWX < uScan) discard;")
-        .replace("#include <color_fragment>", "#include <color_fragment>\n" + (glass ? "" : " diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uTintK);"))
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.25,0.62,1.0) * 1.6 * smoothstep(0.045, 0.0, vWX - uScan) * step(-1.2, uScan);");
+      sh.vertexShader = (hem ? "attribute float aEdge; varying float vEdge;\n" : "") + "varying float vWX; varying vec3 vWP; varying vec3 vBP; uniform float uBreath; uniform float uBelly;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\n" + (hem ? " vEdge = aEdge;" : "") + (breath || "") + "\n vBP = position; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWX = vWP.x;");
+      sh.fragmentShader = (hem ? "varying float vEdge;\n" : "") + "varying float vWX; uniform float uScan; uniform vec3 uTint; uniform float uTintK; varying vec3 vWP; varying vec3 vBP; uniform vec4 uWin; uniform vec4 uSignA; uniform vec4 uSignB; uniform float uH;\n" + (glass ? "" : SKINFN) + sh.fragmentShader
+        .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n float win = length(vWP.xz - uWin.xy) - uWin.z; if (vWX < uScan || win < 0.0) discard;" + (hem ? " if (vEdge < 0.92) discard;" : ""))
+        .replace("#include <color_fragment>", "#include <color_fragment>\n" + (glass ? "" : " diffuseColor.rgb = signs(diffuseColor.rgb); diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uTintK);"))
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n" + (glass ? "" : " roughnessFactor = mix(roughnessFactor, 0.16 + 0.3 * step(0.55, h21(floor(vBP.xy * 260.0))), uSignB.y);"))
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.25,0.62,1.0) * 1.6 * smoothstep(0.045, 0.0, vWX - uScan) * step(-1.2, uScan) + vec3(0.25,0.62,1.0) * 1.2 * smoothstep(0.012, 0.0, win) * step(0.01, uWin.z);");
     };
     return mat;
   }
@@ -67,14 +83,14 @@ export function create(canvas, opts) {
   function glass(color, base, gain, power, U) {
     return new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
-      uniforms: { uColor: { value: new THREE.Color(color) }, uBase: { value: base }, uGain: { value: gain }, uPower: { value: power }, uScan: U.uScan },
-      vertexShader: "varying vec3 vN; varying vec3 vV; varying float vX; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vX = w.x; vec4 mv = viewMatrix * w; vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
-      fragmentShader: "uniform vec3 uColor; uniform float uBase, uGain, uPower, uScan; varying vec3 vN; varying vec3 vV; varying float vX; void main(){ if (vX > uScan) discard; float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPower); gl_FragColor = vec4(uColor, clamp(uBase + f * uGain, 0.0, 1.0)); }"
+      uniforms: { uColor: { value: new THREE.Color(color) }, uBase: { value: base }, uGain: { value: gain }, uPower: { value: power }, uScan: U.uScan, uWin: U.uWin },
+      vertexShader: "varying vec3 vN; varying vec3 vV; varying vec3 vX; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vX = w.xyz; vec4 mv = viewMatrix * w; vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+      fragmentShader: "uniform vec3 uColor; uniform float uBase, uGain, uPower, uScan; uniform vec4 uWin; varying vec3 vN; varying vec3 vV; varying vec3 vX; void main(){ if (vX.x > uScan && length(vX.xz - uWin.xy) > uWin.z) discard; float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPower); gl_FragColor = vec4(uColor, clamp(uBase + f * uGain, 0.0, 1.0)); }"
     });
   }
 
   // ---------- furniture ----------
-  const white = new THREE.MeshStandardMaterial({ color: 0xf4f5f8, roughness: 0.75 }), shellWhite = white.clone(), metal = new THREE.MeshStandardMaterial({ color: 0xc9d0dc, roughness: 0.35, metalness: 0.6 }), DAY = new THREE.Color(0xf4f5f8), NIGHT = new THREE.Color(0x1d2433), STEEL = new THREE.Color(0xc9d0dc), STEELN = new THREE.Color(0x3a4356);
+  const white = new THREE.MeshStandardMaterial({ color: 0xf4f5f8, roughness: 0.75 }), shellWhite = white.clone(), metal = new THREE.MeshStandardMaterial({ color: 0xc9d0dc, roughness: 0.35, metalness: 0.6 }), DAY = new THREE.Color(0xf4f5f8), NIGHT = new THREE.Color(0x1d2433), STEEL = new THREE.Color(0xc9d0dc), STEELN = new THREE.Color(0x3a4356), CLOTH = new THREE.Color(0xffffff), CLOTHN = new THREE.Color(0x3b4664);
   function mesh(geo, mat, x, y, z, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
   function bed(parent) {
     mesh(new RoundedBoxGeometry(2.12, 0.15, 0.9, 5, 0.06), white, 0, BED - 0.075, 0, parent);
@@ -98,18 +114,31 @@ export function create(canvas, opts) {
     const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.008, 8), archGlow); arch.add(m);
   }
   arch.position.x = OPEN;
+  // Everything that is not a scanner comes on a trolley.
+  const cart = new THREE.Group(); scene.add(cart); cart.position.set(1.42, 0, 0);
+  mesh(new RoundedBoxGeometry(0.34, 0.03, 0.5, 4, 0.012), shellWhite, 0, 0.84, 0, cart); mesh(new RoundedBoxGeometry(0.34, 0.03, 0.5, 4, 0.012), shellWhite, 0, 0.4, 0, cart);
+  [[-0.14, -0.22], [0.14, -0.22], [-0.14, 0.22], [0.14, 0.22]].forEach(([x, z]) => mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.86, 10), metal, x, 0.43, z, cart));
+  const glassTube = new THREE.MeshPhysicalMaterial({ color: 0xdfeaf5, roughness: 0.08, transparent: true, opacity: 0.45, depthWrite: false }), red = new THREE.MeshStandardMaterial({ color: 0x8f1a20, roughness: 0.3 }), blueS = new THREE.MeshStandardMaterial({ color: 0x6fa8dc, roughness: 0.45 }), screen = new THREE.MeshBasicMaterial({ color: 0x9cc9f5 });
+  const trays = {};
+  function tray(names, build) { const g = new THREE.Group(); build(g); cart.add(g); names.forEach(n => { trays[n] = g; }); }
+  tray(["lab", "needle"], g => { mesh(new RoundedBoxGeometry(0.12, 0.05, 0.34, 4, 0.01), blueS, 0, 0.88, 0, g); for (let i = 0; i < 4; i++) { const z = -0.12 + i * 0.08; mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.13, 16), glassTube, 0, 0.96, z, g); mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.07, 16), red, 0, 0.935, z, g); mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.025, 16), blueS, 0, 1.03, z, g); } });
+  tray(["us", "ecg", "scope"], g => { mesh(new RoundedBoxGeometry(0.04, 0.27, 0.38, 5, 0.018), shellWhite, 0.03, 1.02, 0, g).rotation.z = -0.16; const s = mesh(new THREE.PlaneGeometry(0.33, 0.22), screen, 0.006, 1.025, 0, g); s.rotation.set(0, -Math.PI / 2, 0); s.rotation.order = "YXZ"; s.rotation.x = -0.16; s.castShadow = false; });
+  tray(["bedside"], g => { const c = new THREE.CatmullRomCurve3([[0.02, 0.9, -0.12], [-0.08, 0.875, -0.02], [0.05, 0.875, 0.08], [-0.02, 0.875, 0.16]].map(p => new THREE.Vector3(...p))); mesh(new THREE.TubeGeometry(c, 50, 0.007, 10), blueS, 0, 0, 0, g); mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.014, 24), metal, -0.02, 0.88, 0.17, g); });
+  const probe = new THREE.Group(); scene.add(probe); probe.visible = false; mesh(new THREE.CapsuleGeometry(0.018, 0.09, 8, 18), shellWhite, 0, 0.1, 0, probe); mesh(new RoundedBoxGeometry(0.07, 0.035, 0.026, 5, 0.012), blueS, 0, 0.03, 0, probe); probe.rotation.set(0.35, 0.4, 0.25);
+  const scanner = () => tool === "ct" || tool === "mri" || tool === "xray";
 
   // ---------- what is running: drip stand and oxygen ----------
   const kit = new THREE.Group(); scene.add(kit);
-  const bags = {}, tubeMat = new THREE.MeshPhysicalMaterial({ color: 0xdfeaf5, roughness: 0.2, transparent: true, opacity: 0.75 });
+  const arm = new THREE.Vector3(-0.12, BED + 0.13, 0.27), lines = [], bags = {}, tubeMat = new THREE.MeshPhysicalMaterial({ color: 0xdfeaf5, roughness: 0.2, transparent: true, opacity: 0.75 });
   mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.55, 12), metal, 0.34, 0.78, 0.74, kit); mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 24), metal, 0.34, 0.02, 0.74, kit);
   mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 8), metal, 0.34, 1.55, 0.74, kit).rotation.x = Math.PI / 2;
   [["fluid", 0x9ed3f0, 0.6], ["press", 0xe9b44c, 0.74], ["blood", 0x9d1b22, 0.88]].forEach(([k, col, z]) => {
     const g = new THREE.Group(), bagMat = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.2, clearcoat: 1, transparent: k === "fluid", opacity: k === "fluid" ? 0.72 : 1 });
     const b = mesh(new RoundedBoxGeometry(0.035, k === "press" ? 0.13 : 0.2, k === "press" ? 0.07 : 0.115, 5, 0.016), bagMat, 0.34, k === "press" ? 1.45 : 1.42, z, g); b.castShadow = true;
-    const arm = new THREE.Vector3(-0.12, BED + 0.13, 0.27), c = new THREE.CatmullRomCurve3([new THREE.Vector3(0.34, 1.32, z), new THREE.Vector3(0.33, 1.0, z), new THREE.Vector3(0.2, 0.7, 0.6), new THREE.Vector3(0.02, 0.8, 0.42), arm]);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 50, 0.0045, 8), k === "blood" ? bagMat : tubeMat)); kit.add(g); bags[k] = g;
+    const c = () => new THREE.CatmullRomCurve3([new THREE.Vector3(0.34, 1.32, z), new THREE.Vector3(0.33, 1.0, z), new THREE.Vector3(0.2, 0.7, 0.6), new THREE.Vector3(lerp(0.2, arm.x, 0.6), 0.78, 0.44), arm]);
+    const line = new THREE.Mesh(new THREE.TubeGeometry(c(), 50, 0.0045, 8), k === "blood" ? bagMat : tubeMat); g.add(line); lines.push(() => { line.geometry.dispose(); line.geometry = new THREE.TubeGeometry(c(), 50, 0.0045, 8); }); kit.add(g); bags[k] = g;
   });
+  Object.defineProperty(bags, "redraw", { value: () => lines.forEach(f => f()) });
   const airway = {}; let mouth = new THREE.Vector3(-0.68, 0.85, 0);
   function buildAirway() {
     Object.values(airway).forEach(g => kit.remove(g));
@@ -121,12 +150,12 @@ export function create(canvas, opts) {
     cup.position.copy(V(-0.012, 0.0, 0)); cup.scale.set(1.15, 0.85, 0.85); airway.mask.add(cup, T([V(-0.01, 0.045, 0), V(0.04, 0.08, 0.05), V(0.1, 0.0, 0.2), V(0.05, -0.16, 0.42)], 0.008, tubeMat));
     airway.vent = new THREE.Group(); const blue = new THREE.MeshStandardMaterial({ color: 0x6fa8dc, roughness: 0.4 });
     airway.vent.add(T([V(0, -0.005, 0), V(0.005, 0.07, 0.0), V(0.0, 0.13, 0.06), V(-0.1, 0.12, 0.24), V(-0.3, -0.1, 0.42)], 0.011, blue));
-    Object.values(airway).forEach(g => { g.visible = false; kit.add(g); });
+    Object.values(airway).forEach(g => { g.visible = false; g.position.copy(M).multiplyScalar(1 - kid); g.scale.setScalar(kid); kit.add(g); });
   }
 
   // ---------- a patient ----------
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), cache = {};
-  let ready = false, token = 0, keys = [], lead = [], patients = [], marks = {}, scanned = false;
+  let signLook = {}, kid = 1, tool = "ct", ready = false, token = 0, keys = [], lead = [], patients = [], marks = {}, scanned = false;
   const BASIS = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0));
 
   function bakeSkin(o) {                                   // into metres, body axes
@@ -135,17 +164,17 @@ export function create(canvas, opts) {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3)); g.setAttribute("normal", src.attributes.normal); g.setIndex(src.index); return g;
   }
   // The sheet is draped, not modelled: take the height of the body under it, let the cloth span the hollows, then hang the edges.
-  function drape(pos, H) {
-    const NX = 130, NZ = 70, x0 = H / 2 - 0.735 * H, x1 = 1.09, top = new Float32Array(NX * NZ).fill(BED + 0.006), n = pos.length / 3;
+  function drape(pos, H, X0, at, lift, wide) {
+    const NX = 130, NZ = 70, x0 = X0 - at(0.735), x1 = 1.09, top = new Float32Array(NX * NZ).fill(BED + 0.006), n = pos.length / 3;
     for (let i = 0; i < n; i++) {
       const bx = pos[i * 3], by = pos[i * 3 + 1], bz = pos[i * 3 + 2];
-      if (Math.abs(bx) > 0.112 * H && by > 0.38 * H) continue;                     // arms lie on top of the sheet
-      const wx = H / 2 - by, wz = -bx, fx = (wx - x0) / (x1 - x0) * (NX - 1), fz = (wz + HALF) / (2 * HALF) * (NZ - 1), ix = Math.round(fx), iz = Math.round(fz);
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const X = ix + dx, Z = iz + dz; if (X < 0 || Z < 0 || X >= NX || Z >= NZ) continue; const k = X * NZ + Z, y = bz + LIFT + 0.012; if (y > top[k]) top[k] = y; }
+      if (Math.abs(bx) > 0.112 * H * wide && by > at(0.38)) continue;                     // arms lie on top of the sheet
+      const wx = X0 - by, wz = -bx, fx = (wx - x0) / (x1 - x0) * (NX - 1), fz = (wz + HALF) / (2 * HALF) * (NZ - 1), ix = Math.round(fx), iz = Math.round(fz);
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const X = ix + dx, Z = iz + dz; if (X < 0 || Z < 0 || X >= NX || Z >= NZ) continue; const k = X * NZ + Z, y = bz + lift + 0.012; if (y > top[k]) top[k] = y; }
     }
     // Cloth cannot follow a steep drop: limit the slope away from every high point, so toes and shoulders hold up a tent.
     const sx = (x1 - x0) / (NX - 1) * 0.95, sz = 2 * HALF / (NZ - 1) * 0.95;
-    const LEGS = Math.round((0.33 - x0) / (x1 - x0) * (NX - 1));
+    const LEGS = Math.round((X0 - at(0.31) - x0) / (x1 - x0) * (NX - 1));
     for (let pass = 0; pass < 2; pass++) {
       for (let i = LEGS; i < NX; i++) for (let j = 0; j < NZ; j++) { const k = i * NZ + j; if (i) top[k] = Math.max(top[k], top[k - NZ] - sx); if (j) top[k] = Math.max(top[k], top[k - 1] - sz); }
       for (let i = NX - 1; i >= LEGS; i--) for (let j = NZ - 1; j >= 0; j--) { const k = i * NZ + j; if (i < NX - 1) top[k] = Math.max(top[k], top[k + NZ] - sx); if (j < NZ - 1) top[k] = Math.max(top[k], top[k + 1] - sz); }
@@ -165,24 +194,24 @@ export function create(canvas, opts) {
   }
   // A ward cap, cut from the scalp itself and puffed out a little.
   function cap(skin, H) {
-    const p = skin.attributes.position.array, nr = skin.attributes.normal, ix = skin.index, keep = [], used = new Map(), P = [], v = new THREE.Vector3();
-    const inside = i => { const y = p[i * 3 + 1] / H, z = p[i * 3 + 2]; return y - 0.42 * z > 0.925 && Math.abs(p[i * 3]) < 0.12; };
-    const at = i => { if (used.has(i)) return used.get(i); v.fromBufferAttribute(nr, i).normalize(); const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], e = clamp((y / H - 0.42 * z - 0.925) / 0.02, 0, 1), d = 0.004 + 0.016 * Math.sqrt(e) + 0.0016 * Math.sin(Math.atan2(x, z) * 26) * e; P.push(x + v.x * d, y + v.y * d, z + v.z * d); const n = used.size; used.set(i, n); return n; };
+    const p = skin.attributes.position.array, nr = skin.attributes.normal, ix = skin.index, keep = [], used = new Map(), P = [], ED = [], v = new THREE.Vector3();
+    const inside = i => { const y = p[i * 3 + 1] / H, z = p[i * 3 + 2]; return y - 0.42 * z > 0.895 && Math.abs(p[i * 3]) < 0.12; };
+    const at = i => { if (used.has(i)) return used.get(i); v.fromBufferAttribute(nr, i).normalize(); const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], e = clamp((y / H - 0.42 * z - 0.925) / 0.02, 0, 1), d = 0.004 + 0.016 * Math.sqrt(e) + 0.0016 * Math.sin(Math.atan2(x, z) * 26) * e; ED.push(y / H - 0.42 * z); P.push(x + v.x * d, y + v.y * d, z + v.z * d); const n = used.size; used.set(i, n); return n; };
     for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2); if (inside(a) && inside(b) && inside(c)) keep.push(at(a), at(b), at(c)); }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(keep); g.computeVertexNormals(); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("aEdge", new THREE.Float32BufferAttribute(ED, 1)); g.setIndex(keep); g.computeVertexNormals(); return g;
   }
   function patient(data, z) {
-    const root = new THREE.Group(), body = new THREE.Group(), inside = new THREE.Group(), U = { uScan: { value: scanned ? OPEN : CLOSED }, uBreath: { value: 0 }, uTint: { value: new THREE.Color(0x9fb0c8) }, uTintK: { value: 0 }, uSpot: { value: new THREE.Vector3() }, uSpotK: { value: 0 } };
-    root.position.z = z; bed(root);
-    body.matrixAutoUpdate = false; body.matrix.copy(BASIS).setPosition(data.H / 2, LIFT, 0); root.add(body); body.add(inside);
-    const cy = (0.735 * data.H).toFixed(3), wx = (data.H / 2 - 0.70 * data.H).toFixed(3);
-    const rise = " float br = exp(-pow((position.y - " + cy + ") / 0.17, 2.0)) * exp(-pow(position.x / 0.2, 2.0)) * smoothstep(0.0, 0.08, position.z); transformed.z += br * uBreath;";
+    const root = new THREE.Group(), body = new THREE.Group(), inside = new THREE.Group(), U = { uScan: { value: scanned ? OPEN : CLOSED }, uBreath: { value: 0 }, uTint: { value: new THREE.Color(0x9fb0c8) }, uTintK: { value: 0 }, uWin: { value: new THREE.Vector4() }, uSignA: { value: new THREE.Vector4() }, uSignB: { value: new THREE.Vector4() }, uBelly: { value: 0 }, uH: { value: data.H } };
+    root.position.z = z; const pillow = bed(root); if (data.map) { pillow.position.y = data.lift + data.nape - 0.03; pillow.scale.set(0.8, 1, 0.7); pillow.position.x = -0.84; }
+    body.matrixAutoUpdate = false; body.matrix.copy(BASIS).setPosition(data.X0, data.lift, 0); root.add(body); body.add(inside);
+    const f = n => n.toFixed(4), cy = f(data.at(0.735)), wx = f(data.X0 - data.at(0.70)), by = f(data.at(0.6)), bx = f(data.X0 - data.at(0.6)), k = data.H / 1.7, K = f(k);
+    const rise = " float br = exp(-pow((position.y - " + cy + ") / (0.17 * " + K + "), 2.0)) * exp(-pow(position.x / (0.2 * " + K + "), 2.0)) * smoothstep(0.0, 0.08 * " + K + ", position.z); transformed.z += br * uBreath + uBelly * exp(-pow((position.y - " + by + ") / (0.12 * " + K + "), 2.0)) * exp(-pow(position.x / (0.13 * " + K + "), 2.0)) * smoothstep(0.0, 0.06 * " + K + ", position.z);";
     const skin = new THREE.Mesh(data.skin, openable(new THREE.MeshPhysicalMaterial({ color: 0xd8b7a2, roughness: 0.62, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffb8a0) }), U, false, rise));
     skin.castShadow = skin.receiveShadow = true; body.add(skin);
-    const hat = new THREE.Mesh(data.cap, openable(new THREE.MeshStandardMaterial({ color: 0xc3d2ee, roughness: 0.95, side: THREE.DoubleSide }), U, true)); hat.castShadow = true; body.add(hat);
+    const hat = new THREE.Mesh(data.cap, openable(new THREE.MeshStandardMaterial({ color: 0xc3d2ee, roughness: 0.95, side: THREE.DoubleSide }), U, true, "", true)); hat.castShadow = true; body.add(hat);
     const ghost = new THREE.Mesh(data.skin, glass(0x9fc4f2, 0.02, 0.62, 2.4, U)); ghost.renderOrder = 6; body.add(ghost);
     const sheet = new THREE.Mesh(data.sheet, openable(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }), U, true,
-      " float br = exp(-pow((position.x - (" + wx + ")) / 0.16, 2.0)) * exp(-pow(position.z / 0.2, 2.0)); transformed.y += br * uBreath;"));
+      " float br = exp(-pow((position.x - (" + wx + ")) / (0.16 * " + K + "), 2.0)) * exp(-pow(position.z / (0.2 * " + K + "), 2.0)); transformed.y += br * uBreath + uBelly * exp(-pow((position.x - (" + bx + ")) / (0.14 * " + K + "), 2.0)) * exp(-pow(position.z / (0.15 * " + K + "), 2.0));"));
     sheet.castShadow = sheet.receiveShadow = true; root.add(sheet);
     const parts = {};
     data.scene.children.forEach(g => {
@@ -190,7 +219,13 @@ export function create(canvas, opts) {
       g.children.forEach(o => {
         const must = keys.includes(o.name) || keys.includes("@" + g.name);
         if (!must && (g.name === "muscles" || g.name === "vessels" || g.name === "nerves" || HIDE.has(o.name))) return;
-        const m = new THREE.Mesh(o.geometry); m.position.copy(o.position); m.scale.copy(o.scale); m.quaternion.copy(o.quaternion); m.name = o.name; m.userData = { s0: o.scale.clone(), must, w: lead.includes(o.name) ? 1 : 0.22 };
+        const m = new THREE.Mesh(o.geometry); m.name = o.name;
+        if (data.map) {                                     // re-proportioned about its own centre, so it can still beat and breathe
+          data.geo = data.geo || {}; let q = data.geo[o.name];
+          if (!q) { const src = o.geometry.attributes.position, a = new Float32Array(src.count * 3), v = new THREE.Vector3(); o.updateMatrix(); const c = data.map(o.position.clone()); for (let i = 0; i < src.count; i++) { data.map(v.fromBufferAttribute(src, i).applyMatrix4(o.matrix)).sub(c).toArray(a, i * 3); }
+            const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.BufferAttribute(a, 3)); g2.setAttribute("normal", o.geometry.attributes.normal); g2.setIndex(o.geometry.index); q = data.geo[o.name] = { g: g2, c }; }
+          m.geometry = q.g; m.position.copy(q.c);
+        } else { m.position.copy(o.position); m.scale.copy(o.scale); m.quaternion.copy(o.quaternion); } m.userData = { s0: m.scale.clone(), must, w: lead.includes(o.name) ? 1 : 0.22 };
         if (g.name === "skeleton") { m.material = glass(must ? 0xff9a6a : 0xdfe6f2, 0.03, must ? 0.8 : 0.42, 1.8, U); m.renderOrder = 4; }
         else {
           const vein = /^vein|vena/.test(o.name), pulm = /pulmonary/.test(o.name), base = new THREE.Color(g.name === "vessels" ? (pulm ? 0x9a6ac0 : vein ? 0x4a6fd8 : 0xd23a35) : g.name === "muscles" ? 0x9c4036 : TISSUE[o.name] || 0xb88c80);
@@ -201,37 +236,62 @@ export function create(canvas, opts) {
       });
     });
     inside.visible = scanned; scene.add(root);
-    root.updateMatrixWorld(true); return { root, U, ghost, skin, inside, parts, st: { hr: 80, rr: 16, spo2: 98, sbp: 120, temp: 37, bad: 0, dead: false, treated: false }, phB: 0, phH: 0, amp: 0.012 };
+    root.updateMatrixWorld(true); return { root, U, ghost, skin, data, sheet, inside, parts, st: { hr: 80, rr: 16, spo2: 98, sbp: 120, temp: 37, bad: 0, dead: false, treated: false }, phB: 0, phH: 0, amp: 0.012 };
   }
   function drop(p) { scene.remove(p.root); p.root.traverse(o => { if (o.isMesh && o.material !== white && o.material !== metal) o.material.dispose(); }); }
 
-  async function fetchModel(k) {
-    if (cache[k]) return cache[k];
+  // Height and proportions by age (rounded growth-chart medians). The head is a quarter of a newborn and an eighth of an adult.
+  const GROW = [[0, 0.5, 0.25, 0.36], [0.5, 0.67, 0.235, 0.37], [1, 0.75, 0.225, 0.38], [2, 0.87, 0.2, 0.41], [5, 1.09, 0.172, 0.44], [9, 1.33, 0.155, 0.455], [13, 1.56, 0.14, 0.468], [16, 1.7, 0.135, 0.47]];
+  function grown(H, age) {
+    if (age == null || age >= 16) return { H, at: f => f * H, map: null, wide: 1, scale: 1 };
+    let i = 1; while (GROW[i][0] < age) i++; const a = GROW[i - 1], b = GROW[i], t = (age - a[0]) / (b[0] - a[0]), h = lerp(a[1], b[1], t), head = lerp(a[2], b[2], t), leg = lerp(a[3], b[3], t);
+    const F = [[0, 0], [0.47, leg], [0.862, 1 - head], [1, 1]], fy = f => { if (f >= 1) return h * f; let j = 1; while (F[j][0] < f) j++; const p = F[j - 1], q = F[j]; return h * (p[1] + (q[1] - p[1]) * Math.max(0, f - p[0]) / (q[0] - p[0])); };
+    const wide = lerp(1.32, 1, clamp(age / 13, 0, 1)), body = h / H * wide, skull = head * h / (0.138 * H);
+    return { H: h, at: fy, wide, scale: h / H, map(v) { const f = v.y / H, k = ease(clamp((f - 0.835) / 0.06, 0, 1)), s = lerp(body, skull, k); v.set(v.x * s, fy(f), v.z * s); return v; } };
+  }
+  function remap(g, map) { const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { map(v.fromBufferAttribute(p, i)); p.setXYZ(i, v.x, v.y, v.z); } return g; }
+
+  async function fetchModel(k, age) {
+    const id = k + (age == null || age >= 16 ? "" : age.toFixed(2)); if (cache[id]) return cache[id];
+    const base = await fetchBase(k), G = grown(base.H, age); let skin = base.skin, hat = base.cap, m = base.mouth.clone();
+    if (G.map) { const cp = g => { const c = new THREE.BufferGeometry(); c.setAttribute("position", new THREE.BufferAttribute(g.attributes.position.array.slice(), 3)); if (g.attributes.aEdge) c.setAttribute("aEdge", g.attributes.aEdge); c.setIndex(g.index); remap(c, G.map); c.computeVertexNormals(); return c; }; skin = cp(skin); hat = cp(hat); G.map(m); }
+    const pos = skin.attributes.position.array; let low = 0; for (let i = 0; i < pos.length; i += 3) if (pos[i + 1] > G.at(0.5) && pos[i + 1] < G.at(0.8)) low = Math.min(low, pos[i + 2]);
+    let nape = 0; for (let i = 0; i < pos.length; i += 3) if (pos[i + 1] > G.at(0.9)) nape = Math.min(nape, pos[i + 2]);
+    const X0 = G.H - 0.86, lift = BED - low - 0.016;
+    // Where the near arm really is, read from the mesh, since the two bodies hold their arms differently.
+    const limb = f => { let n = 0, x = 0, z = 0; for (let i = 0; i < pos.length; i += 3) if (pos[i] < -0.115 * G.H * G.wide && Math.abs(pos[i + 1] - G.at(f)) < 0.012 * G.H) { n++; x += pos[i]; z = Math.max(z, pos[i + 2]); } return new THREE.Vector3(X0 - G.at(f), (n ? z : 0.05) + lift, n ? -x / n : 0.28); };
+    return cache[id] = { arm: limb(0.565), hand: limb(0.5), scene: base.scene, skin, cap: hat, H: G.H, at: G.at, map: G.map, nape, X0, lift, k: G.scale, sheet: drape(pos, G.H, X0, G.at, lift, G.wide), mouth: new THREE.Vector3(X0 - m.y, m.z + lift, 0) };
+  }
+  const bases = {};
+  async function fetchBase(k) {
+    if (bases[k]) return bases[k];
     const url = (opts.models && opts.models[k]) || MODELS[k];
     const gltf = opts.fetchModel ? await loader.parseAsync(await opts.fetchModel(k, opts.onProgress), "") : await new Promise((ok, no) => loader.load(url, ok, e => { if (e.total) opts.onProgress(e.loaded / e.total); }, no));
     const s = gltf.scene, skinNode = s.children.find(g => g.name === "skin").children[0], skin = bakeSkin(skinNode), pos = skin.attributes.position.array;
     skin.computeBoundingBox(); const H = skin.boundingBox.max.y; let my = -1, eye = 0, en = 0;
     s.traverse(o => { if (/^eye_/.test(o.name)) { eye += o.position.y; en++; } });
     const lip = (en ? eye / en : 0.935 * H) - 0.068; for (let i = 0; i < pos.length; i += 3) if (Math.abs(pos[i]) < 0.012 && Math.abs(pos[i + 1] - lip) < 0.01) my = Math.max(my, pos[i + 2]);
-    return cache[k] = { scene: s, skin, sheet: drape(pos, H), cap: cap(skin, H), H, mouth: new THREE.Vector3(H / 2 - lip, my + LIFT, 0) };
+    return bases[k] = { scene: s, skin, cap: cap(skin, H), H, mouth: new THREE.Vector3(0, lip, my) };
   }
   // Put a patient in the bed. list: mesh names the condition involves.
-  async function admit(k, list, first) {
+  async function admit(k, list, first, age, look) {
     const mine = ++token; ready = false; keys = list; lead = first || list; scanned = false; canvas.style.opacity = 0;
-    let data; try { data = await fetchModel(k); } catch (e) { if (mine === token) opts.onError("The body model did not load. The case still works with the buttons."); return false; }
+    let data; try { data = await fetchModel(k, age); } catch (e) { if (mine === token) opts.onError("The body model did not load. The case still works with the buttons."); return false; }
     if (mine !== token) return false;
-    patients.forEach(drop); patients = [patient(data, 0)]; mouth = data.mouth; buildAirway();
-    const H = data.H, w = (x, y, z) => new THREE.Vector3(H / 2 - y, z + LIFT, -x);
-    marks = { face: mouth.clone().add(new THREE.Vector3(-0.02, 0.05, 0)), chest: w(0, 0.7 * H, 0.14), arm: w(-0.165 * H, 0.565 * H, 0.06), you: new THREE.Vector3(-1.2, 0.8, 0.2), other: new THREE.Vector3(-1.2, 0.8, FAR + 0.2) };
+    patients.forEach(drop); signLook = look || {}; patients = [patient(data, 0)]; mouth = data.mouth; kid = data.k; buildAirway();
+    const H = data.H, q = data.k, w = (x, f, z) => new THREE.Vector3(data.X0 - data.at(f), z * q + data.lift, -x * q);
+    marks = { face: mouth.clone().add(new THREE.Vector3(-0.02, 0.05 * q, 0)), chest: w(0, 0.7, 0.14), arm: data.arm.clone(), test: new THREE.Vector3(1.4, 1.1, 0), you: new THREE.Vector3(-1.2, 0.8, 0.2), other: new THREE.Vector3(-1.2, 0.8, FAR + 0.2),
+      "s-head": w(0.05, 0.965, 0.1), "s-eyes": w(-0.03, 0.935, 0.1), "s-mouth": mouth.clone(), "s-neck": w(0.045, 0.85, 0.06), "s-heart": w(0.04, 0.73, 0.13), "s-chest": w(-0.08, 0.745, 0.12), "s-belly": w(-0.02, 0.6, 0.13), "s-back": w(-0.14, 0.62, 0.02), "s-pelvis": w(0, 0.5, 0.12), "s-legs": w(-0.1, 0.33, 0.08), "s-arm": data.hand.clone(), "s-skin": w(0.15, 0.79, 0.07) };
+    arm.setFromMatrixPosition(new THREE.Matrix4().setPosition(marks.arm)); bags.redraw();
     const box = new THREE.Box3(); patients[0].root.updateMatrixWorld(true); let any = false; Object.values(patients[0].parts).forEach(m => { if (m.userData.must && (m.userData.w === 1)) { box.expandByObject(m); any = true; } });
     marks.organ = any ? box.getCenter(new THREE.Vector3()) : marks.chest.clone(); marks.size = any ? clamp(box.getSize(new THREE.Vector3()).length(), 0.22, 0.9) : 0.6;
-    setTwin(false); arch.position.x = OPEN; dimT = dim = 0; ready = true; go("bed", 0); canvas.style.opacity = 1; support({}); return true;
+    setTwin(false); win = null; probe.visible = false; arch.position.x = OPEN; Object.values(trays).forEach(g => { g.visible = false; }); if (trays[tool]) trays[tool].visible = true; dimT = dim = 0; ready = true; go("bed", 0); canvas.style.opacity = 1; support({}); return true;
   }
   function setTwin(on) {
-    if (on && patients.length < 2) { patients.push(patient(cache[sexOf()], FAR)); }
+    if (on && patients.length < 2) { const p = patient(patients[0].data, FAR); p.U.uSignA.value.copy(patients[0].U.uSignA.value); patients.push(p); }
     if (!on && patients.length > 1) drop(patients.pop());
   }
-  function sexOf() { return Object.keys(cache).find(k => cache[k].skin === patients[0].skin.geometry); }
+  function sexOf() { return null; }
   function support(s) {
     ["fluid", "press", "blood"].forEach(k => { bags[k].visible = !!s[k]; });
     kit.children.forEach(c => { if (c.isMesh) c.visible = !!(s.fluid || s.press || s.blood); });
@@ -240,13 +300,16 @@ export function create(canvas, opts) {
 
   // ---------- the scan ----------
   let sweep = null, dim = 0, dimT = 0;
-  function scan(ms) {
-    if (scanned) return Promise.resolve();
-    scanned = true; dimT = 1; patients.forEach(p => { p.inside.visible = true; });
+  function scan(ms, whole) {
+    if (scanned && !whole) return Promise.resolve();
+    const local = !whole && !scanner(), first = !scanned; scanned = true; dimT = 1; patients.forEach(p => { p.inside.visible = true; });
+    if (whole) { patients.forEach(p => { p.U.uScan.value = OPEN; }); probe.visible = false; sweep = null; return Promise.resolve(); }
+    if (first && local) { const c = marks.organ, r = clamp(marks.size * 0.62, 0.15 * kid, 0.42 * kid); patients[0].U.uWin.value.set(c.x, c.z, 0, 0); win = { t0: performance.now(), r, ms: still ? 0 : ms }; probe.visible = tool === "us"; probe.position.set(c.x + r * 0.75, c.y + 0.14 * kid, c.z + r * 0.55); return new Promise(ok => setTimeout(ok, still ? 0 : ms)); }
     if (still || !ms) { patients.forEach(p => { p.U.uScan.value = OPEN; }); return Promise.resolve(); }
     return new Promise(ok => { sweep = { t0: performance.now(), ms, ok }; });
   }
-  function close() { scanned = false; dimT = 0; sweep = null; arch.position.x = OPEN; patients.forEach(p => { p.U.uScan.value = CLOSED; p.inside.visible = false; }); }
+  let win = null;
+  function close() { scanned = false; dimT = 0; sweep = null; arch.position.x = OPEN; patients.forEach(p => { p.U.uScan.value = CLOSED; p.U.uWin.value.z = 0; p.inside.visible = false; }); win = null; probe.visible = false; }
 
   // ---------- camera: fit a set of points between the controls, whatever the screen ----------
   let view = "bed", from = null, to = null, tw = null, yaw = 0, pitch = 0, zoom = 1, insets = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -254,9 +317,13 @@ export function create(canvas, opts) {
   function shot(v) {
     const W = canvas.clientWidth || 1, HH = canvas.clientHeight || 1, tall = W / HH < 0.95, P = (x, y, z) => new THREE.Vector3(x, y, z); let dir, pts;
     if (v === "close") { const r = marks.size * 0.62, c = marks.organ; dir = tall ? P(0.4, 1, 0.45) : P(0.2, 0.8, 1); pts = [P(c.x - r, c.y, c.z), P(c.x + r, c.y, c.z), P(c.x, c.y + r, c.z), P(c.x, c.y - r, c.z), P(c.x, c.y, c.z + r), P(c.x, c.y, c.z - r)]; }
+    else if (v === "exam") { const e = patients[0].data, foot = e.X0 - e.at(0.36); dir = tall ? P(0.3, 1, 0.02) : P(0.02, 1.1, 1); pts = []; [-0.94, foot].forEach(x => [BED + 0.02, BED + 0.24 * kid].forEach(y => [-0.4 * kid, 0.4 * kid].forEach(z => pts.push(P(x, y, z))))); }
     else if (v === "look") {                       // after the scan: from the crown to the hips, or further if the trouble is lower
+      if (!scanner() && view !== "twin") { const c = marks.organ, R = Math.max(0.46 * kid, clamp(marks.size * 0.62, 0.15 * kid, 0.42 * kid) * 1.7); dir = tall ? P(0.42, 1, 0.1) : P(0.06, 1, 1); pts = []; [-R, R].forEach(x => [-R * 0.62, R * 0.62].forEach(z => pts.push(P(c.x + x, c.y, c.z + z)))); }
+      else {
       const foot = Math.max(0.12, marks.organ.x + Math.min(marks.size, 0.7) * 0.5); dir = tall ? P(0.42, 1, 0.1) : P(0.1, 0.92, 1);
-      pts = []; [-0.98, foot].forEach(x => [BED + 0.05, 0.98].forEach(y => [-0.36, 0.36].forEach(z => pts.push(P(x, y, z)))));
+      pts = []; [-0.98, Math.min(foot, foot * kid + (1 - kid) * -0.55)].forEach(x => [BED + 0.05, 0.98].forEach(y => [-0.36, 0.36].forEach(z => pts.push(P(x, y, z)))));
+      }
     }
     else {
       const z0 = v === "twin" ? FAR - 0.45 : -0.5, y1 = 1.0; dir = tall ? P(v === "twin" ? 0.42 : 0.62, 1, v === "twin" ? 0.02 : 0.2) : v === "twin" ? P(0.18, 0.78, 1) : P(0.16, 0.66, 1);
@@ -310,17 +377,23 @@ export function create(canvas, opts) {
       arch.position.x = k < 0.3 ? lerp(OPEN, -1.12, ease(a)) : lerp(-1.12, OPEN, ease(b)); if (k >= 0.3) patients.forEach(p => { p.U.uScan.value = arch.position.x; });
       if (k >= 1) { const ok = sweep.ok; sweep = null; ok(); }
     }
+    if (win && patients[0]) { const k = win.ms ? ease(Math.min(1, (now - win.t0) / win.ms)) : 1; patients[0].U.uWin.value.z = Math.max(0.0001, win.r * k); if (k >= 1) win = null; }
     dim += (dimT - dim) * Math.min(1, dt * 3); if (still) dim = dimT;
     key.intensity = lerp(2.3, 0.5, dim); hemi.intensity = lerp(1, 0.18, dim); scene.environmentIntensity = lerp(0.62, 0.2, dim); rim.intensity = lerp(0.7, 1.5, dim); floor.material.opacity = lerp(0.2, 0.5, dim);
-    white.color.lerpColors(DAY, NIGHT, dim); metal.color.lerpColors(STEEL, STEELN, dim); arch.visible = view !== "twin" && view !== "close";
+    white.color.lerpColors(DAY, NIGHT, dim); metal.color.lerpColors(STEEL, STEELN, dim); arch.visible = view !== "twin" && view !== "close" && view !== "exam";
     tubeMat.opacity = lerp(0.75, 0.3, dim);
+    if (scanner()) cart.visible = false; else { arch.visible = false; cart.visible = view === "bed"; }
     archGlow.opacity = sweep ? 1 : 0.45;
     patients.forEach(p => {
+      p.sheet.material.color.lerpColors(CLOTH, CLOTHN, dim);
       const s = p.st, alive = !s.dead && s.rr > 0; p.phB += dt * s.rr / 60 * Math.PI * 2; p.phH += dt * s.hr / 60 * Math.PI * 2;
       const target = alive && !still ? 0.011 + 0.014 * clamp((s.rr - 14) / 20, 0, 1) : 0; p.amp += (target - p.amp) * Math.min(1, dt * 2); const inh = 0.5 - 0.5 * Math.cos(p.phB); p.U.uBreath.value = p.amp * inh;
       const t = p.U.uTint.value, low = clamp((112 - s.sbp) / 50, 0, 1), blue = clamp((94 - s.spo2) / 18, 0, 1), hot = clamp((s.temp - 37.8) / 2.5, 0, 1);
-      let k = 0; if (s.dead) { t.copy(DEADC); k = 0.85; } else if (blue > 0.02 || low > 0.02) { t.copy(PALE).lerp(BLUE, blue / (blue + low + 0.001)); k = 0.62 * Math.max(low, blue); } else if (hot) { t.copy(RED); k = 0.4 * hot; }
+      let k = 0; if (s.dead) { t.copy(DEADC); k = 0.85; } else if (signLook.blue || signLook.pale) { t.copy(PALE).lerp(BLUE, signLook.blue ? 0.9 : 0); k = (signLook.blue ? 0.6 : 0.5) * (s.treated ? s.bad : 1); } else if (blue > 0.02 || low > 0.02) { t.copy(PALE).lerp(BLUE, blue / (blue + low + 0.001)); k = 0.62 * Math.max(low, blue); } else if (hot) { t.copy(RED); k = 0.4 * hot; }
       p.U.uTintK.value += (k - p.U.uTintK.value) * Math.min(1, dt * 3 + (still ? 1 : 0));
+      const L = signLook, g = s.dead ? 0 : (s.treated ? s.bad : 0.72 + 0.28 * s.bad), S1 = p.U.uSignA.value, S2 = p.U.uSignB.value, on = k => (L[k] ? g : 0);
+      S1.set(on("jaundice"), on("flush"), on("spots"), on("veins")); S2.set(on("mottled"), on("sweat"), 0, 0); p.U.uBelly.value = 0.055 * p.data.k * on("belly");
+      const jig = L.shake && alive && !still ? 0.0016 * g * Math.sin(now * 0.055) * (0.5 + 0.5 * Math.sin(now * 0.0021)) : 0; p.skin.position.x = jig; p.skin.position.y = jig * 0.6;
       if (!p.inside.visible) return;
       const gu = p.ghost.material.uniforms; gu.uColor.value.copy(s.dead ? GREY : LIVE).lerp(BAD, s.dead || s.treated ? 0 : 0.75 * s.bad); gu.uGain.value = s.dead ? 0.35 : view === "twin" ? 1 : 0.66; gu.uBase.value = s.dead ? 0.02 : view === "twin" ? 0.07 : 0.025;
       const beat = alive && s.hr > 0 && !still ? Math.pow(Math.max(0, Math.sin(p.phH)), 6) : 0, air = 1 + p.amp * 3 * inh;
@@ -334,10 +407,10 @@ export function create(canvas, opts) {
 
   return {
     admit, scan, close, support, go, twin: setTwin, step,
-    run(on) { running = on; last = performance.now(); },
+    tool(t) { tool = t; }, run(on) { running = on; last = performance.now(); },
     set(i, s) { if (patients[i]) Object.assign(patients[i].st, s); },
-    at(name) { const m = name === "scan" ? v3.set(arch.position.x, 1.36, 0) : marks[name] && v3.copy(marks[name]); if (!m) return null; m.project(camera); return { x: (m.x + 1) / 2 * canvas.clientWidth, y: (1 - m.y) / 2 * canvas.clientHeight, ok: m.z < 1 }; },
-    insets(o) { insets = o; resize(); }, isOpen: () => scanned, ready: () => ready
+    at(name) { const m = name === "scan" ? (scanner() ? v3.set(arch.position.x, 1.36, 0) : v3.copy(marks.test || v3)) : marks[name] && v3.copy(marks[name]); if (!m) return null; m.project(camera); return { x: (m.x + 1) / 2 * canvas.clientWidth, y: (1 - m.y) / 2 * canvas.clientHeight, ok: m.z < 1 }; },
+    insets(o) { insets = o; resize(); }, isOpen: () => scanned, kid: () => kid, ready: () => ready
   };
 }
 window.Room3D = { create };
