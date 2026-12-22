@@ -22,6 +22,18 @@ The library adds 98 more conditions, chosen because each can kill and each has a
 
 Most people with mitral valve prolapse never progress. The progressive course is shown because it is the one that needs a decision.
 
+## Three kinds of patient
+
+**Emergencies (407 playable).** A fourth pack of 168 is written one line per condition. The words are per condition. The vital signs are not: each line names a pattern (bleeding, sepsis, a closing airway and so on) and a severity, and the course is drawn from that for the patient's age. The delay analysis in `delay.html` leaves this pack out, because courses that share a pattern would not be independent evidence.
+
+**Long-term illness (164).** Eight visits over months or years. One number is followed. Treatment closes part of the gap to target, as far as it is taken, and taking it fades unless someone asks. Harm adds up from time away from target. The strength of each step, the speed of fading and both risks are teaching settings, not trial results.
+
+**Rare disease (3,463).** Signs, frequencies, age of onset, inheritance, genes, prevalence and definitions are Orphanet's. Sign names are the Human Phenotype Ontology's, in its own layperson's term where it has a plain one, and about a hundred of the most common are reworded more plainly here. A person is drawn by taking each sign or leaving it at its published frequency (the middle of Orphanet's band). Signs are drawn as if independent, which real signs are not, so a drawn person can hold a mix that is rarer in life. Belief among the four choices uses the same frequencies, with 2% where a disease does not list a sign. There is no clock and no treatment, because the data gives neither. Left out by rule: groups and subtypes, diseases with too few signs to see or ask about, conditions that end before or at birth, eating disorders, and signs about self-harm. Signs of the sexual organs appear only as notes, never on the body.
+
+## Word check against a reference
+
+`tools/check_sources.py` matched 558 of the 572 written cases to a StatPearls article and counted how many of the case's clinical words appear in it, allowing for plain English. The middle case shares 71 to 73%. The same cases against an unrelated article share 36%, and nine in ten of those share under 54%. This shows the cases talk about the right signs, tests and treatments. It does not show that each statement is right, and it is not a clinical review. Fourteen cases have no matching article and say so. Diagnosis codes for the new cases were checked against the NLM ICD-10-CM service.
+
 ## Synthetic data approach
 
 Cohorts are rule-based, in the spirit of open synthetic data generators such as Synthea: each patient is drawn from age bands, a sex ratio, a delay before care, and branching rules for findings, treatment and outcome. A seeded random number generator means the same seed always gives the same cohort.
@@ -70,6 +82,7 @@ Each condition's clock runs until recovery from the latest treatment is complete
 
 ## Known limits
 
+- Mental health is thin on purpose: eating disorders and self-harm are not simulated.
 - No clinician has reviewed the conditions, the captions, the chemistry explanations or the drug profiles.
 - The whole body is one of two adult reference bodies, male or female, used for every patient of that sex, children and newborns included. The organs come from scan-based data (BodyParts3D, with the female organs from HuBMAP). How an organ darkens and glows is a picture of the harm score, not of what the tissue looks like.
 - The five hand-built conditions are shown on the whole body like the rest. The separate heart and bowel models of the earlier version are not loaded.

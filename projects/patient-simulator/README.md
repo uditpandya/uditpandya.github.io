@@ -1,6 +1,6 @@
 # Synthetic patient simulator
 
-A browser-only simulator of 240 time-critical conditions across ten body systems, on one screen. Live at <https://uditpandya.github.io/projects/patient-simulator/>.
+A browser-only simulator of about 4,000 synthetic patients, on one screen: 407 emergencies against the clock, 164 long-term illnesses over months or years, and 3,463 rare diseases to work out. Live at <https://uditpandya.github.io/projects/patient-simulator/>.
 
 **Synthetic data for education and product testing. Not medical advice and not real patients. No clinician has reviewed the content.**
 
@@ -37,6 +37,12 @@ Nothing is sent to a server. The page makes no request to another host.
 | `conditions/*.js` | Five hand-built conditions |
 | `conditions/library/*.js` | 98 library conditions, one file per body system |
 | `conditions-more.js` | 137 further conditions in a compact row format, expanded into the same spec |
+| `conditions-acute.js`, `conditions/acute/*.js` | 168 further emergencies in a one-line format. The words are written per condition; the vital signs come from a shared pattern for the way the body fails |
+| `long.js`, `long/*.js` | 164 long-term illnesses on a slow clock: eight visits, one choice at each, treatment that works only as far as it is taken |
+| `rare/*.json`, `tools/build_rare.py` | 3,463 rare diseases, built by rule from Orphadata and the Human Phenotype Ontology. No text about a disease is written here |
+| `clinic.js` | Runs the rare and long-term encounters in the bedside room |
+| `ward.js` | Finding someone to see: by kind, body area, age, symptom or name |
+| `checked.js`, `tools/check_sources.py` | Which StatPearls article each written case was held against, and the share of its clinical words found there |
 | `cohort.js` | Cohort generator and export |
 | `lib-engine.js` | The case engine behind Play: actions, time costs, the coach and the debrief |
 | `physio.js` | Shared circulation and gas-exchange model, in 20 families |
@@ -56,7 +62,7 @@ Nothing is sent to a server. The page makes no request to another host.
 | `research-data.js`, `research-more.js` | Reading lists, search counts, trials and catalogue terms |
 | `sources.js` | ICD-10-CM and MeSH terms, ISRCTN registry counts, and citation and open-access facts for each paper on a reading list |
 
-Public sources used: PubMed and Europe PMC (reading lists), ClinicalTrials.gov (recruiting studies), the Mondo ontology via EBI OLS (catalogue terms), openFDA labels, adverse event reports and shortages with DailyMed, RxNorm and ChEMBL (drug profiles), the Human Protein Atlas and Wikimedia Commons (micrographs), NLM Clinical Tables and MeSH, ISRCTN and OpenAlex (codes, registry counts and citation facts). Everything is pulled once and vendored, so the page makes no request off its own host.
+Public sources used: Orphadata Science from Orphanet (rare diseases, (c) INSERM 1999, CC BY 4.0), the Human Phenotype Ontology (sign names, https://hpo.jax.org), StatPearls on NCBI Bookshelf (word check only, no text reused), MedlinePlus (word frequencies only), PubMed and Europe PMC (reading lists), ClinicalTrials.gov (recruiting studies), the Mondo ontology via EBI OLS (catalogue terms), openFDA labels, adverse event reports and shortages with DailyMed, RxNorm and ChEMBL (drug profiles), the Human Protein Atlas and Wikimedia Commons (micrographs), NLM Clinical Tables and MeSH, ISRCTN and OpenAlex (codes, registry counts and citation facts). Everything is pulled once and vendored, so the page makes no request off its own host.
 | `catalogue.json` | Disease names from the Mondo ontology (CC BY 4.0), loaded on demand by the search |
 | `fonts/` | Inter, self-hosted (SIL Open Font License, see `fonts/Inter-OFL.txt`) |
 | `models/body/anatomy-male.glb`, `anatomy-female.glb` | The whole-body models from open-anatomy-3d 0.1.0, unchanged (CC BY 4.0, see `models/body/ATTRIBUTION.md` and `models/body/LICENSE`) |

@@ -27,7 +27,7 @@ const group = (c1, c6) => c1 >= .1 ? 0 : c6 >= .5 ? 1 : c6 >= .1 ? 2 : 3;
 const r3 = x => Math.round(x * 1000) / 1000;
 
 const out = [];
-S.ORDER.forEach((id, n) => {
+S.ORDER.filter(function (i) { return S.MODELS[i].pack !== 4; }).forEach((id, n) => {
   const m = S.MODELS[id], P = E.plan(m); if (P.watchOnly) return;
   const T1 = P.bench[0].treatAt, N = 900, lo = Math.log(1e-3), hi = Math.log(P.tMax);
   // tabulate once: untreated harm at T, and final harm when treated at T

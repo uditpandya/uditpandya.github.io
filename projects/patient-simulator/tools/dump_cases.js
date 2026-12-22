@@ -1,0 +1,5 @@
+// Every written case as plain fields, for tools/check_sources.py.
+const S = require('../tests/load.js'), L = require('../long.js'); ['a', 'b', 'c'].forEach(f => require('../long/' + f + '.js'));
+const out = S.ORDER.map(i => { const m = S.MODELS[i], d = m.diff; return { id: i, set: m.pack === 4 ? 'new' : 'first', label: m.label, code: (m.codes && m.codes.icd10 && m.codes.icd10.display) || '', kw: m.keywords.map(k => String(k.source || k).replace(/[\\^$()?|\[\]]/g, ' ')), where: m.blurb || '', mech: m.mechanism && m.mechanism.join ? m.mechanism.join(' ') : String(m.mechanism || ''), exam: d.exam, test: d.test + ' ' + d.sign, treat: d.treatment, symptoms: d.symptoms }; })
+  .concat(L.ORDER.map(i => { const c = L.BY[i]; return { id: i, set: 'long', label: c.label, code: c.code[1], kw: c.keywords, where: '', mech: c.mechanism, exam: c.exam, test: c.test + ' ' + c.sign, treat: c.steps.map(s => s.name + ' ' + s.watch).join('. ') + '. ' + c.habit.name, symptoms: c.symptoms }; }));
+console.log(JSON.stringify(out));
