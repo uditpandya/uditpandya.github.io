@@ -4,6 +4,10 @@ A browser-only simulator of 240 time-critical conditions across ten body systems
 
 **Synthetic data for education and product testing. Not medical advice and not real patients. No clinician has reviewed the content.**
 
+## The cost of an hour
+
+`delay.html` asks what each hour of treatment delay costs across the library. `node tools/build_delay.js` runs the engine and writes `delay.json`. Run it again after changing any condition, its timings or `lib-engine.js`. `tests/delay.test.js` fails if the file is out of date.
+
 ## What it does
 
 - **Play.** Each condition is a case against the clock: examine, send tests, confirm the finding and treat. Every action costs time while the condition keeps moving. A coach suggests the next step and a debrief compares the run with benchmark treatment times.
