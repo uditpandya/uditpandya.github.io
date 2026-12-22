@@ -6,20 +6,20 @@
 <title>Diabetic ketoacidosis: full physiology model · Udit Pandya</title>
 <meta name="description" content="One simulated patient with diabetic ketoacidosis: order tests, fluids, insulin, potassium and dextrose while the clock runs and the chemistry responds. Synthetic, not medical advice.">
 <meta name="robots" content="noindex">
-<style>@font-face { font-family: "Inter"; src: url("fonts/inter-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }</style>
+<style>@font-face { font-family: "Hanken Grotesk"; src: url("../../assets/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; } @font-face { font-family: "Newsreader"; src: url("../../assets/fonts/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.min.js","three/addons/":"./vendor/addons/"}}</script>
 <style>
 /* Layout idea: one screen that never scrolls. What you know on the left, the patient in the middle,
    what you do on the right, time along the bottom. Narrow frames restack; small frames scale to fit. */
 :root {
   color-scheme: dark;
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --bg: #000000; --surface-1: #0e0e11; --surface-2: #16161a; --surface-3: #1f1f24;
-  --text-1: #f5f5f7; --text-2: #b4b4bd; --text-3: #8c8c96;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif; --font: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bg: #0B0D12; --surface-1: #11141B; --surface-2: #181C25; --surface-3: #232836;
+  --text-1: #EEF1F6; --text-2: #A6AEBC; --text-3: #8D97A5;
   --line-1: rgba(255,255,255,0.08); --line-2: rgba(255,255,255,0.16);
   --fill-1: rgba(255,255,255,0.06); --fill-2: rgba(255,255,255,0.10); --fill-3: rgba(255,255,255,0.16);
-  --accent: #4da3ff; --accent-fill: #0a6cdf; --accent-ring: rgba(77,163,255,0.55);
-  --harm: #ff6961; --warn: #ffb340; --ok: #4cd98b; --keto: #f2a33a;
+  --accent: #2196F3; --accent-fill: #0a6cdf; --accent-ring: rgba(33,150,243,0.55);  /* the site keeps gold for the reader; here amber already means caution, so controls are blue */
+  --harm: #FF6A6A; --warn: #ffb340; --ok: #3CCB7F; --keto: #f2a33a;
   --r-1: 6px; --r-2: 10px; --r-3: 16px; --r-pill: 999px;
 }
 * { box-sizing: border-box; }
@@ -87,7 +87,7 @@ button { cursor: pointer; }
 [data-layout="phone"] #patients, [data-layout="mid"] .brand span { display: none; }
 .col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 .card { background: var(--surface-1); border: 1px solid var(--line-1); border-radius: var(--r-3); min-width: 0; overflow: hidden; }
-.card h2 { margin: 0; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); }
+.card h2 { margin: 0; font-size: 12px; line-height: 14px; font-weight: 600; letter-spacing: 0; color: var(--text-3); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 4px; }
 
 /* status column */
@@ -111,7 +111,7 @@ button { cursor: pointer; }
 .goal.warn .val b { color: var(--warn); } .goal.warn .dot { background: var(--warn); }
 .goal.bad .val b { color: var(--harm); } .goal.bad .dot { background: var(--harm); }
 .goal.fresh { animation: fresh 1.6s ease-out; }
-@keyframes fresh { 0% { background: rgba(77,163,255,0.28); } 100% { background: transparent; } }
+@keyframes fresh { 0% { background: rgba(33,150,243,0.28); } 100% { background: transparent; } }
 .other { padding: 2px 12px 0; color: var(--text-3); font-size: 11.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vitals { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 6px 6px; }
 .vital { border: 0; background: transparent; text-align: left; padding: 4px 6px; border-radius: var(--r-1); min-width: 0; }
@@ -137,7 +137,7 @@ button { cursor: pointer; }
 .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .pill.severe, .pill.ended { color: var(--harm); } .pill.moderate { color: var(--warn); } .pill.mild, .pill.clearing { color: var(--keto); } .pill.resolved { color: var(--ok); }
 .coach { margin: 6px 0 0; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--text-1); text-shadow: 0 1px 8px #000; max-width: 46ch; }
-.coach small { display: block; font-size: 10.5px; line-height: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.coach small { display: block; font-size: 12px; line-height: 13px; font-weight: 600; letter-spacing: 0; color: var(--accent); }
 .organs { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 5px; flex-wrap: wrap; z-index: 2; max-height: 58px; overflow: hidden; }
 .chip { border: 1px solid var(--line-2); background: rgba(14,14,17,0.8); backdrop-filter: blur(6px); border-radius: var(--r-pill); padding: 3px 9px; font-size: 12px; font-weight: 500; color: var(--text-2); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .chip:hover { color: var(--text-1); border-color: var(--text-3); }
@@ -161,7 +161,7 @@ button { cursor: pointer; }
 [data-layout="mid"] .explain, [data-layout="phone"] .explain { position: fixed; left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(560px, 94%); max-height: 82%; z-index: 30; }
 .explain header { display: flex; align-items: center; gap: 8px; flex: none; }
 .explain h3 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
-.scale { font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-ring); border-radius: var(--r-pill); padding: 0 7px; }
+.scale { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--accent); border: 1px solid var(--accent-ring); border-radius: var(--r-pill); padding: 0 7px; }
 .explain .body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4px 16px; margin-top: 6px; overflow: hidden; }
 [data-layout="phone"] .explain .body { grid-template-columns: minmax(0, 1fr); }
 .explain p { margin: 0 0 6px; color: var(--text-2); }
@@ -173,14 +173,14 @@ button { cursor: pointer; }
 .claim { font-size: 11.5px; line-height: 16px; color: var(--text-2); padding: 5px 0; border-top: 1px solid var(--line-1); }
 .claim:first-child { border-top: 0; padding-top: 0; }
 .tier { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; border-radius: 4px; padding: 0 5px; margin-right: 5px; }
-.tier.t1 { background: rgba(76,217,139,0.18); color: var(--ok); } .tier.tT { background: rgba(77,163,255,0.18); color: var(--accent); } .tier.tS { background: rgba(255,179,64,0.18); color: var(--warn); }
+.tier.t1 { background: rgba(76,217,139,0.18); color: var(--ok); } .tier.tT { background: rgba(33,150,243,0.18); color: var(--accent); } .tier.tS { background: rgba(255,179,64,0.18); color: var(--warn); }
 .claim a, .linkish { color: var(--accent); text-decoration: none; white-space: nowrap; border: 0; background: none; padding: 0; font-size: inherit; }
 .claim a:hover, .linkish:hover { text-decoration: underline; }
 
 /* orders column */
 .orders { flex: none; padding-bottom: 10px; position: relative; }
 .orders.demo .lockable { opacity: 0.55; pointer-events: none; }
-.banner { margin: 2px 12px 6px; padding: 6px 8px 6px 10px; border-radius: var(--r-2); background: rgba(77,163,255,0.14); color: var(--text-1); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.banner { margin: 2px 12px 6px; padding: 6px 8px 6px 10px; border-radius: var(--r-2); background: rgba(33,150,243,0.14); color: var(--text-1); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
 .grp { padding: 0 12px; margin-top: 8px; }
 .grp h3 { margin: 0 0 4px; font-size: 12.5px; line-height: 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .grp h3 small { font-weight: 400; color: var(--text-3); font-size: 11px; white-space: nowrap; }
@@ -190,7 +190,7 @@ button { cursor: pointer; }
 .test:hover { background: var(--fill-2); border-color: var(--line-2); }
 .test span { display: block; font-weight: 500; font-size: 12.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .test small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.test.wait { border-color: var(--accent-ring); background: rgba(77,163,255,0.10); }
+.test.wait { border-color: var(--accent-ring); background: rgba(33,150,243,0.10); }
 .test.wait small { color: var(--accent); }
 .rowline { display: flex; gap: 6px; align-items: center; }
 .rowline .seg { flex: 1; }
@@ -232,7 +232,7 @@ button { cursor: pointer; }
 .lines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; min-height: 0; overflow: hidden; }
 [data-layout="phone"] .lines, [data-layout="mid"] .lines { grid-template-columns: minmax(0, 1fr); }
 .lines li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--line-1); }
-.grade { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding-top: 2px; }
+.grade { font-size: 12px; font-weight: 700; letter-spacing: 0; padding-top: 2px; }
 .grade.good { color: var(--ok); } .grade.warn { color: var(--warn); } .grade.bad { color: var(--harm); } .grade.info { color: var(--text-3); }
 .lines b { color: var(--text-1); font-weight: 600; display: block; font-size: 12.5px; line-height: 16px; }
 .lines span { font-size: 11.5px; line-height: 15px; color: var(--text-2); }
@@ -240,6 +240,12 @@ button { cursor: pointer; }
 .loglist li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 4px 0; border-top: 1px solid var(--line-1); font-size: 12px; line-height: 16px; }
 .loglist li.warn { color: var(--warn); } .loglist li.bad { color: var(--harm); } .loglist li.order { color: var(--accent); }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; flex: none; align-items: center; }
+
+/* the site's display face: names, dialogs and the numbers that matter most */
+.brand b { font: 600 23px/1 var(--serif); letter-spacing: 0; } .brand b i { color: #D9A441; }
+.harm .big b, .dock .clock b, .clock b { font-family: var(--serif); font-weight: 500; }
+.dlg header h3, .dialog h2 { font-family: var(--serif); font-weight: 500; font-size: 22px; letter-spacing: -0.005em; }
+.stage { background: radial-gradient(46% 42% at 50% 36%, rgba(139,92,246,.20), transparent 72%), radial-gradient(40% 36% at 78% 74%, rgba(229,57,159,.12), transparent 72%), radial-gradient(44% 40% at 20% 76%, rgba(33,150,243,.15), transparent 72%), var(--surface-1); }
 </style>
 </head>
 <body>
