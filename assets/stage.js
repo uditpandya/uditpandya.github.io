@@ -11,7 +11,7 @@ const N = S * S;
 const NV = 64, NU = N / NV;         // the silk is NU tiles long, NV wide
 
 const FORMS = ["silk", "define", "enforce", "instrument", "measure", "consent",
-  "whole", "core", "levels", "units", "heart", "writing", "portrait"];
+  "whole", "core", "levels", "units", "heart", "writing", "portrait", "incidents"];
 
 /* ---------- small maths ---------- */
 const BLUE = [33, 150, 243], VIOLET = [139, 92, 246], MAGENTA = [229, 57, 159];
@@ -25,7 +25,7 @@ const facing = (x, y, z) => { tmpQ.setFromUnitVectors(zAxis, tmpV.set(x, y, z).n
 const FLAT = [0, 0, 0, 1];
 
 /* ---------- arrangements: i -> [position, quaternion, size, colour, flag] ---------- */
-function makeForms(bin, light) {
+function makeForms(bin, light, weeks) {
   const quiet = light ? [186, 193, 205] : [62, 71, 90];
   const pale = light ? [120, 130, 148] : [206, 213, 226];
   const paper = [241, 235, 220], ink = [58, 54, 46];
@@ -137,6 +137,12 @@ function makeForms(bin, light) {
       return [[px, y + (k - 3.5) * .29, (3.5 - k) * .42 + x * Math.sin(.62)], [0, Math.sin(-.31), 0, Math.cos(-.31)],
         [W / cols * .96, H / rows * .94, head || line ? .05 : .025], head ? grad(k / 7) : line ? ink : paper, k];
     },
+    incidents(i) {
+      const k = i % 8, w = Math.floor(i / 8) % 104, lv = Math.floor(i / 832), LV = Math.floor(N / 832), row = weeks?.[k] || [], max = Math.max(6, ...row);
+      const h = (row[w] || 0) / max * 1.25, step = 1.25 / (LV - 1), y = (lv - 1) * step, th = lv === 0 ? .03 : Math.min(step, h - y);
+      const ok = lv < LV && th > .002, base = k < 4 ? MAGENTA : k < 6 ? VIOLET : BLUE;
+      return [[(w - 51.5) * .045, -.5 + (lv ? y + th / 2 : -.03), (k - 3.5) * .5], FLAT, ok ? [.04, lv ? th * .9 : .03, .2] : [0, 0, 0], lv ? mix3(base, [255, 255, 255], .25 * y / 1.25) : quiet, 0];
+    },
     portrait(i) {
       const c = i % S, r = Math.floor(i / S), p = [img[i * 3], img[i * 3 + 1], img[i * 3 + 2]];
       const l = (p[0] * .3 + p[1] * .59 + p[2] * .11) / 255, s = 4.5 / S;
@@ -156,8 +162,8 @@ function makeForms(bin, light) {
   }
 }
 
-function bake(bin, light, tex) {
-  const forms = makeForms(bin, light), L = FORMS.length, data = tex ? tex.image.data : new Float32Array(N * 4 * 3 * L);
+function bake(bin, light, weeks, tex) {
+  const forms = makeForms(bin, light, weeks), L = FORMS.length, data = tex ? tex.image.data : new Float32Array(N * 4 * 3 * L);
   FORMS.forEach((name, f) => {
     const a = f * 3 * N * 4, b = a + N * 4, c = b + N * 4;
     for (let i = 0; i < N; i++) {
@@ -302,10 +308,12 @@ async function start() {
   renderer.setPixelRatio(dpr);
 
   const bin = await (await fetch(new URL("tiles.bin?v=1", import.meta.url))).arrayBuffer();
+  // Weekly counts behind the incident monitor, eight rows of 104 weeks. The scene still stands without them.
+  const weeks = document.querySelector("[data-form~=incidents]") ? await fetch(new URL("../projects/incident-monitor/counts.json", import.meta.url)).then(r => r.json()).catch(() => null) : null;
   const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
   let light = isLight();
   const U = {
-    uForms: { value: bake(bin, light) }, uA: { value: 0 }, uB: { value: 0 }, uMix: { value: 0 }, uTime: { value: 6 }, uSwitch: { value: 0 },
+    uForms: { value: bake(bin, light, weeks) }, uA: { value: 0 }, uB: { value: 0 }, uMix: { value: 0 }, uTime: { value: 6 }, uSwitch: { value: 0 },
     uPtr: { value: 0 }, uBurst: { value: 0 }, uIntro: { value: still ? 1 : 0 }, uHot: { value: -9 },
     uRayO: { value: new THREE.Vector3(0, 0, 50) }, uRayD: { value: new THREE.Vector3(0, 0, -1) }, uGold: { value: new THREE.Color("#E8A52E") },
   };
@@ -343,7 +351,7 @@ async function start() {
   const VIEW = { // turn, tilt, size, sway
     silk: [0, 0, 1, .04], define: [-.3, .16, .92, .3], enforce: [-.62, .16, .98, .1], instrument: [.2, .2, 1, .25], measure: [-.62, .42, .92, .12],
     consent: [-.42, .2, .92, .1], whole: [-.62, .42, 1, .2], core: [-.62, .42, 1, .5], levels: [-.66, .46, .8, .14], units: [0, .15, .95, 1.2],
-    heart: [.35, .05, .98, .5], writing: [.12, .12, .98, .1], portrait: [-.3, .03, 1, .22],
+    heart: [.35, .05, .98, .5], writing: [.12, .12, .98, .1], portrait: [-.3, .03, 1, .22], incidents: [-.5, .6, .96, .12],
   };
   const home = document.body.dataset.page === "home";
   const stops = [...document.querySelectorAll("[data-form]")].flatMap(el => el.dataset.form.split(" ").map((form, k, all) => ({ el, form, f: (k + .5) / all.length })));
@@ -425,7 +433,7 @@ async function start() {
     on = e.detail.on; if (on && e.detail.x != null) { const r = host.getBoundingClientRect(); ptr.set((e.detail.x - r.left) / W * 2 - 1, 1 - (e.detail.y - r.top) / H * 2); if (!still) burst = 0; } if (!on) near = false; kick();
   });
   document.addEventListener("hotchange", kick);
-  const retheme = () => { if (isLight() !== light) { light = !light; bake(bin, light, U.uForms.value); look(); kick(); } };
+  const retheme = () => { if (isLight() !== light) { light = !light; bake(bin, light, weeks, U.uForms.value); look(); kick(); } };
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", retheme);
   new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const wake = v => { if (still || v === running) return; running = v; if (v) { last = performance.now(); requestAnimationFrame(frame); } };
