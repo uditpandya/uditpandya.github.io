@@ -45,10 +45,16 @@ S.ORDER.forEach((id, n) => {
 // The typical patient's own numbers beside published ones (the studies are quoted in delay.html).
 const F1 = (id, T) => { const m = S.MODELS[id], P = E.plan(m); return P.bad(m.lab.state(P.tMax, { treatAt: T })); }, U1 = (id, t) => { const m = S.MODELS[id]; return E.plan(m).bad(m.lab.state(t, { treatAt: null })); };
 const checks = {
-  septicPerHour: r3((F1("septic-shock", 7) - F1("septic-shock", 1)) / 6), strokePerHour: r3((F1("ischemic-stroke", 6) - F1("ischemic-stroke", 3)) / 3),
-  torsion: [3, 9, 15, 21].map(t => r3(F1("testicular-torsion", t))), dissection48: r3(U1("aortic-dissection", 48)), meningitis: [2, 6].map(t => r3(F1("bacterial-meningitis", t)))
+  septicPerHour: r3((F1("septic-shock", 10) - F1("septic-shock", 4)) / 6), strokePerHour: r3((F1("ischemic-stroke", 6) - F1("ischemic-stroke", 3)) / 3),
+  torsion: [3, 9, 15, 21].map(t => r3(F1("testicular-torsion", t))), dissection48: r3(U1("aortic-dissection", 48))
 };
-fs.writeFileSync(path.join(__dirname, "..", "delay.json"), JSON.stringify({ checks, delays: DELAYS.map(r3), spread: SPREAD, trials: TRIALS, systems: S.SYSTEMS, rows: out }));
+// Average outcome when treated across each study's window, now and with the setting it replaced.
+const evidence = require("./evidence.js").map(e => {
+  const m = S.MODELS[e.id], n = 60; let s = 0; for (let i = 0; i < n; i++) s += F1(e.id, e.from + (e.to - e.from) * (i + .5) / n);
+  const now = s / n * 100, o = { id: e.id, l: m.label, who: e.who, pct: e.pct, now: Math.round(now * 10) / 10, src: e.doi ? "https://doi.org/" + e.doi : "https://pubmed.ncbi.nlm.nih.gov/" + e.pmid + "/" };
+  if (e.was) o.was = Math.round(now * e.was / S.SPEC_KEEP[e.id] * 10) / 10; return o;
+});
+fs.writeFileSync(path.join(__dirname, "..", "delay.json"), JSON.stringify({ checks, evidence, delays: DELAYS.map(r3), spread: SPREAD, trials: TRIALS, systems: S.SYSTEMS, rows: out }));
 module.exports = out;
 if (require.main === module) {
   const c = (r, i) => r.g[i] - r.g[0], i1 = DELAYS.indexOf(1), i6 = DELAYS.indexOf(6), tot = out.reduce((s, r) => s + c(r, i1), 0), top = out.slice().sort((a, b) => c(b, i1) - c(a, i1));

@@ -310,13 +310,15 @@
     }
 
     // What the monitor is asking for right now, in plain words. Only suggests support that this physiology rewards.
+    // Plain fluid thins the blood, so in some bleeding patients it speeds the decline. Never suggest it there.
+    function helps(add) { var s = {}, k; for (k in g.sup) s[k] = add[k] != null ? add[k] : g.sup[k]; return physio(g.tau, s).speed <= speed() + 1e-9; }
     function need() {
       if (g.over || g.tauTreat != null) return null;
       var p = physio(g.tau, Physio.NONE), k = pf.k;
       if (p.arrest) return null;
       if (p.d0.vent > 0.3 && k.vent >= 0.2 && !g.sup.vent) return { key: "vent", text: "Breathing is failing. Support the airway and breathing while you work." };
       if (p.d0.o2 > 0.2 && (k.o2 >= 0.1 || k.vent >= 0.2) && !g.sup.o2 && !g.sup.vent && !pf.o2harm) return { key: "o2", text: "Oxygen is low. Give oxygen while you work." };
-      if (p.d0.perf > 0.25 && k.perf >= 0.3 && (pf.circ === "hypo" || pf.circ === "dist") && !g.sup.fluid) return { key: "fluid", text: "Blood pressure is low. Start fluids while you work." };
+      if (p.d0.perf > 0.25 && k.perf >= 0.3 && (pf.circ === "hypo" || pf.circ === "dist") && !g.sup.fluid && helps({ fluid: 2 })) return { key: "fluid", text: "Blood pressure is low. Start fluids while you work." };
       return null;
     }
     function coach() {

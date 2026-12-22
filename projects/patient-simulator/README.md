@@ -6,7 +6,7 @@ A browser-only simulator of 240 time-critical conditions across ten body systems
 
 ## The cost of an hour
 
-`delay.html` asks what each hour of treatment delay costs across the library. `node tools/build_delay.js` runs the engine and writes `delay.json`. Run it again after changing any condition, its timings or `lib-engine.js`. `tests/delay.test.js` fails if the file is out of date.
+`delay.html` asks what each hour of treatment delay costs across the library. `node tools/build_delay.js` runs the engine and writes `delay.json`. Run it again after changing any condition, its timings or `lib-engine.js`. `tests/delay.test.js` fails if the file is out of date. `tools/evidence.js` holds the published death rates the infections are checked against, and `tests/evidence.test.js` fails if one drifts beyond a factor of two.
 
 ## What it does
 

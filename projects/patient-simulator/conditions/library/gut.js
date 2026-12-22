@@ -812,7 +812,7 @@
       at: [6, 48, 96],
       default: 0,
       recover: 7 * DAY,
-      keep: 0.4,
+      keep: 0.9,
       events: [
         [0, "treatment", "IV antibiotics started, with IV albumin"],
         [48, "test", "Repeat tap: neutrophil count falling"],
