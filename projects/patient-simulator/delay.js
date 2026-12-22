@@ -47,7 +47,8 @@ const pick = (i, scroll) => { cur = i; panel(); redraw(); if (scroll) $("board")
   $("find").addEventListener("focus", e => e.target.select());
   $("area").addEventListener("change", e => { area = e.target.value; list(); redraw(); });
   $("delay").max = ND - 1; $("delay").min = 1; $("delay").value = dl; const set = () => { dl = +$("delay").value; $("delay").setAttribute("aria-valuetext", long(DL[dl])); panel(); list(); redraw(); }; $("delay").addEventListener("input", set); set();
-  const k = D.checks, p = x => Math.round(x * 100); $("ck1").textContent = `${(k.septicPerHour * 100).toFixed(1)} points an hour`; $("ck2").textContent = `${(k.strokePerHour * 100).toFixed(1)} points of brain tissue an hour`; $("ck3").textContent = k.torsion.map(p).join("%, ") + "%"; $("ck4").textContent = p(k.dissection48) + "% dead at 48 hours, untreated"; $("ck5").textContent = `${p(k.meningitis[0])}% to ${p(k.meningitis[1])}% die when treated at 2 to 6 hours`;
+  const k = D.checks, p = x => Math.round(x * 100); $("ck1").textContent = `${(k.septicPerHour * 100).toFixed(1)}`; $("ck2").textContent = `${(k.strokePerHour * 100).toFixed(1)} points of brain tissue an hour`; $("ck3").textContent = k.torsion.map(p).join("%, ") + "%"; $("ck4").textContent = p(k.dissection48) + "% dead at 48 hours, untreated"; 
+  $("ev").replaceChildren(...D.evidence.map(e => { const tr = el("tr"), n = el("td", "", e.l), st = el("td", "", `${e.pct}% `), was = el("td", "", e.was == null ? "Not changed" : p(e.was / 100) + "%"), now = el("td", "", p(e.now / 100) + "%"), a = el("a", "", "Source"); n.append(el("br"), el("small", "", e.who)); a.href = e.src; st.append(a); st.dataset.l = "Study"; was.dataset.l = "Before"; now.dataset.l = "Now"; tr.append(n, st, was, now); return tr; }));
 }
 
 /* ---------- the coast ---------- */

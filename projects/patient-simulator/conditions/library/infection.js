@@ -64,7 +64,7 @@
       at: [1, 6, 18],
       default: 0,
       recover: 7 * DAY,
-      keep: 0.3,
+      keep: 0.65,
       events: [
         [-0.25, "test", "Blood cultures drawn before the first dose"],
         [0, "treatment", "Broad IV antibiotics and IV fluids started"],

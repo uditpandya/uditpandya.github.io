@@ -54,6 +54,14 @@ Micrographs are real images of other cases, shown for comparison: healthy tissue
 
 Reading lists, counts and trials were found by search in PubMed, Europe PMC and ClinicalTrials.gov in December 2026 and screened by title only. They point to further reading and are not the source of any number in the simulator. Catalogue terms come from the Mondo ontology (CC BY 4.0).
 
+## Checked against published death rates
+
+Sixteen infections are compared with published death rates for treated patients. `tools/evidence.js` lists each study, the stretch of the simulated course it is matched to, and the rule: a setting changes only when the simulator is out by more than a factor of two. Six were, all too gentle, and their `treat.keep` was reset in December 2026: septic shock, spontaneous bacterial peritonitis, tuberculous meningitis, cryptococcal meningitis, Rocky Mountain spotted fever and typhoid perforation. `tests/evidence.test.js` holds all sixteen to the rule. The shape of each untreated course is still a simulator setting.
+
+The studies were found through PubMed and read from abstracts. The match between a study's patients and a stage of the simulated course is a judgment. For herpes encephalitis, cholangitis, Fournier gangrene, botulism, neutropenic sepsis, newborn sepsis and diphtheria, the studies found gave no death rate that fits the simulated patient. The remaining infections have not been checked.
+
+Each condition's clock now runs until recovery from the latest treatment is complete. Before, 69 conditions were read partway through recovery, which made late treatment look worse than their settings intended.
+
 ## Known limits
 
 - No clinician has reviewed the conditions, the captions, the chemistry explanations or the drug profiles.

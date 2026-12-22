@@ -6,7 +6,8 @@
  * spec into a full lab model the page can play on its clock. A spec describes ONE typical patient:
  * how the untreated course runs (key frames on the clock), what treatment does when it comes,
  * and the chain of cause and effect. Every number is a simulator setting chosen to mirror how
- * standard textbooks describe the condition, not a published estimate. See NOTES.md.
+ * standard textbooks describe the condition, not a published estimate.
+ * The treated outcome of 16 infections is checked against published death rates (tools/evidence.js). See NOTES.md.
  *
  * Spec fields
  *   id, label, system, region      system: one of S.SYSTEMS; region: a body region key or a list
@@ -21,6 +22,7 @@
  *   markers                        [{ label, unit, at: [[t, v]], after, digits }]
  *   events                         [[t, kind, text]] untreated; kind: symptom|test|warning|milestone|treatment
  *   baseline                       { hr, sbp, rr, spo2, temp } where vital signs settle after recovery
+ *                                    (max is extended when recovery from the latest treatment would run past it)
  *   treat                          { name, short, at: [hours], recover, keep, events: [[dt, kind, text]],
  *                                    stages: [[dt, text]], ecg }
  *   chain                          [{ label, at, why, row? }] cause and effect, in order
@@ -112,6 +114,9 @@
     var recover = Tr.recover || 24, keep = Tr.keep == null ? 0.3 : Tr.keep;
     var deathAt = null;
     C.forEach(function (f) { if (deathAt == null && f.hr === 0 && f.sbp === 0) deathAt = f.t; });
+    // The clock runs long enough for the latest treatable patient to finish recovering. Stopping sooner reads the outcome
+    // halfway through recovery, which makes late treatment look worse than its own settings say.
+    var clockMax = Math.max(spec.clock.max, C[C.length - 1].t + recover);
 
     function untreated(k, t) { return interp(frames[k], t, log); }
 
@@ -193,6 +198,7 @@
     }
 
     var f = spec.facts;
+    S.SPEC_KEEP[spec.id] = keep;
     S.register({
       id: spec.id,
       label: spec.label,
@@ -211,7 +217,7 @@
         graph: { nodes: nodes, links: links },
         patient: spec.patient,
         anatomy: "body",
-        clock: { min: log ? Math.max(1 / 60, spec.clock.min || 1 / 60) : (spec.clock.min || 0), max: spec.clock.max, log: log },
+        clock: { min: log ? Math.max(1 / 60, spec.clock.min || 1 / 60) : (spec.clock.min || 0), max: clockMax, log: log },
         metric: { label: spec.harm.label, unit: "%", max: 100 },
         scenarios: scenarios,
         defaultScenario: scenarios[Math.min(Tr.default || 0, scenarios.length - 2)].id,
@@ -222,6 +228,7 @@
     });
   }
 
+  S.SPEC_KEEP = {};       // the share of harm that stays after treatment, by condition
   S.define = define;
   S.checkSpec = check;
   S.ECG_PATTERNS = ["normal", "tachy", "brady", "af", "svt", "vt", "vf", "flat", "chb", "wide", "peaked", "ste", "std", "tinv", "low", "ste-q", "q-tinv"];
