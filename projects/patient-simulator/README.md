@@ -30,7 +30,8 @@ Nothing is sent to a server. The page makes no request to another host.
 | File | Purpose |
 | --- | --- |
 | `index.html` | The front door: the bedside view and its styles |
-| `chart.html` | The full chart: physiology, chemistry, drugs, evidence and data export, in one dashboard |
+| `bedside-chart.js` | The chart that opens beside the beds and shares their time line |
+| `chart.html` | The data explorer: physiology, chemistry, drugs, evidence and data export, in one dashboard |
 | `sim-core.js` | Engine: clock, random numbers, question parser |
 | `library.js` | Turns a short condition spec into a full model: clock, scenarios, vitals, markers, ECG, timeline and cause chain |
 | `conditions/*.js` | Five hand-built conditions |

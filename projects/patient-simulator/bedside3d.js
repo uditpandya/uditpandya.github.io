@@ -285,7 +285,7 @@ export function create(canvas, opts) {
     arm.setFromMatrixPosition(new THREE.Matrix4().setPosition(marks.arm)); bags.redraw();
     const box = new THREE.Box3(); patients[0].root.updateMatrixWorld(true); let any = false; Object.values(patients[0].parts).forEach(m => { if (m.userData.must && (m.userData.w === 1)) { box.expandByObject(m); any = true; } });
     marks.organ = any ? box.getCenter(new THREE.Vector3()) : marks.chest.clone(); marks.size = any ? clamp(box.getSize(new THREE.Vector3()).length(), 0.22, 0.9) : 0.6;
-    setTwin(false); win = null; probe.visible = false; arch.position.x = OPEN; Object.values(trays).forEach(g => { g.visible = false; }); if (trays[tool]) trays[tool].visible = true; dimT = dim = 0; ready = true; renderer.shadowMap.needsUpdate = true; go("bed", 0); canvas.style.opacity = 1; support({}); return true;
+    setTwin(false); win = null; probe.visible = false; arch.position.x = OPEN; Object.values(trays).forEach(g => { g.visible = false; }); if (trays[tool]) trays[tool].visible = true; dimT = dim = rest(); ready = true; renderer.shadowMap.needsUpdate = true; go("bed", 0); canvas.style.opacity = 1; support({}); return true;
   }
   function setTwin(on) {
     if (on && patients.length < 2) { const p = patient(patients[0].data, FAR); p.U.uSignA.value.copy(patients[0].U.uSignA.value); patients.push(p); }
@@ -299,7 +299,8 @@ export function create(canvas, opts) {
   }
 
   // ---------- the scan ----------
-  let sweep = null, dim = 0, dimT = 0;
+  const night = matchMedia("(prefers-color-scheme: dark)"), rest = () => (night.matches ? 0.36 : 0);     // lamplight when the device is dark
+  let sweep = null, dim = rest(), dimT = dim; night.addEventListener("change", () => { if (!scanned) dimT = rest(); });
   function scan(ms, whole) {
     if (scanned && !whole) return Promise.resolve();
     const local = !whole && !scanner(), first = !scanned; scanned = true; dimT = 1; patients.forEach(p => { p.inside.visible = true; });
@@ -309,7 +310,7 @@ export function create(canvas, opts) {
     return new Promise(ok => { sweep = { t0: performance.now(), ms, ok }; });
   }
   let win = null;
-  function close() { scanned = false; dimT = 0; sweep = null; arch.position.x = OPEN; patients.forEach(p => { p.U.uScan.value = CLOSED; p.U.uWin.value.z = 0; p.inside.visible = false; }); win = null; probe.visible = false; }
+  function close() { scanned = false; dimT = rest(); sweep = null; arch.position.x = OPEN; patients.forEach(p => { p.U.uScan.value = CLOSED; p.U.uWin.value.z = 0; p.inside.visible = false; }); win = null; probe.visible = false; }
 
   // ---------- camera: fit a set of points between the controls, whatever the screen ----------
   let view = "bed", from = null, to = null, tw = null, yaw = 0, pitch = 0, zoom = 1, insets = { top: 0, bottom: 0, left: 0, right: 0 };

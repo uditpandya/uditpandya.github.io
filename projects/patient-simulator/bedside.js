@@ -13,11 +13,11 @@
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(cls, text, fn) { var b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; }
-  var CHART = /(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname) ? "./chart.html#" : "https://uditpandya.github.io/projects/patient-simulator/chart.html#";
+  var EXPLORER = /(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname) ? "./chart.html#" : "https://uditpandya.github.io/projects/patient-simulator/chart.html#";
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PLAYABLE = S.ORDER.filter(function (id) { return !E.plan(S.MODELS[id]).watchOnly; });
 
-  var room = null, g = null, m = null, mode = "play", hist = [], log = [], shown = 0, busy = false, run = 0, seed = 0, known = false, failed = false, found = null, test = null, exam = false;
+  var room = null, g = null, m = null, mode = "play", hist = [], log = [], shown = 0, busy = false, run = 0, seed = 0, known = false, failed = false, found = null, test = null, exam = false, book = false;
 
   // ---------- the clock: wall time to disease time, from what was done ----------
   function mark() { log.push({ t: g.t, tau: g.tau, sup: Object.assign({}, g.sup) }); }
@@ -29,7 +29,7 @@
   function supAt(t) { var s = Ph.NONE; for (var i = 0; i < log.length; i++) if (log[i].t <= t + 1e-9) s = log[i].sup; return s; }
   function vitals(s, sup) {
     var bad = g.plan.bad(s), p = Ph.compute(g.profile, g.patient, s, g.ref, sup, { bad: bad }), dead = !!(s.view && s.view.dead), v = p.arrest ? s.vitals : p;
-    return { hr: v.hr || 0, sbp: v.sbp || 0, rr: v.rr || 0, spo2: v.spo2 || 0, temp: s.vitals.temp, bad: bad, dead: dead, ecg: s.ecg };
+    return { hr: v.hr || 0, sbp: v.sbp || 0, rr: v.rr || 0, spo2: v.spo2 || 0, temp: s.vitals.temp, raw: { s: s, p: p }, bad: bad, dead: dead, ecg: s.ecg };
   }
   function yours(t) {
     var tau = Math.min(g.plan.tMax, tauAt(t)), v = vitals(m.lab.state(tau, { treatAt: g.tauTreat }), supAt(t)); v.treated = g.tauTreat != null && t >= g.treatAt - 1e-9; return v;
@@ -38,9 +38,10 @@
 
   // ---------- showing a moment ----------
   var now = { hr: 80, sbp: 120, rr: 16, spo2: 98, dead: false };
+  // Against this patient's own recovered values, so a newborn is not judged as an adult.
+  function warn(now) { var R = g.ref; return { hr: now.hr > R.hr * 1.35 || now.hr < R.hr * 0.65, sbp: now.sbp < R.sbp * 0.8 || now.sbp > R.sbp * 1.4, rr: now.rr > R.rr * 1.5 || now.rr < R.rr * 0.6, spo2: now.spo2 < 92 }; }
   function show(t) {
-    shown = t; now = yours(t);
-    var R = g.ref, W = { hr: now.hr > R.hr * 1.35 || now.hr < R.hr * 0.65, sbp: now.sbp < R.sbp * 0.8 || now.sbp > R.sbp * 1.4, rr: now.rr > R.rr * 1.5 || now.rr < R.rr * 0.6, spo2: now.spo2 < 92 };   // against this patient's own recovered values, so a newborn is not judged as an adult
+    shown = t; now = yours(t); var W = warn(now);
     ["hr", "sbp", "rr", "spo2"].forEach(function (k) { $("v-" + k).textContent = now[k]; $("v-" + k).className = "num" + (W[k] ? " w" : ""); });
     if (room) { room.set(0, now); room.support(now.dead ? {} : supAt(t)); }
     if (mode === "play") $("clock").textContent = E.fmtT(Math.max(0, t - g.plan.t0));
@@ -48,7 +49,7 @@
       var o = theirs(t); if (room) room.set(1, o);
       tags.you.firstChild.textContent = now.dead ? "Died" : pct(now.bad); tags.other.firstChild.textContent = o.dead ? "Died" : pct(o.bad);
       $("tNow").textContent = E.fmtT(t) + " after it began"; $("scrub").value = Math.round(xOf(t) * 1000); $("scrub").setAttribute("aria-valuetext", E.fmtT(t) + ". Your patient " + tags.you.firstChild.textContent + ", untreated " + tags.other.firstChild.textContent);
-      $("retry").disabled = t > hist0End() + 1e-9; $("retry").style.opacity = $("retry").disabled ? 0.45 : 1; drawRail();
+      $("retry").disabled = t > hist0End() + 1e-9; $("retry").style.opacity = $("retry").disabled ? 0.45 : 1; drawRail(); if (book) window.BedChart.moment(moment());
     }
   }
   function pct(v) { return Math.round(v * 100) + "%"; }
@@ -77,6 +78,8 @@
   pin("arm", "arm", "Arm", false, function () { supportCard("arm"); });
   pin("scan", "scan", "Scan", true, function () { doAct("key"); });
   [["you", "Your patient"], ["other", "Left untreated"]].forEach(function (x) { var d = el("div", "tag " + x[0]); d.appendChild(el("b", "num")); d.appendChild(el("span", null, x[1])); d.hidden = true; $("pins").appendChild(d); tags[x[0]] = d; });
+  // The risk figures stay under the words at the top, never on them.
+  function clear(y, x) { var r = document.querySelector(".who").getBoundingClientRect(); return r.width && x < r.right ? Math.max(y, r.bottom + 8) : y; }
   function place() {
     if (document.body.classList.contains("flat")) return;
     wire();
@@ -84,9 +87,12 @@
     var k, p, W = innerWidth, H = innerHeight;
     var put = [];
     for (k in pins) if (!pins[k].hidden) { p = room.at(pins[k]._at); if (p) { var w = pins[k].offsetWidth, left = pins[k].classList.contains("left"); 
-      var x = Math.round(left ? Math.max(8, p.x - w) : Math.min(W - w - 8, Math.max(12, p.x))), y = Math.round(Math.max(60, Math.min(H - 60, p.y)) - 22); put.forEach(function (o) { if (x < o.x + o.w && o.x < x + w && Math.abs(y - o.y) < 40) y = o.y + 40; }); put.push({ x: x, y: y, w: w });      // on a small child two places can share a spot
+      var x = Math.round(left ? Math.max(8, p.x - w) : Math.min(W - w - 8, Math.max(12, p.x))), y = Math.round(Math.max(60, Math.min(H - 60, p.y)) - 22); 
+      // Two places can share a spot on a small child or from a low angle. Take the nearest free height, up or down.
+      var y0 = y, free = function (v) { return put.every(function (o) { return x >= o.x + o.w || o.x >= x + w || Math.abs(v - o.y) >= 40; }); }; for (var step = 0; step < 200 && !free(y); step += 4) y = free(y0 - step) ? y0 - step : y0 + step;
+       put.push({ x: x, y: y, w: w });      // on a small child two places can share a spot
       pins[k].style.transform = "translate(" + x + "px," + y + "px)"; } }
-    for (k in tags) if (!tags[k].hidden) { p = room.at(k); if (p) { var tw = tags[k].offsetWidth; tags[k].style.transform = "translate(" + Math.round(Math.max(8, Math.min(W - tw - 8, narrow() ? p.x - tw / 2 : p.x - tw - 22))) + "px," + Math.round(narrow() ? p.y - 66 : p.y - 28) + "px)"; } }
+    for (k in tags) if (!tags[k].hidden) { p = room.at(k); if (p) { var tw = tags[k].offsetWidth; tags[k].style.transform = "translate(" + Math.round(Math.max(8, Math.min(W - tw - 8, narrow() ? p.x - tw / 2 : p.x - tw - 22))) + "px," + Math.round(clear(narrow() ? p.y - 66 : p.y - 28, narrow() ? p.x - tw / 2 : p.x - tw - 22)) + "px)"; } }
   }
   function refresh() {
     var play = mode === "play", c = play && !g.over ? g.coach() : null, want = null;
@@ -104,7 +110,7 @@
     if (!room) return;
     var tall = narrow(), foot = document.querySelector(".foot").offsetHeight, who = document.querySelector(".who").getBoundingClientRect().bottom, mon = document.querySelector(".mon").getBoundingClientRect();
     if (exam) return room.insets(tall ? { top: who + 16, bottom: foot + 16, left: innerWidth * 0.29, right: innerWidth * 0.29 } : { top: who + 100, bottom: foot + 110, left: 60, right: 60 });
-    room.insets(tall ? { top: who + (mode === "play" ? 10 : 56), bottom: Math.max(foot, mode === "play" ? innerHeight - mon.top : 0) + 8, left: 10, right: 10 } : { top: mode === "play" ? 130 : 84, bottom: mode === "play" ? 60 : foot + 6, left: mode === "play" ? 60 : Math.min(250, innerWidth * 0.19), right: mode === "play" ? 300 : 40 });
+    room.insets(tall ? { top: who + (mode === "play" ? 10 : 56), bottom: Math.max(foot, mode === "play" ? innerHeight - mon.top : 0) + 8, left: 10, right: 10 } : { top: mode === "play" ? 130 : 84, bottom: mode === "play" ? 60 : foot + 6, left: mode === "play" ? 60 : Math.min(250, innerWidth * 0.19), right: mode === "play" ? 300 : book ? $("book").offsetWidth + 30 : 40 });
   }
 
   // ---------- doing things ----------
@@ -208,7 +214,7 @@
     c.appendChild(el("p", "note", "Setting up treatment takes " + E.fmtT(g.plan.dur.prep) + (known ? "." : ". A wrong call costs the same.")));
     c.appendChild(btn("pickrow", "Wait and watch", doWait)); settle(c);
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeCard(); if (!$("lens").hidden) closeLens(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (book && $("card").hidden) closeBook(); closeCard(); if (!$("lens").hidden) closeLens(); } });
   $("gl").addEventListener("pointerdown", closeCard);
 
   // ---------- after: two beds, one clock ----------
@@ -273,10 +279,19 @@
     show(g.t); if (g.over) return finish(); say("You are back at " + E.fmtT(g.t - g.plan.t0) + " after arrival. You know what this is now.", "Try a different next move."); refresh();
   }
   $("next").addEventListener("click", function () { admit(another()); });
-  $("chart").addEventListener("click", function () { var a = el("a"); a.href = CHART + m.id; if (/^https/.test(CHART)) a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); });
+  // ---------- the chart: opens beside the beds and moves with the same time line ----------
+  function moment() { return { you: yours(shown), other: theirs(shown), label: E.fmtT(shown), warn: warn }; }
+  function seat() { if (book) $("book").style.bottom = Math.round(document.querySelector(".foot").offsetHeight + (narrow() ? 0 : 6)) + "px"; }
+  function openBook() {
+    closeCard(); book = true; run++; document.body.classList.add("charting"); $("book").hidden = false; $("chart").setAttribute("aria-expanded", "true");
+    window.BedChart.open($("book"), { m: m, profile: g.profile, patient: g.patient, at: moment, close: closeBook, explorer: EXPLORER + m.id, still: still });
+    seat(); fit(); if (room) room.go("twin", 700); drawRail(); $("book").querySelector("header button").focus({ preventScroll: true });
+  }
+  function closeBook(quiet) { if (!book) return; book = false; window.BedChart.close(); $("book").hidden = true; document.body.classList.remove("charting"); $("chart").setAttribute("aria-expanded", "false"); if (quiet === true) return; fit(); if (room) room.go("twin", 700); drawRail(); $("chart").focus({ preventScroll: true }); }
+  $("chart").addEventListener("click", function () { if (book) closeBook(); else openBook(); });
 
   // ---------- down to the cell ----------
-  $("cell").addEventListener("click", function () {
+  $("cell").addEventListener("click", function () { closeBook(true);
     if (room) room.go("close", 1300); var box = $("lens"), T = MIC.tissue || {}, k = m.id in T ? T[m.id] : MIC.cell[g.profile.cellKey], a = MIC.images[k], seq = (MIC.cond[m.id] || []).filter(function (e) { return MIC.images[e.k]; }), b = seq.length ? MIC.images[seq[seq.length - 1].k] : null;
     box.textContent = ""; var hd = el("div", "hd"), two = el("div", "two" + (a && b ? "" : " one")); hd.appendChild(el("h2", null, "Under the microscope")); hd.firstChild.style.cssText = "font:500 28px/1.1 var(--serif);margin:0;flex:1"; hd.appendChild(btn("btn", "Back", closeLens)); box.appendChild(hd);
     [a, b].forEach(function (im) { if (!im) return; var f = el("figure"), i = el("img"), c = el("figcaption"), l = el("a", null, im.credit + ", " + im.lic); i.src = im.src; i.alt = im.alt; l.href = im.href; l.target = "_blank"; l.rel = "noopener"; c.appendChild(el("b", null, im.tag)); c.appendChild(el("span", null, im.shows + " ")); c.appendChild(l); f.appendChild(i); f.appendChild(c); two.appendChild(f); });
@@ -287,21 +302,22 @@
 
   // ---------- who is in the bed ----------
   function another() { var id; do { id = PLAYABLE[Math.floor(Math.random() * PLAYABLE.length)]; } while (m && id === m.id); return id; }
-  function start(o) { g = E.create(m, S, { mystery: o.mystery, seed: ++seed }); g.seed0 = seed; known = !o.mystery; hist = []; log = []; curves = null; mode = "play"; mark(); $("name").textContent = cap(m.lab.patient); $("name").classList.toggle("wordy", m.lab.patient.length > 62); }
+  function start(o) { closeBook(true); g = E.create(m, S, { mystery: o.mystery, seed: ++seed }); g.seed0 = seed; known = !o.mystery; hist = []; log = []; curves = null; mode = "play"; mark(); $("name").textContent = cap(m.lab.patient); $("name").classList.toggle("wordy", m.lab.patient.length > 62); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function child(s) { var y = G.age(s); return y != null && y < 16; }
   async function admit(id, o) {
     run++; closeCard(); $("lens").hidden = true; document.body.classList.remove("lensing"); if ($("ward").open) $("ward").close(); m = S.MODELS[id]; found = G.read(m.diff.exam); test = G.tool(m.diff.test); if (exam) standBack(true); start({ mystery: !(o && o.known) }); document.body.classList.remove("dark");
-    var kid = child(m.lab.patient) ? "Adult anatomy, scaled to a child." : failed ? "This browser cannot show the 3D room. The case still plays." : "", f = g.feed[g.feed.length - 1]; say(f.text + (/[.!?]$/.test(f.text) ? "" : "."), kid); refresh(); show(g.t);
+    var kid = child(m.lab.patient) ? "Adult anatomy, scaled to a child." : failed ? "This browser cannot show the 3D room. The case still plays." : "", f = bare(m) ? { text: m.diff.symptoms } : g.feed[g.feed.length - 1]; say(f.text + (/[.!?]$/.test(f.text) ? "" : "."), kid); refresh(); show(g.t);
     try { history.replaceState(null, "", "#" + id); } catch (e) { /* framed */ }
     if (room) { room.tool(test.kind); setBusy(true); var ok = await room.admit(m.sex === "f" || (!m.sex && /\b(woman|girl|female|pregnan|birth)/i.test(m.lab.patient)) ? "f" : "m", E.meshesFor(m.regions), E.meshesFor(m.regions.slice(0, 1)), G.age(m.lab.patient), found.look); if (ok !== false || failed) setBusy(false); if (ok) $("sub").textContent = kid; show(g.t); }
   }
+  function bare(x) { return x.lab.patient.length <= 20; }        // the first five models carry only an age; their event text describes the disease, so use the symptoms
   function renderList() {
     var q = $("q").value.trim().toLowerCase(), box = $("list"); box.textContent = "";
     if (!q) box.appendChild(btn("pickrow", "Whoever comes next", function () { admit(another()); }));
     var hits = PLAYABLE.filter(function (id) { var x = S.MODELS[id]; return !q || (x.lab.patient + " " + x.label + " " + x.keywords.map(String).join(" ")).toLowerCase().indexOf(q) >= 0; });
     if (!hits.length) box.appendChild(el("p", "note", "No match. Try an everyday word, such as chest or poison."));
-    hits.forEach(function (id) { var x = S.MODELS[id], named = q && (x.label + " " + x.keywords.map(String).join(" ")).toLowerCase().indexOf(q) >= 0, b = btn("pickrow", cap(x.lab.patient), function () { admit(id, { known: named }); }); if (named) b.appendChild(el("small", null, x.label)); box.appendChild(b); });
+    hits.forEach(function (id) { var x = S.MODELS[id], named = q && (x.label + " " + x.keywords.map(String).join(" ")).toLowerCase().indexOf(q) >= 0, b = btn("pickrow", cap(x.lab.patient) + (bare(x) ? ". " + x.diff.symptoms.split(/[;,]/)[0] : ""), function () { admit(id, { known: named }); }); if (named) b.appendChild(el("small", null, x.label)); box.appendChild(b); });
   }
   $("patients").addEventListener("click", function () { closeCard(); $("q").value = ""; renderList(); $("ward").showModal(); }); $("wardX").addEventListener("click", function () { $("ward").close(); }); $("q").addEventListener("input", renderList);
 
@@ -323,9 +339,9 @@
 
   function boot() {
     room = window.Room3D.create($("gl"), { models: window.BODY_MODELS, fetchModel: window.BODY_FETCH, onFrame: place, onProgress: function (p) { if (!room || !room.ready()) $("sub").textContent = "Bringing the patient in, " + Math.round(p * 100) + "%"; }, onError: function (t) { failed = true; setBusy(false); $("sub").textContent = t; document.body.classList.add("flat"); } });
-    var id = (location.hash || "").slice(1); if (S.MODELS[id] && PLAYABLE.indexOf(id) < 0) return location.replace(CHART + id); admit(PLAYABLE.indexOf(id) >= 0 ? id : "pulmonary-embolism");
+    var id = (location.hash || "").slice(1); if (S.MODELS[id] && PLAYABLE.indexOf(id) < 0) return location.replace(EXPLORER + id); admit(PLAYABLE.indexOf(id) >= 0 ? id : "pulmonary-embolism");
   }
-  addEventListener("resize", function () { closeCard(); fit(); wire(); if (mode !== "play") drawRail(); });
+  addEventListener("resize", function () { closeCard(); seat(); fit(); wire(); if (mode !== "play") drawRail(); });
   addEventListener("hashchange", function () { var id = location.hash.slice(1); if (m && id !== m.id && PLAYABLE.indexOf(id) >= 0) admit(id); });
   window.Bedside = { state: function () { return { mode: mode, busy: busy, t: g && g.t, over: g && g.over, id: m && m.id, exam: exam }; }, room: function () { return room; } };
   if (window.Room3D) boot(); else addEventListener("room3d-ready", boot);
