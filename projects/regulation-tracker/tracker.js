@@ -25,7 +25,7 @@ async function start() {
     checks = await fetch(new URL('checks.json', import.meta.url), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     // Court rulings and rescissions filed under another number are kept by hand, each with its source.
     for (const r of items) { const x = l.fixes[r.id]; if (x) { r.e = [...r.e.filter(e => !(x.drop || []).includes(e.k)), ...(x.e || [])].sort((a, b) => a.d < b.d ? -1 : 1); r.ctx = x.ctx || r.ctx; } }
-    $('read').textContent = `Federal rules read ${nice(f[0].read)}. Other laws checked ${nice(l.checked)}.${share.late(f[0].read)}`;
+    $('read').textContent = `Federal rules read ${nice(f[0].read)}. New state laws last searched for ${nice(l.checked)}.${share.late(f[0].read)}`;
     const ck = l.laws.map(x => checks[x.id]?.s).filter(Boolean), of = k => ck.filter(x => x === k).length;
     if (ck.length) $('proof').textContent = `A script opens the source pages every week and looks for each law's dates. Of ${ck.length} laws, ${of('ok')} show every past date there, ${of('part')} show some, ${of('none')} show none, and ${of('shut')} have pages that a script cannot read. A date found on a page still has to be read in context.`;
   } catch (e) { console.error(e); tell('The laws did not load. Reload the page to try again.'); return; }
