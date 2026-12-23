@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds projects/incident-monitor/data.json: 104 whole weeks of eight public records.
+"""Builds projects/incident-monitor/data.json: 104 whole weeks of six public records.
 
 Standard library only. Usage: python tools/build_incidents.py [--cache DIR]
 If a source is unreachable, its layer is kept from the last good build with its old "read" date.
@@ -145,13 +145,8 @@ def ai_incidents():
                               "u": f'https://incidentdatabase.ai/cite/{x["incident_id"]}'}) for x in got["incidents.csv"])
 
 
-def laws(kind):
-    d = json.loads((pathlib.Path(__file__).parent / "laws.json").read_text())
-    return layer((x["date"], {"t": x["t"], "d": x["date"], "u": x["u"]}) for x in d[kind])
-
-
 BUILD = {"ransomware": ransomware, "breaches": breaches, "exploited": exploited, "filings": filings, "fines": fines,
-         "privacy_laws": lambda: laws("privacy"), "ai_incidents": ai_incidents, "ai_rules": lambda: laws("ai")}
+         "ai_incidents": ai_incidents}
 
 
 def shift(old, prev_start):

@@ -9,9 +9,7 @@ const LAYERS = [
   { id: "exploited", set: "attacks", name: "Flaws under active attack", unit: ["flaw", "flaws"], note: "Added to the US government's Known Exploited Vulnerabilities list. Better detection raises this count as well as more attacks." },
   { id: "filings", set: "attacks", name: "Material company incidents", unit: ["filing", "filings"], note: "US public companies' first filings under Item 1.05 of SEC Form 8-K, found by text search. The company itself decided the incident was material, so this is the strictest record here." },
   { id: "fines", set: "privacy", name: "GDPR fines", unit: ["fine", "fines"], part: 8, note: "Publicly known fines, by decision date. Many are published weeks later and some never are, so the faint weeks will still rise." },
-  { id: "privacy_laws", set: "privacy", name: "State privacy laws in effect", unit: ["law", "laws"], law: true, note: "Comprehensive US state privacy laws, on the day each took effect. Four more are already dated for 2027 and 2028." },
   { id: "ai_incidents", set: "ai", name: "AI incidents", unit: ["incident", "incidents"], part: 26, note: "Harms or near harms in the AI Incident Database, by the date they happened. Volunteers add older events for months, so a falling line here means unfinished work, not safer AI." },
-  { id: "ai_rules", set: "ai", name: "AI rules in effect", unit: ["rule", "rules"], law: true, note: "Key dates of the EU AI Act and the broad US state AI laws. A chosen list, not every AI rule in the world." },
 ];
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const fmt = n => n.toLocaleString("en-US"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,13 +27,13 @@ let sel = T - 1;
 {
   const by = Object.fromEntries(LAYERS.map(l => [l.id, l])), pc = l => Math.round((sum(l.n.slice(52)) / sum(l.n.slice(0, 52)) - 1) * 100);
   const say = p => p > 1 ? `up ${p}%` : p < -1 ? `down ${-p}%` : "flat", f = $("finding");
-  f.append("Ransomware claims are ", el("b", "", say(pc(by.ransomware))), " on the year before. GDPR fines are ", el("b", "", say(pc(by.fines))), " so far. Eight public records, on one timeline.");
+  f.append("Ransomware claims are ", el("b", "", say(pc(by.ransomware))), " on the year before. GDPR fines are ", el("b", "", say(pc(by.fines))), " so far. Six public records, on one timeline.");
   $("asof").textContent = `${dm(start, 1)} to ${dm(day(T - 1, 6), 1)}`;
   for (const l of LAYERS) {
     const r = el("article", "row"), a = el("div"), b = el("div"), y1 = sum(l.n.slice(0, 52)), y2 = sum(l.n.slice(52)); r.style.setProperty("--c", C[l.set]);
     const p = pc(l); a.append(el("h3", "", l.name), el("p", "", l.note));
-    b.append(el("p", "big", l.law ? fmt(y1 + y2) : l.id === "ai_incidents" ? "Too early" : (p > 0 ? "+" : "") + p + "%"),
-      el("p", "", l.law ? "in two years" : `${fmt(y1)} in the first year, ${fmt(y2)} in the second`));
+    b.append(el("p", "big", l.id === "ai_incidents" ? "Too early" : (p > 0 ? "+" : "") + p + "%"),
+      el("p", "", `${fmt(y1)} in the first year, ${fmt(y2)} in the second`));
     const q = Array.from({ length: 8 }, (_, i) => sum(l.n.slice(i * 13, i * 13 + 13))), m = Math.max(...q, 1), w = 22;
     b.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 190 64" preserveAspectRatio="none" role="img" aria-label="Thirteen-week totals: ${q.join(", ")}">${q.map((v, i) => { const h = v ? Math.max(2, v / m * 62) : 1; return `<rect x="${i * 24}" y="${64 - h}" width="${w}" height="${h}" rx="2" class="${l.part && i * 13 + 13 > T - l.part ? "part" : ""}"/>`; }).join("")}</svg>`);
     r.append(a, b); $("rows").append(r);

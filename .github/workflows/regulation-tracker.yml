@@ -1,0 +1,29 @@
+name: Refresh regulation tracker
+on:
+  schedule:
+    - cron: "41 15 * * 1"   # Mondays, after that morning's Federal Register is out
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild from the Federal Register
+        run: python3 tools/build_regulations.py
+      - name: Check the data
+        run: node --test tests/regulations.test.js
+      - name: Commit if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- projects/regulation-tracker && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Refresh regulation tracker data"
+          git push
+          # Commits made with this token do not start a Pages build on their own.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulation tracker · Udit Pandya</title>
+<meta name="description" content="Significant US federal rules in 3D, from proposal to effective date, with the comment periods open now and the dates of state privacy and AI laws.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/regulation-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Regulation tracker · Udit Pandya">
+<meta property="og:description" content="Significant US federal rules in 3D, from proposal to effective date, with the comment periods open now and the dates of state privacy and AI laws.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/regulation-tracker/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=5">
+<script src="/assets/site.js?v=4" defer></script>
+<link rel="stylesheet" href="/projects/regulation-tracker/tracker.css?v=1">
+<script src="/projects/regulation-tracker/stage.js?v=1" defer></script>
+<script src="/projects/regulation-tracker/tracker.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">Search</a>
+  <nav><a href="/">Home</a><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main" class="rt">
+<div class="w rt-head"><h1>Regulation tracker</h1>
+<p>Each thread is one significant federal rule. It moves right through time and rises as it goes from proposal to effective date. Drag to turn, and select a point to open the rule.</p>
+<noscript><p>This page needs JavaScript. The data is at rules.json beside it.</p></noscript>
+<div id="stages" role="group" aria-label="Filter by stage"></div>
+<div class="filters"><select id="dept" aria-label="Department"><option value="">All departments</option></select><input id="q" type="search" placeholder="Search rule titles" aria-label="Search rule titles"></div></div>
+<div id="stair"><div id="labels" aria-hidden="true"></div><div id="msg" role="status">Loading rules</div><div id="rule" hidden></div></div>
+<div class="w"><div class="time"><button id="play">Play</button><input id="day" type="range" min="0" max="1" value="1" aria-label="Show the rules as of this date"><output id="dayout" for="day"></output><button id="reset">Reset view</button></div>
+<section><h2 id="lh">Rules</h2><ol id="list"></ol><button id="more" hidden>Show more</button></section>
+<section><h2>Privacy and AI laws, by effective date</h2><p>A chosen list, separate from the federal rules above. Dates still ahead are highlighted.</p>
+<div class="laws"><div><h3>State privacy laws</h3><ul id="laws-privacy"></ul></div><div><h3>AI laws and EU AI Act dates</h3><ul id="laws-ai"></ul></div></div></section>
+<section class="rt-notes"><h2>What this can and cannot show</h2><p id="src"></p>
+<p>Federal rules are those listed as significant in the government's Unified Agenda. Proposals and final rules are joined by their Regulation Identifier Number, so a rule proposed before the window starts at its final step.</p>
+<p>"Effective date passed" is not the same as in force. Court rulings, and later repeals filed under another number, are not tracked here. Check the source before relying on a date.</p>
+<p>Law dates: <a href="https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker">Mayer Brown</a>, <a href="https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus">Future of Privacy Forum</a> and <a href="https://www.arckadl.com/insights/us-state-ai-laws-2026/">Arckadl</a>.</p>
+<p>For attacks, breaches, fines and AI incidents, see the <a href="/projects/incident-monitor/">incident monitor</a>.</p></section></div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>

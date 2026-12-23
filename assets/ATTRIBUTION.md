@@ -4,3 +4,4 @@
 - `fonts/`: Newsreader and Hanken Grotesk, SIL Open Font License 1.1 (licences alongside).
 - `stage.js` uses the three.js build already in `projects/patient-simulator/vendor/` (MIT).
 - `../projects/incident-monitor/data.json`: each layer keeps its source's licence. Have I Been Pwned (CC BY 4.0), AI Incident Database (CC BY-SA 4.0), enforcementtracker.com, provided by CMS (CC BY-NC-SA 4.0), CISA KEV and SEC EDGAR (public domain), weekly totals from Ransomware.live.
+- `../projects/regulation-tracker/rules.json`: Federal Register API, public domain. Law dates in `laws.json` link to their sources.

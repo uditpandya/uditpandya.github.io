@@ -138,10 +138,10 @@ function makeForms(bin, light, weeks) {
         [W / cols * .96, H / rows * .94, head || line ? .05 : .025], head ? grad(k / 7) : line ? ink : paper, k];
     },
     incidents(i) {
-      const k = i % 8, w = Math.floor(i / 8) % 104, lv = Math.floor(i / 832), LV = Math.floor(N / 832), row = weeks?.[k] || [], max = Math.max(6, ...row);
+      const k = i % 6, w = Math.floor(i / 6) % 104, lv = Math.floor(i / 624), LV = Math.min(24, Math.floor(N / 624)), row = weeks?.[k] || [], max = Math.max(6, ...row);
       const h = (row[w] || 0) / max * 1.25, step = 1.25 / (LV - 1), y = (lv - 1) * step, th = lv === 0 ? .03 : Math.min(step, h - y);
-      const ok = lv < LV && th > .002, base = k < 4 ? MAGENTA : k < 6 ? VIOLET : BLUE;
-      return [[(w - 51.5) * .045, -.5 + (lv ? y + th / 2 : -.03), (k - 3.5) * .5], FLAT, ok ? [.04, lv ? th * .9 : .03, .2] : [0, 0, 0], lv ? mix3(base, [255, 255, 255], .25 * y / 1.25) : quiet, 0];
+      const ok = lv < LV && th > .002, base = k < 4 ? MAGENTA : k < 5 ? VIOLET : BLUE;
+      return [[(w - 51.5) * .045, -.5 + (lv ? y + th / 2 : -.03), (k - 2.5) * .5], FLAT, ok ? [.04, lv ? th * .9 : .03, .2] : [0, 0, 0], lv ? mix3(base, [255, 255, 255], .25 * y / 1.25) : quiet, 0];
     },
     portrait(i) {
       const c = i % S, r = Math.floor(i / S), p = [img[i * 3], img[i * 3 + 1], img[i * 3 + 2]];
@@ -308,7 +308,7 @@ async function start() {
   renderer.setPixelRatio(dpr);
 
   const bin = await (await fetch(new URL("tiles.bin?v=1", import.meta.url))).arrayBuffer();
-  // Weekly counts behind the incident monitor, eight rows of 104 weeks. The scene still stands without them.
+  // Weekly counts behind the incident monitor, six rows of 104 weeks. The scene still stands without them.
   const weeks = document.querySelector("[data-form~=incidents]") ? await fetch(new URL("../projects/incident-monitor/counts.json", import.meta.url)).then(r => r.json()).catch(() => null) : null;
   const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
   let light = isLight();

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incident monitor · Udit Pandya</title>
-<meta name="description" content="Two years of ransomware claims, breaches, exploited flaws, GDPR fines, privacy laws and AI incidents, week by week on one interactive timeline.">
+<meta name="description" content="Two years of ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents, week by week on one interactive timeline.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/incident-monitor/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Incident monitor · Udit Pandya">
-<meta property="og:description" content="Two years of ransomware claims, breaches, exploited flaws, GDPR fines, privacy laws and AI incidents, week by week on one interactive timeline.">
+<meta property="og:description" content="Two years of ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents, week by week on one interactive timeline.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/incident-monitor/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
 <link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=1">
-<script src="/projects/incident-monitor/monitor.js?v=1" type="module"></script>
+<script src="/projects/incident-monitor/monitor.js?v=2" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,8 +34,8 @@
 <div class="mon-head"><h1>Incident monitor</h1><p id="finding"><noscript>This page needs JavaScript to draw its charts. The data is at data.json beside it.</noscript></p></div>
 <div class="bar" role="group" aria-label="Overlays and view">
   <button class="chip" data-set="attacks" aria-pressed="true" style="--c:#E5399F"><i></i>Attacks</button>
-  <button class="chip" data-set="privacy" aria-pressed="true" style="--c:#8B5CF6"><i></i>Privacy</button>
-  <button class="chip" data-set="ai" aria-pressed="true" style="--c:#2196F3"><i></i>AI guardrails</button>
+  <button class="chip" data-set="privacy" aria-pressed="true" style="--c:#8B5CF6"><i></i>Privacy fines</button>
+  <button class="chip" data-set="ai" aria-pressed="true" style="--c:#2196F3"><i></i>AI incidents</button>
   <div class="seg"><button id="land" aria-pressed="true">Landscape</button><button id="side" aria-pressed="false">Row by row</button></div>
 </div>
 <div class="board">
@@ -51,7 +51,7 @@
   <div class="two">
     <section><h2>More records is not always more attacks</h2>
       <p>A count can rise because there is more crime, because someone looks harder, or because a rule now forces people to report. So these records are kept in separate rows and never added into one number.</p>
-      <p>Rules sit beside the incidents to show timing, not cause. A law taking effect near a rise or a fall does not explain it.</p>
+      <p>Laws and rules used to share this timeline. They now have their own page, the <a href="/projects/regulation-tracker/">regulation tracker</a>.</p>
       <h2>Who else tracks this</h2>
       <ul class="src">
         <li><a href="https://www.csis.org/programs/strategic-technologies-program/significant-cyber-incidents">CSIS, Significant Cyber Incidents</a>. A written timeline since 2006, focused on governments, defense, technology and large losses.</li>
@@ -68,7 +68,6 @@
         <li><a href="https://efts.sec.gov/LATEST/search-index?q=%22Item%201.05%22&amp;forms=8-K">SEC EDGAR</a>, public domain.</li>
         <li><a href="https://www.enforcementtracker.com/">enforcementtracker.com</a>, provided by CMS, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</li>
         <li><a href="https://incidentdatabase.ai/">AI Incident Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Broad categories come from its MIT risk classification.</li>
-        <li>Law dates: <a href="https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker">Mayer Brown</a>, <a href="https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus">Future of Privacy Forum</a> and <a href="https://www.arckadl.com/insights/us-state-ai-laws-2026/">Arckadl</a>.</li>
         <li>The combined <a href="data.json">data file</a> keeps each source's licence for its own layer. It is rebuilt weekly from code in the site's repository.</li>
       </ul></section>
   </div>
