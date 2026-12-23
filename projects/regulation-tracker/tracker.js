@@ -77,7 +77,7 @@ function next(day) {
   for (const { r, v } of shown) for (const p of v.next) (by[p.d] ??= []).push({ r, n: p.e.n });
   const days = Object.keys(by).sort(), soon = days.filter(d => num(d) - num(day) <= 90).reduce((s, d) => s + by[d].length, 0);
   $('nh').textContent = soon ? `${soon} ${soon === 1 ? 'date' : 'dates'} in the next 90 days` : 'What comes next';
-  $('next').innerHTML = days.slice(0, 12).map(d => `<li><time datetime="${d}">${nice(d)}<small>${Math.round(num(d) - num(day))} days</small></time><ul>${by[d].map(({ r, n }) => `<li><button data-id="${esc(r.id)}">${dot(r.tp[0])}<span><b>${esc(r.t)}</b><small>${esc(r.w)}. ${esc(n)}</small></span></button></li>`).join('')}</ul></li>`).join('') || '<li>No dates are set after this day for what you have chosen.</li>';
+  $('next').innerHTML = days.slice(0, 12).map(d => `<li><time datetime="${d}">${nice(d)}<small>${Math.round(num(d) - num(day))} days</small></time><ul>${by[d].map(({ r, n }) => `<li><button data-id="${esc(r.id)}">${dot(r.tp[0])}<span><b>${esc(r.t)}</b><small>${esc(r.w)}. ${esc(n)}</small></span></button></li>`).join('')}</ul></li>`).join('') || '<li class="none">No dates are set after this day for what you have chosen.</li>';
 }
 // Each column: heading, sort value, first direction (true is largest or latest first).
 const COLS = { name: ['Law or rule', o => o.r.t.toLowerCase(), false], place: ['Place', o => o.r.w.toLowerCase(), false], topic: ['Topic', o => o.r.lane, false],
