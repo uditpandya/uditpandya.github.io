@@ -1,4 +1,4 @@
-// The map: real borders cut into slabs on a sphere. A slab's height is the number of laws in force there,
+// The map: real borders cut into slabs on a sphere. A slab's height follows the square root of the number of laws in force there,
 // its colour is the furthest stage any of them has reached. Shapes: [name, isState, polygons], hundredths of a degree, delta coded.
 import * as T from '../patient-simulator/vendor/three.min.js';
 const EU = new Set('Austria,Belgium,Bulgaria,Croatia,Cyprus,Czechia,Denmark,Estonia,Finland,France,Germany,Greece,Hungary,Ireland,Italy,Latvia,Lithuania,Luxembourg,Malta,Netherlands,Poland,Portugal,Romania,Slovakia,Slovenia,Spain,Sweden'.split(','));
@@ -56,7 +56,7 @@ export async function globe({ box, css, names, pick, tip }) {
   // data: place name -> { n: laws in force, stage, total }
   function draw(data, place) {
     const top = Math.max(6, ...Object.entries(data).filter(([k]) => k !== 'US federal').map(([, d]) => d.n));
-    for (const p of places.values()) { const d = data[p.key]; p.stage = d?.stage; p.total = d?.total || 0; p.to = p.pin ? 0 : d ? .01 + .085 * d.n / top : .003; p.el.innerHTML = d ? `${p.key} <b>${d.total}</b>` : ''; p.parts.forEach(m => { if (p.pin) m.visible = !!d; }); }
+    for (const p of places.values()) { const d = data[p.key]; p.stage = d?.stage; p.total = d?.total || 0; p.to = p.pin ? 0 : d ? .01 + .085 * Math.sqrt(d.n / top) : .003; p.el.innerHTML = d ? `${p.key} <b>${d.total}</b>` : ''; p.parts.forEach(m => { if (p.pin) m.visible = !!d; }); }
     if (place !== chosen) { chosen = place; const p = places.get(place); if (place === 'US federal' || place === '*us') fly(VIEWS['United States']); else if (p) fly([...p.spot, p.state || p.pin ? 1.95 : p.key === 'European Union' ? 2.4 : 2.7]); }
     shade(); ask();
   }

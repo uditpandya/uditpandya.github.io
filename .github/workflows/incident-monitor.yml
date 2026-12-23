@@ -1,7 +1,7 @@
 name: Refresh incident monitor
 on:
   schedule:
-    - cron: "23 13 * * 2"   # Tuesdays, after the weekly AI Incident Database snapshot
+    - cron: "23 13 * * *"   # every day; the AI Incident Database adds its own snapshot weekly
   workflow_dispatch:
 permissions:
   contents: write

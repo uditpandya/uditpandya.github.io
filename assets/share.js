@@ -16,3 +16,6 @@ export function icsText(events, stamp = new Date()) {
 }
 export const ics = (name, events) => save(name, 'text/calendar;charset=utf-8', icsText(events));
 export async function copy(b) { const was = b.textContent; await new Promise(r => setTimeout(r, 300)); try { await navigator.clipboard.writeText(location.href); b.textContent = 'Link copied'; } catch { b.textContent = 'Copy it from the address bar'; } setTimeout(() => b.textContent = was, 2200); }
+
+// "" while the daily refresh is running, a plain warning once it has missed several days.
+export const late = day => { const n = Math.floor((Date.now() - new Date(day + "T12:00:00Z")) / 864e5); return n > 4 ? ` The daily refresh has not run for ${n} days, so recent changes may be missing.` : ""; };

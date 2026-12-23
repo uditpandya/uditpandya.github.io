@@ -213,7 +213,7 @@ def main():
         sys.exit("Too many sources failed; keeping the last build.")
     rows.sort(key=lambda r: (r[1], r[0]), reverse=True)
     dump = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
-    OUT.write_text(dump({"start": str(start), "end": str(end - dt.timedelta(days=1)), "weeks": WEEKS, "layers": layers}))
+    OUT.write_text(dump({"start": str(start), "end": str(end - dt.timedelta(days=1)), "weeks": WEEKS, "read": str(dt.date.today()), "layers": layers}))
     RECORDS.write_text("[\n" + ",\n".join(map(dump, rows)) + "\n]\n")
     (OUT.parent / "counts.json").write_text(dump([[x or 0 for x in l["n"][-104:]] for l in layers.values()]))
     for i, (k, l) in enumerate(layers.items()):

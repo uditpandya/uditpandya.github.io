@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
 <link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=4">
-<script src="/projects/incident-monitor/monitor.js?v=4" type="module"></script>
+<script src="/projects/incident-monitor/monitor.js?v=5" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -45,7 +45,7 @@
   <aside class="wk" id="week" aria-live="polite"></aside>
 </div>
 <div class="mon-body">
-  <p>Each stack is one week, <span id="asof"></span>. Every row is scaled to its own busiest week, so compare the shape of rows, not their height. Gold is the week you picked. Faint tiles are weeks still being filled in by the source.</p>
+  <p>Each stack is one week, <span id="asof"></span>. Every row is scaled to its own busiest week, so compare the shape of rows, not their height. Gold is the week you picked. Faint tiles are weeks still being filled in by the source. <span id="read"></span></p>
   <h2>What the records show</h2>
   <div id="shows"></div>
   <h2>Every record</h2>
@@ -81,7 +81,7 @@
         <li><a href="https://efts.sec.gov/LATEST/search-index?q=%22Item%201.05%22&amp;forms=8-K">SEC EDGAR</a>, public domain.</li>
         <li><a href="https://www.enforcementtracker.com/">enforcementtracker.com</a>, provided by CMS. Names are shown only for fines of €1 million or more. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</li>
         <li><a href="https://incidentdatabase.ai/">AI Incident Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Broad categories come from its MIT risk classification.</li>
-        <li>The <a href="data.json">weekly counts</a> and the <a href="records.json">records</a> keep each source's licence for its own layer. They are rebuilt weekly from code in the site's repository.</li>
+        <li>The <a href="data.json">weekly counts</a> and the <a href="records.json">records</a> keep each source's licence for its own layer. They are rebuilt every day from code in the site's repository.</li>
       </ul></section>
   </div>
 </div>

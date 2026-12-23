@@ -25,7 +25,7 @@ async function start() {
     checks = await fetch(new URL('checks.json', import.meta.url), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     // Court rulings and rescissions filed under another number are kept by hand, each with its source.
     for (const r of items) { const x = l.fixes[r.id]; if (x) { r.e = [...r.e.filter(e => !(x.drop || []).includes(e.k)), ...(x.e || [])].sort((a, b) => a.d < b.d ? -1 : 1); r.ctx = x.ctx || r.ctx; } }
-    $('read').textContent = `Federal rules read ${nice(f[0].read)}. Other laws checked ${nice(l.checked)}.`;
+    $('read').textContent = `Federal rules read ${nice(f[0].read)}. Other laws checked ${nice(l.checked)}.${share.late(f[0].read)}`;
     const ck = l.laws.map(x => checks[x.id]?.s).filter(Boolean), of = k => ck.filter(x => x === k).length;
     if (ck.length) $('proof').textContent = `A script opens the source pages every week and looks for each law's dates. Of ${ck.length} laws, ${of('ok')} show every past date there, ${of('part')} show some, ${of('none')} show none, and ${of('shut')} have pages that a script cannot read. A date found on a page still has to be read in context.`;
   } catch (e) { console.error(e); tell('The laws did not load. Reload the page to try again.'); return; }
@@ -40,7 +40,7 @@ async function start() {
   Object.assign($('day'), { min: A, max: B, value: st.day }); past(); spread(); load(); ready = true;
   update();
   try {
-    const { globe, VIEWS } = await import('./globe.js?v=4');
+    const { globe, VIEWS } = await import('./globe.js?v=5');
     map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip });
     $('jump').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('') + '<button data-z=".8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
     $('jump').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.v ? map.fly(VIEWS[b.dataset.v]) : map.zoom(+b.dataset.z); };
@@ -122,7 +122,7 @@ function list() {
   sorted = s; remember(); $('csv').hidden = !s.length;
   $('lh').textContent = `${s.length} ${s.length === 1 ? 'law or rule' : 'laws and rules'}`; $('sort').value = st.sort; $('dir').textContent = st.down ? 'Descending' : 'Ascending';
   $('cols').innerHTML = Object.entries(COLS).map(([k, c]) => `<th scope="col" aria-sort="${st.sort === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button data-s="${k}">${c[0]}<i aria-hidden="true">${st.sort === k ? (st.down ? '↓' : '↑') : ''}</i></button></th>`).join('');
-  $('list').innerHTML = s.slice(0, st.more).map(({ r, v }) => `<tr><th scope="row"><button data-id="${esc(r.id)}">${esc(r.t)}</button></th><td data-l="Place">${esc(r.w)}</td><td data-l="Topic">${r.tp.map(t => `<span class="tp">${dot(t)}${t}</span>`).join('')}</td><td data-l="Stage">${STAGES[v.s]}${v.comment ? `<small>Comments close ${nice(v.comment)}</small>` : ''}</td><td data-l="Started">${r.gap ? 'By ' : ''}${nice(r.first)}</td><td data-l="Latest step">${nice(v.pts.at(-1).d)}<small>${esc(v.pts.at(-1).e.n)}</small></td><td data-l="Next date">${v.next[0] ? `${nice(v.next[0].d)}<small>${esc(v.next[0].e.n)}</small>` : 'None set'}</td></tr>`).join('') || '<tr><td colspan="7">Nothing matches. Clear a filter or move the date.</td></tr>';
+  $('list').innerHTML = s.slice(0, st.more).map(({ r, v }) => `<tr><th scope="row"><button data-id="${esc(r.id)}">${esc(r.t)}</button></th><td data-l="Place">${esc(r.w)}</td><td data-l="Topic">${r.tp.map(t => `<span class="tp">${dot(t)}${t}</span>`).join('')}</td><td data-l="Stage">${v.s === 'adopted' && r.nostart ? 'Adopted, start date not found' : STAGES[v.s]}${v.comment ? `<small>Comments close ${nice(v.comment)}</small>` : ''}</td><td data-l="Started">${r.gap ? 'By ' : ''}${nice(r.first)}</td><td data-l="Latest step">${nice(v.pts.at(-1).d)}<small>${esc(v.pts.at(-1).e.n)}</small></td><td data-l="Next date">${v.next[0] ? `${nice(v.next[0].d)}<small>${esc(v.next[0].e.n)}</small>` : 'None set'}</td></tr>`).join('') || '<tr><td colspan="7">Nothing matches. Clear a filter or move the date.</td></tr>';
   $('more').hidden = s.length <= st.more; $('more').textContent = `Show ${Math.min(PAGE, s.length - st.more)} more`; $('clear').hidden = !(st.tp || st.place || st.stage || st.year || st.q);
 }
 // The background: hand-written context, grouped by when each law began.
@@ -149,7 +149,7 @@ function proof(r) {
 }
 function card(day) {
   const o = st.sel && shown.find(o => o.r.id === st.sel); $('rule').hidden = !o && !(view === 'map' && st.place && st.place !== '*us'); if ($('rule').hidden) return; if (!o) return placeCard(); const { r, v } = o;
-  $('rule').innerHTML = `<button id="x">${view === 'map' && st.place ? 'Back' : 'Close'}</button><h2>${esc(r.t)}</h2><p>${esc(r.w)}${r.by ? ', ' + esc(r.by) : ''}</p><p><strong>${STAGES[v.s]}</strong>${v.comment ? `. Comments close ${nice(v.comment)}` : ''}</p>${r.what ? `<p>${esc(r.what)}</p>` : ''}${r.ctx ? `<p><strong>Background:</strong> ${esc(r.ctx)}</p>` : ''}<ol>${r.e.filter(e => e.d).map(e => `<li class="${e.d > day ? 'ahead' : ''}"><time>${nice(e.d)}</time>${e.u ? `<a href="${link(e.u)}">${esc(e.n)}</a>` : `<span>${esc(e.n)}</span>`}</li>`).join('')}</ol>${r.dates ? `<p><small>Dates as published: ${esc(r.dates)}</small></p>` : ''}${r.note ? `<p><small>${esc(r.note)}</small></p>` : ''}<p>${sources(r).map(([u, n]) => `<a href="${link(u)}">${n}</a>`).join('<br>')}</p>${proof(r)}`;
+  $('rule').innerHTML = `<button id="x">${view === 'map' && st.place ? 'Back' : 'Close'}</button><h2>${esc(r.t)}</h2><p>${esc(r.w)}${r.by ? ', ' + esc(r.by) : ''}</p><p><strong>${v.s === 'adopted' && r.nostart ? 'Adopted, start date not found' : STAGES[v.s]}</strong>${v.comment ? `. Comments close ${nice(v.comment)}` : ''}</p>${r.what ? `<p>${esc(r.what)}</p>` : ''}${r.ctx ? `<p><strong>Background:</strong> ${esc(r.ctx)}</p>` : ''}<ol>${r.e.filter(e => e.d).map(e => `<li class="${e.d > day ? 'ahead' : ''}"><time>${nice(e.d)}</time>${e.u ? `<a href="${link(e.u)}">${esc(e.n)}</a>` : `<span>${esc(e.n)}</span>`}</li>`).join('')}</ol>${r.dates ? `<p><small>Dates as published: ${esc(r.dates)}</small></p>` : ''}${r.note ? `<p><small>${esc(r.note)}</small></p>` : ''}<p>${sources(r).map(([u, n]) => `<a href="${link(u)}">${n}</a>`).join('<br>')}</p>${proof(r)}`;
   $('rule').scrollTop = 0; $('x').onclick = () => { st.sel = null; update(); };
 }
 

@@ -1,7 +1,7 @@
 name: Refresh regulation tracker
 on:
   schedule:
-    - cron: "41 15 * * 1"   # Mondays, after that morning's Federal Register is out
+    - cron: "41 15 * * *"   # every day, after that morning's Federal Register is out
   workflow_dispatch:
 permissions:
   contents: write
@@ -9,12 +9,18 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - id: day
+        run: echo "n=$(date -u +%u)" >> "$GITHUB_OUTPUT"
       - name: Rebuild from the Federal Register
         run: python3 tools/build_regulations.py
       - name: Look for every law's dates on its source page
+        # Weekly is enough for this one, and a slow site must not hold back the federal rules.
+        if: github.event_name == 'workflow_dispatch' || steps.day.outputs.n == '1'
+        continue-on-error: true
+        timeout-minutes: 30
         run: |
           command -v pdftotext > /dev/null || { sudo apt-get update -qq; sudo apt-get install -yqq poppler-utils; }
           python3 tools/check_sources.py

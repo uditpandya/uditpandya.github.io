@@ -67,6 +67,7 @@ function panel() {
 let redraw = () => {}, rebuild = () => {};
 const asof = () => $("asof").textContent = `${dm(day(0), 1)} to ${dm(day(T - 1, 6), 1)}`;
 asof();
+if (D.read) $("read").textContent = `Records read ${on(D.read)}.${share.late(D.read)}`;
 const pick = w => { w = Math.max(0, Math.min(T - 1, w)); if (w !== sel) { sel = w; panel(); redraw(); } };
 $("scrub").max = T - 1; $("scrub").addEventListener("input", e => pick(+e.target.value)); $("prev").onclick = () => pick(sel - 1); $("next").onclick = () => pick(sel + 1);
 panel();
