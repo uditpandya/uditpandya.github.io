@@ -40,7 +40,7 @@ async function start() {
   Object.assign($('day'), { min: A, max: B, value: st.day }); past(); spread(); load(); ready = true;
   update();
   try {
-    const { globe, VIEWS } = await import('./globe.js?v=3');
+    const { globe, VIEWS } = await import('./globe.js?v=4');
     map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip });
     $('jump').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('') + '<button data-z=".8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
     $('jump').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.v ? map.fly(VIEWS[b.dataset.v]) : map.zoom(+b.dataset.z); };
@@ -86,6 +86,7 @@ function load() {
   for (const [k, v] of Object.entries(KEYS)) if (u[k]) st[v] = k === 'q' ? u[k].toLowerCase() : u[k];
   if (u.place && u.place !== '*us' && !items.some(r => r.w === u.place)) { $('place').add(new Option(u.place, u.place)); }
   for (const [i, k] of [['place', 'place'], ['stagef', 'stage'], ['year', 'year'], ['q', 'q']]) $(i).value = st[k]; if ($('year').value !== st.year) $('year').value = st.year = '';
+  if (u.law && !u.place && u.view !== 'time') $('place').value = st.place = items.find(r => r.id === u.law).w; // so the globe turns to it
   if (COLS[u.sort]) { st.sort = u.sort; st.down = u.dir ? u.dir === 'down' : COLS[u.sort][2]; }
   if (/^\d{4}-\d\d-\d\d$/.test(u.day) && num(u.day) >= num('1974-01-01') && num(u.day) <= B) { st.day = num(u.day); if (st.day < A) { SPAN.map = SPAN.time = '1974-01-01'; A = num('1974-01-01'); } }
   $('span').value = SPAN.map; $('day').min = A; $('day').value = st.day; if (u.view === 'time') view = 'time';

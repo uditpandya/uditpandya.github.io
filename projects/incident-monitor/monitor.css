@@ -55,3 +55,4 @@
 .bars { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 7px; } .bars li { display: grid; grid-template-columns: minmax(64px, max-content) minmax(0, 1fr) 92px; gap: 12px; align-items: center; font-size: 15px; } .bars { grid-template-columns: minmax(0, 1fr); } .bars i { display: block; height: 14px; } .bars b { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--c); } .bars em { font-style: normal; font-variant-numeric: tabular-nums; }
 .bars li { grid-template-columns: 172px minmax(0, 1fr) 92px; } .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .acts button { margin: 0; }
 @media (max-width: 760px) { #shows { grid-template-columns: minmax(0, 1fr); gap: 34px; } .bars li { grid-template-columns: 128px minmax(0, 1fr) 84px; } }
+main p a, main .src a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }

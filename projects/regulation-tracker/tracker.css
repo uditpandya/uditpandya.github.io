@@ -49,3 +49,8 @@ i.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); fle
 #spread path { fill: none; stroke-width: 2.5; stroke-linejoin: round; } #spread path.a { stroke: var(--s-adopted); } #spread path.b { stroke: var(--s-live); } #spread circle.a { fill: var(--s-adopted); } #spread circle.b { fill: var(--s-live); } #spread circle:hover { stroke: var(--fg); stroke-width: 2; } #spread .k { font-weight: 600; fill: var(--fg); }
 #spreadl { list-style: none; margin: 18px 0 0; padding: 0; max-width: 900px; } #spreadl li { display: grid; grid-template-columns: 64px minmax(0, 1fr); padding: 8px 0; border-top: 1px solid var(--rule); } .rt #spreadl .ln { background: none; border: 0; padding: 0; min-height: 28px; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
 @media (max-width: 640px) { #legend .hgt { max-width: 190px; } }
+@media (max-width: 640px) { /* one sliding row each, so the map starts on the first screen */
+  #topics, .vbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; scroll-padding: 16px; } #topics button, .vbar button { flex: none; white-space: nowrap; } .vbar { margin-inline: 0; justify-content: flex-start; } .vbar > div { flex: none; }
+  .rt-head .how { display: none; } .filters #year, .filters #q { flex: 1 1 140px; }
+}
+main p a, main .src a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }

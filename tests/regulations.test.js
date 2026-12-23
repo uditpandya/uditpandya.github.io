@@ -15,3 +15,15 @@ t('every place with a law can be drawn on the globe', () => {
   const lost = [...new Set(laws.map(l => l.w))].filter(w => !shapes.has(w) && !src.includes(`'${w}': [`) && !new RegExp(`\\b${w}: \\[`).test(src));
   a.deepEqual(lost, []);
 });
+t('no country borrows the laws of a US state with the same name', () => {
+  const fs = require('fs'), shapes = require(dir + 'shapes.json'), states = new Set(shapes.filter(s => s[1]).map(s => s[0])), src = fs.readFileSync(__dirname + '/../projects/regulation-tracker/globe.js', 'utf8');
+  for (const [n, st] of shapes) if (!st && states.has(n)) a.ok(src.includes(`name === '${n}' ? '${n} (country)'`) || src.includes(`name === '${n}' && !state) continue`), n);
+});
+t('each state in the privacy chart has one law, with a day it passed and a day it started', () => {
+  const B = L.laws.filter(l => l.broad); a.equal(new Set(B.map(l => l.w)).size, B.length); for (const l of B) for (const k of ['adopted', 'effective']) a.ok(l.e.some(e => e.k === k), l.id + k);
+});
+t('downloads: spreadsheets stay data and calendar lines stay short', async () => {
+  const { csvText, icsText } = await import('../assets/share.js');
+  a.equal(csvText([['=1+1', 'a,"b"', -3]]), "\ufeff'=1+1,\"a,\"\"b\"\"\",-3\r\n");
+  const x = icsText([{ id: 'x', d: '2026-12-31', t: 'Ley de protección; datos, '.repeat(6), n: 'n', u: 'https://example.com' }], new Date(0)); a.ok(x.split('\r\n').every(l => Buffer.byteLength(l) <= 75)); a.match(x, /DTEND;VALUE=DATE:20270101/);
+});
