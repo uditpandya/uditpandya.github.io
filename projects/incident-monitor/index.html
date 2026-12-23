@@ -47,13 +47,14 @@
 <div class="mon-body">
   <p>Each stack is one week, <span id="asof"></span>. Every row is scaled to its own busiest week, so compare the shape of rows, not their height. Gold is the week you picked. Faint tiles are weeks still being filled in by the source.</p>
   <h2>Every record</h2>
-  <p>Filter by type, then by country, vendor, group or kind of harm. Pick a column heading to sort. Each name links to its source.</p>
+  <p>Filter by type, then by country, vendor, group or kind of harm. Pick a column heading to sort. Each name links to its source. Ransomware is listed as the five busiest groups of each week, never by victim.</p>
   <div class="filters"><select id="rkind" aria-label="Record type"><option value="">All record types</option></select><select id="rcat" aria-label="Category"></select><select id="ryear" aria-label="Year"><option value="">Any year</option></select><select id="rmin" aria-label="Smallest size"></select><input id="rq" type="search" placeholder="Search records" aria-label="Search records"><button id="rclear" hidden>Clear filters</button></div>
   <div class="sorts"><select id="rsort" aria-label="Sort by"></select><button id="rdir">Descending</button></div>
   <p id="rcount" role="status"></p>
   <table class="recs"><thead><tr id="rcols"></tr></thead><tbody id="records"></tbody></table><button id="rmore" hidden>Show more</button>
   <h2>Year by year</h2>
-  <p>A record that says "not started" did not exist yet that year. A rising count can mean a source grew, not that crime did.</p>
+  <p>A record that says "not started" did not exist yet that year. A rising count can mean a source grew, not that crime did. Years are counted in whole weeks.</p>
+  <p>Fines are shown as the source lists them today, so one cut or annulled on appeal changes. That is why Amazon's €746 million fine is missing from 2021: <a href="https://dig.watch/updates/luxembourg-court-overturns-major-gdpr-fine-against-amazon">a Luxembourg court annulled it in March 2026</a> and sent the case back to the regulator.</p>
   <table class="years"><thead><tr><th scope="col">Year</th><th scope="col">Ransom&shy;ware claims</th><th scope="col">Account breaches</th><th scope="col">Flaws under attack</th><th scope="col">Company incidents</th><th scope="col">GDPR fines</th><th scope="col">AI incidents</th><th scope="col">Largest breach added</th><th scope="col">Largest fine</th><th scope="col">Busiest ransomware group</th></tr></thead><tbody id="years"></tbody></table>
   <h2>What changed in the last year</h2>
   <p>The figure compares the latest 52 weeks with the 52 before. The small chart shows every year since 2018, and the last bar is this year so far.</p>

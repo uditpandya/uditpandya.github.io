@@ -22,10 +22,10 @@ const day = (w, o = 0) => { const d = new Date(start); d.setDate(d.getDate() + (
 const dm = (d, y) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(y ? { year: "numeric" } : {}) }), on = s => dm(new Date(s + "T12:00:00"), 1);
 const weekOf = s => Math.floor(Math.round((new Date(s + "T12:00:00") - start) / 864e5) / 7);
 const money = n => n >= 1e9 ? `${(n / 1e9).toFixed(1)} billion` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".0", "")} million` : n.toLocaleString("en-US");
-const size = r => r[5] == null ? "" : r[0] === 0 ? `${money(r[5])} ${r[5] === 1 ? "claim" : "claims"}` : r[0] === 1 ? `${money(r[5])} accounts` : `€${money(r[5])}`;
+const size = r => r[4] == null ? "" : r[0] === 0 ? `${money(r[4])} ${r[4] === 1 ? "claim" : "claims"}` : r[0] === 1 ? `${money(r[4])} accounts` : `€${money(r[4])}`;
 LAYERS.forEach((l, i) => { Object.assign(l, D.layers[l.id], { on: true, all: D.layers[l.id].n, by: {} }); if (i) for (const r of R) if (r[0] === i) (l.by[weekOf(r[1])] ??= []).push(r); });
 const slice = () => LAYERS.forEach(l => { l.n = l.all.slice(off, off + T); l.max = Math.max(1, ...l.n); });
-const listed = (l, w) => l.id === "ransomware" ? l.items[w + off] || [] : (l.by[w + off] || []).filter(r => l.id !== "fines" || r[5] >= 1e6).sort((a, b) => (b[5] || 0) - (a[5] || 0)).map(r => ({ t: r[2], d: [size(r), r[3], l.id === "exploited" || l.id === "breaches" ? "" : r[6]].filter(Boolean).join(", "), u: r[7] }));
+const listed = (l, w) => l.id === "ransomware" ? l.items[w + off] || [] : (l.by[w + off] || []).filter(r => l.id !== "fines" || r[4] >= 1e6).sort((a, b) => (b[4] || 0) - (a[4] || 0)).map(r => ({ t: r[2], d: [size(r), r[3], l.id === "exploited" || l.id === "breaches" ? "" : r[5]].filter(Boolean).join(", "), u: r[6] }));
 slice();
 const count = (l, n) => n == null ? "Record not started yet" : `${fmt(n)} ${l.unit[n === 1 ? 0 : 1]}`;
 let sel = T - 1;
@@ -181,36 +181,36 @@ $("reset").onclick = () => { $("period").value = D.weeks - T; $("period").onchan
 /* ---------- year by year ---------- */
 {
   const ys = {}; LAYERS.forEach((l, i) => Object.entries(yearly(l)).forEach(([y, n]) => (ys[y] ??= [])[i] = n));
-  const best = (i, y) => R.filter(r => r[0] === i && r[1].startsWith(y) && r[5] && !r[2].startsWith("Name withheld")).sort((a, b) => b[5] - a[5])[0];
+  const best = (i, y) => R.filter(r => r[0] === i && r[1].startsWith(y) && r[4] && !r[2].startsWith("Name withheld")).sort((a, b) => b[4] - a[4])[0];
   $("years").innerHTML = Object.keys(ys).sort().reverse().map(y => { const top = D.layers.ransomware.top[y], b = best(1, y), f = best(4, y), e = document.createElement("i"), x = t => (e.textContent = t, e.innerHTML);
     return `<tr><th scope="row">${y}${y === D.end.slice(0, 4) ? "<small>so far</small>" : ""}</th>${LAYERS.map((l, i) => `<td data-l="${l.name}">${ys[y][i] == null ? "Not started" : fmt(ys[y][i])}</td>`).join("")}<td data-l="Largest breach added">${b ? `${x(b[2])}<small>${size(b)}</small>` : "None"}</td><td data-l="Largest fine">${f ? `${x(f[2])}<small>${size(f)}</small>` : "None"}</td><td data-l="Busiest ransomware group">${top ? `${x(top[0])}<small>${fmt(top[1])} claims</small>` : "No data"}</td></tr>`; }).join("");
 }
 
 /* ---------- the records: filter, sort, read ---------- */
 {
-  const KIND = ["Ransomware group, by week", "Account breach", "Flaw under attack", "Company filing", "GDPR fine", "AI incident"], CAT = ["Group", "What was exposed", "Vendor", "State or country", "Country", "Kind of harm"];
+  const KIND = ["Ransomware group", "Account breach", "Flaw under attack", "Company filing", "GDPR fine", "AI incident"], CAT = ["Group", "What was exposed", "Vendor", "State or country", "Country", "Kind of harm"];
   const PAGE = innerWidth < 900 ? 15 : 50, st = { kind: "", cat: "", year: "", min: 0, q: "", sort: 1, down: true, more: PAGE };
-  const COLS = [[1, "Date", true], [0, "Record", false], [2, "Name", false], [5, "Size", true], [6, "Category", false]];
-  R.forEach(r => r.low = `${r[2]} ${r[3]} ${r[6]}`.toLowerCase());
+  const COLS = [[1, "Date", true], [0, "Record", false], [2, "Name", false], [4, "Size", true], [5, "Category", false]];
+  R.forEach(r => r.low = `${r[2]} ${r[3]} ${r[5]}`.toLowerCase());
   const years = [...new Set(R.map(r => r[1].slice(0, 4)))]; $("ryear").append(...years.map(y => new Option(y, y)));
   $("rkind").append(...KIND.map((k, i) => new Option(k, i))); $("rsort").append(...COLS.map(c => new Option("Sort by " + c[1].toLowerCase(), c[0])));
   const SIZES = { 0: [10, 50, 100], 1: [1e5, 1e6, 1e7, 1e8], 4: [1e5, 1e6, 1e7, 1e8] };
   const kindChanged = () => {
-    const k = st.kind, cats = {}; if (k !== "") R.forEach(r => { if (r[0] === +k && r[6]) cats[r[6]] = (cats[r[6]] || 0) + 1; });
+    const k = st.kind, cats = {}; if (k !== "") R.forEach(r => { if (r[0] === +k && r[5]) cats[r[5]] = (cats[r[5]] || 0) + 1; });
     $("rcat").replaceChildren(new Option(k === "" ? "Pick a record type for categories" : `Any ${CAT[k].toLowerCase()}`, ""), ...Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, n]) => new Option(`${c} (${fmt(n)})`, c))); $("rcat").disabled = k === "";
-    const s = SIZES[k]; $("rmin").replaceChildren(new Option("Any size", 0), ...(s || []).map(n => new Option(size([+k, , , , , n]) + " or more", n))); $("rmin").disabled = !s; st.cat = ""; st.min = 0;
+    const s = SIZES[k]; $("rmin").replaceChildren(new Option("Any size", 0), ...(s || []).map(n => new Option(size([+k, , , , n]) + " or more", n))); $("rmin").disabled = !s; st.cat = ""; st.min = 0;
   };
   // Sizes in different units cannot be ranked together, so sorting by size needs one record type.
   function table() {
-    const hit = R.filter(r => (st.kind === "" || r[0] === +st.kind) && (!st.cat || r[6] === st.cat) && (!st.year || r[1].startsWith(st.year)) && (!st.min || r[5] >= st.min) && (!st.q || r.low.includes(st.q)));
-    const canSize = SIZES[st.kind]; if (st.sort === 5 && !canSize) { st.sort = 1; st.down = true; }
+    const hit = R.filter(r => (st.kind === "" || r[0] === +st.kind) && (!st.cat || r[5] === st.cat) && (!st.year || r[1].startsWith(st.year)) && (!st.min || r[4] >= st.min) && (!st.q || r.low.includes(st.q)));
+    const canSize = SIZES[st.kind]; if (st.sort === 4 && !canSize) { st.sort = 1; st.down = true; }
     const k = st.sort, d = st.down ? -1 : 1, v = r => k === 0 ? KIND[r[0]] : typeof r[k] === "string" ? r[k].toLowerCase() : r[k];
     hit.sort((a, b) => { const x = v(a), y = v(b); return x === y || (x == null && y == null) ? (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) : x == null || x === "" ? 1 : y == null || y === "" ? -1 : (x < y ? -1 : 1) * d; });
-    $("rcount").textContent = `${fmt(hit.length)} ${hit.length === 1 ? "record" : "records"}`; $("rsort").value = k; [...$("rsort").options].find(o => o.value === "5").disabled = !canSize; $("rdir").textContent = st.down ? "Descending" : "Ascending";
-    $("rcols").replaceChildren(...COLS.map(([i, name]) => { const th = el("th"), b = el("button", "", name); th.scope = "col"; th.setAttribute("aria-sort", k === i ? (st.down ? "descending" : "ascending") : "none"); b.dataset.k = i; b.disabled = i === 5 && !canSize; if (b.disabled) b.title = "Pick breaches, fines or ransomware to sort by size"; b.append(el("i", "", k === i ? (st.down ? " ↓" : " ↑") : "")); th.append(b); return th; }));
+    $("rcount").textContent = `${fmt(hit.length)} ${hit.length === 1 ? "record" : "records"}`; $("rsort").value = k; [...$("rsort").options].find(o => o.value === "4").disabled = !canSize; $("rdir").textContent = st.down ? "Descending" : "Ascending";
+    $("rcols").replaceChildren(...COLS.map(([i, name]) => { const th = el("th"), b = el("button", "", name); th.scope = "col"; th.setAttribute("aria-sort", k === i ? (st.down ? "descending" : "ascending") : "none"); b.dataset.k = i; b.disabled = i === 4 && !canSize; if (b.disabled) b.title = "Pick breaches, fines or ransomware to sort by size"; b.append(el("i", "", k === i ? (st.down ? " ↓" : " ↑") : "")); th.append(b); return th; }));
     $("records").replaceChildren(...hit.slice(0, st.more).map(r => { const tr = el("tr"), n = el("td"), kind = el("td"), dot = el("i"); kind.style.setProperty("--c", C[LAYERS[r[0]].set]); kind.append(dot, KIND[r[0]]);
-      if (r[7]) { const a = el("a", "", r[2]); a.href = r[7]; n.append(a); } else n.append(r[2]); if (r[3]) n.append(el("small", "", r[3]));
-      const cells = [el("td", "", on(r[1])), kind, n, el("td", "", size(r)), el("td", "", r[6])]; cells.forEach((c, i) => c.dataset.l = COLS[i][1]); tr.append(...cells); return tr; }));
+      if (r[6]) { const a = el("a", "", r[2]); a.href = r[6]; n.append(a); } else n.append(r[2]); if (r[3]) n.append(el("small", "", r[3]));
+      const cells = [el("td", "", on(r[1])), kind, n, el("td", "", size(r)), el("td", "", r[5])]; cells.forEach((c, i) => c.dataset.l = COLS[i][1]); tr.append(...cells); return tr; }));
     if (!hit.length) { const tr = el("tr"), td = el("td", "", "Nothing matches. Clear a filter."); td.colSpan = 5; tr.append(td); $("records").append(tr); }
     $("rmore").hidden = hit.length <= st.more; $("rmore").textContent = `Show ${Math.min(PAGE, hit.length - st.more)} more`; $("rclear").hidden = !(st.kind !== "" || st.year || st.q);
   }

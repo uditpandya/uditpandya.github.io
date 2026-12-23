@@ -70,7 +70,7 @@ def ransomware():
     say = lambda c, k: ", ".join(f"{a} {b}" for a, b in c.most_common(k))
     out["items"] = {w: [{"t": "Most active groups", "d": say(g[w], 3)}, {"t": "Most claimed sectors", "d": say(s[w], 3)}] for w in sorted(g)}
     out["top"] = {k: list(c.most_common(1)[0]) for k, c in sorted(y.items())}
-    out["rows"] = [[str(start + dt.timedelta(weeks=w)), a, f"{b:,} claims that week", b, a, f"https://www.ransomware.live/group/{urllib.parse.quote(a)}"]
+    out["rows"] = [[str(start + dt.timedelta(weeks=w)), a, "", b, a, f"https://www.ransomware.live/group/{urllib.parse.quote(a)}"]
                    for w in sorted(g) for a, b in g[w].most_common(5)]
     return out
 
@@ -128,7 +128,7 @@ def fines():
     rows = []
     for x in d:
         euro = x["f"] if isinstance(x.get("f"), (int, float)) else None
-        rows.append((x["d"], x["p"] if euro and euro >= 1_000_000 else "Name withheld (under €1 million)" if euro else "Name withheld (amount not public)",
+        rows.append((x["d"], x["p"] if euro and euro >= 1_000_000 else "Name withheld (under €1 million)" if euro else "Name withheld (source now lists €0)" if euro == 0 else "Name withheld (amount not public)",
                      "", euro, x["C"], f'https://www.enforcementtracker.com/ETid-{x["e"]}'))
     return layer(rows, "2018-05-25")
 
