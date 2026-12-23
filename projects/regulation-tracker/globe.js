@@ -34,6 +34,8 @@ export async function globe({ box, css, names, pick, tip }) {
   const places = new Map(), idle = [], centre = p => { const r = p.reduce((a, b) => b[0].length > a[0].length ? b : a)[0], x = r.map(c => c[0]), y = r.map(c => c[1]); return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2]; };
   for (const [name, state, polys] of raw) {
     const p = polys.map(q => q.map(r => { let x = 0, y = 0; const o = []; for (let i = 0; i < r.length; i += 2) o.push([(x += r[i]) / 100, (y += r[i + 1]) / 100]); return o; }));
+    // Russia and Fiji cross the date line: carry on past 180 degrees instead of drawing back around the world. Antarctica closes at the pole and is left alone.
+    if (name !== 'Antarctica') for (const r of p.flat()) for (let i = 1; i < r.length; i++) { const d = r[i][0] - r[i - 1][0]; if (Math.abs(d) > 180) r[i][0] -= 360 * Math.sign(d); }
     const key = state ? name : EU.has(name) ? 'European Union' : name, [g, l] = solid(p, state ? 4 : 6);
     const m = new T.Mesh(g, new T.MeshLambertMaterial({ side: 2 })), e = new T.LineSegments(l, new T.LineBasicMaterial({ transparent: true })); m.add(e); e.scale.setScalar(1.0008); m.userData = { key, name, state }; world.add(m);
     if (known.has(key) || state) { if (!places.has(key)) places.set(key, { key, state, parts: [], h: 0, to: 0, spot: SPOT[key] || centre(p) }); places.get(key).parts.push(m); } else idle.push(m);

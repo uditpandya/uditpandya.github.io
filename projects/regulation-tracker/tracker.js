@@ -40,7 +40,7 @@ async function start() {
   Object.assign($('day'), { min: A, max: B, value: st.day }); past(); spread(); load(); ready = true;
   update();
   try {
-    const { globe, VIEWS } = await import('./globe.js?v=2');
+    const { globe, VIEWS } = await import('./globe.js?v=3');
     map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip });
     $('jump').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('') + '<button data-z=".8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
     $('jump').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.v ? map.fly(VIEWS[b.dataset.v]) : map.zoom(+b.dataset.z); };
