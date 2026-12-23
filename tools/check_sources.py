@@ -86,7 +86,7 @@ def main():
             time.sleep(1.5)
         return got
     pages = {}
-    with cf.ThreadPoolExecutor(12) as pool:
+    with cf.ThreadPoolExecutor(24) as pool:
         for got in pool.map(visit, hosts.values()):
             pages.update(got)
     out, tally = {}, collections.Counter()
