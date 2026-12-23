@@ -1,5 +1,6 @@
 // Public records since 2018 as a landscape, two years at a time: one row per record, one stack of tiles per week.
 // The table underneath lists the records themselves.
+import * as share from "../../assets/share.js";
 import * as THREE from "../patient-simulator/vendor/three.min.js";
 
 const C = { attacks: "#E5399F", privacy: "#8B5CF6", ai: "#2196F3" };
@@ -28,7 +29,7 @@ const slice = () => LAYERS.forEach(l => { l.n = l.all.slice(off, off + T); l.max
 const listed = (l, w) => l.id === "ransomware" ? l.items[w + off] || [] : (l.by[w + off] || []).filter(r => l.id !== "fines" || r[4] >= 1e6).sort((a, b) => (b[4] || 0) - (a[4] || 0)).map(r => ({ t: r[2], d: [size(r), r[3], l.id === "exploited" || l.id === "breaches" ? "" : r[5]].filter(Boolean).join(", "), u: r[6] }));
 slice();
 const count = (l, n) => n == null ? "Record not started yet" : `${fmt(n)} ${l.unit[n === 1 ? 0 : 1]}`;
-let sel = T - 1;
+let sel = T - 1, state = null; const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"), remember = () => state && share.write(state());
 
 const yearly = l => { const o = {}; l.all.forEach((n, w) => { if (n == null) return; const y = new Date(+start + (w * 7 + 3) * 864e5).getFullYear(); o[y] = (o[y] || 0) + n; }); return o; };
 /* ---------- words and small charts: these work without 3D ---------- */
@@ -61,7 +62,7 @@ function panel() {
     if (l.id === "fines" && n) s.append(el("small", "", items.length ? "Fines of €1 million or more are listed." : "None reached €1 million."));
     box.append(s);
   }
-  $("scrub").value = sel; $("scrub").setAttribute("aria-valuetext", `Week of ${dm(day(sel), 1)}`); $("prev").disabled = sel === 0; $("next").disabled = sel === T - 1;
+  remember(); $("scrub").value = sel; $("scrub").setAttribute("aria-valuetext", `Week of ${dm(day(sel), 1)}`); $("prev").disabled = sel === 0; $("next").disabled = sel === T - 1;
 }
 let redraw = () => {}, rebuild = () => {};
 const asof = () => $("asof").textContent = `${dm(day(0), 1)} to ${dm(day(T - 1, 6), 1)}`;
@@ -178,6 +179,27 @@ $("reset").onclick = () => { $("period").value = D.weeks - T; $("period").onchan
   p.onchange = () => { off = +p.value; sel = T - 1; slice(); asof(); $("reset").hidden = off === latest; rebuild(); panel(); redraw(); };
 }
 
+/* ---------- what the records show: worked out here from the records, so it stays true each week ---------- */
+{
+  const mid = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; }, pct = (a, b) => Math.round(a / b * 100), Y = D.end.slice(0, 4), box = $("shows");
+  const put = (set, big, title, words, chart, note) => { const a = el("article", "show"); a.style.setProperty("--c", C[set]); a.append(el("p", "big", big), el("h3", "", title), el("p", "", words)); a.insertAdjacentHTML("beforeend", chart); a.append(el("p", "fine", note)); box.append(a); };
+  const bars = (rows, unit) => { const m = Math.max(...rows.map(r => Math.abs(r[1]))); return `<ul class="bars">${rows.map(([k, v, t]) => `<li><span>${k}</span><i><b style="width:${Math.max(.8, Math.abs(v) / m * 100)}%"></b></i><em>${t ?? v + unit}</em></li>`).join("")}</ul>`; };
+  const S = D.layers.ransomware.stress;
+  if (S) {
+    const g = ([a, b]) => Math.round((b / a - 1) * 100), sg = n => (n > 0 ? "+" : "") + n + "%", tests = [["Every claim", g(S.all)], ["Without repeat victims", g(S.norepeat)], ["Without bulk dumps", g(S.nodump)], ["Without either", g(S.both)], ["A typical week", g(S.median)]], lo = Math.min(...tests.map(t => t[1])), hi = Math.max(...tests.map(t => t[1])), rep = pct(S.all[1] - S.norepeat[1], S.all[1]);
+    put("attacks", sg(g(S.all)), lo > 5 ? "The rise in ransomware claims holds up" : lo > 0 ? "The rise in ransomware claims shrinks under testing" : "The change in ransomware claims does not hold up", `Gangs repeat themselves and post old victims in bulk, so we tested the year-on-year change five ways. It ranges from ${sg(lo)} to ${sg(hi)}. ${rep}% of the latest year's claims named a victim already claimed in the year before.`, bars(tests.map(([k, v]) => [k, v, sg(v)]), "%"), `A bulk dump is 50 or more claims by one group in one week. ${S.groups[1]} groups were active in the latest year, against ${S.groups[0]} the year before${S.life ? `. The typical group that has gone quiet lasted ${S.life < 1.5 ? "about a month" : `about ${Math.round(S.life)} months`}` : ""}.`);
+  }
+  const fines = R.filter(r => r[0] === 4 && r[4]).sort((a, b) => b[4] - a[4]), all = sum(fines.map(r => r[4])), by = {}; for (const r of fines) { const o = by[r[5]] ??= [0, 0]; o[0]++; o[1] += r[4]; }
+  const most = Object.entries(by).sort((a, b) => b[1][0] - a[1][0])[0], rich = Object.entries(by).sort((a, b) => b[1][1] - a[1][1])[0];
+  put("privacy", pct(sum(fines.slice(0, 10).map(r => r[4])), all) + "%", "Ten fines make up most of the GDPR money", `There are ${fmt(fines.length)} fines with a known amount, worth €${money(all)}. The ten largest are ${pct(sum(fines.slice(0, 10).map(r => r[4])), all)}% of it. The typical fine is €${fmt(mid(fines.map(r => r[4])))}.`,
+    bars([[`${most[0]}, share of fines`, pct(most[1][0], fines.length)], [`${most[0]}, share of money`, pct(most[1][1], all)], [`${rich[0]}, share of fines`, pct(rich[1][0], fines.length)], [`${rich[0]}, share of money`, pct(rich[1][1], all)]], "%"), `${most[0]} fines most often. ${rich[0]} fines the most money, because large technology companies have their EU base there.`.replace(rich[0] === "Ireland" ? "" : ", because large technology companies have their EU base there", ""));
+  const ys = [...new Set(R.map(r => r[1].slice(0, 4)))].sort(), lag = y => R.filter(r => r[0] === 1 && r[1].startsWith(y)).map(r => { const m = /Breached (\d{4})-(\d\d)/.exec(r[3]); return m && (y - m[1]) * 12 + +r[1].slice(5, 7) - m[2]; }).filter(x => x != null && x >= 0);
+  const L = ys.map(y => [y, lag(y)]).filter(x => x[1].length >= 20).map(([y, a]) => [y, mid(a), a.length]), worst = [...L].sort((a, b) => b[1] - a[1])[0], mo = n => n < 1 ? "under 1 month" : `${+n.toFixed(1)} ${n === 1 ? "month" : "months"}`;
+  put("attacks", mo(L.at(-1)[1]), "How old a breach is when it becomes searchable", `That is the typical gap in ${L.at(-1)[0]} between a breach and the day people could look themselves up. In ${worst[0]} it was ${mo(worst[1])}.`, bars(L.map(([y, v]) => [y, v, mo(v)]), ""), "Measured to the month, from the breach date to the day Have I Been Pwned added it. The gap also depends on what that service was given each year.");
+  const cve = ys.map(y => { const a = R.filter(r => r[0] === 2 && r[1].startsWith(y)).map(r => y - (/CVE-(\d{4})/.exec(r[3])?.[1] ?? y)); return [y, a.length ? pct(a.filter(x => x >= 3).length, a.length) : 0, a.length]; }).filter(x => x[2] >= 50), c = cve.at(-1);
+  put("attacks", c[1] + "%", "Old flaws are still being used", `Of the ${fmt(c[2])} flaws added to the US exploited list in ${c[0]}, ${c[1]}% were first catalogued three or more years earlier.`, bars(cve.map(x => x.slice(0, 2)), "%"), "Age comes from the year in each flaw's CVE number. The list began in November 2021 and older flaws were loaded in during 2022, which is why that year stands out.");
+}
+
 /* ---------- year by year ---------- */
 {
   const ys = {}; LAYERS.forEach((l, i) => Object.entries(yearly(l)).forEach(([y, n]) => (ys[y] ??= [])[i] = n));
@@ -201,11 +223,13 @@ $("reset").onclick = () => { $("period").value = D.weeks - T; $("period").onchan
     const s = SIZES[k]; $("rmin").replaceChildren(new Option("Any size", 0), ...(s || []).map(n => new Option(size([+k, , , , n]) + " or more", n))); $("rmin").disabled = !s; st.cat = ""; st.min = 0;
   };
   // Sizes in different units cannot be ranked together, so sorting by size needs one record type.
+  let found = [];
   function table() {
     const hit = R.filter(r => (st.kind === "" || r[0] === +st.kind) && (!st.cat || r[5] === st.cat) && (!st.year || r[1].startsWith(st.year)) && (!st.min || r[4] >= st.min) && (!st.q || r.low.includes(st.q)));
     const canSize = SIZES[st.kind]; if (st.sort === 4 && !canSize) { st.sort = 1; st.down = true; }
     const k = st.sort, d = st.down ? -1 : 1, v = r => k === 0 ? KIND[r[0]] : typeof r[k] === "string" ? r[k].toLowerCase() : r[k];
     hit.sort((a, b) => { const x = v(a), y = v(b); return x === y || (x == null && y == null) ? (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) : x == null || x === "" ? 1 : y == null || y === "" ? -1 : (x < y ? -1 : 1) * d; });
+    found = hit; remember(); $("rcsv").hidden = !hit.length;
     $("rcount").textContent = `${fmt(hit.length)} ${hit.length === 1 ? "record" : "records"}`; $("rsort").value = k; [...$("rsort").options].find(o => o.value === "4").disabled = !canSize; $("rdir").textContent = st.down ? "Descending" : "Ascending";
     $("rcols").replaceChildren(...COLS.map(([i, name]) => { const th = el("th"), b = el("button", "", name); th.scope = "col"; th.setAttribute("aria-sort", k === i ? (st.down ? "descending" : "ascending") : "none"); b.dataset.k = i; b.disabled = i === 4 && !canSize; if (b.disabled) b.title = "Pick breaches, fines or ransomware to sort by size"; b.append(el("i", "", k === i ? (st.down ? " ↓" : " ↑") : "")); th.append(b); return th; }));
     $("records").replaceChildren(...hit.slice(0, st.more).map(r => { const tr = el("tr"), n = el("td"), kind = el("td"), dot = el("i"); kind.style.setProperty("--c", C[LAYERS[r[0]].set]); kind.append(dot, KIND[r[0]]);
@@ -219,5 +243,14 @@ $("reset").onclick = () => { $("period").value = D.weeks - T; $("period").onchan
   $("rclear").onclick = () => { for (const i of ["rkind", "ryear", "rq"]) $(i).value = ""; Object.assign(st, { year: "", q: "" }); set("kind", ""); };
   $("rcols").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.k; st.down = st.sort === k ? !st.down : dir(k); st.sort = k; table(); $("rcols").querySelector(`[data-k="${k}"]`).focus(); };
   $("rsort").onchange = e => { st.sort = +e.target.value; st.down = dir(st.sort); table(); }; $("rdir").onclick = () => { st.down = !st.down; table(); }; $("rmore").onclick = () => { st.more += PAGE; table(); };
-  kindChanged(); table();
+  $("rcsv").onclick = () => share.csv("incident-records.csv", [["Date", "Record", "Name", "Detail", "Size", "Size is in", "Category", "Link"], ...found.map(r => [r[1], KIND[r[0]], r[2], r[3], r[4], r[4] == null ? "" : ["claims", "accounts", "", "", "euros"][r[0]], r[5], r[6]])]);
+  $("rlink").onclick = e => share.copy(e.target);
+  const u = share.read(); if (KIND[u.type]) st.kind = u.type; kindChanged();
+  const take = (id, k, v) => { if (v && [...$(id).options].some(o => o.value === v)) { $(id).value = v; st[k] = k === "min" ? +v : v; } };
+  $("rkind").value = st.kind; take("rcat", "cat", u.cat); take("ryear", "year", u.year); take("rmin", "min", u.min); if (u.q) { $("rq").value = u.q; st.q = u.q.toLowerCase(); }
+  if (COLS.some(c => String(c[0]) === u.sort)) { st.sort = +u.sort; st.down = u.dir ? u.dir === "down" : dir(st.sort); }
+  if (u.from) { const o = [...$("period").options].find(o => o.text.startsWith(u.from)); if (o) { $("period").value = o.value; $("period").onchange(); } }
+  if (/^\d{4}-\d\d-\d\d$/.test(u.week)) pick(weekOf(u.week) - off);
+  state = () => ({ type: st.kind, cat: st.cat, year: st.year, min: st.min || "", q: st.q, sort: st.sort === 1 && st.down ? "" : st.sort, dir: st.down === dir(st.sort) ? "" : st.down ? "down" : "up", from: off === D.weeks - T ? "" : $("period").selectedOptions[0].text.slice(0, 4), week: sel === T - 1 ? "" : iso(day(sel)) });
+  table();
 }

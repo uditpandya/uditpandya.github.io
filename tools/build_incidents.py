@@ -84,7 +84,7 @@ def stress(d):
             "both": total(lambda x: not x[2] and not x[3]), "median": [statistics.median(a), statistics.median(b)],
             "groups": [len({x[1] for x in rows if WEEKS - 104 <= x[0] < WEEKS - 52}), len({x[1] for x in now})],
             "newshare": round(sum(born[x[1]] >= WEEKS - 52 for x in now) / len(now), 3),
-            "life": round(statistics.median(spans), 1), "ended": len(spans)}
+            "life": round(statistics.median(spans), 1) if spans else None, "ended": len(spans)}
 
 
 def ransomware():

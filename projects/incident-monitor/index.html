@@ -19,8 +19,8 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
-<link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=2">
-<script src="/projects/incident-monitor/monitor.js?v=3" type="module"></script>
+<link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=3">
+<script src="/projects/incident-monitor/monitor.js?v=4" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,12 +46,14 @@
 </div>
 <div class="mon-body">
   <p>Each stack is one week, <span id="asof"></span>. Every row is scaled to its own busiest week, so compare the shape of rows, not their height. Gold is the week you picked. Faint tiles are weeks still being filled in by the source.</p>
+  <h2>What the records show</h2>
+  <div id="shows"></div>
   <h2>Every record</h2>
   <p>Filter by type, then by country, vendor, group or kind of harm. Pick a column heading to sort. Each name links to its source. Ransomware is listed as the five busiest groups of each week, never by victim.</p>
   <div class="filters"><select id="rkind" aria-label="Record type"><option value="">All record types</option></select><select id="rcat" aria-label="Category"></select><select id="ryear" aria-label="Year"><option value="">Any year</option></select><select id="rmin" aria-label="Smallest size"></select><input id="rq" type="search" placeholder="Search records" aria-label="Search records"><button id="rclear" hidden>Clear filters</button></div>
   <div class="sorts"><select id="rsort" aria-label="Sort by"></select><button id="rdir">Descending</button></div>
   <p id="rcount" role="status"></p>
-  <table class="recs"><thead><tr id="rcols"></tr></thead><tbody id="records"></tbody></table><button id="rmore" hidden>Show more</button>
+  <table class="recs"><thead><tr id="rcols"></tr></thead><tbody id="records"></tbody></table><div class="acts"><button id="rmore" hidden>Show more</button><button id="rcsv" hidden>Download as a spreadsheet</button><button id="rlink">Copy link to this view</button></div>
   <h2>Year by year</h2>
   <p>A record that says "not started" did not exist yet that year. A rising count can mean a source grew, not that crime did. Years are counted in whole weeks.</p>
   <p>Fines are shown as the source lists them today, so one cut or annulled on appeal changes. That is why Amazon's €746 million fine is missing from 2021: <a href="https://dig.watch/updates/luxembourg-court-overturns-major-gdpr-fine-against-amazon">a Luxembourg court annulled it in March 2026</a> and sent the case back to the regulator.</p>

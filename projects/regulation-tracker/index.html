@@ -19,9 +19,9 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
-<link rel="stylesheet" href="/projects/regulation-tracker/tracker.css?v=3">
+<link rel="stylesheet" href="/projects/regulation-tracker/tracker.css?v=4">
 <script src="/projects/regulation-tracker/stage.js?v=2" defer></script>
-<script src="/projects/regulation-tracker/tracker.js?v=2" type="module"></script>
+<script src="/projects/regulation-tracker/tracker.js?v=4" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,23 +33,26 @@
 
 <main id="main" class="rt">
 <div class="w rt-head"><h1>Regulation tracker</h1>
-<p>Laws and rules on AI, automated decisions, privacy, security and governance. Pick a place to see what applies there, what is coming and what is only proposed. Move the date to watch the map fill in.</p>
+<p id="finding">Laws and rules on AI, automated decisions, privacy, security and governance.</p>
+<p class="how">Pick a place to see its laws. Move the date to watch the map fill in.</p>
 <noscript><p>This page needs JavaScript. The data is at laws.json and rules.json beside it.</p></noscript>
 <div id="topics" role="group" aria-label="Filter by topic"></div>
 <div class="filters"><select id="place" aria-label="Place"><option value="">Everywhere</option></select><select id="stagef" aria-label="Stage"><option value="">Any stage</option></select><select id="year" aria-label="Year it started"><option value="">Started in any year</option></select><input id="q" type="search" placeholder="Search laws and rules" aria-label="Search laws and rules"><button id="clear" hidden>Clear filters</button></div></div>
 <div class="w vbar"><div id="views" role="group" aria-label="View"><button data-w="map" aria-pressed="true">Map</button><button data-w="time" aria-pressed="false">Timeline</button></div><div id="wide" role="group" aria-label="Law that covers many places"></div></div>
 <div id="view"><div id="globe"></div><div id="stair" hidden><div id="labels" aria-hidden="true"></div></div>
-<div id="legend"><span><i style="--c:var(--s-live)"></i>In effect</span><span><i style="--c:var(--s-adopted)"></i>Adopted, not in effect</span><span><i style="--c:var(--s-proposed)"></i>Proposed only</span><span class="hgt">Taller means more laws in effect</span></div>
+<div id="legend"><span><i style="--c:var(--s-live)"></i>In effect</span><span><i style="--c:var(--s-adopted)"></i>Adopted, not in effect</span><span><i style="--c:var(--s-proposed)"></i>Proposed only</span><span class="hgt">Taller means more laws in effect. Grey means none on this list</span></div>
 <div id="jump" role="group" aria-label="Move the map"></div><div id="tip" hidden></div><div id="msg" role="status">Loading laws and rules</div><div id="rule" hidden></div></div>
-<div class="w"><div class="time"><button id="play">Play</button><input id="day" type="range" min="0" max="1" value="1" aria-label="Show laws and rules as of this date"><output id="dayout" for="day"></output><button id="today" hidden>Today</button><select id="span" aria-label="Years drawn" hidden><option value="2023-01-01">From 2023</option><option value="2018-01-01" selected>From 2018</option><option value="2010-01-01">From 2010</option><option value="1974-01-01">From 1974</option></select><button id="reset" hidden>Reset view</button></div>
-<section><h2 id="nh">What comes next</h2><ol id="next"></ol></section>
+<div class="w"><div class="time"><button id="play">Play</button><input id="day" type="range" min="0" max="1" value="1" aria-label="Show laws and rules as of this date"><output id="dayout" for="day"></output><button id="today" hidden>Today</button><select id="span" aria-label="First year on the slider"><option value="2023-01-01">From 2023</option><option value="2018-01-01">From 2018</option><option value="2010-01-01">From 2010</option><option value="1998-01-01" selected>From 1998</option><option value="1974-01-01">From 1974</option></select><button id="reset" hidden>Reset view</button></div>
+<section><h2 id="nh">What comes next</h2><ol id="next"></ol><div class="acts"><button id="ics" hidden>Add to a calendar</button></div></section>
+<section><h2>How state privacy law spread</h2><p id="spreadp"></p><div id="spread"></div><ul id="spreadl"></ul></section>
 <section><h2 id="lh" aria-live="polite">Laws and rules</h2>
 <div class="sorts"><select id="sort" aria-label="Sort by"></select><button id="dir">Descending</button></div>
-<table><thead><tr id="cols"></tr></thead><tbody id="list"></tbody></table><button id="more" hidden>Show more</button></section>
+<table><thead><tr id="cols"></tr></thead><tbody id="list"></tbody></table><div class="acts"><button id="more" hidden>Show more</button><button id="csv" hidden>Download as a spreadsheet</button><button id="link">Copy link to this view</button></div></section>
 <section><h2>How we got here</h2><p>The background to each law, by the year it began.</p><div id="past"></div></section>
 <section class="rt-notes"><h2>What this can and cannot show</h2><p id="read"></p>
 <p>US federal rules come from the <a href="https://www.federalregister.gov/developers/documentation/api/v1">Federal Register</a> and go back to 2010. They are rebuilt every week and kept only when the title is about one of these topics, so a rule that covers them in passing can be missing.</p>
 <p>State, EU and other laws, court rulings and the background notes are a chosen list, kept by hand. Many dates were checked against search results and law firm summaries, not the official text. Each entry links to its source and says where sources disagree.</p>
+<p id="proof"></p>
 <p>On the map, height counts laws in effect, not how strict they are. A place with nothing listed may still have laws that this list leaves out. EU law is drawn across all 27 member countries and their regions overseas, such as French Guiana. National laws there are not listed. Borders are simplified, from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and the US Census Bureau.</p>
 <p>This is not legal advice. Check the source before relying on a date.</p>
 <p>For attacks, breaches, fines and AI incidents, see the <a href="/projects/incident-monitor/">incident monitor</a>.</p></section></div>

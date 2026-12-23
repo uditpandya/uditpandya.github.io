@@ -1,14 +1,17 @@
 // AI, automated decision, privacy, security and governance law, on a globe (globe.js) or a timeline (scene, below).
 // stateOn() comes from stage.js. rules.json is built weekly from the Federal Register; laws.json is kept by hand.
+import * as share from '../../assets/share.js';
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TOPICS = { AI: 'AI', ADMT: 'Automated decisions (ADMT)', Privacy: 'Privacy', Security: 'Security', Governance: 'Governance' };
-const STAGES = { proposed: 'Proposed', adopted: 'Adopted, not yet in effect', phasing: 'In effect, more dates ahead', live: 'In effect', paused: 'Paused by a court', ended: 'Withdrawn, repealed or struck down' };
+const STAGES = { proposed: 'Proposed', adopted: 'Adopted, not yet in effect', phasing: 'In effect, more dates ahead', live: 'In effect', paused: 'Paused or lapsed', ended: 'Withdrawn, repealed or struck down' };
 const DAY = 864e5, num = s => Date.parse(s + 'T00:00:00Z') / DAY, iso = n => new Date(n * DAY).toISOString().slice(0, 10);
 const nice = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
 const local = new Date(), TODAY = [local.getFullYear(), local.getMonth() + 1, local.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-let A = num('2018-01-01');
+const SPAN = { map: '1998-01-01', time: '2018-01-01' }; // the slider starts earlier on the map, where old laws do not crowd out new ones
+let A = num(SPAN.map);
 const B = num('2028-12-31'), lanes = Object.keys(TOPICS), st = { tp: '', place: '', stage: '', year: '', q: '', day: num(TODAY), sel: null, sort: 'last', down: true, more: 0 }, PAGE = innerWidth < 900 ? 15 : 40;
 st.more = PAGE;
+let checks = {}, ready = false;
 let items = [], shown = [], view3 = null, map = null, timer = 0, view = 'map';
 const LIVE = ['live', 'phasing'], tell = t => { const m = $('msg'); m.hidden = !t; m.textContent = t || ''; };
 const css = v => { const e = document.createElement('i'); e.style.color = `var(${v})`; $('view').append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
@@ -19,9 +22,12 @@ async function start() {
   try {
     const [f, l] = await Promise.all(['rules.json', 'laws.json'].map(async n => { const r = await fetch(new URL(n, import.meta.url), { cache: 'no-cache' }); if (!r.ok) throw r.status; return r.json(); }));
     items = [...l.laws, ...f.slice(1)];
+    checks = await fetch(new URL('checks.json', import.meta.url), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     // Court rulings and rescissions filed under another number are kept by hand, each with its source.
     for (const r of items) { const x = l.fixes[r.id]; if (x) { r.e = [...r.e.filter(e => !(x.drop || []).includes(e.k)), ...(x.e || [])].sort((a, b) => a.d < b.d ? -1 : 1); r.ctx = x.ctx || r.ctx; } }
     $('read').textContent = `Federal rules read ${nice(f[0].read)}. Other laws checked ${nice(l.checked)}.`;
+    const ck = l.laws.map(x => checks[x.id]?.s).filter(Boolean), of = k => ck.filter(x => x === k).length;
+    if (ck.length) $('proof').textContent = `A script opens the source pages every week and looks for each law's dates. Of ${ck.length} laws, ${of('ok')} show every past date there, ${of('part')} show some, ${of('none')} show none, and ${of('shut')} have pages that a script cannot read. A date found on a page still has to be read in context.`;
   } catch (e) { console.error(e); tell('The laws did not load. Reload the page to try again.'); return; }
   const at = {}; // a law on two topics is drawn in both rows
   for (const r of items) { r.lane = lanes.indexOf(r.tp[0]); r.off = {}; r.first = r.e.map(e => e.d).filter(Boolean).sort()[0]; r.low = `${r.t} ${r.w} ${r.what} ${r.ctx || ''} ${r.by || ''}`.toLowerCase(); r.tp.forEach(t => (at[t] ??= []).push(r)); }
@@ -31,19 +37,19 @@ async function start() {
   $('stagef').innerHTML = '<option value="">Any stage</option>' + Object.entries(STAGES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   const ys = [...new Set(items.map(r => r.first.slice(0, 4)))].sort().reverse(), later = ys.filter(y => y >= '2010');
   $('year').innerHTML = '<option value="">Started in any year</option>' + later.map(y => `<option>${y}</option>`).join('') + '<option value="old">Before 2010</option>';
-  Object.assign($('day'), { min: A, max: B, value: st.day }); past();
+  Object.assign($('day'), { min: A, max: B, value: st.day }); past(); spread(); load(); ready = true;
   update();
   try {
-    const { globe, VIEWS } = await import('./globe.js?v=1');
+    const { globe, VIEWS } = await import('./globe.js?v=2');
     map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip });
     $('jump').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('') + '<button data-z=".8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
     $('jump').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.v ? map.fly(VIEWS[b.dataset.v]) : map.zoom(+b.dataset.z); };
     new MutationObserver(() => map.paint()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => map.paint());
-    tell(''); update();
+    tell(''); update(); if (view === 'time') show('time');
   } catch (e) { console.error(e); tell('3D is not available in this browser. Everything is listed below.'); }
 }
 // What each place has on the chosen day, whatever place is selected, so the rest of the map stays readable.
-let byPlace = {};
+let byPlace = {}, upcoming = [], sorted = [];
 function gather() {
   byPlace = {}; const day = iso(st.day);
   for (const { r, v } of matching(day, true)) { if (v.s === 'ended') continue; const d = byPlace[r.w] ??= { n: 0, total: 0, soon: null, stage: undefined }; d.total++; const live = LIVE.includes(v.s); if (live) d.n++;
@@ -52,7 +58,8 @@ function gather() {
 const sums = d => d ? `${d.n} in effect, ${d.total - d.n} adopted, paused or proposed${d.soon ? `. Next date ${nice(d.soon)}` : ''}` : 'Nothing listed here for these filters';
 function tip(k, e) { const t = $('tip'); t.hidden = !k; if (!k) return; t.innerHTML = `<b>${esc(k)}</b><br>${sums(byPlace[k])}`; const b = $('view').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; t.style.transform = `translate(${Math.max(6, Math.min(b.width - t.offsetWidth - 6, x - t.offsetWidth / 2))}px,${y > t.offsetHeight + 24 ? y - t.offsetHeight - 18 : y + 22}px)`; }
 async function show(v) {
-  view = v; $('globe').hidden = $('legend').hidden = $('jump').hidden = $('wide').hidden = v !== 'map'; $('stair').hidden = $('span').hidden = $('reset').hidden = v === 'map'; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.w === v);
+  view = v; $('globe').hidden = $('legend').hidden = $('jump').hidden = $('wide').hidden = v !== 'map'; $('stair').hidden = $('reset').hidden = v === 'map'; $('span').value = SPAN[v]; A = num(SPAN[v]); $('day').min = A; if (st.day < A) st.day = A; $('day').value = st.day; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.w === v);
+  view3?.span(true);
   if (v === 'time' && !view3) try { tell('Drawing the timeline'); view3 = await scene(); tell(''); } catch (e) { console.error(e); return tell('3D is not available in this browser. Everything is listed below.'); }
   update();
 }
@@ -70,12 +77,38 @@ function update() {
   $('topics').innerHTML = lanes.map(t => `<button data-t="${t}" aria-pressed="${st.tp === t}">${dot(t)}${TOPICS[t]} <b>${c[t] || 0}</b></button>`).join('');
   $('dayout').textContent = nice(day) + (day === TODAY ? ' (today)' : ''); $('today').hidden = day === TODAY;
   next(day); list(day); card(day); if (view === 'map') map?.draw(byPlace, st.place); else view3?.draw();
-  $('wide').innerHTML = ['US federal', 'European Union'].map(k => `<button data-k="${k}" aria-pressed="${st.place === k}">${k} <b>${byPlace[k]?.total || 0}</b></button>`).join('');
+  $('wide').innerHTML = ['US federal', 'European Union'].map(k => `<button data-k="${k}" aria-pressed="${st.place === k}">${k} <b>${byPlace[k]?.total || 0}</b></button>`).join(''); remember();
+}
+// The page's state lives in its address, so any view can be shared or bookmarked.
+const KEYS = { topic: 'tp', place: 'place', stage: 'stage', year: 'year', q: 'q', law: 'sel' };
+function load() {
+  const u = share.read(); if (!TOPICS[u.topic]) delete u.topic; if (!STAGES[u.stage]) delete u.stage; if (!items.some(r => r.id === u.law)) delete u.law;
+  for (const [k, v] of Object.entries(KEYS)) if (u[k]) st[v] = k === 'q' ? u[k].toLowerCase() : u[k];
+  if (u.place && u.place !== '*us' && !items.some(r => r.w === u.place)) { $('place').add(new Option(u.place, u.place)); }
+  for (const [i, k] of [['place', 'place'], ['stagef', 'stage'], ['year', 'year'], ['q', 'q']]) $(i).value = st[k]; if ($('year').value !== st.year) $('year').value = st.year = '';
+  if (COLS[u.sort]) { st.sort = u.sort; st.down = u.dir ? u.dir === 'down' : COLS[u.sort][2]; }
+  if (/^\d{4}-\d\d-\d\d$/.test(u.day) && num(u.day) >= num('1974-01-01') && num(u.day) <= B) { st.day = num(u.day); if (st.day < A) { SPAN.map = SPAN.time = '1974-01-01'; A = num('1974-01-01'); } }
+  $('span').value = SPAN.map; $('day').min = A; $('day').value = st.day; if (u.view === 'time') view = 'time';
+}
+const remember = () => ready && share.write({ ...Object.fromEntries(Object.entries(KEYS).map(([k, v]) => [k, st[v]])), day: iso(st.day) === TODAY ? '' : iso(st.day), view: view === 'time' ? 'time' : '', sort: st.sort === 'last' && st.down ? '' : st.sort, dir: st.down === COLS[st.sort][2] ? '' : st.down ? 'down' : 'up' });
+// Broad privacy laws by state: when each was signed, and when it started. Florida's is left out, as most trackers do: it covers very few companies.
+function spread() {
+  const L = items.filter(r => r.broad).map(r => ({ r, a: r.e.find(e => e.k === 'adopted')?.d || r.first, b: r.e.find(e => e.k === 'effective').d })), on = d => [L.filter(l => l.a <= d).length, L.filter(l => l.b <= d).length];
+  const [sa, sb] = on(TODAY), soon = items.flatMap(r => { const v = stateOn(r, TODAY); return v ? v.next : []; }).filter(p => num(p.d) - num(TODAY) <= 90).length, gaps = L.filter(l => l.r.e.some(e => e.k === 'adopted')).map(l => num(l.b) - num(l.a)).sort((x, y) => x - y);
+  $('finding').innerHTML = `<b>${sa} US states</b> have signed a broad privacy law, and ${sb} are in effect. <b>${soon} dates</b> across all laws land in the next 90 days.`;
+  $('spreadp').textContent = `California was first, in 2018. The next was Virginia, in 2021. Since then ${sa - 2} more states have signed one. The typical state gave companies ${Math.round(gaps[gaps.length >> 1] / 30.44)} months between signing and the start date.`;
+  const ph = innerWidth < 700, Wd = ph ? 360 : 760, Hh = ph ? 230 : 250, l0 = 26, r0 = ph ? 84 : 118, x0 = num('2018-01-01'), x1 = num('2028-06-30'), top = Math.ceil(L.length / 5) * 5, x = d => l0 + (num(d) - x0) / (x1 - x0) * (Wd - l0 - r0), y = n => 14 + (1 - n / top) * (Hh - 44);
+  const step = k => { let n = 0, p = `M${x('2018-01-01')} ${y(0)}`; for (const l of [...L].sort((p, q) => p[k] < q[k] ? -1 : 1)) p += `H${x(l[k]).toFixed(1)}V${y(++n).toFixed(1)}`; return p + `H${x(k === 'a' ? TODAY : '2028-06-30')}`; }, ty = x(TODAY);
+  const pts = k => { let n = 0; const by = {}; for (const l of [...L].sort((p, q) => p[k] < q[k] ? -1 : 1)) { n++; (by[l[k]] ??= { n, w: [] }).w.push(l.r.w); by[l[k]].n = n; } return Object.entries(by).map(([d, o]) => `<circle class="${k}" cx="${x(d).toFixed(1)}" cy="${y(o.n).toFixed(1)}" r="4"><title>${nice(d)}: ${o.w.map(esc).join(', ')}. ${o.n} ${k === 'a' ? 'signed' : 'in effect'}</title></circle>`).join(''); };
+  $('spread').innerHTML = `<svg viewBox="0 0 ${Wd} ${Hh}" role="img" aria-label="States with a broad privacy law: ${sa} signed and ${sb} in effect today. The years are listed below.">${[0, 5, 10, 15, 20, 25].filter(n => n <= top).map(n => `<line class="g" x1="${l0}" x2="${Wd - r0}" y1="${y(n)}" y2="${y(n)}"/><text x="${l0 - 8}" y="${y(n) + 5}" text-anchor="end">${n}</text>`).join('')}${(ph ? [2019, 2022, 2025, 2028] : [2018, 2020, 2022, 2024, 2026, 2028]).map(Y => `<text x="${x(Y + '-01-01')}" y="${Hh - 6}" text-anchor="middle">${Y}</text>`).join('')}<line class="t" x1="${ty}" x2="${ty}" y1="8" y2="${y(0)}"/><text x="${ty - 6}" y="${y(0) - 8}" text-anchor="end">Today</text><path class="a" d="${step('a')}"/><path class="b" d="${step('b')}"/>${pts('a')}${pts('b')}<text class="k a" x="${ty - 10}" y="${y(sa) - 8}" text-anchor="end">${sa} signed</text><text class="k b" x="${Wd - r0 + 8}" y="${y(L.length) + 5}">${L.length} in effect</text><text x="${Wd - r0 + 8}" y="${y(L.length) + 23}">by ${nice(L.map(l => l.b).sort().at(-1)).slice(-4)}</text></svg>`;
+  const by = {}; for (const l of [...L].sort((p, q) => p.a < q.a ? -1 : 1)) (by[l.a.slice(0, 4)] ??= []).push(l.r);
+  $('spreadl').innerHTML = Object.entries(by).map(([Y, R]) => `<li><b>${Y}</b><span>${R.map(r => `<button class="ln" data-id="${esc(r.id)}">${esc(r.w)}</button>`).join(', ')}</span></li>`).join('');
 }
 function next(day) {
   const by = {};
   for (const { r, v } of shown) for (const p of v.next) (by[p.d] ??= []).push({ r, n: p.e.n });
   const days = Object.keys(by).sort(), soon = days.filter(d => num(d) - num(day) <= 90).reduce((s, d) => s + by[d].length, 0);
+  upcoming = days.flatMap(d => by[d].map(x => ({ ...x, d }))); $('ics').hidden = !upcoming.length; $('ics').textContent = `Add ${upcoming.length === 1 ? 'this date' : `all ${upcoming.length} dates`} to a calendar`;
   $('nh').textContent = soon ? `${soon} ${soon === 1 ? 'date' : 'dates'} in the next 90 days` : 'What comes next';
   $('next').innerHTML = days.slice(0, 12).map(d => `<li><time datetime="${d}">${nice(d)}<small>${Math.round(num(d) - num(day))} days</small></time><ul>${by[d].map(({ r, n }) => `<li><button data-id="${esc(r.id)}">${dot(r.tp[0])}<span><b>${esc(r.t)}</b><small>${esc(r.w)}. ${esc(n)}</small></span></button></li>`).join('')}</ul></li>`).join('') || '<li class="none">No dates are set after this day for what you have chosen.</li>';
 }
@@ -85,6 +118,7 @@ const COLS = { name: ['Law or rule', o => o.r.t.toLowerCase(), false], place: ['
 function list() {
   const [, val] = COLS[st.sort], dir = st.down ? -1 : 1;
   const s = shown.slice().sort((a, b) => { const x = val(a), y = val(b); return x === y ? (a.v.pts.at(-1).d < b.v.pts.at(-1).d ? 1 : -1) : st.sort === 'next' && (x === '9999' || y === '9999') ? (x === '9999' ? 1 : -1) : (x < y ? -1 : 1) * dir; });
+  sorted = s; remember(); $('csv').hidden = !s.length;
   $('lh').textContent = `${s.length} ${s.length === 1 ? 'law or rule' : 'laws and rules'}`; $('sort').value = st.sort; $('dir').textContent = st.down ? 'Descending' : 'Ascending';
   $('cols').innerHTML = Object.entries(COLS).map(([k, c]) => `<th scope="col" aria-sort="${st.sort === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button data-s="${k}">${c[0]}<i aria-hidden="true">${st.sort === k ? (st.down ? '↓' : '↑') : ''}</i></button></th>`).join('');
   $('list').innerHTML = s.slice(0, st.more).map(({ r, v }) => `<tr><th scope="row"><button data-id="${esc(r.id)}">${esc(r.t)}</button></th><td data-l="Place">${esc(r.w)}</td><td data-l="Topic">${r.tp.map(t => `<span class="tp">${dot(t)}${t}</span>`).join('')}</td><td data-l="Stage">${STAGES[v.s]}${v.comment ? `<small>Comments close ${nice(v.comment)}</small>` : ''}</td><td data-l="Started">${r.gap ? 'By ' : ''}${nice(r.first)}</td><td data-l="Latest step">${nice(v.pts.at(-1).d)}<small>${esc(v.pts.at(-1).e.n)}</small></td><td data-l="Next date">${v.next[0] ? `${nice(v.next[0].d)}<small>${esc(v.next[0].e.n)}</small>` : 'None set'}</td></tr>`).join('') || '<tr><td colspan="7">Nothing matches. Clear a filter or move the date.</td></tr>';
@@ -103,9 +137,13 @@ function placeCard() {
   $('rule').innerHTML = `<button id="x">Close</button><h2>${esc(k)}</h2><p>${d ? sums(d) : `${esc(sums(d))}. This list may be missing some.`}</p>${over ? `<p><button class="ln" data-k="US federal">US federal rules</button> apply here too (${byPlace['US federal']?.total || 0} listed).</p>` : ''}${groups.map(([g, x]) => `<h3>${STAGES[g]}</h3><ul>${x.map(({ r, v }) => `<li><button class="ln" data-id="${esc(r.id)}">${dot(r.tp[0])}${esc(r.t)}</button>${v.next[0] ? `<small>Next: ${nice(v.next[0].d)}</small>` : ''}</li>`).join('')}</ul>`).join('')}`;
   $('rule').scrollTop = 0; $('x').onclick = () => { go('place', ''); };
 }
+function proof(r) {
+  const c = checks[r.id]; if (!c || !c.d) return ''; const past = [...new Set(r.e.map(e => e.d))].filter(d => d <= c.d), n = past.filter(d => c.f.includes(d)).length, when = nice(c.d);
+  return `<p><small>${c.s === 'shut' ? `Our script could not open the source on ${when}, so these dates are not checked against it.` : !past.length ? '' : n === past.length ? `${n === 1 ? 'The past date is' : `All ${n} past dates are`} written on the source page, read ${when}.` : `${n} of ${past.length} past dates are written on the source page, read ${when}. The rest come from other reading.`}</small></p>`;
+}
 function card(day) {
   const o = st.sel && shown.find(o => o.r.id === st.sel); $('rule').hidden = !o && !(view === 'map' && st.place && st.place !== '*us'); if ($('rule').hidden) return; if (!o) return placeCard(); const { r, v } = o;
-  $('rule').innerHTML = `<button id="x">${view === 'map' && st.place ? 'Back' : 'Close'}</button><h2>${esc(r.t)}</h2><p>${esc(r.w)}${r.by ? ', ' + esc(r.by) : ''}</p><p><strong>${STAGES[v.s]}</strong>${v.comment ? `. Comments close ${nice(v.comment)}` : ''}</p>${r.what ? `<p>${esc(r.what)}</p>` : ''}${r.ctx ? `<p><strong>Background:</strong> ${esc(r.ctx)}</p>` : ''}<ol>${r.e.filter(e => e.d).map(e => `<li class="${e.d > day ? 'ahead' : ''}"><time>${nice(e.d)}</time>${e.u ? `<a href="${link(e.u)}">${esc(e.n)}</a>` : `<span>${esc(e.n)}</span>`}</li>`).join('')}</ol>${r.dates ? `<p><small>Dates as published: ${esc(r.dates)}</small></p>` : ''}${r.note ? `<p><small>${esc(r.note)}</small></p>` : ''}<p><a href="${link(r.u)}">${r.official === false ? 'Source (not the official text)' : 'Official source'}</a></p>`;
+  $('rule').innerHTML = `<button id="x">${view === 'map' && st.place ? 'Back' : 'Close'}</button><h2>${esc(r.t)}</h2><p>${esc(r.w)}${r.by ? ', ' + esc(r.by) : ''}</p><p><strong>${STAGES[v.s]}</strong>${v.comment ? `. Comments close ${nice(v.comment)}` : ''}</p>${r.what ? `<p>${esc(r.what)}</p>` : ''}${r.ctx ? `<p><strong>Background:</strong> ${esc(r.ctx)}</p>` : ''}<ol>${r.e.filter(e => e.d).map(e => `<li class="${e.d > day ? 'ahead' : ''}"><time>${nice(e.d)}</time>${e.u ? `<a href="${link(e.u)}">${esc(e.n)}</a>` : `<span>${esc(e.n)}</span>`}</li>`).join('')}</ol>${r.dates ? `<p><small>Dates as published: ${esc(r.dates)}</small></p>` : ''}${r.note ? `<p><small>${esc(r.note)}</small></p>` : ''}<p><a href="${link(r.u)}">${r.official === false ? 'Source (not the official text)' : 'Official source'}</a>${r.u2 ? `<br><a href="${link(r.u2)}">Official page</a>` : ''}</p>${proof(r)}`;
   $('rule').scrollTop = 0; $('x').onclick = () => { st.sel = null; update(); };
 }
 
@@ -172,7 +210,7 @@ async function scene() {
   el.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(Math.exp(e.deltaY * .004)); } }, { passive: false });
   el.onkeydown = e => { const k = { ArrowLeft: [.1, 0], ArrowRight: [-.1, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08] }[e.key]; if (k) { e.preventDefault(); turn(...k); } else if (e.key === '+' || e.key === '=') zoom(.88); else if (e.key === '-') zoom(1.14); };
   const re = () => { drawGrid(); draw(); }; new MutationObserver(re).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', re);
-  drawGrid(); return { draw, span() { drawGrid(); draw(); }, reset() { cv = { ...HOME }; ask(); } };
+  drawGrid(); return { draw, span(quiet) { drawGrid(); if (!quiet) draw(); }, reset() { cv = { ...HOME }; ask(); } };
 }
 $('rule').onclick = e => { const b = e.target.closest('[data-id],[data-k]'); if (!b) return; if (b.dataset.id) { st.sel = b.dataset.id; update(); } else { st.sel = null; go('place', b.dataset.k); } };
 $('wide').onclick = e => { const b = e.target.closest('button'); if (b) { const k = st.place === b.dataset.k ? '' : b.dataset.k; st.sel = null; go('place', k); } };
@@ -186,8 +224,11 @@ $('sort').innerHTML = Object.entries(COLS).map(([k, c]) => `<option value="${k}"
 const order = (k, flip) => { st.down = flip && st.sort === k ? !st.down : COLS[k][2]; st.sort = k; list(); };
 $('cols').onclick = e => { const b = e.target.closest('button'); if (b) { order(b.dataset.s, true); $('cols').querySelector(`[data-s=${b.dataset.s}]`).focus(); } };
 $('sort').onchange = e => order(e.target.value); $('dir').onclick = () => { st.down = !st.down; list(); }; $('more').onclick = () => { st.more += PAGE; list(); };
-$('span').onchange = e => { A = num(e.target.value); $('day').min = A; if (st.day < A) st.day = A; $('day').value = st.day; update(); view3?.span(); };
+$('span').onchange = e => { SPAN[view] = e.target.value; A = num(e.target.value); $('day').min = A; if (st.day < A) st.day = A; $('day').value = st.day; update(); view3?.span(); };
 $('day').oninput = e => { stop(); st.day = +e.target.value; update(); }; $('today').onclick = () => { stop(); goto(num(TODAY)); }; $('reset').onclick = () => view3?.reset();
 $('play').onclick = () => { if (timer) return stop(); if (!items.length) return; if (st.day >= B) st.day = A; $('play').textContent = 'Pause'; timer = setInterval(() => { goto(Math.min(B, st.day + 10)); if (st.day >= B) stop(); }, 90); };
-for (const i of ['next', 'list', 'past']) $(i).onclick = e => { const b = e.target.closest('button'); if (!b) return; stop(); st.sel = b.dataset.id; if (!shown.some(o => o.r.id === st.sel)) { $('clear').click(); if (!shown.some(o => o.r.id === st.sel)) goto(num(TODAY)); } if (view === 'map') { const w = items.find(r => r.id === st.sel).w; $('place').value = w; st.place = w; } update(); $('view').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
+$('link').onclick = e => share.copy(e.target);
+$('csv').onclick = () => share.csv('laws-and-rules.csv', [['Law or rule', 'Place', 'Topics', 'Stage', 'Started', 'Latest step', 'What it was', 'Next date', 'What it is', 'What it does', 'Source', 'Official source'], ...sorted.map(({ r, v }) => [r.t, r.w, r.tp.join('; '), STAGES[v.s], r.first, v.pts.at(-1).d, v.pts.at(-1).e.n, v.next[0]?.d, v.next[0]?.e.n, r.what, r.u2 || r.u, r.u2 || r.official !== false ? 'yes' : 'no'])]);
+$('ics').onclick = () => share.ics('regulation-dates.ics', upcoming.map(({ r, n, d }) => ({ id: `${r.id}-${d}`, d, t: `${r.t} (${r.w})`, n: `${n}. Not legal advice: check the source.`, u: r.u2 || r.u })));
+for (const i of ['next', 'list', 'past', 'spreadl']) $(i).onclick = e => { const b = e.target.closest('button'); if (!b) return; stop(); st.sel = b.dataset.id; if (!shown.some(o => o.r.id === st.sel)) { $('clear').click(); if (!shown.some(o => o.r.id === st.sel)) goto(num(TODAY)); } if (view === 'map') { const w = items.find(r => r.id === st.sel).w; $('place').value = w; st.place = w; } update(); $('view').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
 start();
