@@ -26,6 +26,7 @@ class Gate(unittest.TestCase):
         self.assertIsNone(self.why(u="https://a.com/x", also=["https://b.com/y"]))
     def test_bill_numbers_compare(self):
         for a in ("HB 12", "H.12", "HB26-0012", "H 12"): self.assertEqual(bills(a), {"H12"}, a)
+        for a, b in (("Pricing ban (Local Law 176 of 2026)", "LOCAL LAW 176"), ("(Ley 116-2026)", "LEY 116-2026"), ("(D.C. Act 26-451)", "DC ACT 26-451")): self.assertEqual(bills(a), {b}, a)
     def test_only_adds(self):
         with tempfile.TemporaryDirectory() as t:
             f = pathlib.Path(t) / "laws.json"; f.write_text(FILE.read_text()); before = json.loads(FILE.read_text())

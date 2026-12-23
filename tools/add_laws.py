@@ -17,11 +17,13 @@ RANK = dict(adopted=1, effective=2, applies=3, note=4)
 KEYS = ["id", "t", "w", "st", "tp", "e", "what", "u", "official", "also", "note", "nostart"]
 MOST = 40  # more than this in one week means something went wrong
 BILL = re.compile(r"\b(HB|SB|HF|SF|LB|LD|AB|HEA|SEA|HP|SP|[HSA])[\s.\-]*(?:\d\d-)?0*(\d{1,5})\b", re.I)
+ACT = re.compile(r"\b(Local Law|Ley|DC Act|DC Law)\s+(\d+(?:-\d+)?)\b", re.I)  # New York City, Puerto Rico and D.C. number their laws, not their bills
 
 
 def bills(text):
     """HB 12, H.12 and HB26-0012 are all H12."""
-    return {a[0].upper() + n for a, n in BILL.findall(text.replace(".", ""))}
+    text = text.replace(".", "")
+    return {a[0].upper() + n for a, n in BILL.findall(text)} | {f"{a} {n}".upper() for a, n in ACT.findall(text)}
 
 
 def day(text):
@@ -37,12 +39,12 @@ def host(url):
 
 def official(url):
     h = host(url)
-    return h.endswith((".gov", ".us")) or h in {"nysenate.gov", "flsenate.gov", "njleg.state.nj.us", "palegis.us", "scstatehouse.gov", "wvlegislature.gov"}
+    return h.endswith((".gov", ".us")) or h in {"nysenate.gov", "flsenate.gov", "njleg.state.nj.us", "palegis.us", "scstatehouse.gov", "wvlegislature.gov", "sutra.oslpr.org"}
 
 
 def problem(x, laws, today):
     """Why this law cannot go in, or None."""
-    states = {l["w"] for l in laws if l.get("st")}
+    states = {l["w"] for l in laws if l.get("st")} | {"New York City"}
     if not re.fullmatch(r"[a-z]{2,3}-[a-z0-9-]{2,40}", x.get("id") or ""): return "bad id"
     if x.get("w") not in states: return f"unknown state {x.get('w')}"
     if not x.get("tp") or not set(x["tp"]) <= TOPICS: return "bad topics"
