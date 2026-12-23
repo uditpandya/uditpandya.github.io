@@ -11,11 +11,12 @@ Never stored: names of organisations that criminals claim as victims, names of s
 names of anyone fined less than 1 million euros,
 or titles of AI incident reports, since any of those can be wrong or can identify a private person.
 """
-import collections, csv, datetime as dt, io, itertools, json, pathlib, re, sys, tarfile, time, urllib.parse, urllib.request
+import collections, csv, datetime as dt, io, itertools, json, pathlib, re, statistics, sys, tarfile, time, urllib.parse, urllib.request
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "projects/incident-monitor/data.json"
 RECORDS = OUT.with_name("records.json")
-UA = "Udit Pandya incident monitor pandyaua@gmail.com"      # the format the SEC asks for
+UA = "Udit Pandya incident monitor pandyaua@gmail.com"      # the format the SEC asks for, and sent only there
+PLAIN = "Mozilla/5.0 (compatible; incident-monitor/1.0)"
 cache = pathlib.Path(sys.argv[sys.argv.index("--cache") + 1]) if "--cache" in sys.argv else None
 today = dt.datetime.now(dt.timezone.utc).date()
 end = today - dt.timedelta(days=today.weekday())            # Monday after the last whole week
@@ -28,7 +29,7 @@ def get(url, name, timeout=600):
         return (cache / name).read_bytes()
     for attempt in range(6):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA if urllib.parse.urlparse(url).netloc.endswith("sec.gov") else PLAIN}), timeout=timeout) as r:
                 return r.read()
         except Exception:
             if attempt == 5:
@@ -56,6 +57,36 @@ def layer(rows, since=None):
     return {"n": [None if w < (first or 0) else x for w, x in enumerate(n)], "rows": kept}
 
 
+def stress(d):
+    """Does the year-on-year change survive without repeats, bulk dumps and odd weeks? Counts only: names are compared, never kept."""
+    d = sorted(d, key=lambda x: x["published"])
+    name = lambda x: re.sub(r"\W+", "", str(x.get("post_title") or x.get("victim") or "").lower())
+    if sum(bool(name(x)) for x in d) < .9 * len(d):
+        raise ValueError("ransomware: the victim field has moved")
+    last, size, rows, born, died = {}, collections.Counter((week(x["published"]), x["group_name"]) for x in d), [], {}, {}
+    for x in d:
+        w, n, g = week(x["published"]), name(x), x["group_name"]
+        rows.append((w, g, bool(n) and n in last and w - last[n] <= 52, size[w, g] >= 50))
+        last[n] = w
+        born.setdefault(g, w)
+        died[g] = w
+    def years(keep):
+        n = [0] * WEEKS
+        for x in rows:
+            n[x[0]] += keep(x)
+        return n[-104:-52], n[-52:]
+    total = lambda keep: [sum(y) for y in years(keep)]
+    a, b = years(lambda x: True)
+    now = [x for x in rows if x[0] >= WEEKS - 52]
+    # Only groups that have been silent for half a year count as finished, so new ones do not shorten the figure.
+    spans = [(died[g] - born[g]) / 52 * 12 for g in born if died[g] < WEEKS - 26]
+    return {"all": [sum(a), sum(b)], "norepeat": total(lambda x: not x[2]), "nodump": total(lambda x: not x[3]),
+            "both": total(lambda x: not x[2] and not x[3]), "median": [statistics.median(a), statistics.median(b)],
+            "groups": [len({x[1] for x in rows if WEEKS - 104 <= x[0] < WEEKS - 52}), len({x[1] for x in now})],
+            "newshare": round(sum(born[x[1]] >= WEEKS - 52 for x in now) / len(now), 3),
+            "life": round(statistics.median(spans), 1), "ended": len(spans)}
+
+
 def ransomware():
     """Totals only. The rows are the five busiest groups of each week, never a victim."""
     d = [x for x in json.loads(get("https://data.ransomware.live/victims.json", "rl.json")) if week(x["published"]) is not None]
@@ -70,6 +101,8 @@ def ransomware():
     say = lambda c, k: ", ".join(f"{a} {b}" for a, b in c.most_common(k))
     out["items"] = {w: [{"t": "Most active groups", "d": say(g[w], 3)}, {"t": "Most claimed sectors", "d": say(s[w], 3)}] for w in sorted(g)}
     out["top"] = {k: list(c.most_common(1)[0]) for k, c in sorted(y.items())}
+    out["stress"] = stress(d)
+    print("ransomware stress", json.dumps(out["stress"]), "fields", sorted(d[-1]))
     out["rows"] = [[str(start + dt.timedelta(weeks=w)), a, "", b, a, f"https://www.ransomware.live/group/{urllib.parse.quote(a)}"]
                    for w in sorted(g) for a, b in g[w].most_common(5)]
     return out

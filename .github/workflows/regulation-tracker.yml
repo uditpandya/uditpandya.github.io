@@ -9,21 +9,26 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Rebuild from the Federal Register
         run: python3 tools/build_regulations.py
+      - name: Look for every law's dates on its source page
+        run: |
+          command -v pdftotext > /dev/null || { sudo apt-get update -qq; sudo apt-get install -yqq poppler-utils; }
+          python3 tools/check_sources.py
       - name: Check the data
         run: node --test tests/regulations.test.js
       - name: Commit if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet -- projects/regulation-tracker && exit 0
+          git add projects/regulation-tracker
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Refresh regulation tracker data"
+          git commit -m "Refresh regulation tracker data"
           git push
           # Commits made with this token do not start a Pages build on their own.
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
