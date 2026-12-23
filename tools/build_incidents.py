@@ -26,12 +26,12 @@ WEEKS = (end - start).days // 7
 def get(url, name, timeout=600):
     if cache and (cache / name).exists():
         return (cache / name).read_bytes()
-    for attempt in range(3):
+    for attempt in range(6):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
                 return r.read()
         except Exception:
-            if attempt == 2:
+            if attempt == 5:
                 raise
             time.sleep(5 * (attempt + 1))
 
@@ -96,7 +96,7 @@ def exploited():
 
 def filings():
     seen, since = {}, dt.date(2023, 12, 18)                     # the day Item 1.05 came into force
-    spans = [(max(since, dt.date(y, a, 1)), dt.date(y, b, c)) for y in range(2023, today.year + 1) for a, b, c in ((1, 6, 30), (7, 12, 31))
+    spans = [(max(since, dt.date(y, a, 1)), min(today, dt.date(y, b, c))) for y in range(2023, today.year + 1) for a, b, c in ((1, 6, 30), (7, 12, 31))
              if since <= dt.date(y, b, c) and dt.date(y, a, 1) <= today]
     for (lo, hi), q in itertools.product(spans, ('"Item 1.05"', '"Material Cybersecurity Incident"', '"Material Cybersecurity Incidents"', "cybersecurity incident unauthorized")):
         for frm in range(0, 500, 100):
