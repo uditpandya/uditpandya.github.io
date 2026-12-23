@@ -18,10 +18,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet -- projects/incident-monitor && exit 0
+          git add projects/incident-monitor
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Refresh incident monitor data"
+          git commit -m "Refresh incident monitor data"
           git push
           # Commits made with this token do not start a Pages build on their own.
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
