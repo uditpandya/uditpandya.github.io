@@ -51,12 +51,12 @@ export async function globe({ box, css, names, pick, tip }) {
     sea.material.color.set(css('--sea')); idle.forEach(m => { m.material.color.copy(C.none); m.children[0].material.color.copy(C.edge); m.children[0].material.opacity = .5; m.scale.setScalar(1.002); }); shade(); ask();
   }
   function shade() {
-    for (const p of places.values()) for (const m of p.parts) { const on = p.key === chosen || (chosen === 'US federal' || chosen === '*us') && p.state, c = C[p.stage] || C.none; m.material.color.copy(c).lerp(C.gold, p === hover ? .18 : 0); if (!p.pin) { m.children[0].material.color.copy(on ? C.gold : C.edge); m.children[0].material.opacity = on ? 1 : .75; } }
+    for (const p of places.values()) for (const m of p.parts) { const on = p.key === chosen || (chosen === 'US federal' || chosen === '*us') && p.state, c = C[p.stage] || C.none; m.material.color.copy(c).lerp(C.none, p.stage === 'live' ? .62 * (1 - Math.min(1, p.share * 1.25)) : 0).lerp(C.gold, p === hover ? .18 : 0); if (!p.pin) { m.children[0].material.color.copy(on ? C.gold : C.edge); m.children[0].material.opacity = on ? 1 : .75; } }
   }
   // data: place name -> { n: laws in force, stage, total }
   function draw(data, place) {
     const top = Math.max(6, ...Object.entries(data).filter(([k]) => k !== 'US federal').map(([, d]) => d.n));
-    for (const p of places.values()) { const d = data[p.key]; p.stage = d?.stage; p.total = d?.total || 0; p.to = p.pin ? 0 : d ? .01 + .085 * Math.sqrt(d.n / top) : .003; p.el.innerHTML = d ? `${p.key} <b>${d.total}</b>` : ''; p.parts.forEach(m => { if (p.pin) m.visible = !!d; }); }
+    for (const p of places.values()) { const d = data[p.key]; p.stage = d?.stage; p.share = d ? Math.sqrt(d.n / top) : 0; p.total = d?.total || 0; p.to = p.pin ? 0 : d ? .01 + .085 * Math.sqrt(d.n / top) : .003; p.el.innerHTML = d ? `${p.key} <b>${d.total}</b>` : ''; p.parts.forEach(m => { if (p.pin) m.visible = !!d; }); }
     if (place !== chosen) { chosen = place; const p = places.get(place); if (place === 'US federal' || place === '*us') fly(VIEWS['United States']); else if (p) fly([...p.spot, p.state || p.pin ? 1.95 : p.key === 'European Union' ? 2.4 : 2.7]); }
     shade(); ask();
   }

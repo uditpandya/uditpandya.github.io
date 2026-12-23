@@ -81,12 +81,15 @@ def main():
 
     def visit(urls):                                    # one site at a time, politely
         got = {}
+        no = 0                                          # a site that refuses or hangs three times running is left alone
         for u in urls:
-            got[u] = text(u)
-            time.sleep(1.5)
+            got[u] = text(u) if no < 3 else ("", "not tried, the site kept refusing")
+            why = got[u][1] or ""
+            no = no + 1 if why.startswith(("URLError", "TimeoutError")) or why.endswith((" 401", " 403", " 429", " 503")) else 0 if no < 3 else no
+            time.sleep(1.5 if no < 3 else 0)
         return got
     pages = {}
-    with cf.ThreadPoolExecutor(24) as pool:
+    with cf.ThreadPoolExecutor(40) as pool:
         for got in pool.map(visit, hosts.values()):
             pages.update(got)
     out, tally = {}, collections.Counter()

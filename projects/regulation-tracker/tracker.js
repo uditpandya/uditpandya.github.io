@@ -40,7 +40,7 @@ async function start() {
   Object.assign($('day'), { min: A, max: B, value: st.day }); past(); spread(); load(); ready = true;
   update();
   try {
-    const { globe, VIEWS } = await import('./globe.js?v=5');
+    const { globe, VIEWS } = await import('./globe.js?v=6');
     map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip });
     $('jump').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('') + '<button data-z=".8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
     $('jump').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.v ? map.fly(VIEWS[b.dataset.v]) : map.zoom(+b.dataset.z); };
@@ -178,14 +178,14 @@ async function scene() {
   }
   function draw() {
     wipe(dyn); const day = iso(st.day), col = Object.fromEntries(lanes.map(t => [t, new T.Color(css('--t-' + t))])), pale = new T.Color(css('--bg')), grey = new T.Color(css('--low')), ink = new T.Color(css('--fg'));
-    const bars = [], balls = []; dots = [];
+    const bars = [], balls = [], thin = Math.max(.4, Math.min(1, Math.sqrt(120 / shown.length))); dots = [];   // finer marks when there are many
     for (const { r, v } of shown) for (const t of st.tp ? [st.tp] : r.tp) {
-      const z = Z(r, t), on = r.id === st.sel, dim = st.sel && !on, base = v.s === 'ended' ? grey : col[t], c = dim ? base.clone().lerp(pale, .72) : base, soft = c.clone().lerp(pale, .55), w = on ? .12 : .045;
+      const z = Z(r, t), on = r.id === st.sel, dim = st.sel && !on, base = v.s === 'ended' ? grey : col[t], c = dim ? base.clone().lerp(pale, .72) : base, soft = c.clone().lerp(pale, .55), w = on ? .12 : .045 * thin;
       const past = v.pts.map(p => [X(p.d), Y(p.y), z]), fut = v.next.map(p => [X(p.d), Y(p.y), z]), here = [X(st.day), past.at(-1)[1], z];
       const walk = (path, k) => { for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], q = [b[0], a[1], z]; bar(a, q, w, k, 0, bars); bar(q, b, w, k, 0, bars); } };
       walk(v.s === 'ended' ? past : [...past, here], c); if (fut.length) walk([here, ...fut], soft);
-      past.forEach((p, i) => { const last = i === past.length - 1; balls.push([p, (last ? .2 : .11) * (on ? 1.5 : 1), c]); dots.push({ p, r, t: v.pts[i] }); });
-      fut.forEach((p, i) => { balls.push([p, .17 * (on ? 1.5 : 1), soft]); dots.push({ p, r, t: v.next[i] }); });
+      past.forEach((p, i) => { const last = i === past.length - 1; balls.push([p, (last ? .2 : .11) * (on ? 1.5 : thin), c]); dots.push({ p, r, t: v.pts[i] }); });
+      fut.forEach((p, i) => { balls.push([p, .17 * (on ? 1.5 : thin), soft]); dots.push({ p, r, t: v.next[i] }); });
     }
     const B1 = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), Math.max(1, bars.length)); B1.count = bars.length;
     bars.forEach((b, i) => { m4.makeScale(b[3], b[4], b[5]).setPosition(b[0], b[1], b[2]); B1.setMatrixAt(i, m4); B1.setColorAt(i, b[6]); });
