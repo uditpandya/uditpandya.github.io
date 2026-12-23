@@ -54,3 +54,4 @@ i.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); fle
   .rt-head .how { display: none; } .filters #year, .filters #q { flex: 1 1 140px; }
 }
 main p a, main .src a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+#legend { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 86%, transparent); }

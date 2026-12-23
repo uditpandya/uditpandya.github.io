@@ -145,7 +145,7 @@ function sources(r) {
 }
 function proof(r) {
   const c = checks[r.id]; if (!c || !c.d) return ''; const past = [...new Set(r.e.map(e => e.d))].filter(d => d <= c.d), n = past.filter(d => c.f.includes(d)).length, when = nice(c.d);
-  return `<p><small>${c.s === 'shut' ? `Our script could not open the source on ${when}, so these dates are not checked against it.` : !past.length ? '' : n === past.length ? `${n === 1 ? 'The past date is' : `All ${n} past dates are`} written on our source pages, read ${when}.` : `${n} of ${past.length} past dates are written on our source pages, read ${when}. The rest come from other reading.`}</small></p>`;
+  return `<p><small>${c.s === 'shut' ? `Our script could not open the source on ${when}, so these dates are not checked against it.` : !past.length ? '' : n === past.length ? `${n === 1 ? 'The past date is' : `${n === 2 ? 'Both' : `All ${n}`} past dates are`} written on our source pages, read ${when}.` : `${n} of ${past.length} past dates are written on our source pages, read ${when}. The rest come from other reading.`}</small></p>`;
 }
 function card(day) {
   const o = st.sel && shown.find(o => o.r.id === st.sel); $('rule').hidden = !o && !(view === 'map' && st.place && st.place !== '*us'); if ($('rule').hidden) return; if (!o) return placeCard(); const { r, v } = o;
