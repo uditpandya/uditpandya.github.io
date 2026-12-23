@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incident monitor · Udit Pandya</title>
-<meta name="description" content="Two years of ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents, week by week on one interactive timeline.">
+<meta name="description" content="Ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents since 2018, week by week in 3D, with every record sortable and filterable.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/incident-monitor/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Incident monitor · Udit Pandya">
-<meta property="og:description" content="Two years of ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents, week by week on one interactive timeline.">
+<meta property="og:description" content="Ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents since 2018, week by week in 3D, with every record sortable and filterable.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/incident-monitor/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
@@ -19,8 +19,8 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
-<link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=1">
-<script src="/projects/incident-monitor/monitor.js?v=2" type="module"></script>
+<link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=2">
+<script src="/projects/incident-monitor/monitor.js?v=3" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,6 +36,7 @@
   <button class="chip" data-set="attacks" aria-pressed="true" style="--c:#E5399F"><i></i>Attacks</button>
   <button class="chip" data-set="privacy" aria-pressed="true" style="--c:#8B5CF6"><i></i>Privacy fines</button>
   <button class="chip" data-set="ai" aria-pressed="true" style="--c:#2196F3"><i></i>AI incidents</button>
+  <select id="period" aria-label="Years shown"></select><button id="reset" hidden>Back to latest</button>
   <div class="seg"><button id="land" aria-pressed="true">Landscape</button><button id="side" aria-pressed="false">Row by row</button></div>
 </div>
 <div class="board">
@@ -45,8 +46,17 @@
 </div>
 <div class="mon-body">
   <p>Each stack is one week, <span id="asof"></span>. Every row is scaled to its own busiest week, so compare the shape of rows, not their height. Gold is the week you picked. Faint tiles are weeks still being filled in by the source.</p>
-  <h2>What changed, year on year</h2>
-  <p>Each small chart shows eight blocks of thirteen weeks, oldest first.</p>
+  <h2>Every record</h2>
+  <p>Filter by type, then by country, vendor, group or kind of harm. Pick a column heading to sort. Each name links to its source.</p>
+  <div class="filters"><select id="rkind" aria-label="Record type"><option value="">All record types</option></select><select id="rcat" aria-label="Category"></select><select id="ryear" aria-label="Year"><option value="">Any year</option></select><select id="rmin" aria-label="Smallest size"></select><input id="rq" type="search" placeholder="Search records" aria-label="Search records"><button id="rclear" hidden>Clear filters</button></div>
+  <div class="sorts"><select id="rsort" aria-label="Sort by"></select><button id="rdir">Descending</button></div>
+  <p id="rcount" role="status"></p>
+  <table class="recs"><thead><tr id="rcols"></tr></thead><tbody id="records"></tbody></table><button id="rmore" hidden>Show more</button>
+  <h2>Year by year</h2>
+  <p>A record that says "not started" did not exist yet that year. A rising count can mean a source grew, not that crime did.</p>
+  <table class="years"><thead><tr><th scope="col">Year</th><th scope="col">Ransom&shy;ware claims</th><th scope="col">Account breaches</th><th scope="col">Flaws under attack</th><th scope="col">Company incidents</th><th scope="col">GDPR fines</th><th scope="col">AI incidents</th><th scope="col">Largest breach added</th><th scope="col">Largest fine</th><th scope="col">Busiest ransomware group</th></tr></thead><tbody id="years"></tbody></table>
+  <h2>What changed in the last year</h2>
+  <p>The figure compares the latest 52 weeks with the 52 before. The small chart shows every year since 2018, and the last bar is this year so far.</p>
   <div class="rows" id="rows"></div>
   <div class="two">
     <section><h2>More records is not always more attacks</h2>
@@ -62,13 +72,13 @@
       </ul></section>
     <section><h2>Sources and licences</h2>
       <ul class="src">
-        <li><a href="https://www.ransomware.live/">Ransomware.live</a>. Weekly totals by group and sector only.</li>
+        <li><a href="https://www.ransomware.live/">Ransomware.live</a>. Totals by group and sector only. Victims are never named here.</li>
         <li><a href="https://haveibeenpwned.com/">Have I Been Pwned</a>, CC BY 4.0. Spam lists, stealer logs and fabricated breaches are left out. Sensitive sites are counted without a name.</li>
         <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA, Known Exploited Vulnerabilities</a>, public domain.</li>
         <li><a href="https://efts.sec.gov/LATEST/search-index?q=%22Item%201.05%22&amp;forms=8-K">SEC EDGAR</a>, public domain.</li>
-        <li><a href="https://www.enforcementtracker.com/">enforcementtracker.com</a>, provided by CMS, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</li>
+        <li><a href="https://www.enforcementtracker.com/">enforcementtracker.com</a>, provided by CMS. Names are shown only for fines of €1 million or more. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</li>
         <li><a href="https://incidentdatabase.ai/">AI Incident Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Broad categories come from its MIT risk classification.</li>
-        <li>The combined <a href="data.json">data file</a> keeps each source's licence for its own layer. It is rebuilt weekly from code in the site's repository.</li>
+        <li>The <a href="data.json">weekly counts</a> and the <a href="records.json">records</a> keep each source's licence for its own layer. They are rebuilt weekly from code in the site's repository.</li>
       </ul></section>
   </div>
 </div>

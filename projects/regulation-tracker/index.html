@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Regulation tracker · Udit Pandya</title>
-<meta name="description" content="Significant US federal rules in 3D, from proposal to effective date, with the comment periods open now and the dates of state privacy and AI laws.">
+<meta name="description" content="AI, automated decision, privacy, security and governance laws in 3D: what is proposed, adopted, in effect and coming next, with history back to the 1970s.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/regulation-tracker/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Regulation tracker · Udit Pandya">
-<meta property="og:description" content="Significant US federal rules in 3D, from proposal to effective date, with the comment periods open now and the dates of state privacy and AI laws.">
+<meta property="og:description" content="AI, automated decision, privacy, security and governance laws in 3D: what is proposed, adopted, in effect and coming next, with history back to the 1970s.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/regulation-tracker/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
@@ -19,9 +19,9 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
-<link rel="stylesheet" href="/projects/regulation-tracker/tracker.css?v=1">
-<script src="/projects/regulation-tracker/stage.js?v=1" defer></script>
-<script src="/projects/regulation-tracker/tracker.js?v=1" type="module"></script>
+<link rel="stylesheet" href="/projects/regulation-tracker/tracker.css?v=2">
+<script src="/projects/regulation-tracker/stage.js?v=2" defer></script>
+<script src="/projects/regulation-tracker/tracker.js?v=2" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,19 +33,21 @@
 
 <main id="main" class="rt">
 <div class="w rt-head"><h1>Regulation tracker</h1>
-<p>Each thread is one significant federal rule. It moves right through time and rises as it goes from proposal to effective date. Drag to turn, and select a point to open the rule.</p>
-<noscript><p>This page needs JavaScript. The data is at rules.json beside it.</p></noscript>
-<div id="stages" role="group" aria-label="Filter by stage"></div>
-<div class="filters"><select id="dept" aria-label="Department"><option value="">All departments</option></select><input id="q" type="search" placeholder="Search rule titles" aria-label="Search rule titles"></div></div>
-<div id="stair"><div id="labels" aria-hidden="true"></div><div id="msg" role="status">Loading rules</div><div id="rule" hidden></div></div>
-<div class="w"><div class="time"><button id="play">Play</button><input id="day" type="range" min="0" max="1" value="1" aria-label="Show the rules as of this date"><output id="dayout" for="day"></output><button id="reset">Reset view</button></div>
-<section><h2 id="lh">Rules</h2><ol id="list"></ol><button id="more" hidden>Show more</button></section>
-<section><h2>Privacy and AI laws, by effective date</h2><p>A chosen list, separate from the federal rules above. Dates still ahead are highlighted.</p>
-<div class="laws"><div><h3>State privacy laws</h3><ul id="laws-privacy"></ul></div><div><h3>AI laws and EU AI Act dates</h3><ul id="laws-ai"></ul></div></div></section>
-<section class="rt-notes"><h2>What this can and cannot show</h2><p id="src"></p>
-<p>Federal rules are those listed as significant in the government's Unified Agenda. Proposals and final rules are joined by their Regulation Identifier Number, so a rule proposed before the window starts at its final step.</p>
-<p>"Effective date passed" is not the same as in force. Court rulings, and later repeals filed under another number, are not tracked here. Check the source before relying on a date.</p>
-<p>Law dates: <a href="https://www.mayerbrown.com/en/insights/resource-centers/cybersecurity-and-data-privacy-resource-center/state-privacy-law-tracker">Mayer Brown</a>, <a href="https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus">Future of Privacy Forum</a> and <a href="https://www.arckadl.com/insights/us-state-ai-laws-2026/">Arckadl</a>.</p>
+<p>Laws and rules on AI, automated decisions, privacy, security and governance. Each line is one of them. It moves right through time and steps up as it is adopted and takes effect. Pale steps are dates still ahead.</p>
+<noscript><p>This page needs JavaScript. The data is at laws.json and rules.json beside it.</p></noscript>
+<div id="topics" role="group" aria-label="Filter by topic"></div>
+<div class="filters"><select id="place" aria-label="Place"><option value="">Everywhere</option></select><select id="stagef" aria-label="Stage"><option value="">Any stage</option></select><select id="year" aria-label="Year it started"><option value="">Started in any year</option></select><input id="q" type="search" placeholder="Search laws and rules" aria-label="Search laws and rules"><button id="clear" hidden>Clear filters</button></div></div>
+<div id="stair"><div id="labels" aria-hidden="true"></div><div id="msg" role="status">Loading laws and rules</div><div id="rule" hidden></div></div>
+<div class="w"><div class="time"><button id="play">Play</button><input id="day" type="range" min="0" max="1" value="1" aria-label="Show laws and rules as of this date"><output id="dayout" for="day"></output><button id="today" hidden>Today</button><select id="span" aria-label="Years drawn"><option value="2023-01-01">From 2023</option><option value="2018-01-01" selected>From 2018</option><option value="2010-01-01">From 2010</option><option value="1974-01-01">From 1974</option></select><button id="reset">Reset view</button></div>
+<section><h2 id="nh">What comes next</h2><ol id="next"></ol></section>
+<section><h2 id="lh" aria-live="polite">Laws and rules</h2>
+<div class="sorts"><select id="sort" aria-label="Sort by"></select><button id="dir">Descending</button></div>
+<table><thead><tr id="cols"></tr></thead><tbody id="list"></tbody></table><button id="more" hidden>Show more</button></section>
+<section><h2>How we got here</h2><p>The background to each law, by the year it began.</p><div id="past"></div></section>
+<section class="rt-notes"><h2>What this can and cannot show</h2><p id="read"></p>
+<p>US federal rules come from the <a href="https://www.federalregister.gov/developers/documentation/api/v1">Federal Register</a> and go back to 2010. They are rebuilt every week and kept only when the title is about one of these topics, so a rule that covers them in passing can be missing.</p>
+<p>State, EU and other laws, court rulings and the background notes are a chosen list, kept by hand. Many dates were checked against search results and law firm summaries, not the official text. Each entry links to its source and says where sources disagree.</p>
+<p>This is not legal advice. Check the source before relying on a date.</p>
 <p>For attacks, breaches, fines and AI incidents, see the <a href="/projects/incident-monitor/">incident monitor</a>.</p></section></div>
 </main>
 

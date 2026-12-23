@@ -1,4 +1,5 @@
-// Two years of public records as a landscape: one row per record, one stack of tiles per week.
+// Public records since 2018 as a landscape, two years at a time: one row per record, one stack of tiles per week.
+// The table underneath lists the records themselves.
 import * as THREE from "../patient-simulator/vendor/three.min.js";
 
 const C = { attacks: "#E5399F", privacy: "#8B5CF6", ai: "#2196F3" };
@@ -15,37 +16,43 @@ const $ = id => document.getElementById(id), el = (t, c, x) => { const e = docum
 const fmt = n => n.toLocaleString("en-US"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sum = a => a.reduce((s, x) => s + (x || 0), 0);
 
-const D = await (await fetch(new URL("data.json", import.meta.url), { cache: "no-cache" })).json();
-const T = D.weeks, start = new Date(D.start + "T12:00:00");
-const day = (w, o = 0) => { const d = new Date(start); d.setDate(d.getDate() + w * 7 + o); return d; };
-const dm = (d, y) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(y ? { year: "numeric" } : {}) });
-for (const l of LAYERS) Object.assign(l, D.layers[l.id], { on: true, max: Math.max(1, ...D.layers[l.id].n) });
-const count = (l, n) => n == null ? "No data yet" : `${fmt(n)} ${l.unit[n === 1 ? 0 : 1]}`;
+const [D, R] = await Promise.all(["data.json", "records.json"].map(async f => (await fetch(new URL(f, import.meta.url), { cache: "no-cache" })).json()));
+const T = 104, start = new Date(D.start + "T12:00:00"); let off = D.weeks - T;   // the window starts at week "off"
+const day = (w, o = 0) => { const d = new Date(start); d.setDate(d.getDate() + (w + off) * 7 + o); return d; };
+const dm = (d, y) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(y ? { year: "numeric" } : {}) }), on = s => dm(new Date(s + "T12:00:00"), 1);
+const weekOf = s => Math.floor(Math.round((new Date(s + "T12:00:00") - start) / 864e5) / 7);
+const money = n => n >= 1e9 ? `${(n / 1e9).toFixed(1)} billion` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".0", "")} million` : n.toLocaleString("en-US");
+const size = r => r[5] == null ? "" : r[0] === 0 ? `${money(r[5])} ${r[5] === 1 ? "claim" : "claims"}` : r[0] === 1 ? `${money(r[5])} accounts` : `€${money(r[5])}`;
+LAYERS.forEach((l, i) => { Object.assign(l, D.layers[l.id], { on: true, all: D.layers[l.id].n, by: {} }); if (i) for (const r of R) if (r[0] === i) (l.by[weekOf(r[1])] ??= []).push(r); });
+const slice = () => LAYERS.forEach(l => { l.n = l.all.slice(off, off + T); l.max = Math.max(1, ...l.n); });
+const listed = (l, w) => l.id === "ransomware" ? l.items[w + off] || [] : (l.by[w + off] || []).filter(r => l.id !== "fines" || r[5] >= 1e6).sort((a, b) => (b[5] || 0) - (a[5] || 0)).map(r => ({ t: r[2], d: [size(r), r[3], l.id === "exploited" || l.id === "breaches" ? "" : r[6]].filter(Boolean).join(", "), u: r[7] }));
+slice();
+const count = (l, n) => n == null ? "Record not started yet" : `${fmt(n)} ${l.unit[n === 1 ? 0 : 1]}`;
 let sel = T - 1;
 
+const yearly = l => { const o = {}; l.all.forEach((n, w) => { if (n == null) return; const y = new Date(+start + (w * 7 + 3) * 864e5).getFullYear(); o[y] = (o[y] || 0) + n; }); return o; };
 /* ---------- words and small charts: these work without 3D ---------- */
 {
   const by = Object.fromEntries(LAYERS.map(l => [l.id, l])), pc = l => Math.round((sum(l.n.slice(52)) / sum(l.n.slice(0, 52)) - 1) * 100);
   const say = p => p > 1 ? `up ${p}%` : p < -1 ? `down ${-p}%` : "flat", f = $("finding");
-  f.append("Ransomware claims are ", el("b", "", say(pc(by.ransomware))), " on the year before. GDPR fines are ", el("b", "", say(pc(by.fines))), " so far. Six public records, on one timeline.");
-  $("asof").textContent = `${dm(start, 1)} to ${dm(day(T - 1, 6), 1)}`;
-  for (const l of LAYERS) {
+  f.append("Ransomware claims are ", el("b", "", say(pc(by.ransomware))), " on the year before. GDPR fines are ", el("b", "", say(pc(by.fines))), " so far. Six public records, on one timeline, back to 2018.");
+    for (const l of LAYERS) {
     const r = el("article", "row"), a = el("div"), b = el("div"), y1 = sum(l.n.slice(0, 52)), y2 = sum(l.n.slice(52)); r.style.setProperty("--c", C[l.set]);
     const p = pc(l); a.append(el("h3", "", l.name), el("p", "", l.note));
     b.append(el("p", "big", l.id === "ai_incidents" ? "Too early" : (p > 0 ? "+" : "") + p + "%"),
       el("p", "", `${fmt(y1)} in the first year, ${fmt(y2)} in the second`));
-    const q = Array.from({ length: 8 }, (_, i) => sum(l.n.slice(i * 13, i * 13 + 13))), m = Math.max(...q, 1), w = 22;
-    b.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 190 64" preserveAspectRatio="none" role="img" aria-label="Thirteen-week totals: ${q.join(", ")}">${q.map((v, i) => { const h = v ? Math.max(2, v / m * 62) : 1; return `<rect x="${i * 24}" y="${64 - h}" width="${w}" height="${h}" rx="2" class="${l.part && i * 13 + 13 > T - l.part ? "part" : ""}"/>`; }).join("")}</svg>`);
+    const Y = Object.entries(yearly(l)), m = Math.max(...Y.map(y => y[1])), w = 190 / 9 - 2;
+    b.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 190 64" preserveAspectRatio="none" role="img" aria-label="By year: ${Y.map(y => y.join(", ")).join("; ")}">${Y.map(([y, v]) => { const h = v ? Math.max(2, v / m * 62) : 1; return `<rect x="${(y - 2018) * 190 / 9}" y="${64 - h}" width="${w}" height="${h}" rx="2"><title>${y}: ${fmt(v)}</title></rect>`; }).join("")}</svg><small class="yrs"><span>2018</span><span>${Y.at(-1)[0]}</span></small>`);
     r.append(a, b); $("rows").append(r);
   }
 }
 function panel() {
-  const box = $("week"); box.replaceChildren(el("h2", "", `Week of ${dm(day(sel), 1)}`), el("p", "", sel === T - 1 ? "The latest full week" : `To ${dm(day(sel, 6), 1)}`));
+  const box = $("week"); box.replaceChildren(el("h2", "", `Week of ${dm(day(sel), 1)}`), el("p", "", sel === T - 1 && off === D.weeks - T ? "The latest full week" : `To ${dm(day(sel, 6), 1)}`));
   const live = LAYERS.filter(l => l.on);
   if (!live.length) box.append(el("p", "", "Turn on an overlay to see its records."));
   for (const l of live) {
-    const n = l.n[sel], s = el("section"), h = el("h3"), t = el("span"), items = l.items[sel] || []; s.style.setProperty("--c", C[l.set]);
-    t.append(el("i"), l.name); h.append(t, el("span", "", n == null ? "No data yet" : fmt(n))); s.append(h);
+    const n = l.n[sel], s = el("section"), h = el("h3"), t = el("span"), items = listed(l, sel); s.style.setProperty("--c", C[l.set]);
+    t.append(el("i"), l.name); h.append(t, el("span", "", n == null ? "No data" : fmt(n))); s.append(h);
     const li = i => { const e = el("li"); if (i.u) { const a = el("a", "", i.t); a.href = i.u; e.append(a); } else e.append(i.t); e.append(el("small", "", i.d)); return e; };
     if (items.length) {
       const u = el("ul"); u.append(...items.slice(0, 3).map(li)); s.append(u);
@@ -56,7 +63,9 @@ function panel() {
   }
   $("scrub").value = sel; $("scrub").setAttribute("aria-valuetext", `Week of ${dm(day(sel), 1)}`); $("prev").disabled = sel === 0; $("next").disabled = sel === T - 1;
 }
-let redraw = () => {};
+let redraw = () => {}, rebuild = () => {};
+const asof = () => $("asof").textContent = `${dm(day(0), 1)} to ${dm(day(T - 1, 6), 1)}`;
+asof();
 const pick = w => { w = Math.max(0, Math.min(T - 1, w)); if (w !== sel) { sel = w; panel(); redraw(); } };
 $("scrub").max = T - 1; $("scrub").addEventListener("input", e => pick(+e.target.value)); $("prev").onclick = () => pick(sel - 1); $("next").onclick = () => pick(sel + 1);
 panel();
@@ -73,14 +82,18 @@ function scene() {
   const height = (l, n) => !n ? 0 : l.max <= 6 ? n * .3 : n / l.max * HIGH;
 
   // one instance per tile: x, row, base height, own height; a floor tile keeps empty weeks visible
+  const g = new THREE.InstancedBufferGeometry(), box = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0); g.index = box.index; g.attributes.position = box.attributes.position; g.attributes.normal = box.attributes.normal;
+  function fill() {
   const a = [], c = [], f = [];
   LAYERS.forEach((l, r) => l.n.forEach((n, w) => {
     a.push(X(w), r, -.03, .03); c.push(0, 0, 0); f.push(w, 1);
-    const h = height(l, n), step = l.max <= 6 ? .3 : HIGH / LV, faint = l.part && w >= T - l.part ? .4 : 0;
+    const h = height(l, n), step = l.max <= 6 ? .3 : HIGH / LV, faint = l.part && w + off >= D.weeks - l.part ? .4 : 0;
     for (let y = 0, k = 0; y < h - 1e-4; y += step, k++) { const q = new THREE.Color(C[l.set]).lerp(new THREE.Color("#ffffff"), .02 + .2 * (y / HIGH)); a.push(X(w), r, y, Math.min(step, h - y)); c.push(q.r, q.g, q.b); f.push(w, -faint); }
   }));
-  const box = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), g = new THREE.InstancedBufferGeometry(); g.index = box.index; g.attributes.position = box.attributes.position; g.attributes.normal = box.attributes.normal;
-  g.setAttribute("aA", new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.setAttribute("aC", new THREE.InstancedBufferAttribute(new Float32Array(c), 3)); g.setAttribute("aF", new THREE.InstancedBufferAttribute(new Float32Array(f), 2)); g.instanceCount = a.length / 4;
+  g.dispose();
+  g.setAttribute("aA", new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.setAttribute("aC", new THREE.InstancedBufferAttribute(new Float32Array(c), 3)); g.setAttribute("aF", new THREE.InstancedBufferAttribute(new Float32Array(f), 2)); g.instanceCount = g._maxInstanceCount = a.length / 4;
+  }
+  fill();
   const row = LAYERS.map(() => new THREE.Vector3()), U = { uRow: { value: row }, uSel: { value: sel }, uHov: { value: new THREE.Vector2(-9, -9) }, uIn: { value: still ? 1 : 0 }, uH: { value: 1 }, uGold: { value: new THREE.Color() }, uFloor: { value: new THREE.Color() }, uBg: { value: new THREE.Color() }, uLift: { value: .16 } };
   const head = `attribute vec4 aA; attribute vec3 aC; attribute vec2 aF; uniform vec3 uRow[${L}]; uniform float uSel,uIn,uH; uniform vec2 uHov; uniform vec3 uGold,uFloor,uBg; varying vec3 vC;
   vec3 place(vec3 p){ vec3 r=uRow[int(aA.y+.5)]; float isF=step(.5,aF.y); float s=clamp(uIn*2.2-aF.x/${T}.*1.2,0.,1.); s=1.-pow(1.-s,3.);
@@ -107,7 +120,7 @@ function scene() {
   theme();
 
   const names = LAYERS.map(l => view.appendChild(el("span", "", l.name)));
-  const ticks = []; for (let w = 0; w < T; w++) { const m = day(w, 6); if (m.getDate() <= 7 && m.getMonth() % 3 === 0) { const s = view.appendChild(el("span", "tick", m.toLocaleDateString("en-US", { month: "short", ...(m.getMonth() === 0 || !ticks.length ? { year: "numeric" } : {}) }))); ticks.push({ s, w, major: m.getMonth() % 6 === 0 }); } }
+  let ticks = []; const marks = () => { ticks.forEach(t => t.s.remove()); ticks = []; for (let w = 0; w < T; w++) { const m = day(w, 6); if (m.getDate() <= 7 && m.getMonth() % 3 === 0) { const s = view.appendChild(el("span", "tick", m.toLocaleDateString("en-US", { month: "short", ...(m.getMonth() === 0 || !ticks.length ? { year: "numeric" } : {}) }))); ticks.push({ s, w, major: m.getMonth() % 6 === 0 }); } } }; marks();
   const tip = view.appendChild(el("div", "tip"));
 
   let W, H, phone, mode = innerWidth < 720 ? 1 : 0, flat = mode, yaw = -.5, vis = LAYERS.map(() => 1), hov = null, raf = 0, last = 0;
@@ -134,6 +147,7 @@ function scene() {
     flat = ease(flat, mode, 6); vis = vis.map((x, i) => ease(x, LAYERS[i].on ? 1 : 0, 8)); U.uSel.value = sel; if (U.uIn.value < 1) { U.uIn.value = Math.min(1, U.uIn.value + dt / 1.5); busy = true; }
     layout(); renderer.render(sc, cam); raf = busy ? requestAnimationFrame(frame) : 0;
   }
+  rebuild = () => { fill(); marks(); show(null); };
   redraw = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   new ResizeObserver(() => { W = view.clientWidth; H = view.clientHeight; phone = W < 640; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); redraw(); }).observe(view);
 
@@ -156,3 +170,54 @@ function scene() {
   const re = () => { if (isLight() !== light) { theme(); redraw(); } }; matchMedia("(prefers-color-scheme: light)").addEventListener("change", re); new MutationObserver(re).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }
 for (const b of document.querySelectorAll(".chip")) b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); LAYERS.forEach(l => { if (l.set === b.dataset.set) l.on = on; }); panel(); redraw(); };
+
+$("reset").onclick = () => { $("period").value = D.weeks - T; $("period").onchange(); };
+{ // Two-year windows, newest first
+  const p = $("period"), latest = D.weeks - T; p.append(new Option("Latest two years", latest));
+  for (let y = +D.end.slice(0, 4) - 1; y >= 2018; y--) { const w = Math.ceil((new Date(y + "-01-01T12:00:00") - start) / 6048e5); if (w <= latest) p.append(new Option(`${y} and ${y + 1}`, w)); }
+  p.onchange = () => { off = +p.value; sel = T - 1; slice(); asof(); $("reset").hidden = off === latest; rebuild(); panel(); redraw(); };
+}
+
+/* ---------- year by year ---------- */
+{
+  const ys = {}; LAYERS.forEach((l, i) => Object.entries(yearly(l)).forEach(([y, n]) => (ys[y] ??= [])[i] = n));
+  const best = (i, y) => R.filter(r => r[0] === i && r[1].startsWith(y) && r[5] && !r[2].startsWith("Name withheld")).sort((a, b) => b[5] - a[5])[0];
+  $("years").innerHTML = Object.keys(ys).sort().reverse().map(y => { const top = D.layers.ransomware.top[y], b = best(1, y), f = best(4, y), e = document.createElement("i"), x = t => (e.textContent = t, e.innerHTML);
+    return `<tr><th scope="row">${y}${y === D.end.slice(0, 4) ? "<small>so far</small>" : ""}</th>${LAYERS.map((l, i) => `<td data-l="${l.name}">${ys[y][i] == null ? "Not started" : fmt(ys[y][i])}</td>`).join("")}<td data-l="Largest breach added">${b ? `${x(b[2])}<small>${size(b)}</small>` : "None"}</td><td data-l="Largest fine">${f ? `${x(f[2])}<small>${size(f)}</small>` : "None"}</td><td data-l="Busiest ransomware group">${top ? `${x(top[0])}<small>${fmt(top[1])} claims</small>` : "No data"}</td></tr>`; }).join("");
+}
+
+/* ---------- the records: filter, sort, read ---------- */
+{
+  const KIND = ["Ransomware group, by week", "Account breach", "Flaw under attack", "Company filing", "GDPR fine", "AI incident"], CAT = ["Group", "What was exposed", "Vendor", "State or country", "Country", "Kind of harm"];
+  const PAGE = innerWidth < 900 ? 15 : 50, st = { kind: "", cat: "", year: "", min: 0, q: "", sort: 1, down: true, more: PAGE };
+  const COLS = [[1, "Date", true], [0, "Record", false], [2, "Name", false], [5, "Size", true], [6, "Category", false]];
+  R.forEach(r => r.low = `${r[2]} ${r[3]} ${r[6]}`.toLowerCase());
+  const years = [...new Set(R.map(r => r[1].slice(0, 4)))]; $("ryear").append(...years.map(y => new Option(y, y)));
+  $("rkind").append(...KIND.map((k, i) => new Option(k, i))); $("rsort").append(...COLS.map(c => new Option("Sort by " + c[1].toLowerCase(), c[0])));
+  const SIZES = { 0: [10, 50, 100], 1: [1e5, 1e6, 1e7, 1e8], 4: [1e5, 1e6, 1e7, 1e8] };
+  const kindChanged = () => {
+    const k = st.kind, cats = {}; if (k !== "") R.forEach(r => { if (r[0] === +k && r[6]) cats[r[6]] = (cats[r[6]] || 0) + 1; });
+    $("rcat").replaceChildren(new Option(k === "" ? "Pick a record type for categories" : `Any ${CAT[k].toLowerCase()}`, ""), ...Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, n]) => new Option(`${c} (${fmt(n)})`, c))); $("rcat").disabled = k === "";
+    const s = SIZES[k]; $("rmin").replaceChildren(new Option("Any size", 0), ...(s || []).map(n => new Option(size([+k, , , , , n]) + " or more", n))); $("rmin").disabled = !s; st.cat = ""; st.min = 0;
+  };
+  // Sizes in different units cannot be ranked together, so sorting by size needs one record type.
+  function table() {
+    const hit = R.filter(r => (st.kind === "" || r[0] === +st.kind) && (!st.cat || r[6] === st.cat) && (!st.year || r[1].startsWith(st.year)) && (!st.min || r[5] >= st.min) && (!st.q || r.low.includes(st.q)));
+    const canSize = SIZES[st.kind]; if (st.sort === 5 && !canSize) { st.sort = 1; st.down = true; }
+    const k = st.sort, d = st.down ? -1 : 1, v = r => k === 0 ? KIND[r[0]] : typeof r[k] === "string" ? r[k].toLowerCase() : r[k];
+    hit.sort((a, b) => { const x = v(a), y = v(b); return x === y || (x == null && y == null) ? (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) : x == null || x === "" ? 1 : y == null || y === "" ? -1 : (x < y ? -1 : 1) * d; });
+    $("rcount").textContent = `${fmt(hit.length)} ${hit.length === 1 ? "record" : "records"}`; $("rsort").value = k; [...$("rsort").options].find(o => o.value === "5").disabled = !canSize; $("rdir").textContent = st.down ? "Descending" : "Ascending";
+    $("rcols").replaceChildren(...COLS.map(([i, name]) => { const th = el("th"), b = el("button", "", name); th.scope = "col"; th.setAttribute("aria-sort", k === i ? (st.down ? "descending" : "ascending") : "none"); b.dataset.k = i; b.disabled = i === 5 && !canSize; if (b.disabled) b.title = "Pick breaches, fines or ransomware to sort by size"; b.append(el("i", "", k === i ? (st.down ? " ↓" : " ↑") : "")); th.append(b); return th; }));
+    $("records").replaceChildren(...hit.slice(0, st.more).map(r => { const tr = el("tr"), n = el("td"), kind = el("td"), dot = el("i"); kind.style.setProperty("--c", C[LAYERS[r[0]].set]); kind.append(dot, KIND[r[0]]);
+      if (r[7]) { const a = el("a", "", r[2]); a.href = r[7]; n.append(a); } else n.append(r[2]); if (r[3]) n.append(el("small", "", r[3]));
+      const cells = [el("td", "", on(r[1])), kind, n, el("td", "", size(r)), el("td", "", r[6])]; cells.forEach((c, i) => c.dataset.l = COLS[i][1]); tr.append(...cells); return tr; }));
+    if (!hit.length) { const tr = el("tr"), td = el("td", "", "Nothing matches. Clear a filter."); td.colSpan = 5; tr.append(td); $("records").append(tr); }
+    $("rmore").hidden = hit.length <= st.more; $("rmore").textContent = `Show ${Math.min(PAGE, hit.length - st.more)} more`; $("rclear").hidden = !(st.kind !== "" || st.year || st.q);
+  }
+  const set = (k, v) => { st[k] = v; if (k === "kind") kindChanged(); st.more = PAGE; table(); }, dir = k => COLS.find(c => c[0] === k)[2];
+  $("rkind").onchange = e => set("kind", e.target.value); $("rcat").onchange = e => set("cat", e.target.value); $("ryear").onchange = e => set("year", e.target.value); $("rmin").onchange = e => set("min", +e.target.value); $("rq").oninput = e => set("q", e.target.value.trim().toLowerCase());
+  $("rclear").onclick = () => { for (const i of ["rkind", "ryear", "rq"]) $(i).value = ""; Object.assign(st, { year: "", q: "" }); set("kind", ""); };
+  $("rcols").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.k; st.down = st.sort === k ? !st.down : dir(k); st.sort = k; table(); $("rcols").querySelector(`[data-k="${k}"]`).focus(); };
+  $("rsort").onchange = e => { st.sort = +e.target.value; st.down = dir(st.sort); table(); }; $("rdir").onclick = () => { st.down = !st.down; table(); }; $("rmore").onclick = () => { st.more += PAGE; table(); };
+  kindChanged(); table();
+}
