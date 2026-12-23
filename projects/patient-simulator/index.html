@@ -18,7 +18,7 @@ if (location.hash.indexOf("&") > 0) location.replace("chart.html" + location.has
 <meta property="og:url" content="https://uditpandya.github.io/projects/patient-simulator/">
 <meta name="twitter:card" content="summary">
 <meta name="claude:search" content="A 3D medical simulator set in one room. A synthetic patient lies in a bed; you touch the face, chest or arm to act, run a scan that turns the body to glass, decide what is wrong and treat it. Afterwards two beds stand side by side, your patient and the same patient left alone, and one time slider moves both. Bright room that darkens for the scan.">
-<meta name="description" content="A synthetic patient in a 3D room. Touch to act, scan to see inside, then compare with the same patient left untreated. Synthetic, for education, not medical advice.">
+<meta name="description" content="A synthetic patient in a 3D room. Touch to act, scan to see inside, then compare with the same patient left untreated. A creative project, not medical advice.">
 <link rel="icon" href="../../assets/favicon.svg">
 <script type="importmap">{"imports":{"three":"./vendor/three.min.js","three/addons/":"./vendor/addons/"}}</script>
 <style>
@@ -166,7 +166,7 @@ dialog input { width: 100%; height: 48px; border-radius: 24px; border: 1px solid
     <div class="rail"><input type="range" id="scrub" min="0" max="1000" step="1" aria-label="Time since it began"><canvas id="rail" aria-hidden="true"></canvas></div>
   </div>
   <div class="play" id="desk" hidden></div>
-  <p class="legal">Synthetic patient. For learning, not medical advice. Not reviewed by a clinician.</p>
+  <p class="legal">A creative project with made-up patients. Not medical advice, and not reviewed by a clinician.</p>
 </footer>
 <dialog id="ward" aria-labelledby="wardH"><header><div class="hd"><h2 id="wardH">Who will you see?</h2><button type="button" class="btn" id="wardX">Close</button></div><div id="kinds" role="group" aria-label="Kind of patient"></div><input id="q" type="search" placeholder="Search a symptom or disease" aria-label="Search a symptom, a patient or a disease"><div class="filters"><select id="fPart"></select><select id="fAge"></select></div></header><div id="list"></div></dialog>
 

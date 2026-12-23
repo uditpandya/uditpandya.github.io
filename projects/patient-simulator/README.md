@@ -2,7 +2,7 @@
 
 A browser-only simulator of more than 5,000 synthetic patients, on one screen: 538 emergencies against the clock, 284 long-term illnesses over months or years, and 4,325 rare diseases to work out. Live at <https://uditpandya.github.io/projects/patient-simulator/>.
 
-**Synthetic data for education and product testing. Not medical advice and not real patients. No clinician has reviewed the content.**
+**This is a creative project. The patients are made up, it is not medical advice, and no clinician has reviewed the content. Do not use it to make decisions about anyone's care.**
 
 ## The cost of an hour
 
