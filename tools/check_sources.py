@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Opens the source page of every law in laws.json and looks for each of its dates in the text.
 
-Writes projects/regulation-tracker/checks.json: law id -> {"s": "ok" | "part" | "none" | "shut", "f": [dates found], "d": day read}
+Writes projects/regulation-tracker/checks.json: law id -> {"s": "ok" | "part" | "none" | "shut", "f": [dates found], "d": day read, "p": the page with most of the dates when it is not the main source, "x": [dead links]}
   ok    every past date is on a source page       part  some are
   none  the page opened but shows none of them    shut  no source page could be read
 This proves a date is written on the page, not that it means what the tracker says it means.
@@ -100,6 +100,13 @@ def main():
             found = [e for e in sorted({e["d"] for e in l["e"]}) if any(forms(e).search(t) for t in open_)]
             hit = [d for d in want if d in found]
             out[l["id"]] = {"s": "shut" if not open_ else "ok" if len(hit) == len(want) else "part" if found else "none", "f": found, "d": today}
+            best = max(read, key=lambda u: sum(bool(read[u][0] and forms(d).search(read[u][0])) for d in found)) if found else l["u"]
+            if best != l["u"]:
+                out[l["id"]]["p"] = best
+        if dead := [u for u, (_, why) in read.items() if why and why.endswith((" 404", " 410"))]:
+            out[l["id"]]["x"] = dead
+        else:
+            out[l["id"]].pop("x", None)
         c = out[l["id"]]
         tally[c["s"]] += 1
         if c["s"] != "ok":
