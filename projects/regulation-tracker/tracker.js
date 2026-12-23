@@ -1,4 +1,4 @@
-// AI, automated decision, privacy, security and governance rules as threads climbing from proposal to effect.
+// AI, automated decision, privacy, security and governance law, on a globe (globe.js) or a timeline (scene, below).
 // stateOn() comes from stage.js. rules.json is built weekly from the Federal Register; laws.json is kept by hand.
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TOPICS = { AI: 'AI', ADMT: 'Automated decisions (ADMT)', Privacy: 'Privacy', Security: 'Security', Governance: 'Governance' };
@@ -9,8 +9,9 @@ const local = new Date(), TODAY = [local.getFullYear(), local.getMonth() + 1, lo
 let A = num('2018-01-01');
 const B = num('2028-12-31'), lanes = Object.keys(TOPICS), st = { tp: '', place: '', stage: '', year: '', q: '', day: num(TODAY), sel: null, sort: 'last', down: true, more: 0 }, PAGE = innerWidth < 900 ? 15 : 40;
 st.more = PAGE;
-let items = [], shown = [], view3 = null, timer = 0;
-const css = v => { const e = document.createElement('i'); e.style.color = `var(${v})`; $('stair').append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+let items = [], shown = [], view3 = null, map = null, timer = 0, view = 'map';
+const LIVE = ['live', 'phasing'], tell = t => { const m = $('msg'); m.hidden = !t; m.textContent = t || ''; };
+const css = v => { const e = document.createElement('i'); e.style.color = `var(${v})`; $('view').append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
 const link = u => /^https?:\/\//.test(u || '') ? esc(u) : '#';
 const dot = t => `<i class="dot" style="--c:var(--t-${t})"></i>`;
 
@@ -21,7 +22,7 @@ async function start() {
     // Court rulings and rescissions filed under another number are kept by hand, each with its source.
     for (const r of items) { const x = l.fixes[r.id]; if (x) { r.e = [...r.e.filter(e => !(x.drop || []).includes(e.k)), ...(x.e || [])].sort((a, b) => a.d < b.d ? -1 : 1); r.ctx = x.ctx || r.ctx; } }
     $('read').textContent = `Federal rules read ${nice(f[0].read)}. Other laws checked ${nice(l.checked)}.`;
-  } catch (e) { console.error(e); $('msg').textContent = 'The rules did not load. Reload the page to try again.'; return; }
+  } catch (e) { console.error(e); tell('The laws did not load. Reload the page to try again.'); return; }
   const at = {}; // a law on two topics is drawn in both rows
   for (const r of items) { r.lane = lanes.indexOf(r.tp[0]); r.off = {}; r.first = r.e.map(e => e.d).filter(Boolean).sort()[0]; r.low = `${r.t} ${r.w} ${r.what} ${r.ctx || ''} ${r.by || ''}`.toLowerCase(); r.tp.forEach(t => (at[t] ??= []).push(r)); }
   for (const k in at) at[k].forEach((r, i) => r.off[k] = ((i + .5) / at[k].length - .5) * .82);
@@ -32,19 +33,44 @@ async function start() {
   $('year').innerHTML = '<option value="">Started in any year</option>' + later.map(y => `<option>${y}</option>`).join('') + '<option value="old">Before 2010</option>';
   Object.assign($('day'), { min: A, max: B, value: st.day }); past();
   update();
-  try { view3 = await scene(); $('msg').remove(); view3.draw(); } catch (e) { console.error(e); $('msg').textContent = '3D is not available in this browser. Everything is listed below.'; }
+  try {
+    const { globe, VIEWS } = await import('./globe.js?v=1');
+    map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip });
+    $('jump').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('') + '<button data-z=".8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
+    $('jump').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.v ? map.fly(VIEWS[b.dataset.v]) : map.zoom(+b.dataset.z); };
+    new MutationObserver(() => map.paint()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => map.paint());
+    tell(''); update();
+  } catch (e) { console.error(e); tell('3D is not available in this browser. Everything is listed below.'); }
 }
-function update() {
-  const day = iso(st.day), c = {}; shown = [];
+// What each place has on the chosen day, whatever place is selected, so the rest of the map stays readable.
+let byPlace = {};
+function gather() {
+  byPlace = {}; const day = iso(st.day);
+  for (const { r, v } of matching(day, true)) { if (v.s === 'ended') continue; const d = byPlace[r.w] ??= { n: 0, total: 0, soon: null, stage: undefined }; d.total++; const live = LIVE.includes(v.s); if (live) d.n++;
+    if (live) d.stage = 'live'; else if (v.s === 'adopted' && d.stage !== 'live') d.stage = 'adopted'; else if (v.s === 'proposed' && !d.stage) d.stage = 'proposed'; const x = v.next[0]?.d; if (x && (!d.soon || x < d.soon)) d.soon = x; }
+}
+const sums = d => d ? `${d.n} in effect, ${d.total - d.n} adopted, paused or proposed${d.soon ? `. Next date ${nice(d.soon)}` : ''}` : 'Nothing listed here for these filters';
+function tip(k, e) { const t = $('tip'); t.hidden = !k; if (!k) return; t.innerHTML = `<b>${esc(k)}</b><br>${sums(byPlace[k])}`; const b = $('view').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; t.style.transform = `translate(${Math.max(6, Math.min(b.width - t.offsetWidth - 6, x - t.offsetWidth / 2))}px,${y > t.offsetHeight + 24 ? y - t.offsetHeight - 18 : y + 22}px)`; }
+async function show(v) {
+  view = v; $('globe').hidden = $('legend').hidden = $('jump').hidden = $('wide').hidden = v !== 'map'; $('stair').hidden = $('span').hidden = $('reset').hidden = v === 'map'; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.w === v);
+  if (v === 'time' && !view3) try { tell('Drawing the timeline'); view3 = await scene(); tell(''); } catch (e) { console.error(e); return tell('3D is not available in this browser. Everything is listed below.'); }
+  update();
+}
+function matching(day, anywhere) {
+  const out = [];
   for (const r of items) {
     const v = stateOn(r, day);
-    if (!v || (st.place === '*us' ? !r.st : st.place && r.w !== st.place) || (st.stage && v.s !== st.stage) || (st.year && (st.year === 'old' ? r.first >= '2010' : r.first.slice(0, 4) !== st.year)) || (st.q && !r.low.includes(st.q))) continue;
-    r.tp.forEach(t => c[t] = (c[t] || 0) + 1);
-    if (!st.tp || r.tp.includes(st.tp)) shown.push({ r, v });
+    if (!v || (!anywhere && (st.place === '*us' ? !r.st : st.place && r.w !== st.place)) || (st.stage && v.s !== st.stage) || (st.year && (st.year === 'old' ? r.first >= '2010' : r.first.slice(0, 4) !== st.year)) || (st.q && !r.low.includes(st.q)) || (anywhere && st.tp && !r.tp.includes(st.tp))) continue;
+    out.push({ r, v });
   }
+  return out;
+}
+function update() {
+  const day = iso(st.day), c = {}, all = matching(day); all.forEach(o => o.r.tp.forEach(t => c[t] = (c[t] || 0) + 1)); shown = all.filter(o => !st.tp || o.r.tp.includes(st.tp)); gather();
   $('topics').innerHTML = lanes.map(t => `<button data-t="${t}" aria-pressed="${st.tp === t}">${dot(t)}${TOPICS[t]} <b>${c[t] || 0}</b></button>`).join('');
   $('dayout').textContent = nice(day) + (day === TODAY ? ' (today)' : ''); $('today').hidden = day === TODAY;
-  next(day); list(day); card(day); view3?.draw();
+  next(day); list(day); card(day); if (view === 'map') map?.draw(byPlace, st.place); else view3?.draw();
+  $('wide').innerHTML = ['US federal', 'European Union'].map(k => `<button data-k="${k}" aria-pressed="${st.place === k}">${k} <b>${byPlace[k]?.total || 0}</b></button>`).join('');
 }
 function next(day) {
   const by = {};
@@ -69,9 +95,17 @@ function past() {
   const eras = [['Before 2010', '0', '2010'], ['2010 to 2017', '2010', '2018'], ['2018 to 2021', '2018', '2022'], ['2022 to 2024', '2022', '2025'], ['2025 and later', '2025', '9']];
   $('past').innerHTML = eras.map(([n, a, b], i) => { const x = items.filter(r => r.ctx && r.first >= a && r.first < b).sort((p, q) => p.first < q.first ? -1 : 1); return x.length ? `<details${i ? '' : ' open'}><summary>${n} <span>${x.length}</span></summary><ol>${x.map(r => `<li><time>${r.first.slice(0, 4)}</time><div><button data-id="${esc(r.id)}">${dot(r.tp[0])}${esc(r.t)}</button><p>${esc(r.ctx)}</p></div></li>`).join('')}</ol></details>` : ''; }).join('');
 }
+// A state with nothing listed is still a place you can pick, so the menu gets it for as long as it is chosen.
+function go(_, k) { const s = $('place'); if (k && ![...s.options].some(o => o.value === k)) s.add(new Option(k, k)); s.value = k; set('place', k); }
+function placeCard() {
+  const k = st.place, d = byPlace[k], over = map?.state(k) ? 'US federal' : '', s = shown.slice().sort((a, b) => Object.keys(STAGES).indexOf(a.v.s) - Object.keys(STAGES).indexOf(b.v.s) || (a.v.pts.at(-1).d < b.v.pts.at(-1).d ? 1 : -1));
+  const groups = Object.keys(STAGES).map(g => [g, s.filter(o => o.v.s === g)]).filter(g => g[1].length).sort((a, b) => (LIVE.includes(b[0]) ? 1 : 0) - (LIVE.includes(a[0]) ? 1 : 0));
+  $('rule').innerHTML = `<button id="x">Close</button><h2>${esc(k)}</h2><p>${d ? sums(d) : `${esc(sums(d))}. This list may be missing some.`}</p>${over ? `<p><button class="ln" data-k="US federal">US federal rules</button> apply here too (${byPlace['US federal']?.total || 0} listed).</p>` : ''}${groups.map(([g, x]) => `<h3>${STAGES[g]}</h3><ul>${x.map(({ r, v }) => `<li><button class="ln" data-id="${esc(r.id)}">${dot(r.tp[0])}${esc(r.t)}</button>${v.next[0] ? `<small>Next: ${nice(v.next[0].d)}</small>` : ''}</li>`).join('')}</ul>`).join('')}`;
+  $('rule').scrollTop = 0; $('x').onclick = () => { go('place', ''); };
+}
 function card(day) {
-  const o = st.sel && shown.find(o => o.r.id === st.sel); $('rule').hidden = !o; if (!o) return; const { r, v } = o;
-  $('rule').innerHTML = `<button id="x">Close</button><h2>${esc(r.t)}</h2><p>${esc(r.w)}${r.by ? ', ' + esc(r.by) : ''}</p><p><strong>${STAGES[v.s]}</strong>${v.comment ? `. Comments close ${nice(v.comment)}` : ''}</p>${r.what ? `<p>${esc(r.what)}</p>` : ''}${r.ctx ? `<p><strong>Background:</strong> ${esc(r.ctx)}</p>` : ''}<ol>${r.e.filter(e => e.d).map(e => `<li class="${e.d > day ? 'ahead' : ''}"><time>${nice(e.d)}</time>${e.u ? `<a href="${link(e.u)}">${esc(e.n)}</a>` : `<span>${esc(e.n)}</span>`}</li>`).join('')}</ol>${r.dates ? `<p><small>Dates as published: ${esc(r.dates)}</small></p>` : ''}${r.note ? `<p><small>${esc(r.note)}</small></p>` : ''}<p><a href="${link(r.u)}">${r.official === false ? 'Source (not the official text)' : 'Official source'}</a></p>`;
+  const o = st.sel && shown.find(o => o.r.id === st.sel); $('rule').hidden = !o && !(view === 'map' && st.place && st.place !== '*us'); if ($('rule').hidden) return; if (!o) return placeCard(); const { r, v } = o;
+  $('rule').innerHTML = `<button id="x">${view === 'map' && st.place ? 'Back' : 'Close'}</button><h2>${esc(r.t)}</h2><p>${esc(r.w)}${r.by ? ', ' + esc(r.by) : ''}</p><p><strong>${STAGES[v.s]}</strong>${v.comment ? `. Comments close ${nice(v.comment)}` : ''}</p>${r.what ? `<p>${esc(r.what)}</p>` : ''}${r.ctx ? `<p><strong>Background:</strong> ${esc(r.ctx)}</p>` : ''}<ol>${r.e.filter(e => e.d).map(e => `<li class="${e.d > day ? 'ahead' : ''}"><time>${nice(e.d)}</time>${e.u ? `<a href="${link(e.u)}">${esc(e.n)}</a>` : `<span>${esc(e.n)}</span>`}</li>`).join('')}</ol>${r.dates ? `<p><small>Dates as published: ${esc(r.dates)}</small></p>` : ''}${r.note ? `<p><small>${esc(r.note)}</small></p>` : ''}<p><a href="${link(r.u)}">${r.official === false ? 'Source (not the official text)' : 'Official source'}</a></p>`;
   $('rule').scrollTop = 0; $('x').onclick = () => { st.sel = null; update(); };
 }
 
@@ -140,10 +174,13 @@ async function scene() {
   const re = () => { drawGrid(); draw(); }; new MutationObserver(re).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', re);
   drawGrid(); return { draw, span() { drawGrid(); draw(); }, reset() { cv = { ...HOME }; ask(); } };
 }
+$('rule').onclick = e => { const b = e.target.closest('[data-id],[data-k]'); if (!b) return; if (b.dataset.id) { st.sel = b.dataset.id; update(); } else { st.sel = null; go('place', b.dataset.k); } };
+$('wide').onclick = e => { const b = e.target.closest('button'); if (b) { const k = st.place === b.dataset.k ? '' : b.dataset.k; st.sel = null; go('place', k); } };
+$('views').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.w); };
 const stop = () => { clearInterval(timer); timer = 0; $('play').textContent = 'Play'; }, goto = d => { st.day = d; $('day').value = d; update(); };
 $('topics').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tp = st.tp === b.dataset.t ? '' : b.dataset.t; update(); document.querySelector(`[data-t=${b.dataset.t}]`).focus(); };
-const set = (k, v) => { st[k] = v; st.more = PAGE; update(); };
-$('place').onchange = e => set('place', e.target.value); $('stagef').onchange = e => set('stage', e.target.value); $('year').onchange = e => set('year', e.target.value); $('q').oninput = e => set('q', e.target.value.trim().toLowerCase());
+function set(k, v) { st[k] = v; st.more = PAGE; update(); };
+$('place').onchange = e => { st.sel = null; set('place', e.target.value); }; $('stagef').onchange = e => set('stage', e.target.value); $('year').onchange = e => set('year', e.target.value); $('q').oninput = e => set('q', e.target.value.trim().toLowerCase());
 $('clear').onclick = () => { for (const i of ['place', 'stagef', 'year', 'q']) $(i).value = ''; Object.assign(st, { tp: '', place: '', stage: '', year: '', q: '', more: PAGE }); update(); };
 $('sort').innerHTML = Object.entries(COLS).map(([k, c]) => `<option value="${k}">Sort by ${c[0].toLowerCase()}</option>`).join('');
 const order = (k, flip) => { st.down = flip && st.sort === k ? !st.down : COLS[k][2]; st.sort = k; list(); };
@@ -152,5 +189,5 @@ $('sort').onchange = e => order(e.target.value); $('dir').onclick = () => { st.d
 $('span').onchange = e => { A = num(e.target.value); $('day').min = A; if (st.day < A) st.day = A; $('day').value = st.day; update(); view3?.span(); };
 $('day').oninput = e => { stop(); st.day = +e.target.value; update(); }; $('today').onclick = () => { stop(); goto(num(TODAY)); }; $('reset').onclick = () => view3?.reset();
 $('play').onclick = () => { if (timer) return stop(); if (!items.length) return; if (st.day >= B) st.day = A; $('play').textContent = 'Pause'; timer = setInterval(() => { goto(Math.min(B, st.day + 10)); if (st.day >= B) stop(); }, 90); };
-for (const i of ['next', 'list', 'past']) $(i).onclick = e => { const b = e.target.closest('button'); if (!b) return; stop(); st.sel = b.dataset.id; if (!shown.some(o => o.r.id === st.sel)) { $('clear').click(); if (!shown.some(o => o.r.id === st.sel)) goto(num(TODAY)); } update(); $('stair').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
+for (const i of ['next', 'list', 'past']) $(i).onclick = e => { const b = e.target.closest('button'); if (!b) return; stop(); st.sel = b.dataset.id; if (!shown.some(o => o.r.id === st.sel)) { $('clear').click(); if (!shown.some(o => o.r.id === st.sel)) goto(num(TODAY)); } if (view === 'map') { const w = items.find(r => r.id === st.sel).w; $('place').value = w; st.place = w; } update(); $('view').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
 start();

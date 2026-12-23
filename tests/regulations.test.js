@@ -9,3 +9,9 @@ const dir='../projects/regulation-tracker/',[m,...rules]=require(dir+'rules.json
 t('every entry is complete and its dates are in order',()=>{const ids=new Set();for(const x of all){a.ok(!ids.has(x.id),x.id);ids.add(x.id);a.ok(x.t&&x.w&&x.u.startsWith('https://')&&x.tp.length,x.id);const d=x.e.map(e=>e.d);a.ok(d.length,x.id);d.forEach(y=>a.match(y,/^\d{4}-\d\d-\d\d$/,x.id));a.deepEqual(d,[...d].sort(),x.id);x.tp.forEach(y=>a.ok(['AI','ADMT','Privacy','Security','Governance'].includes(y),x.id))}});
 t('every correction points at a real rule and names its source',()=>{for(const [id,x] of Object.entries(L.fixes)){a.ok(all.some(r=>r.id===id),id);(x.e||[]).forEach(e=>a.ok(e.u,id))}});
 t('every entry has a rising path on every sampled day',()=>{for(let d=Date.parse('1974-01-01');d<=Date.parse('2030-12-31');d+=30*864e5){const day=new Date(d).toISOString().slice(0,10);for(const x of all){const v=f(x,day);if(v){const p=[...v.pts,...v.next];for(let i=1;i<p.length;i++)a.ok(p[i].d>=p[i-1].d&&p[i].y>=p[i-1].y,x.id+day)}}}});
+t('every place with a law can be drawn on the globe', () => {
+  const fs = require('fs'), dir = __dirname + '/../projects/regulation-tracker/', src = fs.readFileSync(dir + 'globe.js', 'utf8');
+  const shapes = new Set(JSON.parse(fs.readFileSync(dir + 'shapes.json')).map(s => s[0])), laws = JSON.parse(fs.readFileSync(dir + 'laws.json')).laws;
+  const lost = [...new Set(laws.map(l => l.w))].filter(w => !shapes.has(w) && !src.includes(`'${w}': [`) && !new RegExp(`\\b${w}: \\[`).test(src));
+  a.deepEqual(lost, []);
+});
