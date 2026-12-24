@@ -1,80 +1,109 @@
-// The 3D view. One slab per element, three arrangements of the same 118 slabs, and one tongue.
-// A slab's colour and height are its answer. Gases float, liquids shine, radioactive ones shed sparks, and 104 to 118 flicker.
+// The 3D view. One slab per element, three arrangements of the same 118 slabs, one tongue, and the ghosts of your mistakes.
+// A slab's colour and height are its answer. Gases are glass plates that float, liquids shine, radioactive ones shed sparks, and 104 to 118 blink out.
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TIERS, ORDER } from './elements.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-const BLANK = { face: '#2B3140', ink: '#C9D2E3', side: '#1B202C', height: .16 };
+const BLANK = { face: '#2A3040', ink: '#C9D2E3', side: '#1A1F2B', height: .16 };
 const GOLD = '#E8BB5C', FONT = '"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif';
-const PINK = new T.Color('#F0718F'), ASH = new T.Color('#77707C');
-const lum = hex => { const c = [1, 3, 5].map(i => { const v = parseInt(hex.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
-const ink = hex => lum(hex) > .2 ? '#0A1020' : '#DCE9FF';
+const ASH = new T.Color('#7C7482');
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16));
+const lum = hex => { const c = rgb(hex).map(v => (v /= 255) <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const ink = hex => lum(hex) > .2 ? '#0A1020' : '#E6EEFF';
+const tint = (hex, k, a = 1) => { const [r, g, b] = rgb(hex).map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))); return `rgba(${r},${g},${b},${a})`; };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const inOut = t => (t = clamp(t)) < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const out = t => 1 - Math.pow(1 - clamp(t), 3);
+const back = t => { t = clamp(t) - 1; return 1 + 2.2 * t * t * t + 1.2 * t * t; }; // arrives a little past, then settles
 const bump = t => t <= 0 || t >= 1 ? 0 : Math.pow(Math.sin(Math.PI * t), .8);
 const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const LYING = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2), FACING = new T.Quaternion();
-const RING = [2, 8, 8, 18, 18, 32, 32];
+const RING = [2, 8, 8, 18, 18, 32, 32], ringR = p => Math.max(RING[p] / (2 * Math.PI), 1), ringY = p => (3 - p) * 1.1;
+const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const picture = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
 
 export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick, onHover, shown }) {
+  const small = Math.min(innerWidth, innerHeight) < 700 || (navigator.deviceMemory || 8) < 4, TS = small ? 160 : 256, px = TS / 256;
   const ren = new T.WebGLRenderer({ antialias: true, alpha: true });
-  ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.08;
+  ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
   const cv = ren.domElement; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv);
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .5, 900), probe = cam.clone();
   sc.fog = new T.Fog(0x0B0D12, 40, 90); sc.add(cam);
-  sc.add(new T.HemisphereLight(0xe4eaff, 0x1c2030, 1.5));
-  const key = new T.DirectionalLight(0xffffff, 2.0); key.position.set(-7, 10, 9); key.target.position.set(0, 0, -30); cam.add(key, key.target);
-  const rim = new T.DirectionalLight(0x8B5CF6, 1.1); rim.position.set(6, 5, -12); sc.add(rim);
+
+  /* ---------- light: a small studio, so the slabs have something to reflect ---------- */
+  { const room = new T.Scene(); room.background = new T.Color(0x06080d);
+    const box = (w, h, x, y, z, c, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+    box(12, 7, 0, 10, 2, 0xffffff, 7); box(6, 9, -10, 3, 4, 0xbcd2ff, 3.2); box(6, 9, 10, 2, -3, 0x8B5CF6, 2.6); box(9, 3, 0, 2, -10, 0xE5399F, 1.6); box(8, 2, 0, -6, 6, 0x2196F3, .8);
+    const pm = new T.PMREMGenerator(ren); sc.environment = pm.fromScene(room, .035).texture; sc.environmentIntensity = .62; pm.dispose(); }
+  sc.add(new T.HemisphereLight(0xe2e8ff, 0x161a26, .85));
+  const sun = new T.DirectionalLight(0xffffff, 2.3), sunDir = V(-.38, .82, .43).normalize(), SUN = { table: V(-.38, .82, .43).normalize(), verdicts: V(-.5, .48, .72).normalize(), tower: V(-.52, .66, .54).normalize() };
+  sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 5, far: 110 }); sc.add(sun, sun.target);
+  const fill = new T.DirectionalLight(0xffffff, .55); fill.position.set(-5, 6, 9); fill.target.position.set(0, 0, -30); cam.add(fill, fill.target);
+  const rim = new T.DirectionalLight(0x8B5CF6, .9); rim.position.set(6, 5, -12); sc.add(rim);
   const aniso = ren.capabilities.getMaxAnisotropy();
 
-  /* ---------- the slabs ---------- */
-  const geo = new RoundedBoxGeometry(.92, .92, .5, 3, .07);
-  { // Three draws a slab: sides, face, back. The face gets a flat picture of its own.
-    const g = geo.groups.map(x => ({ ...x })), uv = geo.attributes.uv, p = geo.attributes.position; geo.clearGroups();
-    geo.addGroup(0, g[4].start, 0); geo.addGroup(g[4].start, g[4].count, 1); geo.addGroup(g[5].start, g[5].count, 0);
-    for (let i = g[4].start; i < g[4].start + g[4].count; i++) uv.setXY(i, p.getX(i) / .92 + .5, p.getY(i) / .92 + .5);
-  }
+  /* ---------- the slabs: one body shared by all, one printed face each ---------- */
+  const part = (g, ranges) => { const o = new T.BufferGeometry(); for (const name of ['position', 'normal', 'uv']) { const a = g.attributes[name], n = a.itemSize, bits = ranges.map(([s, c]) => a.array.subarray(s * n, (s + c) * n)), arr = new Float32Array(bits.reduce((x, y) => x + y.length, 0)); let k = 0; for (const b of bits) { arr.set(b, k); k += b.length; } o.setAttribute(name, new T.BufferAttribute(arr, n)); } return o; };
+  const round = new RoundedBoxGeometry(.9, .9, .5, 4, .085), gr = round.groups, capGeo = part(round, [[gr[4].start, gr[4].count]]), bodyGeo = part(round, [[0, gr[4].start], [gr[5].start, gr[5].count]]);
+  { const uv = capGeo.attributes.uv, p = capGeo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / .9 + .5, p.getY(i) / .9 + .5); }
+  const bodies = new T.InstancedMesh(bodyGeo, new T.MeshPhysicalMaterial({ roughness: .46, metalness: .2, clearcoat: .4, clearcoatRoughness: .35 }), E.length);
+  bodies.instanceMatrix.setUsage(T.DynamicDrawUsage); bodies.castShadow = bodies.receiveShadow = true; bodies.frustumCulled = false; sc.add(bodies);
   const tiles = E.map((e, i) => {
-    const c = document.createElement('canvas'); c.width = c.height = 192;
-    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = aniso;
-    const body = new T.MeshStandardMaterial({ roughness: .6, metalness: .1 });
-    const face = new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .1, roughness: .5, metalness: .05 });
-    const mesh = new T.Mesh(geo, [body, face]); mesh.userData.i = i; sc.add(mesh);
-    return { i, e, mesh, body, face, tex, ctx: c.getContext('2d'), p0: V(), p1: V(), q0: new T.Quaternion(), q1: new T.Quaternion(), t0: -1e9, dur: 1, base: V(), quat: new T.Quaternion(),
+    const [c, ctx] = canvas(TS), tex = picture(c), glass = e.phase === 'g'; tex.anisotropy = aniso;
+    const face = new T.MeshPhysicalMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .1, roughness: .4, clearcoat: 1, clearcoatRoughness: .16, transparent: glass || e.brief });
+    const mesh = new T.Mesh(capGeo, face); mesh.userData.i = i; mesh.receiveShadow = !glass; mesh.castShadow = glass; sc.add(mesh);
+    return { i, e, mesh, face, tex, ctx, glass, col: new T.Color(), p0: V(), p1: V(), q0: new T.Quaternion(), q1: new T.Quaternion(), t0: -1e9, dur: 1, born: -1e9, base: V(), quat: new T.Quaternion(),
       h: BLANK.height, lift: 0, press: 0, op: 1, glowAt: -1e9, wetAt: -1e9, shakeAt: -1e9, wobbleAt: -1e9, dodgeAt: -1e9, seed: hash(i + 1) };
   });
-  const meshes = tiles.map(t => t.mesh);
+  const faces = tiles.map(t => t.mesh);
+  // A slab's face: number, symbol and name, printed the way a good periodic table prints them.
   function paint(t) {
-    const c = t.ctx, e = t.e, see = shown(t.i), col = see ? TIERS[e.tier].color : BLANK.face, fg = see ? ink(col) : BLANK.ink;
-    c.globalAlpha = 1; c.fillStyle = col; c.fillRect(0, 0, 192, 192);
-    c.strokeStyle = see && e.tier === 'yes' ? 'rgba(160,190,255,.30)' : 'rgba(255,255,255,.20)'; c.lineWidth = 3; c.beginPath(); c.roundRect(10, 10, 172, 172, 15); c.stroke();
-    c.fillStyle = fg; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.font = `600 33px ${FONT}`; c.globalAlpha = .82; c.fillText(e.n, 23, 52);
-    c.globalAlpha = 1; c.textAlign = 'center'; c.font = `700 ${e.sym.length > 1 ? 84 : 94}px ${FONT}`; c.fillText(e.sym, 96, 146);
-    if (S.licked.has(t.i)) { c.fillStyle = GOLD; c.beginPath(); c.arc(160, 36, 11, 0, 7); c.fill(); c.strokeStyle = 'rgba(10,16,32,.55)'; c.lineWidth = 3; c.stroke(); }
+    const c = t.ctx, e = t.e, see = shown(t.i), col = see ? TIERS[e.tier].color : BLANK.face, fg = t.glass ? '#EAF1FF' : see ? ink(col) : BLANK.ink;
+    c.setTransform(px, 0, 0, px, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, 256, 256);
+    const g = c.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, tint(col, .13, t.glass ? .42 : 1)); g.addColorStop(1, tint(col, -.16, t.glass ? .3 : 1)); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+    c.strokeStyle = t.glass ? tint(col, .55, .95) : tint(col, .45, .5); c.lineWidth = t.glass ? 5 : 3; c.beginPath(); c.roundRect(13, 13, 230, 230, 20); c.stroke();
+    c.fillStyle = fg; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.font = `600 38px ${FONT}`; c.globalAlpha = .8; c.fillText(e.n, 30, 64);
+    c.globalAlpha = 1; c.textAlign = 'center'; c.font = `700 ${e.sym.length > 1 ? 104 : 116}px ${FONT}`; c.fillText(e.sym, 128, 172);
+    c.globalAlpha = .78; c.font = `600 21px ${FONT}`; if ('letterSpacing' in c) c.letterSpacing = '1.5px'; const name = e.name.toUpperCase(), w = c.measureText(name).width;
+    c.save(); c.translate(128, 222); if (w > 196) c.scale(196 / w, 1); c.fillText(name, 0, 0); c.restore(); if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.globalAlpha = 1; if (S.licked.has(t.i)) { c.fillStyle = GOLD; c.beginPath(); c.arc(212, 46, 14, 0, 7); c.fill(); c.strokeStyle = 'rgba(10,16,32,.55)'; c.lineWidth = 4; c.stroke(); }
     t.tex.needsUpdate = true;
-    t.body.color.set(see ? col : BLANK.side); if (see) t.body.color.multiplyScalar(e.tier === 'yes' ? .8 : .62);
-    const wet = e.phase === 'l'; t.rough = wet ? .12 : .5; t.face.metalness = wet && e.sym === 'Hg' ? .55 : .05; t.body.roughness = wet ? .2 : .6; t.body.metalness = wet && e.sym === 'Hg' ? .6 : .1;
+    t.col.set(see ? col : BLANK.side); if (see) t.col.multiplyScalar(e.tier === 'yes' ? .82 : .6); bodies.setColorAt(t.i, t.col); bodies.instanceColor.needsUpdate = true;
+    t.rough = e.phase === 'l' ? .08 : .4; t.face.metalness = e.sym === 'Hg' ? .6 : 0;
   }
   const refresh = i => paint(tiles[i]), refreshAll = () => tiles.forEach(paint);
   refreshAll(); if (document.fonts && document.fonts.load) document.fonts.load(`700 84px ${FONT}`).then(refreshAll, () => {});
 
+  // Warm light under the dangerous ones, like coals.
+  const glowTex = (() => { const [c, x] = canvas(64), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.45, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+  const coals = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: glowTex, blending: T.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, fog: false }), E.length);
+  coals.instanceMatrix.setUsage(T.DynamicDrawUsage); coals.frustumCulled = false; coals.renderOrder = 1; tiles.forEach(t => coals.setColorAt(t.i, t.col)); sc.add(coals);
+
+  // What each arrangement stands on. Only one is in the room at a time.
+  const graphite = () => new T.MeshPhysicalMaterial({ color: 0x10131b, roughness: .5, metalness: .35, clearcoat: .5, clearcoatRoughness: .3, transparent: true, opacity: 0 });
+  const prop = (view, mesh) => { mesh.traverse(o => { o.receiveShadow = true; }); mesh.visible = false; sc.add(mesh); return { view, mesh, on: 0 }; };
+  const rails = new T.Group(); RING.forEach((n, p) => { const m = new T.Mesh(new T.TorusGeometry(ringR(p) - .02, .028, 8, 120), new T.MeshPhysicalMaterial({ color: 0x8a93a8, roughness: .3, metalness: .9, transparent: true, opacity: 0 })); m.rotation.x = Math.PI / 2; m.position.y = ringY(p) - .5; rails.add(m); });
+  { const g = new T.CylinderGeometry(.11, .11, 7.9, 24, 24, true), c = [], a = new T.Color(0x2196F3), b = new T.Color(0xFF5533), k = new T.Color(); for (let i = 0; i < g.attributes.position.count; i++) { k.copy(b).lerp(a, clamp(g.attributes.position.getY(i) / 7.9 + .5)); c.push(k.r, k.g, k.b); }
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); const core = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, toneMapped: false, fog: false })); core.position.y = -.2; rails.add(core); }
+  const props = [prop('table', new T.Mesh(new RoundedBoxGeometry(19.3, .34, 10.95, 3, .14), graphite())), prop('tower', new T.Mesh(new T.CylinderGeometry(6.5, 6.8, .36, 120), graphite())), prop('verdicts', new T.Mesh(new RoundedBoxGeometry(24.6, .34, 2.6, 3, .14), graphite())), prop('tower', rails)];
+  props[0].mesh.position.set(0, -.17, 0); props[1].mesh.position.y = ringY(6) - .5 - .2; props[2].mesh.position.set(0, -6.05 - .17, .35);
+
   // The two stars that mark where the long rows belong, and the gold frame around your pick.
   const stars = ['*', '**'].map((s, k) => {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-    x.strokeStyle = '#4A5E82'; x.lineWidth = 3; x.setLineDash([9, 8]); x.beginPath(); x.roundRect(8, 8, 112, 112, 12); x.stroke();
+    const [c, x] = canvas(128); x.strokeStyle = '#4A5E82'; x.lineWidth = 3; x.setLineDash([9, 8]); x.beginPath(); x.roundRect(8, 8, 112, 112, 12); x.stroke();
     x.fillStyle = '#8FA3C4'; x.font = `600 54px ${FONT}`; x.textAlign = 'center'; x.fillText(s, 64, 92);
-    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
-    const m = new T.Mesh(new T.PlaneGeometry(.92, .92), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    const m = new T.Mesh(new T.PlaneGeometry(.9, .9), new T.MeshBasicMaterial({ map: picture(c), transparent: true, depthWrite: false, opacity: 0 }));
     m.quaternion.copy(LYING); m.position.set(2 - 8.5, .02, 5 + k - 4.275); sc.add(m); return m;
   });
   const frame = (color, opacity) => {
     const s = new T.Shape(), hole = new T.Path(), rr = (p, w, r) => { const a = w / 2; p.moveTo(-a + r, -a); p.lineTo(a - r, -a); p.quadraticCurveTo(a, -a, a, -a + r); p.lineTo(a, a - r); p.quadraticCurveTo(a, a, a - r, a); p.lineTo(-a + r, a); p.quadraticCurveTo(-a, a, -a, a - r); p.lineTo(-a, -a + r); p.quadraticCurveTo(-a, -a, -a + r, -a); };
-    rr(s, 1.09, .13); rr(hole, .955, .085); s.holes.push(hole);
-    const m = new T.Mesh(new T.ShapeGeometry(s, 6), new T.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, side: T.DoubleSide, fog: false })); m.visible = false; m.renderOrder = 3; sc.add(m); return m;
+    rr(s, 1.08, .14); rr(hole, .94, .1); s.holes.push(hole);
+    const m = new T.Mesh(new T.ShapeGeometry(s, 6), new T.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, side: T.DoubleSide, fog: false, toneMapped: false })); m.visible = false; m.renderOrder = 3; sc.add(m); return m;
   };
-  const pickRing = frame(GOLD, 1), hoverRing = frame('#FFFFFF', .5);
+  const pickRing = frame(GOLD, 1), hoverRing = frame('#FFFFFF', .55);
 
   /* ---------- three arrangements ---------- */
   let portrait = false, labelSet = [];
@@ -84,7 +113,7 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
       const z = r => (r < 7 ? r : r + .55) - 4.275;
       E.forEach((e, i) => { pos[i] = V(e.col - 8.5, 0, z(e.row)); quat[i] = LYING; });
       marks.push({ html: 'Lanthanides', at: V(-6.2, 0, z(7)), side: 'left' }, { html: 'Actinides', at: V(-6.2, 0, z(8)), side: 'left' });
-      box.set(V(-9, 0, -4.8), V(9, .6, 4.8));
+      box.set(V(-9, 0, -4.8), V(9, .6, 4.8)); for (const x of [-9.75, 9.75]) for (const z of [-5.55, 5.55]) marks.push({ at: V(x, 0, z), side: 'room' }); // room for the board
     } else if (view === 'verdicts') {
       const groups = ORDER.map(t => E.map((e, i) => i).filter(i => E[i].tier === t));
       if (portrait) { // four blocks, one above the next
@@ -95,58 +124,59 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
         box.set(V(-4.6, y + 1.45 + .4 - mid, 0), V(4.6, 1.4 - mid, .6));
       } else { // four bars, built from the elements themselves
         const wide = [5, 3, 5, 5], gap = 1.5, total = wide.reduce((a, b) => a + b) + gap * 3; let x = -total / 2;
-        groups.forEach((g, k) => { const w = wide[k], cx = x + w / 2; marks.push({ html: `<b>${g.length}</b>${TIERS[ORDER[k]][W < 700 ? 'short' : 'label']}`, at: V(cx, -6.25, 0), side: 'under' });
+        groups.forEach((g, k) => { const w = wide[k], cx = x + w / 2; marks.push({ html: `<b>${g.length}</b>${TIERS[ORDER[k]][W < 700 ? 'short' : 'label']}`, at: V(cx, -6.7, 1.2), side: 'under' });
           g.forEach((i, j) => { pos[i] = V(x + .5 + j % w, Math.floor(j / w) - 5.5, 0); quat[i] = FACING; }); x += w + gap; });
-        box.set(V(-total / 2, -7.6, 0), V(total / 2, 6.1, .6));
+        box.set(V(-total / 2, -8, 0), V(total / 2, 6.1, .6));
       }
     } else { // one ring per period, lined up on the first column
-      E.forEach((e, i) => { const L = RING[e.period], r = Math.max(L / (2 * Math.PI), 1), a = 2 * Math.PI * (e.k + .5) / L;
-        pos[i] = V(Math.sin(a) * r, (3 - e.period) * 1.1, Math.cos(a) * r); quat[i] = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), a); });
-      box.set(V(-5.7, -3.8, -5.7), V(5.7, 3.8, 5.7));
+      E.forEach((e, i) => { const L = RING[e.period], r = ringR(e.period), a = 2 * Math.PI * (e.k + .5) / L;
+        pos[i] = V(Math.sin(a) * r, ringY(e.period), Math.cos(a) * r); quat[i] = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), a); });
+      box.set(V(-5.7, -4.1, -5.7), V(5.7, 3.8, 5.7));
     }
     return { pos, quat, box, marks };
   }
-  const CAM = { table: { az: 0, el: 1.08, azLim: [-1.2, 1.2], elLim: [.3, 1.5] }, verdicts: { az: -.3, el: .12, azLim: [-1.25, 1.25], elLim: [-.12, 1] }, tower: { az: .3, el: .24, azLim: null, elLim: [-.1, 1.1] } };
-  const R = { az: 0, el: 1, dist: 40, azTo: 0, elTo: 1, distTo: 40, zoom: 1, fit: 40, at: V(), atTo: V(), box: new T.Box3(), pts: [], view: null, idle: 0 };
+  const CAM = { table: { az: 0, el: 1.02, azLim: [-1.2, 1.2], elLim: [.3, 1.5] }, verdicts: { az: -.3, el: .12, azLim: [-1.25, 1.25], elLim: [-.12, 1] }, tower: { az: .3, el: .27, azLim: null, elLim: [-.05, 1.1] } };
+  const R = { az: 0, el: 1, dist: 40, azTo: 0, elTo: 1, distTo: 40, zoom: 1, fit: 40, at: V(), atTo: V(), box: new T.Box3(), pts: [], view: null, idle: 0, shakeAt: -1e9 };
   const dir = (az, el, o = V()) => o.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
   let W = 1, H = 1, padT = 0, padB = 0; const tall = () => W / Math.max(1, H - padT - padB) < .95;
   function fitDist() {
-    const c = CAM[R.view], b = R.box, ctr = b.getCenter(V()), d = dir(c.az, c.el), xl = Math.max(.3, (W - 30) / W), yl = Math.max(.2, (H - padT - padB - 20) / H);
+    const c = CAM[R.view], ctr = R.box.getCenter(V()), d = dir(c.az, c.el), xl = Math.max(.3, (W - 30) / W), yl = Math.max(.2, (H - padT - padB - 20) / H);
     probe.aspect = W / H; probe.fov = cam.fov; probe.updateProjectionMatrix();
-    const pts = R.pts;
     let lo = 4, hi = 700;
     for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; probe.position.copy(ctr).addScaledVector(d, m); probe.lookAt(ctr); probe.updateMatrixWorld(); probe.matrixWorldInverse.copy(probe.matrixWorld).invert();
-      pts.every(p => { const q = p.clone().project(probe); return Math.abs(q.x) <= xl && Math.abs(q.y) <= yl && q.z < 1; }) ? hi = m : lo = m; }
+      R.pts.every(p => { const q = p.clone().project(probe); return Math.abs(q.x) <= xl && Math.abs(q.y) <= yl && q.z < 1; }) ? hi = m : lo = m; }
     return hi;
   }
   function setLabels(marks) {
-    labels.textContent = ''; labelSet = marks.map(m => { const el = document.createElement('span'); el.className = 'lb ' + m.side; el.innerHTML = m.html; labels.append(el); return { el, at: m.at }; });
+    labels.textContent = ''; labelSet = marks.filter(m => m.html).map(m => { const el = document.createElement('span'); el.className = 'lb ' + m.side; el.innerHTML = m.html; labels.append(el); return { el, at: m.at }; });
   }
+  let swapAt = 0; // until then the slabs are in flight, and labels and stands wait
   function setView(view, now = clock(), snap = false) {
     const first = R.view === null, was = R.view; R.view = view; portrait = tall();
     const a = arrange(view), c = CAM[view];
-    tiles.forEach((t, i) => { t.p0.copy(t.base); t.q0.copy(t.quat); t.p1.copy(a.pos[i]); t.q1.copy(a.quat[i]); t.dur = 1050; t.t0 = first || snap || still ? -1e9 : now + t.e.n * 4.5; });
+    tiles.forEach((t, i) => { t.p0.copy(t.base); t.q0.copy(t.quat); t.p1.copy(a.pos[i]); t.q1.copy(a.quat[i]); t.dur = 1100; t.t0 = first || snap || still ? -1e9 : now + t.e.n * 4.5;
+      if (first) t.born = still ? -1e9 : now + 250 + a.pos[i].length() * 55 + t.seed * 120; }); // the first time, they rise from the middle outwards
     R.box.copy(a.box); // Fit the camera to the corners of every slab and to the room its labels need.
     R.pts = a.marks.map(m => m.side === 'under' ? m.at.clone().add(V(0, W < 700 ? -3.4 : -1.6, 0)) : m.side === 'left' ? m.at.clone().add(V(-2.6, 0, 0)) : m.at);
     a.pos.forEach((p, i) => { for (const x of [-.5, .5]) for (const y of [-.5, .5]) R.pts.push(V(x, y, .6).applyQuaternion(a.quat[i]).add(p)); }); R.fit = fitDist(); R.atTo.copy(a.box.getCenter(V()));
     if (was !== view) { R.azTo = c.az; R.elTo = c.el; R.zoom = 1; if (view !== 'tower') R.az = ((R.az + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
     R.distTo = R.fit * R.zoom;
-    if (first || snap || still) { R.az = R.azTo; R.el = R.elTo; R.dist = R.distTo; R.at.copy(R.atTo); }
-    setLabels(a.marks); labelsAt = now + (first || still ? 0 : 900);
+    if (first || snap || still) { R.az = R.azTo; R.el = R.elTo; R.dist = R.distTo; R.at.copy(R.atTo); sunDir.copy(SUN[view]); }
+    setLabels(a.marks); swapAt = first || still || snap ? 0 : now + 900;
   }
-  let labelsAt = 0;
 
   /* ---------- the tongue ---------- */
-  const SEG = 30, RAD = 14, tpos = new Float32Array((SEG + 1) * RAD * 3), tgeo = new T.BufferGeometry();
+  const SEG = 30, RAD = 16, tpos = new Float32Array((SEG + 1) * (RAD + 1) * 3), tgeo = new T.BufferGeometry();
   tgeo.setAttribute('position', new T.BufferAttribute(tpos, 3));
-  { const ix = []; for (let s = 0; s < SEG; s++) for (let r = 0; r < RAD; r++) { const a = s * RAD + r, b = s * RAD + (r + 1) % RAD, c = a + RAD, d = b + RAD; ix.push(a, c, b, b, c, d); } tgeo.setIndex(ix); }
-  { // A darker groove down the middle and a darker underside, so it reads as a tongue and not a ribbon.
-    const col = new Float32Array((SEG + 1) * RAD * 3);
-    for (let i = 0; i <= SEG; i++) for (let r = 0; r < RAD; r++) { const p = r / RAD * 2 * Math.PI, top = Math.sin(p), g = top > 0 ? Math.exp(-Math.pow(Math.cos(p) / .24, 2)) : 0, v = 1 - .24 * g - (top < 0 ? .14 : 0) + .05 * i / SEG; col.set([v, v * (1 - .1 * g), v * (1 - .04 * g)], (i * RAD + r) * 3); }
-    tgeo.setAttribute('color', new T.BufferAttribute(col, 3));
-  }
-  const tmat = new T.MeshPhysicalMaterial({ color: PINK.clone(), vertexColors: true, roughness: .4, clearcoat: .6, clearcoatRoughness: .25, side: T.DoubleSide, fog: false });
-  const tongue = new T.Mesh(tgeo, tmat); tongue.frustumCulled = false; tongue.visible = false; tongue.renderOrder = 4; sc.add(tongue);
+  { const ix = [], uv = []; for (let s = 0; s <= SEG; s++) for (let r = 0; r <= RAD; r++) { uv.push(r / RAD, s / SEG); if (s < SEG && r < RAD) { const a = s * (RAD + 1) + r, b = a + 1, c = a + RAD + 1, d = c + 1; ix.push(a, c, b, b, c, d); } } tgeo.setIndex(ix); tgeo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); }
+  // Its skin: a groove down the middle, a darker underside and a scatter of taste buds.
+  const [skin, sk] = canvas(256, 512), [rough, rk] = canvas(256, 512);
+  { const g = sk.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, '#c9556f'); g.addColorStop(.2, '#f08aa2'); g.addColorStop(.46, '#f79fb3'); g.addColorStop(.5, '#d86482'); g.addColorStop(.54, '#f79fb3'); g.addColorStop(.8, '#f08aa2'); g.addColorStop(1, '#c9556f'); sk.fillStyle = g; sk.fillRect(0, 0, 256, 512);
+    rk.fillStyle = '#808080'; rk.fillRect(0, 0, 256, 512);
+    for (let i = 0; i < 2600; i++) { const x = 40 + hash(i) * 176, y = hash(i + 4000) * 512, r = 1.2 + hash(i + 9000) * 2.4; sk.fillStyle = hash(i + 70) > .5 ? 'rgba(255,214,224,.34)' : 'rgba(190,70,100,.22)'; sk.beginPath(); sk.arc(x, y, r, 0, 7); sk.fill(); rk.fillStyle = 'rgba(255,255,255,.5)'; rk.beginPath(); rk.arc(x, y, r, 0, 7); rk.fill(); } }
+  const skinTex = picture(skin), bumpTex = new T.CanvasTexture(rough); skinTex.wrapT = bumpTex.wrapT = T.RepeatWrapping;
+  const tmat = new T.MeshPhysicalMaterial({ color: 0xffffff, map: skinTex, bumpMap: bumpTex, bumpScale: 1, roughness: .34, clearcoat: .8, clearcoatRoughness: .2, sheen: .6, sheenColor: 0xffc2d0, side: T.DoubleSide, fog: false });
+  const tongue = new T.Mesh(tgeo, tmat); tongue.frustumCulled = false; tongue.visible = false; tongue.castShadow = true; tongue.renderOrder = 4; sc.add(tongue);
   const b0 = V(), b1 = V(), b2 = V(), b3 = V(), cp = V(), ct = V(), sd = V(), up = V(), fw = V(), rt = V(), cu = V(), nn = V(), uu = V(), kk = V(), tmp = V();
   const bez = (t, o) => { const m = 1 - t; return o.set(0, 0, 0).addScaledVector(b0, m * m * m).addScaledVector(b1, 3 * m * m * t).addScaledVector(b2, 3 * m * t * t).addScaledVector(b3, t * t * t); };
   const bezT = (t, o) => { const m = 1 - t; return o.set(0, 0, 0).addScaledVector(tmp.subVectors(b1, b0), 3 * m * m).addScaledVector(tmp.subVectors(b2, b1), 6 * m * t).addScaledVector(tmp.subVectors(b3, b2), 3 * t * t).normalize(); };
@@ -156,12 +186,12 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     const t = (now - L.t0) / 1000, tile = tiles[L.i], A = .3, B = L.tier === 'dont' ? .5 : L.tier === 'maybe' ? .8 : .68, C = L.tier === 'dead' ? 1.55 : L.tier === 'dont' ? .82 : B + .36;
     if (!L.done && t >= A + .1) { L.done = true; land(L, now); }
     if (t >= C) { L = null; tongue.visible = false; return; }
-    const ext = t < A ? out(t / A) : t < B ? 1 : 1 - inOut((t - B) / (C - B)), s = clamp((t - A) / (B - A)) * (L.tier === 'dont' ? .55 : 1);
+    const ext = t < A ? out(t / A) : t < B ? 1 : 1 - inOut((t - B) / (C - B)), s = clamp((t - A) / (B - A)) * (L.tier === 'dont' ? .55 : 1), squash = !tile.glass && t > A && t < B ? Math.sin(Math.PI * clamp((t - A) / (B - A))) : 0;
     cam.getWorldDirection(fw); rt.crossVectors(fw, cam.up).normalize(); cu.crossVectors(rt, fw);
     nn.set(0, 0, 1).applyQuaternion(tile.quat); uu.set(0, 1, 0).applyQuaternion(tile.quat);
     const d0 = R.dist * .46, drop = d0 * Math.tan(cam.fov * Math.PI / 360) * (1 + (padB - padT) / H) + 1.3;
     b0.copy(cam.position).addScaledVector(fw, d0).addScaledVector(cu, -drop);
-    kk.copy(tile.base).addScaledVector(nn, tile.h + .09).addScaledVector(uu, -.34 + .68 * inOut(s));
+    kk.copy(tile.base).addScaledVector(nn, tile.h + .08).addScaledVector(uu, -.34 + .68 * inOut(s));
     b3.copy(b0).addScaledVector(fw, .6).lerp(kk, ext);
     const dead = L.tier === 'dead' && L.done, after = dead ? (t - A - .1) : 0;
     if (L.tier === 'dont' && L.done) b3.addScaledVector(rt, Math.sin(t * 70) * .1 * clamp(1 - (t - A - .1) * 3));
@@ -169,38 +199,39 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     const len = b0.distanceTo(b3);
     b1.copy(b0).lerp(b3, .34).addScaledVector(cu, len * .11);
     b2.copy(b3).addScaledVector(nn, len * .2 * ext).addScaledVector(uu, -len * .07).addScaledVector(cu, dead ? -after * 3 : 0);
-    tmat.color.copy(PINK).lerp(ASH, dead ? clamp(after * 4) : 0);
+    tmat.color.setScalar(1).lerp(ASH, dead ? clamp(after * 4) * .8 : 0); skinTex.offset.y = bumpTex.offset.y = -ext * .5;
     for (let i = 0; i <= SEG; i++) {
-      const u = i / SEG; bez(u, cp); bezT(u, ct);
+      const v = i / SEG; bez(v, cp); bezT(v, ct);
       sd.copy(rt).addScaledVector(ct, -rt.dot(ct)).normalize(); up.crossVectors(sd, ct);
-      const tip = u < .88 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((u - .88) / .12, 2))), tk = u < .92 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((u - .92) / .08, 2)));
-      const a = Math.max(.002, .5 * (.78 + .2 * u + .1 * Math.sin(Math.PI * u)) * tip), b = Math.max(.002, (.25 - .1 * u) * tk);
-      for (let r = 0; r < RAD; r++) {
-        const p = r / RAD * 2 * Math.PI, x = a * Math.cos(p); let y = b * Math.sin(p); if (y > 0) y -= .5 * b * Math.exp(-Math.pow(x / (.22 * a), 2));
-        const o = (i * RAD + r) * 3; tpos[o] = cp.x + sd.x * x + up.x * y; tpos[o + 1] = cp.y + sd.y * x + up.y * y; tpos[o + 2] = cp.z + sd.z * x + up.z * y;
+      const tip = v < .88 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((v - .88) / .12, 2))), tk = v < .92 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((v - .92) / .08, 2))), near = squash * clamp((v - .6) / .3);
+      const a = Math.max(.002, .5 * (.8 + .2 * v + .1 * Math.sin(Math.PI * v)) * tip * (1 + .2 * near)), b = Math.max(.002, (.26 - .1 * v) * tk * (1 - .35 * near));
+      for (let r = 0; r <= RAD; r++) { // the seam runs along the underside, where nobody looks
+        const p = r / RAD * 2 * Math.PI - Math.PI / 2, x = a * Math.cos(p); let y = b * Math.sin(p); if (y > 0) y -= .5 * b * Math.exp(-Math.pow(x / (.22 * a), 2));
+        const o = (i * (RAD + 1) + r) * 3; tpos[o] = cp.x + sd.x * x + up.x * y; tpos[o + 1] = cp.y + sd.y * x + up.y * y; tpos[o + 2] = cp.z + sd.z * x + up.z * y;
       }
     }
     tgeo.attributes.position.needsUpdate = true; tgeo.computeVertexNormals(); tongue.visible = ext > .015;
-    tile.press = !tile.e.phase.startsWith('g') && t > A && t < B ? .05 : 0;
+    tile.press = !tile.glass && t > A && t < B ? .06 : 0;
   }
 
-  /* ---------- what a lick does ---------- */
+  /* ---------- what a lick does, and the ghosts it leaves ---------- */
   let ripple = null;
-  const ghost = (() => {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
-    x.fillStyle = '#F4F1EA'; x.beginPath(); x.moveTo(20, 150); x.lineTo(20, 62); x.arc(64, 62, 44, Math.PI, 0); x.lineTo(108, 150);
-    x.quadraticCurveTo(97, 132, 86, 150); x.quadraticCurveTo(75, 132, 64, 150); x.quadraticCurveTo(53, 132, 42, 150); x.quadraticCurveTo(31, 132, 20, 150); x.fill();
-    x.fillStyle = '#0A1020'; x.beginPath(); x.ellipse(48, 60, 7, 10, 0, 0, 7); x.ellipse(80, 60, 7, 10, 0, 0, 7); x.fill();
-    x.fillStyle = '#F0718F'; x.beginPath(); x.roundRect(55, 84, 18, 26, 9); x.fill();
-    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
-    const m = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false, fog: false, opacity: 0 })); m.scale.set(1.15, 1.44, 1); m.visible = false; m.renderOrder = 5; sc.add(m);
-    return { m, at: -1e9, from: V() };
+  const ghostTex = (() => {
+    const [c, x] = canvas(192, 232); x.shadowColor = 'rgba(200,225,255,.9)'; x.shadowBlur = 22; x.fillStyle = '#F6F3EC';
+    x.beginPath(); x.moveTo(40, 200); x.lineTo(40, 96); x.arc(96, 96, 56, Math.PI, 0); x.lineTo(152, 200); x.quadraticCurveTo(138, 178, 124, 200); x.quadraticCurveTo(110, 178, 96, 200); x.quadraticCurveTo(82, 178, 68, 200); x.quadraticCurveTo(54, 178, 40, 200); x.fill();
+    x.shadowBlur = 0; x.fillStyle = '#0A1020'; x.beginPath(); x.ellipse(76, 92, 9, 13, 0, 0, 7); x.ellipse(116, 92, 9, 13, 0, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(79, 87, 3, 0, 7); x.arc(119, 87, 3, 0, 7); x.fill();
+    x.fillStyle = '#F27A96'; x.beginPath(); x.roundRect(84, 122, 24, 34, 12); x.fill(); x.strokeStyle = '#d0587a'; x.lineWidth = 2; x.beginPath(); x.moveTo(96, 126); x.lineTo(96, 146); x.stroke();
+    return picture(c);
   })();
+  const spirit = depth => { const m = new T.Sprite(new T.SpriteMaterial({ map: ghostTex, transparent: true, depthTest: depth, depthWrite: false, fog: false, toneMapped: false, opacity: 0 })); m.visible = false; m.renderOrder = depth ? 2 : 6; sc.add(m); return m; };
+  const ghost = { m: spirit(false), at: -1e9, i: 0 }, haunts = new Map();
+  const perch = (t, o) => o.copy(t.mesh.position).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h / 2 + .16).addScaledVector(cam.up, .6);
   function land(l, now) {
     const t = tiles[l.i]; l.cb(); t.glowAt = now; t.wetAt = now;
     if (l.tier === 'maybe') t.wobbleAt = now;
     if (l.tier === 'dont') t.shakeAt = now;
-    if (l.tier === 'dead') { ripple = { o: t.base.clone(), t0: now }; ghost.at = now; ghost.from.copy(t.base).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h + .5); stage.classList.remove('zap'); void stage.offsetWidth; stage.classList.add('zap'); }
+    if (l.tier === 'dead') { ripple = { o: t.base.clone(), t0: now }; ghost.at = now; ghost.i = l.i; R.shakeAt = now; stage.classList.remove('zap'); void stage.offsetWidth; stage.classList.add('zap'); }
   }
   function lick(i, cb) {
     const now = clock(), e = E[i];
@@ -212,67 +243,83 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
   }
 
   /* ---------- sparks off the radioactive ones ---------- */
-  const hot = tiles.filter(t => t.e.hot), NP = still ? 0 : 260, pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), pgeo = new T.BufferGeometry();
+  const hot = tiles.filter(t => t.e.hot), NP = still ? 0 : small ? 180 : 300, pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), pgeo = new T.BufferGeometry();
   pgeo.setAttribute('position', new T.BufferAttribute(pp, 3)); pgeo.setAttribute('color', new T.BufferAttribute(pc, 3));
-  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(.4, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
-  const points = new T.Points(pgeo, new T.PointsMaterial({ size: .21, map: dot, vertexColors: true, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); points.frustumCulled = false; sc.add(points);
+  const points = new T.Points(pgeo, new T.PointsMaterial({ size: .22, map: glowTex, vertexColors: true, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, toneMapped: false })); points.frustumCulled = false; sc.add(points);
   const pcol = new T.Color();
   function sparks(now) {
     for (let j = 0; j < NP; j++) {
-      const t = hot[j % hot.length], life = (now * .00042 * (.6 + hash(j) * .8) + hash(j + 500)) % 1, see = shown(t.i) && t.op > .3 ? 1 - life : 0;
+      const t = hot[j % hot.length], life = (now * .00042 * (.6 + hash(j) * .8) + hash(j + 500)) % 1, see = shown(t.i) && t.op > .3 ? Math.sin(Math.PI * life) : 0;
       nn.set(0, 0, 1).applyQuaternion(t.quat); kk.set(hash(j + 9) - .5, hash(j + 77) - .5, 0).multiplyScalar(.7).applyQuaternion(t.quat);
-      tmp.copy(t.mesh.position).addScaledVector(nn, t.h / 2 + life * 1.5).add(kk);
+      tmp.copy(t.mesh.position).addScaledVector(nn, t.h / 2 + life * 1.6).add(kk);
       pp[j * 3] = tmp.x; pp[j * 3 + 1] = tmp.y; pp[j * 3 + 2] = tmp.z;
-      pcol.set(TIERS[t.e.tier].color).multiplyScalar(see * .9); pc[j * 3] = pcol.r; pc[j * 3 + 1] = pcol.g; pc[j * 3 + 2] = pcol.b;
+      pcol.set(TIERS[t.e.tier].color).multiplyScalar(see * 1.1); pc[j * 3] = pcol.r; pc[j * 3 + 1] = pcol.g; pc[j * 3 + 2] = pcol.b;
     }
     pgeo.attributes.position.needsUpdate = true; pgeo.attributes.color.needsUpdate = true;
   }
 
   /* ---------- one frame ---------- */
   let time = 0, last = 0, hover = -1; const clock = () => manual ? time : performance.now();
-  const qa = new T.Quaternion(), ax = V(), pv = V();
+  const qa = new T.Quaternion(), ax = V(), pv = V(), sz = V(), mx = new T.Matrix4(), none = new T.Matrix4().makeScale(0, 0, 0), cc = new T.Color();
   function draw(now) {
-    const dt = Math.min(manual ? 9 : .05, Math.max(0, (now - last) / 1000)); last = now; const k = still ? 1 : 1 - Math.exp(-dt * 7), c = CAM[R.view];
-    if (R.view === 'tower' && !still && now > R.idle && S.cur < 0 && !L) R.azTo += dt * .13;
+    const dt = Math.min(manual ? 9 : .05, Math.max(0, (now - last) / 1000)); last = now; const k = still ? 1 : 1 - Math.exp(-dt * 7), quiet = now > R.idle && !L;
+    if (R.view === 'tower' && !still && quiet && S.cur < 0) R.azTo += dt * .13;
     R.az += (R.azTo - R.az) * k; R.el += (R.elTo - R.el) * k; R.dist += (R.distTo - R.dist) * k; R.at.lerp(R.atTo, k);
-    cam.position.copy(R.at).addScaledVector(dir(R.az, R.el, pv), R.dist); cam.lookAt(R.at); cam.updateMatrixWorld();
+    // A slow sway when nobody is steering, so the depth shows without a drag. A jolt when something kills you.
+    const sway = still || R.view === 'tower' ? 0 : Math.sin(now * .00023) * .03, since = now - R.shakeAt, jolt = still || since > 900 ? 0 : Math.exp(-since / 170) * .22;
+    cam.position.copy(R.at).addScaledVector(dir(R.az + sway, R.el + (sway ? Math.sin(now * .00017) * .012 : 0), pv), R.dist);
+    pv.copy(R.at); if (jolt) pv.add(tmp.set(Math.sin(now * .09), Math.cos(now * .11), 0).multiplyScalar(jolt)); cam.lookAt(pv); cam.updateMatrixWorld();
     sc.fog.near = R.dist; sc.fog.far = R.dist * 1.9 + 15;
-    const moving = now < labelsAt;
+    sunDir.lerp(SUN[R.view], still ? 1 : 1 - Math.exp(-dt * 3)).normalize(); sun.position.copy(R.at).addScaledVector(sunDir, 52); sun.target.position.copy(R.at);
+    const moving = now < swapAt;
     for (const t of tiles) {
-      const e = t.e, see = shown(t.i), dim = S.off.has(e.tier) && !S.blind, m = inOut((now - t.t0) / t.dur);
+      const e = t.e, see = shown(t.i), dim = S.off.has(e.tier) && !S.blind, m = inOut((now - t.t0) / t.dur), birth = still ? 1 : back((now - t.born) / 620);
       t.base.lerpVectors(t.p0, t.p1, m); t.quat.slerpQuaternions(t.q0, t.q1, m);
       if (m > 0 && m < 1) t.base.y += Math.sin(Math.PI * m) * 1.1;
-      const hTo = see ? TIERS[e.tier].height : BLANK.height, liftTo = t.i === S.cur ? Math.max(.24, .74 - t.h) : t.i === hover ? .1 : 0;
+      const hTo = see ? TIERS[e.tier].height : BLANK.height, liftTo = t.i === S.cur ? Math.max(.26, .78 - t.h) : t.i === hover ? .12 : 0;
       t.h += (hTo - t.h) * (still ? 1 : 1 - Math.exp(-dt * 11)); t.lift += (liftTo - t.lift) * (still ? 1 : 1 - Math.exp(-dt * 14));
       nn.set(0, 0, 1).applyQuaternion(t.quat);
-      let off = t.h / 2 + t.lift - t.press, side = 0;
-      if (e.phase === 'g') off += .26 + (still ? 0 : Math.sin(now * .0013 + t.seed * 40) * .07);
+      let off = t.h / 2 + t.lift - t.press - (1 - birth) * .9, side = 0;
+      if (t.glass) off += .3 + (still ? 0 : Math.sin(now * .0013 + t.seed * 40) * .08);
       if (!still) {
         const dg = bump((now - t.dodgeAt) / 1500); if (dg) { off += dg * 1.25; side += dg * .55 * (t.seed > .5 ? 1 : -1); }
         const sh = (now - t.shakeAt) / 1000; if (sh > 0 && sh < .7) side += Math.sin(sh * 46) * .075 * (1 - sh / .7);
-        if (ripple) { const rt2 = (now - ripple.t0) / 1000, d = t.base.distanceTo(ripple.o); off += Math.exp(-Math.pow((d - rt2 * 13) / 1.5, 2)) * .5 * Math.max(0, 1 - rt2 / 1.9); if (rt2 > 2) ripple = null; }
+        if (ripple) { const rt2 = (now - ripple.t0) / 1000, d = t.base.distanceTo(ripple.o); off += Math.exp(-Math.pow((d - rt2 * 13) / 1.5, 2)) * .55 * Math.max(0, 1 - rt2 / 1.9); }
       }
       t.mesh.position.copy(t.base).addScaledVector(nn, off); if (side) t.mesh.position.addScaledVector(ax.set(1, 0, 0).applyQuaternion(t.quat), side);
       t.mesh.quaternion.copy(t.quat);
       const wb = (now - t.wobbleAt) / 1000; if (!still && wb > 0 && wb < 1.1) t.mesh.quaternion.multiply(qa.setFromAxisAngle(ax.set(0, 1, 0), Math.sin(wb * 17) * .2 * (1 - wb / 1.1)));
-      const grow = dim ? .86 : 1; t.mesh.scale.set(grow, grow, t.h / .5);
-      let op = dim ? .07 : e.phase === 'g' ? .56 : 1;
-      if (e.brief && !dim && !still) { const f = Math.sin(now * .0031 + t.seed * 90) * Math.sin(now * .0077 + t.seed * 30); op *= f > .55 ? .3 : 1; }
-      t.op += (op - t.op) * (still ? 1 : 1 - Math.exp(-dt * 16));
-      const clear = t.op < .985 || e.brief || e.phase === 'g'; if (clear !== t.face.transparent) { t.face.transparent = t.body.transparent = clear; t.face.needsUpdate = t.body.needsUpdate = true; }
-      t.face.opacity = t.body.opacity = t.op; t.mesh.visible = t.op > .02;
-      const flash = Math.exp(-Math.max(0, now - t.glowAt) / 330);
-      t.face.emissiveIntensity = (see ? ({ yes: .12, maybe: .22, dont: .24, dead: .34 })[e.tier] + (e.tier === 'dead' && !still ? .1 * Math.sin(now * .002 + t.seed * 6) : 0) : .08) + flash * 1.1;
-      t.face.roughness = t.rough - (t.rough - .1) * Math.exp(-Math.max(0, now - t.wetAt) / 1700);
+      // 104 to 118 blink out for a moment, now and then: they barely exist.
+      const gone = e.brief && !still && hash(Math.floor(now / 95) * 1.7 + t.i * 31.3) > .965, grow = (dim ? .86 : 1) * Math.max(.001, birth);
+      t.mesh.scale.set(grow, grow, t.h / .5);
+      const op = dim ? .07 : gone ? .1 : 1; t.op = e.brief ? op : t.op + (op - t.op) * (still ? 1 : 1 - Math.exp(-dt * 16));
+      const clear = t.glass || e.brief || t.op < .985; if (clear !== t.face.transparent) { t.face.transparent = clear; t.face.needsUpdate = true; }
+      t.face.opacity = t.op; t.mesh.visible = t.op > .02 && birth > .01;
+      // Glass plates have no body; neither does anything faded or blinked out.
+      t.mesh.updateMatrix(); bodies.setMatrixAt(t.i, t.glass || t.op < .9 || !t.mesh.visible ? none : t.mesh.matrix);
+      const flash = Math.exp(-Math.max(0, now - t.glowAt) / 330), heat = see && !dim && !t.glass && !gone && birth > .9 ? ({ yes: 0, maybe: .3, dont: .42, dead: .8 })[e.tier] : 0;
+      t.face.emissiveIntensity = (see ? ({ yes: .14, maybe: .2, dont: .2, dead: .3 })[e.tier] + (e.tier === 'dead' && !still ? .09 * Math.sin(now * .002 + t.seed * 6) : 0) : .1) + flash * 1.1;
+      t.face.roughness = t.rough - (t.rough - .06) * Math.exp(-Math.max(0, now - t.wetAt) / 1700);
+      if (heat) { sz.setScalar(2.35 + (e.tier === 'dead' && !still ? .25 * Math.sin(now * .0021 + t.seed * 9) : 0)); mx.compose(pv.copy(t.base).addScaledVector(nn, .012), t.quat, sz); coals.setMatrixAt(t.i, mx); coals.setColorAt(t.i, cc.set(TIERS[e.tier].color).multiplyScalar(heat * .5)); } else coals.setMatrixAt(t.i, none);
     }
-    const tableness = R.view === 'table' ? (moving ? 0 : 1) : 0; stars.forEach(s => { s.material.opacity += (tableness - s.material.opacity) * (still ? 1 : .12); s.visible = s.material.opacity > .02; });
+    if (ripple && now - ripple.t0 > 2000) ripple = null;
+    bodies.instanceMatrix.needsUpdate = coals.instanceMatrix.needsUpdate = coals.instanceColor.needsUpdate = true;
+    for (const p of props) { const want = p.view === R.view && !moving && !(p.view === 'verdicts' && portrait); p.on += ((want ? 1 : 0) - p.on) * (still ? 1 : 1 - Math.exp(-dt * (want ? 5 : 14))); p.mesh.visible = p.on > .01; p.mesh.traverse(o => { if (o.material) o.material.opacity = p.on; }); }
+    stars.forEach(s => { s.material.opacity = props[0].on; s.visible = props[0].on > .02; });
     for (const [ring, i] of [[pickRing, S.cur], [hoverRing, hover === S.cur ? -1 : hover]]) {
       ring.visible = i >= 0 && tiles[i].op > .3; if (!ring.visible) continue; const t = tiles[i];
-      ring.position.copy(t.mesh.position).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h / 2 + .015); ring.quaternion.copy(t.quat);
+      ring.position.copy(t.mesh.position).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h / 2 + .02); ring.quaternion.copy(t.quat);
     }
     drawTongue(now); if (NP) sparks(now);
-    const g = (now - ghost.at) / 1000; ghost.m.visible = g > 0 && g < 1.9;
-    if (ghost.m.visible) { ghost.m.position.copy(ghost.from).addScaledVector(cam.up, g * 1.7).addScaledVector(rt.crossVectors(fw.set(0, 0, -1).applyQuaternion(cam.quaternion), cam.up), Math.sin(g * 5) * .16); ghost.m.material.opacity = Math.min(1, g * 5) * clamp((1.9 - g) / .7); const z = R.dist / 34; ghost.m.scale.set(1.15 * z, 1.44 * z, 1); }
+    // The big ghost rises out of the slab, then settles above it for good. Every slab that has killed you keeps one.
+    const g = (now - ghost.at) / 1000, zoomed = R.dist / 34; ghost.m.visible = !still && g > 0 && g < 2.1;
+    if (ghost.m.visible) { const t = tiles[ghost.i], fall = inOut((g - 1.05) / 1.05), big = 1.3 * zoomed * back(g / .35), s = big + (.7 - big) * fall;
+      perch(t, pv); ghost.m.position.copy(pv).addScaledVector(cam.up, (1 - fall) * (.4 + out(g / 1.05) * 1.9 * zoomed)).addScaledVector(rt.crossVectors(fw.set(0, 0, -1).applyQuaternion(cam.quaternion), cam.up), Math.sin(g * 5) * .2 * (1 - fall));
+      ghost.m.material.opacity = Math.min(1, g * 6); ghost.m.scale.set(s, s * 1.21, 1); }
+    for (const i of S.ghosts) { let m = haunts.get(i); if (!m) { m = spirit(true); haunts.set(i, m); } const t = tiles[i];
+      m.visible = t.mesh.visible && !(ghost.m.visible && ghost.i === i); if (!m.visible) continue;
+      perch(t, m.position).addScaledVector(cam.up, still ? 0 : Math.sin(now * .002 + t.seed * 20) * .06); m.material.opacity = .95; m.scale.set(.7, .847, 1); }
+    for (const [i, m] of haunts) if (!S.ghosts.has(i)) m.visible = false;
     for (const l of labelSet) {
       pv.copy(l.at).project(cam); const on = !moving && pv.z < 1;
       l.el.style.opacity = on ? 1 : 0; l.el.style.left = ((pv.x + 1) / 2 * W).toFixed(1) + 'px'; l.el.style.top = ((1 - pv.y) / 2 * H).toFixed(1) + 'px';
@@ -286,12 +333,12 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     ren.setSize(W, H, false); cam.aspect = W / H; cam.setViewOffset(W, H, 0, (padB - padT) / 2, W, H); cam.updateProjectionMatrix();
     if (R.view) { const was = portrait; portrait = tall(); if (R.view === 'verdicts' && was !== portrait) setView('verdicts', clock(), true); else { R.fit = fitDist(); R.distTo = R.fit * R.zoom; } }
   }
-  const ray = new T.Raycaster(), ndc = new T.Vector2();
+  const ray = new T.Raycaster(), ndc = new T.Vector2(), targets = [...faces, bodies];
   function pick(ev) {
     const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; ndc.set(x / b.width * 2 - 1, 1 - y / b.height * 2); ray.setFromCamera(ndc, cam);
-    const hit = ray.intersectObjects(meshes, false).find(h => tiles[h.object.userData.i].op > .3); if (hit) return hit.object.userData.i;
-    if (ev.pointerType !== 'touch') return -1;
-    let best = -1, near = 30; for (const t of tiles) { if (t.op < .3) continue; pv.copy(t.mesh.position).project(cam); const d = Math.hypot((pv.x + 1) / 2 * b.width - x, (1 - pv.y) / 2 * b.height - y); if (d < near) { near = d; best = t.i; } } return best;
+    bodies.boundingSphere = null; // the slabs have moved since it was last worked out
+    const hit = ray.intersectObjects(targets, false).map(h => h.object === bodies ? h.instanceId : h.object.userData.i).find(i => tiles[i].op > .3); if (hit !== undefined) return hit;
+    let best = -1, near = ev.pointerType === 'touch' ? 30 : 0; for (const t of tiles) { if (t.op < .3) continue; pv.copy(t.mesh.position).project(cam); const d = Math.hypot((pv.x + 1) / 2 * b.width - x, (1 - pv.y) / 2 * b.height - y); if (d < near) { near = d; best = t.i; } } return best;
   }
   const fingers = new Map(); let drag = null, pinch = 0;
   const bound = () => { const c = CAM[R.view]; if (c.azLim) R.azTo = clamp(R.azTo, ...c.azLim); R.elTo = clamp(R.elTo, ...c.elLim); };
@@ -319,7 +366,7 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; wake(); }).observe(stage);
   document.addEventListener('visibilitychange', wake);
   resize(); setView(S.view);
-  // Build the tongue's and the ghost's shaders now, so the first lick does not stutter.
+  // Build the tongue's and the ghosts' shaders now, so the first lick does not stutter.
   tongue.visible = ghost.m.visible = true; ren.compile(sc, cam); tongue.visible = ghost.m.visible = false; wake();
   // Where a slab is on the stage, in pixels: the middle of its face.
   const spot = i => { const t = tiles[i]; pv.copy(t.mesh.position).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h / 2).project(cam); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H]; };

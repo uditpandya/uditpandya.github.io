@@ -19,9 +19,9 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
-<link rel="stylesheet" href="/projects/can-i-lick-it/lick.css?v=1">
+<link rel="stylesheet" href="/projects/can-i-lick-it/lick.css?v=2">
 <script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
-<script src="/projects/can-i-lick-it/lick.js?v=1" type="module"></script>
+<script src="/projects/can-i-lick-it/lick.js?v=2" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,8 +32,8 @@
 </div></header>
 
 <main id="main" class="lk">
-<div class="lk-head"><h1>Can I lick it?</h1>
-<p>118 elements, one question. <span id="how">Pick any element to lick it and find out.</span></p></div>
+<div class="lk-head"><div><p class="kick">118 elements, one question</p><h1>Can I <em>lick it?</em></h1></div>
+<p id="how">Pick any element and find out. Collect a ghost for every way to go.</p></div>
 <noscript><p class="lk-note">This page needs JavaScript. Every answer is in elements.js beside it.</p></noscript>
 
 <div class="lk-bar">
@@ -45,9 +45,12 @@
     <div id="labels" aria-hidden="true"></div>
     <div id="top">
       <div class="seg" id="views" role="group" aria-label="Arrangement"><button data-v="table" aria-pressed="true">Table</button><button data-v="verdicts" aria-pressed="false">Verdicts</button><button data-v="tower" aria-pressed="false">Tower</button></div>
-      <button class="sw" id="blind" type="button" role="switch" aria-checked="false"><i></i><span>Hide <span class="the">the </span>answers<small>Lick blind. See how long you last.</small></span></button>
+      <button class="sw" id="blind" type="button" role="switch" aria-checked="false"><i></i><span>Hide <span class="the">the </span>answers<small>Three tongues. See how far you get.</small></span></button>
     </div>
-    <p id="hud"></p>
+    <div id="pops" aria-hidden="true"></div>
+    <div id="hud"></div>
+    <div id="toast" role="status" hidden></div>
+    <div id="over" role="dialog" aria-label="How the run went" hidden></div>
     <div id="tip" hidden></div>
     <div id="zoom" role="group" aria-label="Move the view"><button data-z="out" aria-label="Zoom out">−</button><button data-z="in" aria-label="Zoom in">+</button><button data-z="reset">Reset</button></div>
     <div id="msg" role="status">Loading the elements</div>
@@ -70,16 +73,18 @@
 <section><h2>How to read it</h2>
 <ul class="src">
   <li><b>Color and height are the answer.</b> The taller and redder a slab, the worse the idea.</li>
-  <li><b>Floating and see-through means a gas.</b> Gases count as lickable in theory. Good luck catching one.</li>
+  <li><b>A floating glass plate is a gas.</b> Gases count as lickable in theory. Good luck catching one.</li>
   <li><b>Glossy means a liquid.</b> There are only two at room temperature, bromine and mercury.</li>
   <li><b>Sparks mean radioactive.</b> Those elements have no stable form at all.</li>
-  <li><b>Flickering means barely there.</b> Elements 104 to 118 have only ever been made a few atoms at a time, and most are gone within seconds.</li>
+  <li><b>Blinking out means barely there.</b> Elements 104 to 118 have only ever been made a few atoms at a time, and most are gone within seconds.</li>
   <li><b>A gold dot is yours.</b> It marks what you have licked.</li>
+  <li><b>A ghost is also yours.</b> One settles on every element that has got you. There are 45 to collect.</li>
 </ul></section>
 <section><h2>Please do not lick the elements</h2>
 <p>This is a joke with real chemistry in it, not safety advice. Each answer is for a quick touch of the pure element at room temperature. Compounds, dust, vapor and anything radioactive follow different rules, and several of the calmest metals here have compounds that are anything but.</p>
 <p>The three arrangements are the same 118 slabs. Table is the usual layout. Verdicts stacks them into four bars so the counts are easy to see. Tower wraps each period into a ring, which lines the first column up as one red seam.</p>
-<p>A creative project. Nothing you do here is stored or sent.</p></section>
+<p><b>Hide the answers</b> turns it into a game. You get three tongues. A safe lick scores 1, a maybe scores 2, and a please-don't scores 3 but costs a tongue. One wrong lick ends the run, so you can walk away while you are ahead. Badges are for licking the right things together.</p>
+<p>A creative project. Nothing you do here is stored or sent, so a reload forgets your ghosts.</p></section>
 </div>
 
 <section><h2>Every answer</h2>
