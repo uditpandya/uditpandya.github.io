@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can I lick it? · Udit Pandya</title>
+<meta name="description" content="The periodic table in 3D, sorted by one question. Lick any of the 118 elements to find out what happens, or hide the answers and see how long you last.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/can-i-lick-it/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Can I lick it? · Udit Pandya">
+<meta property="og:description" content="The periodic table in 3D, sorted by one question. Lick any of the 118 elements to find out what happens, or hide the answers and see how long you last.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/can-i-lick-it/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=5">
+<script src="/assets/site.js?v=4" defer></script>
+<link rel="stylesheet" href="/projects/can-i-lick-it/lick.css?v=1">
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/can-i-lick-it/lick.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">udit<span>.</span></a>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">Search</a>
+  <nav><a href="/">Home</a><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+</div></header>
+
+<main id="main" class="lk">
+<div class="lk-head"><h1>Can I lick it?</h1>
+<p>118 elements, one question. <span id="how">Pick any element to lick it and find out.</span></p></div>
+<noscript><p class="lk-note">This page needs JavaScript. Every answer is in elements.js beside it.</p></noscript>
+
+<div class="lk-bar">
+  <div id="tiers" role="group" aria-label="Show or hide an answer"></div>
+</div>
+
+<div class="lk-board">
+  <div class="lk-stage" id="stage" tabindex="0" role="application" aria-label="Periodic table. Arrow keys move between elements. Enter licks the one you are on.">
+    <div id="labels" aria-hidden="true"></div>
+    <div id="top">
+      <div class="seg" id="views" role="group" aria-label="Arrangement"><button data-v="table" aria-pressed="true">Table</button><button data-v="verdicts" aria-pressed="false">Verdicts</button><button data-v="tower" aria-pressed="false">Tower</button></div>
+      <button class="sw" id="blind" type="button" role="switch" aria-checked="false"><i></i><span>Hide <span class="the">the </span>answers<small>Lick blind. See how long you last.</small></span></button>
+    </div>
+    <p id="hud"></p>
+    <div id="tip" hidden></div>
+    <div id="zoom" role="group" aria-label="Move the view"><button data-z="out" aria-label="Zoom out">−</button><button data-z="in" aria-label="Zoom in">+</button><button data-z="reset">Reset</button></div>
+    <div id="msg" role="status">Loading the elements</div>
+  </div>
+  <aside class="lk-card" id="card" aria-label="The element you picked"></aside>
+</div>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="lk-body">
+<section><h2>Four edits to the classic chart</h2>
+<p>This is a reading of the chart that has gone around the internet for years, with four answers changed.</p>
+<div class="edits">
+  <article><button data-el="Hg" style="--c:var(--maybe);--k:#0A1020" aria-label="Show mercury">Hg</button><div><h3>Mercury, eased</h3><p>Liquid mercury barely absorbs in the gut. Fear the vapor.</p></div></article>
+  <article><button data-el="U" style="--c:var(--dont);--k:#0A1020" aria-label="Show uranium">U</button><div><h3>Uranium and thorium, eased</h3><p>Weakly radioactive. One lick is not the end.</p></div></article>
+  <article><button data-el="P" style="--c:var(--dont);--k:#0A1020" aria-label="Show phosphorus">P</button><div><h3>Phosphorus, raised</h3><p>Red is tame. White ignites in air and is very toxic.</p></div></article>
+  <article><button data-el="Na" style="--c:var(--dead);--k:#0A1020" aria-label="Show sodium">Na</button><div><h3>Sodium, raised</h3><p>Meets saliva, makes lye and heat. Same tier as potassium.</p></div></article>
+</div></section>
+
+<div class="two">
+<section><h2>How to read it</h2>
+<ul class="src">
+  <li><b>Color and height are the answer.</b> The taller and redder a slab, the worse the idea.</li>
+  <li><b>Floating and see-through means a gas.</b> Gases count as lickable in theory. Good luck catching one.</li>
+  <li><b>Glossy means a liquid.</b> There are only two at room temperature, bromine and mercury.</li>
+  <li><b>Sparks mean radioactive.</b> Those elements have no stable form at all.</li>
+  <li><b>Flickering means barely there.</b> Elements 104 to 118 have only ever been made a few atoms at a time, and most are gone within seconds.</li>
+  <li><b>A gold dot is yours.</b> It marks what you have licked.</li>
+</ul></section>
+<section><h2>Please do not lick the elements</h2>
+<p>This is a joke with real chemistry in it, not safety advice. Each answer is for a quick touch of the pure element at room temperature. Compounds, dust, vapor and anything radioactive follow different rules, and several of the calmest metals here have compounds that are anything but.</p>
+<p>The three arrangements are the same 118 slabs. Table is the usual layout. Verdicts stacks them into four bars so the counts are easy to see. Tower wraps each period into a ring, which lines the first column up as one red seam.</p>
+<p>A creative project. Nothing you do here is stored or sent.</p></section>
+</div>
+
+<section><h2>Every answer</h2>
+<details id="alld"><summary>Show all 118 as a table</summary>
+<table><thead><tr><th>No.</th><th>Element</th><th>Answer</th><th>Why</th></tr></thead><tbody id="all"></tbody></table></details></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
