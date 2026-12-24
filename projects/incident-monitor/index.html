@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incident monitor · Udit Pandya</title>
-<meta name="description" content="Ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents since 2018, week by week in 3D, with every record sortable and filterable.">
+<meta name="description" content="Ransomware, data breaches, exploited flaws, hacks reported to investors, European privacy fines and AI incidents since 2018. A plain summary, a weekly 3D timeline, and each one broken down by sector, country, vendor and kind of harm.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/incident-monitor/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Incident monitor · Udit Pandya">
-<meta property="og:description" content="Ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents since 2018, week by week in 3D, with every record sortable and filterable.">
+<meta property="og:description" content="Ransomware, data breaches, exploited flaws, hacks reported to investors, European privacy fines and AI incidents since 2018. A plain summary, a weekly 3D timeline, and each one broken down by sector, country, vendor and kind of harm.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/incident-monitor/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
@@ -19,8 +19,8 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=5">
 <script src="/assets/site.js?v=4" defer></script>
-<link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=4">
-<script src="/projects/incident-monitor/monitor.js?v=5" type="module"></script>
+<link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=7">
+<script src="/projects/incident-monitor/monitor.js?v=8" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,40 +31,72 @@
 </div></header>
 
 <main id="main">
-<div class="mon-head"><h1>Incident monitor</h1><p id="finding"><noscript>This page needs JavaScript to draw its charts. The data is at data.json beside it.</noscript></p></div>
-<div class="bar" role="group" aria-label="Overlays and view">
-  <button class="chip" data-set="attacks" aria-pressed="true" style="--c:#E5399F"><i></i>Attacks</button>
-  <button class="chip" data-set="privacy" aria-pressed="true" style="--c:#8B5CF6"><i></i>Privacy fines</button>
-  <button class="chip" data-set="ai" aria-pressed="true" style="--c:#2196F3"><i></i>AI incidents</button>
-  <select id="period" aria-label="Years shown"></select><button id="reset" hidden>Back to latest</button>
-  <div class="seg"><button id="land" aria-pressed="true">Landscape</button><button id="side" aria-pressed="false">Row by row</button></div>
-</div>
-<div class="board">
-  <div class="view" id="view"></div>
-  <div class="scrub"><button id="prev" aria-label="Previous week">←</button><input id="scrub" type="range" min="0" max="103" aria-label="Week"><button id="next" aria-label="Next week">→</button></div>
-  <aside class="wk" id="week" aria-live="polite"></aside>
-</div>
-<div class="mon-body">
-  <p>Each stack is one week, <span id="asof"></span>. Every row is scaled to its own busiest week, so compare the shape of rows, not their height. Gold is the week you picked. Faint tiles are weeks still being filled in by the source. <span id="read"></span></p>
-  <h2>What the records show</h2>
-  <div id="shows"></div>
-  <h2>Every record</h2>
-  <p>Filter by type, then by country, vendor, group or kind of harm. Pick a column heading to sort. Each name links to its source. Ransomware is listed as the five busiest groups of each week, never by victim.</p>
-  <div class="filters"><select id="rkind" aria-label="Record type"><option value="">All record types</option></select><select id="rcat" aria-label="Category"></select><select id="ryear" aria-label="Year"><option value="">Any year</option></select><select id="rmin" aria-label="Smallest size"></select><input id="rq" type="search" placeholder="Search records" aria-label="Search records"><button id="rclear" hidden>Clear filters</button></div>
+<section class="dscene" aria-label="Ask the records">
+  <div class="dots" id="dots"></div>
+  <div class="ghost" id="ghost" aria-hidden="true"></div>
+  <div class="dside">
+    <h1>Incident monitor</h1><p class="upd" id="upd"></p>
+    <div class="asks" id="asks" role="group" aria-label="Questions"></div>
+    <div class="ans" id="ans" aria-live="polite"></div>
+  </div>
+  <aside class="card" id="card" aria-label="Profile" aria-live="polite" hidden></aside>
+  <div class="dplay"><button id="play" type="button">Play the years</button><input id="upto" type="range" step="1" aria-label="Show records up to this year"><span id="uptot"></span><button id="follow" type="button" hidden></button><span class="dkey" id="dkey"></span><span class="dtools"><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zin" type="button" aria-label="Zoom in">+</button><button id="large" type="button" aria-pressed="false">Large view</button></span></div>
+</section>
+<noscript><p class="mon-note">This page needs JavaScript to draw its numbers and charts. The data is in <a href="data.json">data.json</a> beside it.</p></noscript>
+
+<section class="mon-body" id="closer" aria-labelledby="h-glance">
+  <h2 id="h-glance">Six records, one at a time</h2>
+  <p>Each number is the last 12 months. The small chart is every year since 2018. Pick one to see who and what is behind it.</p>
+  <div class="tiles" id="tiles" role="tablist" aria-label="Record to look at"></div>
+  <div id="topic" role="tabpanel" tabindex="0"></div>
+  <div class="notable" id="notable"></div>
+</section>
+
+<div class="mon-body folds"><h2>Go deeper</h2>
+<details class="fold" id="weeks"><summary><b>Week by week</b><span>The last two years on a weekly timeline, with what happened in any week.</span></summary><div class="in">
+    <ul class="how">
+      <li>Each stack of tiles is one week, <span id="asof"></span>.</li>
+      <li>A taller stack means more that week. Every row has its own scale, so read along a row, not across rows.</li>
+      <li>The gold stack is the week listed beside the chart. Pick a stack or move the slider to change it.</li>
+      <li>Faint tiles are recent weeks that the source is still filling in.</li>
+    </ul>
+  <div class="bar" role="group" aria-label="Overlays and view">
+    <button class="chip" data-set="attacks" aria-pressed="true" style="--c:#E5399F"><i></i>Attacks</button>
+    <button class="chip" data-set="privacy" aria-pressed="true" style="--c:#8B5CF6"><i></i>Privacy fines</button>
+    <button class="chip" data-set="ai" aria-pressed="true" style="--c:#2196F3"><i></i>AI incidents</button>
+    <select id="period" aria-label="Years shown"></select><button id="reset" hidden>Back to latest</button>
+  </div>
+  <div class="board">
+    <div class="view" id="view"></div>
+    <div class="scrub"><button id="prev" aria-label="Previous week">←</button><input id="scrub" type="range" min="0" max="103" aria-label="Week"><button id="next" aria-label="Next week">→</button></div>
+    <aside class="wk" id="week" aria-live="polite"></aside>
+  </div>
+</div></details>
+<details class="fold" id="yearly"><summary><b>Year by year</b><span>Totals, largest breach, largest fine and busiest gang for every year.</span></summary><div class="in">
+  <p>"Not started" means the record did not exist yet that year. A rising count can mean a source grew, not that crime did. Years are counted in whole weeks.</p>
+  <p>Fines are shown as the source lists them today, so a fine that is cut or cancelled on appeal changes here. That is why Amazon's €746 million fine is missing from 2021: <a href="https://dig.watch/updates/luxembourg-court-overturns-major-gdpr-fine-against-amazon">a Luxembourg court annulled it in March 2026</a> and sent the case back to the regulator.</p>
+  <table class="years"><thead><tr><th scope="col">Year</th><th scope="col">Ransom&shy;ware victims claimed</th><th scope="col">Data breaches</th><th scope="col">Flaws used in attacks</th><th scope="col">Hacks reported to investors</th><th scope="col">Privacy fines</th><th scope="col">AI incidents</th><th scope="col">Largest breach added</th><th scope="col">Largest fine</th><th scope="col">Busiest ransomware gang</th></tr></thead><tbody id="years"></tbody></table>
+
+  </div></details>
+<details class="fold" id="all"><summary><b>Every record</b><span>Search, filter, sort and download all of the records.</span></summary><div class="in">
+  <p>Filter by kind, then by country, vendor, gang or area of harm. Pick a column heading to sort. Each name links to its source. Ransomware is listed as the five busiest gangs of each week, never by victim.</p>
+  <div class="filters"><select id="rkind" aria-label="Kind of record"><option value="">All kinds of record</option></select><select id="rcat" aria-label="Category"></select><select id="ryear" aria-label="Year"><option value="">Any year</option></select><select id="rmin" aria-label="Smallest size"></select><input id="rq" type="search" placeholder="Search records" aria-label="Search records"><button id="rclear" hidden>Clear filters</button></div>
   <div class="sorts"><select id="rsort" aria-label="Sort by"></select><button id="rdir">Descending</button></div>
   <p id="rcount" role="status"></p>
   <table class="recs"><thead><tr id="rcols"></tr></thead><tbody id="records"></tbody></table><div class="acts"><button id="rmore" hidden>Show more</button><button id="rcsv" hidden>Download as a spreadsheet</button><button id="rlink">Copy link to this view</button></div>
-  <h2>Year by year</h2>
-  <p>A record that says "not started" did not exist yet that year. A rising count can mean a source grew, not that crime did. Years are counted in whole weeks.</p>
-  <p>Fines are shown as the source lists them today, so one cut or annulled on appeal changes. That is why Amazon's €746 million fine is missing from 2021: <a href="https://dig.watch/updates/luxembourg-court-overturns-major-gdpr-fine-against-amazon">a Luxembourg court annulled it in March 2026</a> and sent the case back to the regulator.</p>
-  <table class="years"><thead><tr><th scope="col">Year</th><th scope="col">Ransom&shy;ware claims</th><th scope="col">Account breaches</th><th scope="col">Flaws under attack</th><th scope="col">Company incidents</th><th scope="col">GDPR fines</th><th scope="col">AI incidents</th><th scope="col">Largest breach added</th><th scope="col">Largest fine</th><th scope="col">Busiest ransomware group</th></tr></thead><tbody id="years"></tbody></table>
-  <h2>What changed in the last year</h2>
-  <p>The figure compares the latest 52 weeks with the 52 before. The small chart shows every year since 2018, and the last bar is this year so far.</p>
-  <div class="rows" id="rows"></div>
-  <div class="two">
-    <section><h2>More records is not always more attacks</h2>
-      <p>A count can rise because there is more crime, because someone looks harder, or because a rule now forces people to report. So these records are kept in separate rows and never added into one number.</p>
-      <p>Laws and rules used to share this timeline. They now have their own page, the <a href="/projects/regulation-tracker/">regulation tracker</a>.</p>
+
+  </div></details>
+<details class="fold" id="limits"><summary><b>Sources and what is not counted</b><span>Where the numbers come from, and what they cannot see.</span></summary><div class="in"><div class="two">
+    <section><h2>What this page does not count</h2>
+      <p>No public source sees every attack, breach or fine. Each of the six counts one narrow thing. A count can rise because there is more crime, because someone looks harder, or because a rule now forces people to report. So the six are kept apart and never added into one number.</p>
+      <p>Not here at all:</p>
+      <ul class="src">
+        <li>Breaches reported only to a regulator, such as health breaches reported to the US health department or notices sent to state attorneys general.</li>
+        <li>Privacy enforcement outside GDPR, including the US Federal Trade Commission and state regulators.</li>
+        <li>Attacks by one government on another. CSIS and EuRepoC, below, track those.</li>
+        <li>Outages, fraud losses and anything else that never becomes one of these six records.</li>
+        <li>Laws and rules. They have their own page, the <a href="/projects/regulation-tracker/">regulation tracker</a>.</li>
+      </ul>
       <h2>Who else tracks this</h2>
       <ul class="src">
         <li><a href="https://www.csis.org/programs/strategic-technologies-program/significant-cyber-incidents">CSIS, Significant Cyber Incidents</a>. A written timeline since 2006, focused on governments, defense, technology and large losses.</li>
@@ -75,15 +107,16 @@
       </ul></section>
     <section><h2>Sources and licences</h2>
       <ul class="src">
-        <li><a href="https://www.ransomware.live/">Ransomware.live</a>. Totals by group and sector only. Victims are never named here.</li>
+        <li><a href="https://www.ransomware.live/">Ransomware.live</a>. Totals by gang, sector, country and year only. Victims are never named here.</li>
         <li><a href="https://haveibeenpwned.com/">Have I Been Pwned</a>, CC BY 4.0. Spam lists, stealer logs and fabricated breaches are left out. Sensitive sites are counted without a name.</li>
         <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA, Known Exploited Vulnerabilities</a>, public domain.</li>
         <li><a href="https://efts.sec.gov/LATEST/search-index?q=%22Item%201.05%22&amp;forms=8-K">SEC EDGAR</a>, public domain.</li>
         <li><a href="https://www.enforcementtracker.com/">enforcementtracker.com</a>, provided by CMS. Names are shown only for fines of €1 million or more. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</li>
-        <li><a href="https://incidentdatabase.ai/">AI Incident Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Broad categories come from its MIT risk classification.</li>
+        <li><a href="https://incidentdatabase.ai/">AI Incident Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Kinds of harm come from its MIT risk classification. Report titles are not copied here. A developer is shown only when the database names that organisation in eight or more incidents.</li>
         <li>The <a href="data.json">weekly counts</a> and the <a href="records.json">records</a> keep each source's licence for its own layer. They are rebuilt every day from code in the site's repository.</li>
       </ul></section>
   </div>
+</div></details>
 </div>
 </main>
 
