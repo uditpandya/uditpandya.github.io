@@ -54,6 +54,7 @@ const rows = [
   { id: "heat-stroke", who: "Exertional heat stroke in intensive care, 90 days", pct: 12.2, from: .25, to: 2, doi: "10.1016/j.ajem.2022.08.042" },
   { id: "severe-hypoglycemia", who: "Admitted after an emergency visit", pct: 10, from: 1, to: 3, doi: "10.1016/j.numecd.2014.05.012" },
   { id: "organophosphate", who: "Pesticide self-poisoning, generally above 15%", pct: 15, from: .5, to: 3, doi: "10.1016/S0140-6736(07)61202-1", was: .1 },
+  { id: "paraquat-poisoning", who: "Acute poisoning, 60-day mortality, 161 of 213, with and without hemoperfusion", pct: 75.6, from: 2, to: 12, doi: "10.3390/toxics8040084", was: .35 },
   { id: "cyanide-poisoning", who: "Smoke inhalation given hydroxocobalamin by a fire brigade", pct: 58.3, from: .2, to: .6, doi: "10.1080/15563650600811870", fair: false, why: "Thirty-eight of those 101 people were already in cardiac arrest when the crew reached them, so the group is far sicker than a patient treated within the hour." },
 
   // Checked after the first pass, and within range without a change
