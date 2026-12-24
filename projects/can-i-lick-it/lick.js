@@ -1,5 +1,6 @@
 // The page around the 3D view: what you picked, what you have licked, the game, and a flat table for browsers that cannot draw 3D.
 import { TIERS, ORDER, ROWS, elements } from './elements.js';
+import { face } from './faces.js';
 import { read, write, copy } from '/assets/share.js';
 
 const E = elements(), bySym = Object.fromEntries(E.map((e, i) => [e.sym, i]));
@@ -13,7 +14,6 @@ const shown = i => !S.blind || S.reveal || S.licked.has(i);
 const ink = hex => { const c = [1, 3, 5].map(i => { const v = parseInt(hex.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .2 ? '#0A1020' : '#E6EEFF'; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PHASE = { s: 'Solid', l: 'Liquid', g: 'Gas' }, DEAD = E.filter(e => e.tier === 'dead').length, SAFE = E.filter(e => e.tier === 'yes' || e.tier === 'maybe').length;
-const GHOST = '<svg viewBox="0 0 112 124" aria-hidden="true"><path d="M8 116V56a48 48 0 0 1 96 0v60q-12-19-24 0-12-19-24 0-12-19-24 0-12-19-24 0Z" fill="#F6F3EC"/><ellipse cx="39" cy="52" rx="8" ry="11" fill="#0A1020"/><ellipse cx="73" cy="52" rx="8" ry="11" fill="#0A1020"/><rect x="46" y="78" width="20" height="28" rx="10" fill="#F27A96"/></svg>';
 let view = null;
 
 /* ---------- badges: small jokes for licking the right things together ---------- */
@@ -41,13 +41,13 @@ function toast() {
 function award() { let won = ''; for (const [id, name, how, test] of BADGES) if (!S.badges.has(id) && test()) { S.badges.add(id); toasts.push([name, how]); won = name; } if (won) { say(`Badge earned: ${won}.`); toast(); draw(); } }
 // A word or a score that floats up from the slab you licked.
 function pop(i, text, kind = '') {
-  const at = view.spot && view.spot(i); if (!at) return; const p = document.createElement('span'); p.className = 'puff ' + kind; p.textContent = text; p.style.left = at[0] + 'px'; p.style.top = at[1] + 'px'; $('pops').append(p); setTimeout(() => p.remove(), 1300);
+  const at = view.spot && view.spot(i); if (!at) return; const p = document.createElement('span'); p.className = 'puff ' + kind; p.textContent = text; p.style.left = at[0] + 30 + 'px'; p.style.top = at[1] - 30 + 'px'; // beside the face that pops out of the slab $('pops').append(p); setTimeout(() => p.remove(), 1300);
 }
 
 /* ---------- the bar ---------- */
 function chips() {
   $('tiers').innerHTML = ORDER.map(t => { const all = E.filter(e => e.tier === t), found = all.filter(e => S.licked.has(bySym[e.sym])).length;
-    return `<button class="chip" data-t="${t}" aria-pressed="${!S.off.has(t)}"${S.blind ? ' disabled' : ''} style="--c:${TIERS[t].color}"><i></i><span>${TIERS[t].label}</span><b>${S.blind ? found + ' of ' + all.length : all.length}</b></button>`; }).join('');
+    return `<button class="chip" data-t="${t}" aria-pressed="${!S.off.has(t)}"${S.blind ? ' disabled' : ''} style="--c:${TIERS[t].color}"><i></i>${face(t)}<span>${TIERS[t].label}</span><b>${S.blind ? found + ' of ' + all.length : all.length}</b></button>`; }).join('');
 }
 $('tiers').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || S.blind) return; const t = b.dataset.t;
   S.off.has(t) ? S.off.delete(t) : S.off.add(t); if (S.off.size === ORDER.length) S.off.clear();
@@ -72,14 +72,15 @@ function draw() {
   if (i < 0) {
     card.className = 'lk-card empty';
     card.innerHTML = `<h2>Pick an element</h2><p class="because">Every slab is an element, colored by what happens when a tongue meets it. Taller means worse.</p>
-      <ul class="cues"><li><b>Glass</b> a gas, floating</li><li><b>Glossy</b> a liquid</li><li><b>Sparks</b> radioactive</li><li><b>Blinking</b> barely exists</li><li><b>A ghost</b> it got you once</li></ul>${medals}`;
+      <ul class="cues"><li><b>Glass</b> a gas, floating</li><li><b>Glossy</b> a liquid</li><li><b>Sparks</b> radioactive</li><li><b>Blinking</b> barely exists</li><li><b>A ghost</b> it got you once</li></ul>
+      <p class="cast">${ORDER.map(t => face(t)).join('')}<span>One face for each answer. Lick something to meet them.</span></p>${medals}`;
     return;
   }
   const e = E[i], see = shown(i), t = TIERS[e.tier], col = see ? t.color : '#2A3040', facts = [PHASE[e.phase] + ' at room temperature'];
   if (e.hot) facts.push('Radioactive'); if (e.brief) facts.push('Made a few atoms at a time'); if (see && e.edit) facts.push('Changed from the classic chart');
   card.className = 'lk-card';
   card.innerHTML = `<div class="el"><div class="sq" style="--c:${col};--k:${see ? ink(col) : '#C9D2E3'}"><small>${e.n}</small>${e.sym}</div><div><p class="num">Element ${e.n}</p><h2>${e.name}</h2></div></div>
-    <p class="verdict" style="--c:${col}"><i></i>${see ? t.label : 'Not licked yet'}</p>
+    <p class="verdict" style="--c:${col}">${see ? face(e.tier) : '<i></i>'}${see ? t.label : 'Not licked yet'}</p>
     <p class="because">${see ? esc(e.why) : 'Lick it to find out.'}</p>
     <p class="fine">${facts.join(' · ')}</p>
     <div class="acts"><button id="go" class="main">${S.licked.has(i) ? 'Lick it again' : 'Lick it'}</button><button id="prev">Previous</button><button id="next">Next</button><button id="share">Copy link</button></div>${medals}`;
@@ -96,7 +97,7 @@ function end(how, by = '') {
     if (S.run !== r) return; S.reveal = true; view.refreshAll(); chips();
     const title = { dead: TIERS.dead.label, burnt: 'Your tongue has had enough', walk: 'You walked away', done: 'Nothing safe left to lick' }[how];
     const line = { dead: `<b>${esc(by)}</b> got you ${r.licks ? 'after ' + r.licks + (r.licks === 1 ? ' lick' : ' licks') : 'on the first lick'}.`, burnt: `Three please-don'ts in one run, the last of them <b>${esc(by)}</b>.`, walk: `Tongue intact after ${r.licks} ${r.licks === 1 ? 'lick' : 'licks'}. Wise.`, done: `All ${SAFE} of them, and you are still here.` }[how];
-    $('over').innerHTML = `${how === 'dead' ? GHOST : ''}<h2>${title}</h2><p>${line}</p><p class="tally"><b>${r.score}</b> ${r.score === 1 ? 'point' : 'points'} · ${rank(r.score)}<small>Best this visit: ${S.best}. Every answer is showing now.</small></p>
+    $('over').innerHTML = `${face({ dead: 'dead', burnt: 'dont', walk: 'yes', done: 'yes' }[how])}<h2>${title}</h2><p>${line}</p><p class="tally"><b>${r.score}</b> ${r.score === 1 ? 'point' : 'points'} · ${rank(r.score)}<small>Best this visit: ${S.best}. Every answer is showing now.</small></p>
       <div class="acts"><button id="again" class="main">Go again</button><button id="peek">Show the answers</button><button id="brag">Copy my score</button></div>`;
     $('over').hidden = false; say(`${title}. ${r.score} points. ${rank(r.score)}.`); $('again').focus({ preventScroll: true });
   }, how === 'dead' && view.spot && !still ? 1900 : 350); // a ghost needs a moment to rise
@@ -175,7 +176,7 @@ marks(); $('blind').setAttribute('aria-checked', S.blind);
 const reserve = () => sheet.matches ? { top: 104, bottom: card.offsetHeight + 16 } : { top: 58, bottom: 56 };
 try {
   if (q.flat) throw new Error('flat');
-  const { makeScene } = await import('./scene.js?v=2');
+  const { makeScene } = await import('./scene.js?v=3');
   view = makeScene({ stage, labels: $('labels'), E, S, still, manual: q.clock === 'manual', reserve, shown, onPick: i => (i < 0 ? select(-1) : lick(i)), onHover: hover });
 } catch (err) { if (err.message !== 'flat') console.warn('3D view unavailable, showing the flat table.', err); view = flat(); }
 $('msg').remove(); chips(); draw(); view.refreshAll(); view.resize();

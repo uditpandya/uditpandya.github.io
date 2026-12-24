@@ -1,8 +1,9 @@
-// The 3D view. One slab per element, three arrangements of the same 118 slabs, one tongue, and the ghosts of your mistakes.
+// The 3D view. One slab per element, three arrangements of the same 118 slabs, one tongue, a face for every answer, and the ghosts of your mistakes.
 // A slab's colour and height are its answer. Gases are glass plates that float, liquids shine, radioactive ones shed sparks, and 104 to 118 blink out.
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TIERS, ORDER } from './elements.js';
+import { faceUrl } from './faces.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const BLANK = { face: '#2A3040', ink: '#C9D2E3', side: '#1A1F2B', height: .16 };
@@ -216,19 +217,15 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
 
   /* ---------- what a lick does, and the ghosts it leaves ---------- */
   let ripple = null;
-  const ghostTex = (() => {
-    const [c, x] = canvas(192, 232); x.shadowColor = 'rgba(200,225,255,.9)'; x.shadowBlur = 22; x.fillStyle = '#F6F3EC';
-    x.beginPath(); x.moveTo(40, 200); x.lineTo(40, 96); x.arc(96, 96, 56, Math.PI, 0); x.lineTo(152, 200); x.quadraticCurveTo(138, 178, 124, 200); x.quadraticCurveTo(110, 178, 96, 200); x.quadraticCurveTo(82, 178, 68, 200); x.quadraticCurveTo(54, 178, 40, 200); x.fill();
-    x.shadowBlur = 0; x.fillStyle = '#0A1020'; x.beginPath(); x.ellipse(76, 92, 9, 13, 0, 0, 7); x.ellipse(116, 92, 9, 13, 0, 0, 7); x.fill();
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(79, 87, 3, 0, 7); x.arc(119, 87, 3, 0, 7); x.fill();
-    x.fillStyle = '#F27A96'; x.beginPath(); x.roundRect(84, 122, 24, 34, 12); x.fill(); x.strokeStyle = '#d0587a'; x.lineWidth = 2; x.beginPath(); x.moveTo(96, 126); x.lineTo(96, 146); x.stroke();
-    return picture(c);
-  })();
-  const spirit = depth => { const m = new T.Sprite(new T.SpriteMaterial({ map: ghostTex, transparent: true, depthTest: depth, depthWrite: false, fog: false, toneMapped: false, opacity: 0 })); m.visible = false; m.renderOrder = depth ? 2 : 6; sc.add(m); return m; };
-  const ghost = { m: spirit(false), at: -1e9, i: 0 }, haunts = new Map();
+  // The four faces, each with a soft glow. They load a moment after the page, so they start blank.
+  const mug = tier => { const [c, x] = canvas(192, 212), t = picture(c), im = new Image(); im.onload = () => { x.shadowColor = 'rgba(200,225,255,.9)'; x.shadowBlur = 20; x.drawImage(im, 20, 20, 152, 168); t.needsUpdate = true; }; im.src = faceUrl(tier); return t; };
+  const mugs = { yes: mug('yes'), maybe: mug('maybe'), dont: mug('dont'), dead: mug('dead') };
+  const spirit = depth => { const m = new T.Sprite(new T.SpriteMaterial({ map: mugs.dead, transparent: true, depthTest: depth, depthWrite: false, fog: false, toneMapped: false, opacity: 0 })); m.visible = false; m.renderOrder = depth ? 2 : 6; sc.add(m); return m; };
+  const ghost = { m: spirit(false), at: -1e9, i: 0 }, react = { m: spirit(false), at: -1e9, i: 0, tier: 'yes' }, haunts = new Map(), right = V();
   const perch = (t, o) => o.copy(t.mesh.position).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h / 2 + .16).addScaledVector(cam.up, .6);
   function land(l, now) {
     const t = tiles[l.i]; l.cb(); t.glowAt = now; t.wetAt = now;
+    if (l.tier !== 'dead' && !t.glass) { react.at = now; react.i = l.i; react.tier = l.tier; react.m.material.map = mugs[l.tier]; } // a gas gets no face: you missed
     if (l.tier === 'maybe') t.wobbleAt = now;
     if (l.tier === 'dont') t.shakeAt = now;
     if (l.tier === 'dead') { ripple = { o: t.base.clone(), t0: now }; ghost.at = now; ghost.i = l.i; R.shakeAt = now; stage.classList.remove('zap'); void stage.offsetWidth; stage.classList.add('zap'); }
@@ -312,13 +309,18 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     }
     drawTongue(now); if (NP) sparks(now);
     // The big ghost rises out of the slab, then settles above it for good. Every slab that has killed you keeps one.
-    const g = (now - ghost.at) / 1000, zoomed = R.dist / 34; ghost.m.visible = !still && g > 0 && g < 2.1;
+    const g = (now - ghost.at) / 1000, zoomed = R.dist / 34; ghost.m.visible = !still && g > 0 && g < 2.1; right.crossVectors(fw.set(0, 0, -1).applyQuaternion(cam.quaternion), cam.up).normalize();
     if (ghost.m.visible) { const t = tiles[ghost.i], fall = inOut((g - 1.05) / 1.05), big = 1.3 * zoomed * back(g / .35), s = big + (.7 - big) * fall;
-      perch(t, pv); ghost.m.position.copy(pv).addScaledVector(cam.up, (1 - fall) * (.4 + out(g / 1.05) * 1.9 * zoomed)).addScaledVector(rt.crossVectors(fw.set(0, 0, -1).applyQuaternion(cam.quaternion), cam.up), Math.sin(g * 5) * .2 * (1 - fall));
-      ghost.m.material.opacity = Math.min(1, g * 6); ghost.m.scale.set(s, s * 1.21, 1); }
+      perch(t, pv); ghost.m.position.copy(pv).addScaledVector(cam.up, (1 - fall) * (.4 + out(g / 1.05) * 1.9 * zoomed)).addScaledVector(right, Math.sin(g * 5) * .2 * (1 - fall));
+      ghost.m.material.opacity = Math.min(1, g * 6); ghost.m.scale.set(s, s * 1.1, 1); }
+    // The other three faces pop out, say their piece and go: a hop for yes, a sway for maybe, a shudder for please don't.
+    const q = (now - react.at) / 1000; react.m.visible = !still && q > 0 && q < 1.6;
+    if (react.m.visible) { const t = tiles[react.i], s = 1.4 * zoomed * back(q / .3), hop = react.tier === 'yes' ? Math.abs(Math.sin(q * 7.5)) * .32 * clamp(1 - q / 1.3) : 0, sway = react.tier === 'maybe' ? Math.sin(q * 8) * .2 : react.tier === 'dont' ? Math.sin(q * 62) * .09 * clamp(1 - q * 1.6) : 0;
+      perch(t, pv); react.m.position.copy(pv).addScaledVector(cam.up, .25 + out(q / .5) * .95 * zoomed + hop).addScaledVector(right, sway); react.m.material.rotation = react.tier === 'maybe' ? Math.sin(q * 8) * .18 : 0;
+      react.m.material.opacity = Math.min(1, q * 8) * clamp((1.6 - q) / .35); react.m.scale.set(s, s * 1.1, 1); }
     for (const i of S.ghosts) { let m = haunts.get(i); if (!m) { m = spirit(true); haunts.set(i, m); } const t = tiles[i];
       m.visible = t.mesh.visible && !(ghost.m.visible && ghost.i === i); if (!m.visible) continue;
-      perch(t, m.position).addScaledVector(cam.up, still ? 0 : Math.sin(now * .002 + t.seed * 20) * .06); m.material.opacity = .95; m.scale.set(.7, .847, 1); }
+      perch(t, m.position).addScaledVector(cam.up, still ? 0 : Math.sin(now * .002 + t.seed * 20) * .06); m.material.opacity = .95; m.scale.set(.7, .77, 1); }
     for (const [i, m] of haunts) if (!S.ghosts.has(i)) m.visible = false;
     for (const l of labelSet) {
       pv.copy(l.at).project(cam); const on = !moving && pv.z < 1;
