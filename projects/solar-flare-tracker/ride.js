@@ -47,8 +47,12 @@ export function makeRide({ host, labels, small, still, onArrive, onTravel }) {
   const blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
   const pic = (name, color = true) => { if (!pics.has(name)) pics.set(name, tl.loadAsync(new URL('img/' + name, base).href).then(t => { t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = small ? 4 : 8; return t; }).catch(() => blank)); return pics.get(name); };
   const time = { value: 0 }, add = { transparent: true, depthWrite: false, blending: T.AdditiveBlending };
-  const spot = (stops, n = 256) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); for (const [a, b] of stops) g.addColorStop(a, b); x.fillStyle = g; x.fillRect(0, 0, n, n); return new T.CanvasTexture(c); };
-  const glowMap = spot([[0, 'rgba(255,255,255,1)'], [.05, 'rgba(255,250,238,.75)'], [.16, 'rgba(255,235,205,.2)'], [.45, 'rgba(255,215,170,.04)'], [1, 'rgba(255,200,150,0)']]);
+  // glare, computed in high precision so that it fades without rings; `spikes` adds the four-armed cross a camera makes of anything this bright
+  const glare = (spikes, n = 256) => { const d = new Uint16Array(n * n * 4), h = T.DataUtils.toHalfFloat; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + .5) / n * 2 - 1, y = (j + .5) / n * 2 - 1, r = Math.hypot(x, y), f = Math.max(0, 1 - r) ** 2, core = .0016 / (r * r + .0016), halo = .055 * Math.exp(-r * 4.5), u = Math.abs(x + y) * .7071, v = Math.abs(x - y) * .7071;
+    const ray = spikes ? .5 * (Math.exp(-u * 70) * Math.exp(-v * 5.5) + Math.exp(-v * 70) * Math.exp(-u * 5.5)) : 0, k = (core + halo + ray) * f, w = Math.min(1, r * 3); d.set([h(k), h(k * (1 - .2 * w)), h(k * (1 - .5 * w)), h(1)], (j * n + i) * 4); }
+    const t = new T.DataTexture(d, n, n, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
+  const glowMap = glare(false), burstMap = glare(true);
 
   /* the real sky: a Milky Way panorama, turned from galactic coordinates to ours */
   const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { map: { value: blank }, k: { value: .75 } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform sampler2D map; uniform float k; varying vec2 vUv; void main() { vec3 c = texture2D(map, vec2(1.0 - vUv.x, vUv.y)).rgb; gl_FragColor = vec4(pow(c, vec3(.86)) * k, 1.0); }' });
@@ -115,7 +119,7 @@ export function makeRide({ host, labels, small, still, onArrive, onTravel }) {
     const m = new T.Mesh(g, new T.ShaderMaterial({ ...add, uniforms: { time, ...erupt }, vertexShader: 'attribute float q; varying vec2 vUv; varying float vq; uniform float grow; void main() { vUv = uv; vq = q; float g = clamp(grow * 1.7 - q * .7, 0.0, 1.0); vec3 p = position; p.y *= mix(.15, 1.0, g); p.x *= mix(.45, 1.0, g); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
       fragmentShader: NOISE + `uniform float time, grow, heat; varying vec2 vUv; varying float vq; void main() { float g = clamp(grow * 1.7 - vq * .7, 0.0, 1.0); float f = .45 + 1.1 * n3(vec3(vUv.x * 9.0 - time * (.5 + vq), vq * 40.0, time * .3)); float top = .55 + .75 * sin(vUv.x * 3.1416); vec3 c = mix(vec3(1.7, .36, .05), vec3(1.8, 1.2, .6), clamp(heat * top - .1, 0.0, 1.0)); gl_FragColor = vec4(c * f * top * g * (.22 + heat * .75), 1.0); }` })); m.frustumCulled = false; sun.add(m); return m;
   })();
-  const burst = new T.Sprite(new T.SpriteMaterial({ map: glowMap, ...add, depthTest: false })); sun.add(burst);
+  const burst = new T.Sprite(new T.SpriteMaterial({ map: burstMap, ...add, depthTest: false })); sun.add(burst);
   const cmeN = small ? 6000 : 16000, cmeU = { time, age: { value: 0 }, cone: { value: .7 }, px: { value: 1 } };
   const cme = (() => {
     const p = new Float32Array(cmeN * 3), k = new Float32Array(cmeN * 2); for (let i = 0; i < cmeN; i++) { p.set([Math.random(), Math.random(), Math.random()], i * 3); k[i * 2] = Math.random(); k[i * 2 + 1] = Math.random(); }
@@ -275,7 +279,7 @@ export function makeRide({ host, labels, small, still, onArrive, onTravel }) {
     if (sun.visible) {
       const c = still ? 5200 : here % 15000, x = c / 1000, peak = x < .9 ? 0 : x < 1.35 ? (x - .9) / .45 : Math.exp(-(x - 1.35) * .55);
       const s = F ? .5 + .5 * clamp(F.k / 1.6) : 1; sunU.flash.value = peak * s; erupt.grow.value = clamp((x - 1) / 3.4) * clamp((15 - x) / 1.6); erupt.heat.value = clamp(peak * 1.1 + .25);
-      const sc = .1 + peak * 1.5 * s; burst.scale.set(sc, sc, 1); burst.material.color.setRGB(3 * peak, 2.6 * peak, 2 * peak); tmp.copy(cam.position).normalize(); burst.material.opacity = clamp((tmp.dot(sunU.spot.value) - 1 / cam.position.length()) * 5 + 2.2);
+      const sc = .2 + peak * 2.1 * s; burst.scale.set(sc, sc, 1); burst.material.color.setRGB(6 * peak, 4.6 * peak, 3 * peak); tmp.copy(cam.position).normalize(); burst.material.opacity = clamp((tmp.dot(sunU.spot.value) - 1 / cam.position.length()) * 5 + 2.2);
       corona.quaternion.copy(cam.quaternion); limb.material.uniforms.k.value = sunU.has.value * clamp(tmp.copy(cam.position).normalize().dot(sunU.X.value) * 5 - 3.6); cmeU.age.value = Math.max(0, x - 1.7) * .32 * clamp((cmeU.speed || 800) / 1000, .6, 1.8);
     } else if (at > 0 && at < stops.length - 1) {
       const st = stopOf(at), w = worlds[stops[at]], x = here / 1000, seen = st.faces !== false, p = clamp((Math.log10(st.flux) + 9.5) / 6, .16, 1.05);

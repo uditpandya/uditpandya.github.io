@@ -228,7 +228,7 @@ try {
   { const now = clock(); clouds = F.filter(f => f.cloud && now - f.cloud.t < 600 * 864e5).map(f => { const d = aim(f.cloud.lat, f.cloud.lon, f.cloud.t); return { t: f.cloud.t, speed: f.cloud.speed, lon: Math.atan2(d[1], d[0]), half: f.cloud.half * Math.PI / 180 }; }); }
   try {
     if (q.get('flat')) throw new Error('flat');
-    const { makeRide } = await import('./ride.js?v=1');
+    const { makeRide } = await import('./ride.js?v=2');
     ride = makeRide({ host: $('ride'), labels: $('rlabels'), small, still, onArrive: arrive, onTravel: travel }); msg.hidden = true;
   } catch (err) {
     if (err.message !== 'flat') console.warn('3D ride unavailable; the card and the list still work.', err);
