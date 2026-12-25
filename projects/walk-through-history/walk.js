@@ -1,6 +1,6 @@
 // The walk: which way you are facing, what you have noticed, and the words, which hang in the space beside what they are about.
-import { ROOMS, MEASURED } from './rooms.js?v=3';
-const $ = s => document.querySelector(s), base = new URL('.', import.meta.url).href, q = new URLSearchParams(location.search), N = ROOMS.length - 1;   // the last stop is the first photograph again, one full turn later
+const base = new URL(document.getElementById('show').dataset.walk || './', import.meta.url).href, { ROOMS, MEASURED, WALK } = await import(base + 'rooms.js?v=4');
+const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), N = ROOMS.length - 1;   // the last stop is the first photograph again, one full turn later
 const el = Object.fromEntries('show stage dots names hang words rail msg say prev next play seen card cardbtn dial plus minus tilt full hint plain'.split(' ').map(k => [k, document.getElementById(k)]));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 700, found = new Set(), been = new Set();
 const all = ROOMS.slice(0, N).reduce((n, r) => n + r.spots.length, 0), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -15,8 +15,8 @@ let walls = []; walls.t = 0;
 /* words */
 let word = { key: '', pose: null }, shown = { pose: null };
 function setWords(key, html, pose) { if (word.key === key) return; word = { key, pose }; el.words.classList.remove('in'); clearTimeout(setWords.t); setWords.t = setTimeout(() => { shown = { pose }; el.words.innerHTML = html; el.words.classList.add('in'); hang(); }, still ? 0 : 240); }
-const roomHTML = r => `<p class="kick">${esc(r.place)}</p><h2>${esc(r.title)}</h2><p>${esc(r.text)}</p><p class="how">${depthLine(r)}</p>`, spotHTML = s => `<h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>`;
-const allHTML = () => `<p class="kick">America: from slavery to freedom</p><h2>Nine photographs, one circle</h2><p>They hang as if all nine cameras had stood on the same spot. Drag to turn the ring, and choose one to step inside.</p>${found.size ? `<p class="how">${found.size} of ${all} details noticed</p>` : ''}`;
+const roomHTML = r => `<p class="kick">${esc(r.place)}</p><h2>${esc(r.title)}</h2><p>${esc(r.text)}</p>${ROOMS[N] === r ? `<p class="on"><a href="${WALK.other.url}">${esc(WALK.last)}</a></p>` : `<p class="how">${depthLine(r)}</p>`}`, spotHTML = s => `<h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>`;
+const allHTML = () => `<p class="kick">${esc(WALK.name)}</p><h2>Nine photographs, one circle</h2><p>They hang as if all nine cameras had stood on the same spot. Drag to turn the ring, and choose one to step inside.</p>${found.size ? `<p class="how">${found.size} of ${all} details noticed</p>` : ''}`;
 function hang() {
   const p = space.pose(), at = shown.pose; let v = 1, tr = 'none';
   if (at && !space.tall()) { const a = clamp(wrap(at.Y - p.Y), -1.2, 1.2), dx = Math.tan(a) * p.focal, dy = -Math.tan(clamp(at.X - p.X, -.6, .6)) * p.focal, k = clamp(4 ** ((p.Z - at.Z) * .55), .7, 1.5); v = (1 - ss(.2, .44, Math.abs(dx) / p.W)) * (1 - ss(.16, .46, Math.abs(p.Z - at.Z))); tr = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) perspective(1100px) rotateY(${clamp(a * 46, -34, 34).toFixed(2)}deg) scale(${k.toFixed(3)})`; }
@@ -39,7 +39,7 @@ function frame(dt) {
   if (p.o > .4) { const put = walls.slice(); names.map((b, i) => { const c = space.label(i), k = clamp(3.1 / c.d, .62, 1.12), hw = (b.w || 90) * k / 2 - 6; return { b, c, k, box: [c.x - hw, c.y + 4, c.x + hw, c.y + (b.h || 56) * k], to: p.o > .5 && c.d > 0 ? c.on * ss(.5, .85, p.o) : 0 }; }).sort((m, n) => n.to - m.to || Math.abs(m.c.x - p.W / 2) - Math.abs(n.c.x - p.W / 2)).forEach(({ b, c, k, box, to }) => {
     if (to > .02 && put.some(w => box[2] > w[0] && box[0] < w[2] && box[3] > w[1] && box[1] < w[3])) to = 0; else if (to > .02) put.push(box);
     const on = b.v = (b.v ?? 0) + (to - (b.v ?? 0)) * (still ? 1 : 1 - Math.exp(-dt / 110)); b.style.opacity = on.toFixed(2); b.style.pointerEvents = on > .4 ? 'auto' : 'none'; if (on > .01) b.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, 0) scale(${k.toFixed(3)})`; }); }
-  else if (names[0].v !== 0) names.forEach(b => { b.v = 0; b.style.opacity = 0; b.style.pointerEvents = 'none'; });
+  else if (names.some(b => b.v !== 0)) names.forEach(b => { b.v = 0; b.style.opacity = 0; b.style.pointerEvents = 'none'; });
   /* the dial and the line of years */
   cone.setAttribute('transform', `rotate(${(p.Y * 57.2958).toFixed(2)})`); const w = Math.min(1.2, p.half) * 57.2958; if (Math.abs(w - cone.w) > .4 || !cone.w) { cone.w = w; const s = Math.sin(w / 57.2958) * 27, c = Math.cos(w / 57.2958) * 27; cone.setAttribute('d', `M0 0L${-s} ${-c}A27 27 0 0 1 ${s} ${-c}Z`); }
   if (!centres) { centres = stops.map(b => b.parentElement.offsetLeft + b.parentElement.offsetWidth / 2); } { const R = space.rooms, m = mesh(idx), a = wrap(p.Y - R[m].th), nb = a > 0 ? (m + 1) % N : (m + N - 1) % N, k = clamp(Math.abs(a) / Math.abs(wrap(R[nb].th - R[m].th))), to = clamp(idx + Math.sign(a), 0, N); thumb.style.transform = `translateX(${(centres[idx] + (centres[to] - centres[idx]) * k).toFixed(1)}px)`; }
@@ -105,7 +105,7 @@ function flat() {
 (async () => {
   try {
     if (q.has('flat')) throw 0; const slow = setTimeout(() => { el.msg.textContent = 'Developing the photographs'; }, 500);
-    const [{ makeSpace }, meta] = await Promise.all([import('./space.js?v=2'), fetch(base + 'depth.json?v=1').then(r => r.json())]);
+    const [{ makeSpace }, meta] = await Promise.all([import('./space.js?v=2'), fetch(base + 'depth.json?v=2').then(r => r.json())]);
     space = makeSpace({ host: el.stage, pad: el.show, meta, base, order: ROOMS.slice(0, N).map(r => r.pic), small, still, onFrame: frame, onTap: tap, onMove: stop, onRoom: m => { const i = m === 0 && idx >= N - 1 ? N : m; if (i !== idx) setRoom(i); } });
     space.onLost = () => { stop(); flat(); }; const sized = () => { centres = null; el.show.classList.toggle('tall', space.tall()); }; space.onSize = sized; sized(); dial(); if (!('DeviceOrientationEvent' in window) || !touch) el.tilt.hidden = true; if (!el.show.requestFullscreen) el.full.hidden = true;
     const i = Math.max(0, ROOMS.findIndex(r => '#' + r.id === location.hash)); setRoom(i); window.__walk = { space, enter, look, overview, back, ROOMS, get idx() { return idx; }, get spot() { return spot; }, get far() { return far; }, found };
