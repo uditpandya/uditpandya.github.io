@@ -1,0 +1,32 @@
+name: Refresh solar flare tracker
+on:
+  schedule:
+    - cron: "47 6 * * *"   # every day; NASA adds and revises flare records as they are reviewed
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the last three months from NASA DONKI
+        run: python3 tools/build_flares.py
+      - name: Check the data and the physics
+        run: |
+          python3 tests/test_flares.py
+          node --test tests/flares.test.mjs
+      - name: Commit if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add projects/solar-flare-tracker/data.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh solar flare data"
+          git pull -q --rebase && git push
+          # Commits made with this token do not start a Pages build on their own.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

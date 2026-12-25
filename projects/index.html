@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects · Udit Pandya</title>
-<meta name="description" content="Interactive projects by Udit Pandya: a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, and a periodic table you can lick.">
+<meta name="description" content="Interactive projects by Udit Pandya: a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, a solar flare tracker, and a periodic table you can lick.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Projects · Udit Pandya">
-<meta property="og:description" content="Interactive projects by Udit Pandya: a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, and a periodic table you can lick.">
+<meta property="og:description" content="Interactive projects by Udit Pandya: a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, a solar flare tracker, and a periodic table you can lick.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
@@ -40,16 +40,25 @@
   <script>(function (g) { var v = new URLSearchParams(location.search).get("view"); g.dataset.view = v === "list" || v === "grid" ? v : matchMedia("(max-width: 720px)").matches ? "list" : "grid"; })(document.getElementById("gallery"));</script>
   <!-- projects:start (written by tools/build_projects.py) -->
   <div class="gal-tools" id="tools" hidden>
-    <div class="chips" role="group" aria-label="Show projects about"><button type="button" class="chip" data-topic="" aria-pressed="true">All <span>5</span></button><button type="button" class="chip" data-topic="health" aria-pressed="false">Health <span>2</span></button><button type="button" class="chip" data-topic="privacy-security" aria-pressed="false">Privacy and security <span>2</span></button><button type="button" class="chip" data-topic="ai" aria-pressed="false">AI <span>2</span></button><button type="button" class="chip" data-topic="science" aria-pressed="false">Science <span>1</span></button></div>
+    <div class="chips" role="group" aria-label="Show projects about"><button type="button" class="chip" data-topic="" aria-pressed="true">All <span>6</span></button><button type="button" class="chip" data-topic="health" aria-pressed="false">Health <span>2</span></button><button type="button" class="chip" data-topic="privacy-security" aria-pressed="false">Privacy and security <span>2</span></button><button type="button" class="chip" data-topic="ai" aria-pressed="false">AI <span>2</span></button><button type="button" class="chip" data-topic="science" aria-pressed="false">Science <span>2</span></button></div>
     <label class="find"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="vh">Find a project</span><input id="find" type="search" placeholder="Find a project" autocomplete="off" spellcheck="false"></label>
     <div class="gal-view" role="group" aria-label="Layout"><button type="button" data-view="grid" aria-pressed="true">Gallery</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
   </div>
   <p class="vh" id="status" role="status"></p>
   <ul class="gal" id="gal">
-    <li class="proj" id="p-cost-of-an-hour" data-topics="health" data-find="the cost of an hour new analysis · from the simulator what an hour of delay costs across 239 simulated emergencies, which ones look calm and then collapse, and how 26 of them were checked against published patient data. health">
+    <li class="proj" id="p-solar-flare-tracker" data-topics="science" data-find="solar flare tracker live data · refreshed daily every big solar flare nasa has logged since 2010, and how far each has got. follow one out past the planets and voyager to the nearest stars, and see how bright it was at each world. science">
+      <div class="shot"><img src="/projects/thumbs/solar-flare-tracker.webp" alt="" width="800" height="500" decoding="async"></div>
+      <div class="body">
+        <span class="tag">Live data · refreshed daily</span>
+        <h2><a href="/projects/solar-flare-tracker/">Solar flare tracker</a></h2>
+        <p>Every big solar flare NASA has logged since 2010, and how far each has got. Follow one out past the planets and Voyager to the nearest stars, and see how bright it was at each world.</p>
+        <ul class="topics"><li>Science</li></ul>
+      </div>
+    </li>
+    <li class="proj" id="p-cost-of-an-hour" data-topics="health" data-find="the cost of an hour simulator study · 239 emergencies what an hour of delay costs across 239 simulated emergencies, which ones look calm and then collapse, and how 26 of them were checked against published patient data. health">
       <div class="shot"><img src="/projects/thumbs/cost-of-an-hour.webp" alt="" width="800" height="500" decoding="async"></div>
       <div class="body">
-        <span class="tag">New analysis · from the simulator</span>
+        <span class="tag">Simulator study · 239 emergencies</span>
         <h2><a href="/projects/patient-simulator/delay.html">The cost of an hour</a></h2>
         <p>What an hour of delay costs across 239 simulated emergencies, which ones look calm and then collapse, and how 26 of them were checked against published patient data.</p>
         <ul class="topics"><li>Health</li></ul>
@@ -65,7 +74,7 @@
       </div>
     </li>
     <li class="proj" id="p-regulation-tracker" data-topics="ai privacy-security" data-find="regulation tracker live data · refreshed weekly laws and rules on ai, automated decisions, privacy, security and governance in 3d: what is proposed, adopted, in effect and coming next. sort, filter, and read the history behind each one. ai privacy and security">
-      <div class="shot"><img src="/projects/thumbs/regulation-tracker.webp" alt="" width="800" height="500" decoding="async"></div>
+      <div class="shot"><img src="/projects/thumbs/regulation-tracker.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <div class="body">
         <span class="tag">Live data · refreshed weekly</span>
         <h2><a href="/projects/regulation-tracker/">Regulation tracker</a></h2>

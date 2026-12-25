@@ -1,0 +1,172 @@
+// Solar flare tracker: the page. Loads NASA's flare records, works out each flare's journey with sky.js, and wires the map, the card and the list.
+import { journey, aim, flux, grade, far, span, squash, len, planet, LANDMARKS, LIGHT, LY, craftNote } from './sky.js?v=1';
+
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = Math.min(innerWidth, innerHeight) < 700;
+const frozen = q.get('now') ? Date.parse(q.get('now')) : 0, t0 = performance.now();
+const clock = () => frozen ? frozen + (q.get('clock') === 'manual' ? 0 : performance.now() - t0) : Date.now();
+const stage = $('stage'), card = $('card'), msg = $('msg');
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const hm = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const key = f => new Date(f.t).toISOString().slice(0, 16);
+const when = f => f.mark ? day.format(f.t) : `${day.format(f.t)}, ${hm.format(f.t)}`;
+
+let F = [], view = null, S = { sel: -1, xonly: false, filter: 'all', order: 'new', shown: 60 }, J = null, play = null;
+
+function where(f) {
+  if (f.lat == null) return 'Place on the Sun not recorded';
+  const side = Math.abs(f.lon) > 90 ? 'just over the edge of the Sun' : Math.abs(f.lon) > 75 ? "at the Sun's edge" : Math.abs(f.lon) < 25 ? 'near the middle of the disc' : f.lon > 0 ? 'on the western side' : 'on the eastern side';
+  return `${Math.abs(f.lat)}° ${f.lat < 0 ? 'south' : 'north'}, ${Math.abs(f.lon)}° ${f.lon < 0 ? 'east' : 'west'}: ${side}, as Earth saw it`;
+}
+
+function load(data) {
+  const rows = data.flares.map(r => ({ t: r[0] * 6e4, cls: r[1], lat: r[2], lon: r[3], region: r[4], rec: r[5], cloud: r[6] ? { t: r[6][0] * 6e4, speed: r[6][1], half: r[6][2], lat: r[6][3], lon: r[6][4], shock: r[6][5] * 6e4, kp: r[6][6] } : null }));
+  F = [...LANDMARKS.map(l => ({ ...l, mark: true, cloud: null })), ...rows].sort((a, b) => a.t - b.t);
+  for (const f of F) {
+    f.k = Math.log10(flux(f.cls) / 1e-5); f.left = f.t - len(planet('Earth', f.t)) * LIGHT * 1000;
+    const d = f.lat == null ? null : aim(f.lat, f.lon, f.t); f.elon = d ? Math.atan2(d[1], d[0]) : 0; f.span = d ? Math.PI / 2 : Math.PI;
+  }
+}
+
+/* the card */
+function trip(j, f, now) {
+  const cloudCell = s => {
+    if (!f.cloud) return '<td class="no">none seen</td>';
+    if (!s.cloud) return '<td class="no">merged by then</td>';
+    if (!s.cloud.inPath) return '<td class="no">misses</td>';
+    if (s.name === 'Earth' && f.cloud.shock) return `<td>+${span(f.cloud.shock - j.left)} <small>recorded</small><small class="est">estimate +${span(s.cloud.at - j.left)}</small></td>`;
+    return `<td class="${s.cloud.at > now ? 'due' : ''}">+${span(s.cloud.at - j.left)}${s.cloud.at > now ? ' <small>on its way</small>' : ''}</td>`;
+  };
+  return `<table class="trip"><thead><tr><th>World</th><th>Light arrived</th><th>As bright as</th><th>Its cloud</th></tr></thead><tbody>${j.stops.map(s => `<tr data-at="${s.at - j.left}" data-w="${esc(s.name)}" class="${s.at > now ? 'ahead' : ''}">
+    <th>${esc(s.name)}${craftNote(s.name) ? `<small>${craftNote(s.name)}</small>` : ''}</th><td>+${span(s.at - j.left)}</td>
+    <td>${s.faces === false ? '<span class="no">out of sight</span>' : `<b>${grade(s.flux)}</b>${s.faces == null ? ' <small>if facing</small>' : ''}`}</td>${cloudCell(s)}</tr>`).join('')}</tbody></table>`;
+}
+function beyond(j, now) {
+  const past = j.marks.filter(m => m.at <= now), next = j.marks.filter(m => m.at > now);
+  const row = m => `<li class="${m.at > now ? 'ahead' : ''}${m.faces === false ? ' no' : ''}"><span>${esc(m.name)}${m.ly ? ` <small>${m.ly} light-years</small>` : ''}</span><span>${m.faces === false ? 'not in its path' : m.at > now ? (m.at - now < 864e5 * 60 ? 'in ' + span(m.at - now) : month.format(m.at)) : 'passed ' + (now - m.at < 864e5 * 60 ? span(now - m.at) + ' ago' : month.format(m.at))}</span></li>`;
+  return `<h3>Beyond the planets</h3><ul class="beyond">${[...past.slice(-3), ...next.slice(0, 4)].map(row).join('')}</ul>${past.length > 3 ? `<p class="fine">${past.length - 3} nearer milestones passed before these.</p>` : ''}`;
+}
+function drawCard() {
+  const f = F[S.sel]; if (!f) { card.innerHTML = ''; return; }
+  const now = clock(), j = J = journey(f, now), c = f.cloud;
+  const cloud = !c ? (f.mark ? '' : '<p class="cloud"><b>No cloud on record.</b> Most flares send out light and nothing else.</p>')
+    : `<p class="cloud"><b>It threw a cloud</b> at ${c.speed.toLocaleString('en-US')} km/s, ${c.half}° to either side of its path.${c.shock ? ` A shock was recorded at Earth ${span(c.shock - c.t)} later.` : ''}${c.kp ? ` The magnetic storm that followed reached Kp ${Math.round(c.kp * 10) / 10} of 9.` : ''} Other dates in the table are estimates.</p>`;
+  card.innerHTML = `
+    <p class="kick">${f.mark ? esc(f.name) : `NASA record${f.region ? ` · sunspot region ${f.region}` : ''}`}</p>
+    <h2><b>${esc(f.cls)}${f.est ? '<sup>+</sup>' : ''}</b> ${when(f)}${f.mark ? '' : ' UTC'}</h2>
+    <p class="where">${where(f)}.${f.note ? ' ' + esc(f.note) : ''}</p>
+    <div class="now"><b id="front">${far(j.front)}</b><span id="frontsub">how far its light has got${j.front > 2000 ? `, ${Math.round(j.front).toLocaleString('en-US')} AU` : ''}</span></div>
+    <div class="acts">${still ? '' : '<button class="go" id="follow" type="button">Follow it out</button>'}<button id="prev" type="button" aria-label="Earlier flare">←</button><button id="next" type="button" aria-label="Later flare">→</button><button id="link" type="button">Copy link</button></div>
+    ${trip(j, f, now)}${cloud}${beyond(j, now)}
+    <p class="jump">Jump to <button data-j="new">newest</button><button data-j="newx">newest X</button><button data-j="big">brightest since 2010</button><button data-j="1859">1859</button></p>
+    ${f.rec ? `<p class="fine"><a href="https://ccmc.gsfc.nasa.gov/DONKI/view/FLR/${f.rec}/-1">NASA's record of this flare</a></p>` : ''}`;
+}
+function select(i, opt = {}) {
+  if (i < 0 || i >= F.length) return;
+  stop(); S.sel = i; const f = F[i]; drawCard();
+  view && view.select({ left: f.left, lon: f.elon, dir: J.dir, cloud: f.cloud ? { t: f.cloud.t, speed: f.cloud.speed, half: f.cloud.half * Math.PI / 180, dir: J.cloudDir } : null });
+  for (const tr of document.querySelectorAll('#list tbody tr')) tr.classList.toggle('on', +tr.dataset.i === i);
+  if (!opt.quiet) { const u = new URL(location.href); u.searchParams.set('f', key(f)); history.replaceState(null, '', u); $('say').textContent = `${f.cls} flare of ${when(f)}. Its light is ${far(J.front)} out.`; }
+  if (opt.frame && view) view.frame(Math.min(7.95, Math.max(2.35, squash(J.front) * 1.25 + .3)));
+}
+const pickOf = { new: () => F.length - 1, newx: () => F.findLastIndex(f => f.k >= 1), big: () => F.reduce((b, f, i) => !f.mark && (b < 0 || f.k > F[b].k) ? i : b, -1), 1859: () => 0 };
+
+/* following one flare out: time runs logarithmically, so the light crosses the map at a steady pace */
+function follow() {
+  if (!view || !J) return; stop();
+  const end = Math.log10(Math.max(200, (clock() - J.left) / 1000));
+  play = { from: Math.log10(45), end, t: 0, len: (end - Math.log10(45)) * 2300, seen: new Set(), reach: 0 };
+  stage.classList.add('playing'); card.classList.add('playing'); for (const tr of card.querySelectorAll('.trip tbody tr')) tr.classList.add('wait');
+  $('follow').textContent = 'Stop';
+}
+function stop() {
+  if (!play) return; play = null; view.age = null; stage.classList.remove('playing'); card.classList.remove('playing'); $('clock').textContent = '';
+  for (const tr of card.querySelectorAll('.trip tbody tr')) tr.classList.remove('wait', 'hit');
+  if ($('follow')) $('follow').textContent = 'Follow it out'; if (J) { $('front').textContent = far(J.front); }
+}
+function frame(dt) {
+  if (!play) return;
+  play.t += dt; const p = Math.min(1, play.t / play.len), age = 10 ** (play.from + (play.end - play.from) * p) * 1000, au = age / 1000 / LIGHT;
+  view.age = age; $('clock').innerHTML = `<b>+${span(age)}</b><span>${far(au)} from the Sun</span>`; $('front').textContent = far(au);
+  for (const tr of card.querySelectorAll('.trip tbody tr.wait')) if (+tr.dataset.at <= age) { tr.classList.replace('wait', 'hit'); const s = J.stops.find(x => x.name === tr.dataset.w); if (s && s.faces !== false) view.pulse(s.name); }
+  const want = Math.min(7.95, Math.max(1.5, squash(au) * 1.55 + .35));
+  if (Math.abs(want - play.reach) / want > .14) { play.reach = want; view.frame(want); }
+  if (p >= 1) stop();
+}
+
+/* pointing at the map */
+function nearest(at) {
+  if (!at) return -1;
+  const now = clock(); let best = -1, score = at.slack;
+  for (let i = 0; i < F.length; i++) {
+    const f = F[i]; if (S.xonly && f.k < 1) continue;
+    const d = Math.abs(squash(Math.max(0, now - f.left) / 1000 / LIGHT) - at.r); if (d >= score) continue;
+    let a = Math.abs(at.lon - f.elon) % (2 * Math.PI); if (a > Math.PI) a = 2 * Math.PI - a; if (a > f.span) continue;
+    score = d * (f.k >= 1 ? .55 : 1); best = i;
+  }
+  return best;
+}
+function hover(at, e) {
+  const i = play ? -1 : nearest(at), tip = $('tip'); tip.hidden = i < 0; stage.classList.toggle('aim', i >= 0); if (i < 0) return;
+  const b = stage.getBoundingClientRect(); tip.textContent = `${F[i].cls} · ${when(F[i])}`; tip.style.transform = `translate(${Math.min(b.width - 190, e.clientX - b.left + 14)}px,${e.clientY - b.top + 14}px)`;
+}
+
+/* the list */
+function drawList() {
+  const now = clock();
+  let rows = F.map((f, i) => i).filter(i => { const f = F[i]; return S.filter === 'x' ? f.k >= 1 : S.filter === 'cloud' ? !!f.cloud : S.filter === 'old' ? f.mark : true; });
+  rows.sort(S.order === 'big' ? (a, b) => F[b].k - F[a].k || b - a : S.order === 'old' ? (a, b) => a - b : (a, b) => b - a);
+  $('list').tBodies[0].innerHTML = rows.slice(0, S.shown).map(i => { const f = F[i]; return `<tr data-i="${i}" class="${i === S.sel ? 'on' : ''}"><th><button type="button">${when(f)}</button></th><td class="${f.k >= 1 ? 'x' : 'm'}">${esc(f.cls)}${f.est ? '+' : ''}</td><td>${f.lat == null ? 'not recorded' : `${Math.abs(f.lat)}°${f.lat < 0 ? 'S' : 'N'} ${Math.abs(f.lon)}°${f.lon < 0 ? 'E' : 'W'}`}${f.mark ? ` <small>${esc(f.name)}</small>` : ''}</td><td>${f.cloud ? f.cloud.speed.toLocaleString('en-US') + ' km/s' : ''}</td><td>${far((now - f.left) / 1000 / LIGHT)}</td></tr>`; }).join('');
+  $('more').hidden = rows.length <= S.shown; $('count').textContent = `Showing ${Math.min(S.shown, rows.length).toLocaleString('en-US')} of ${rows.length.toLocaleString('en-US')}`;
+}
+
+function headline(data) {
+  const now = clock(), last = F[F.length - 1], j = journey(last, now), real = F.filter(f => !f.mark), first = real[0];
+  const nextStop = j.stops.find(s => s.at > now && s.faces !== false);
+  const tail = nextStop ? ` It reaches ${nextStop.name} in ${span(nextStop.at - now)}.` : j.front < 2000 ? ' It is past every spacecraft we have sent.' : '';
+  $('finding').innerHTML = `The newest big flare, an <b>${last.cls}</b> on ${day.format(last.t)}, has sent its light <b>${far(j.front)}</b>.${tail} NASA has logged ${real.length.toLocaleString('en-US')} since ${month.format(first.t)}. Light from the first is <b>${far((now - first.left) / 1000 / LIGHT)}</b> away. <span class="built">Records to ${day.format(Date.parse(data.built))}.</span>`;
+}
+
+/* wiring */
+card.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'follow') return play ? stop() : follow();
+  if (b.id === 'prev') return select(S.sel - 1, { frame: true });
+  if (b.id === 'next') return select(S.sel + 1, { frame: true });
+  if (b.dataset.j) return select(pickOf[b.dataset.j](), { frame: true });
+  if (b.id === 'link') { try { await navigator.clipboard.writeText(location.href); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; } }
+});
+$('views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !view) return; stop(); view.view(+b.dataset.r); for (const x of $('views').children) x.setAttribute('aria-pressed', x === b); });
+$('zoom').addEventListener('click', e => { const b = e.target.closest('button'); if (b && view) { view.zoom(+b.dataset.z); for (const x of $('views').children) x.setAttribute('aria-pressed', false); } });
+$('xonly').addEventListener('click', () => { S.xonly = !S.xonly; $('xonly').setAttribute('aria-checked', S.xonly); if (view) view.minK = S.xonly ? 1 : 0; });
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; S.shown = 60; for (const x of $('filters').children) x.setAttribute('aria-pressed', x === b); drawList(); });
+$('order').addEventListener('change', e => { S.order = e.target.value; S.shown = 60; drawList(); });
+$('more').addEventListener('click', () => { S.shown += 120; drawList(); });
+$('list').addEventListener('click', e => { const tr = e.target.closest('tbody tr'); if (!tr) return; select(+tr.dataset.i, { frame: true }); stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }); });
+stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') select(S.sel - 1, { frame: true }); else if (e.key === 'ArrowRight') select(S.sel + 1, { frame: true }); else if (e.key === 'Escape') stop(); else return; e.preventDefault(); });
+
+try {
+  const data = await (await fetch('data.json?v=' + Math.floor(Date.now() / 36e5))).json();
+  load(data); headline(data); drawList();
+  try {
+    if (q.get('flat')) throw new Error('flat');
+    const { makeScene } = await import('./scene.js?v=1');
+    view = makeScene({ stage, labels: $('labels'), small, still, clock, onFrame: frame, onHover: hover, onPick: at => { const i = nearest(at); if (i >= 0) select(i); } });
+    view.setFlares(F.map(f => ({ t: f.left, lon: f.elon, span: f.span, k: f.k })), Date.parse(data.built));
+    const now = clock(); view.setClouds(F.filter(f => f.cloud && now - f.cloud.t < 600 * 864e5).map(f => { const d = aim(f.cloud.lat, f.cloud.lon, f.cloud.t); return { t: f.cloud.t, speed: f.cloud.speed, lon: Math.atan2(d[1], d[0]), half: f.cloud.half * Math.PI / 180 }; }));
+    msg.hidden = true;
+  } catch (err) {
+    if (err.message !== 'flat') console.warn('3D map unavailable; the card and the list still work.', err);
+    stage.classList.add('flat'); msg.textContent = 'The 3D map could not start on this device. Everything it shows is in the card and the list.';
+  }
+  const want = q.get('f'), i = want ? F.findIndex(f => key(f) === want) : -1;
+  select(i >= 0 ? i : pickOf.newx(), { quiet: i < 0 });
+  setInterval(() => { if (!play && J && F[S.sel]) { J.front = (clock() - J.left) / 1000 / LIGHT; if ($('front')) $('front').textContent = far(J.front); } }, 1000);
+  window.__flares = { F, S, view, select, follow, stop, nearest, get J() { return J; }, get play() { return play; } };
+} catch (err) {
+  console.error(err); msg.textContent = 'The flare records could not be loaded. Try again in a moment.';
+}

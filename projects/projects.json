@@ -7,10 +7,20 @@
   },
   "projects": [
     {
+      "slug": "solar-flare-tracker",
+      "title": "Solar flare tracker",
+      "url": "/projects/solar-flare-tracker/",
+      "tag": "Live data · refreshed daily",
+      "topics": ["science"],
+      "added": "2026-12-24",
+      "thumb": "solar-flare-tracker.webp",
+      "text": "Every big solar flare NASA has logged since 2010, and how far each has got. Follow one out past the planets and Voyager to the nearest stars, and see how bright it was at each world."
+    },
+    {
       "slug": "cost-of-an-hour",
       "title": "The cost of an hour",
       "url": "/projects/patient-simulator/delay.html",
-      "tag": "New analysis · from the simulator",
+      "tag": "Simulator study · 239 emergencies",
       "topics": ["health"],
       "added": "2026-12-21",
       "thumb": "cost-of-an-hour.webp",

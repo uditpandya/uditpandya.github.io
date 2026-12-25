@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar flare tracker · Udit Pandya</title>
+<meta name="description" content="Every big solar flare NASA has logged since 2010, and how far each has got: when its light reached each planet and Voyager, how bright it was there, where its plasma cloud is, and which stars it has passed.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/solar-flare-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solar flare tracker · Udit Pandya">
+<meta property="og:description" content="Every big solar flare NASA has logged since 2010, and how far each has got: when its light reached each planet and Voyager, how bright it was there, where its plasma cloud is, and which stars it has passed.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/solar-flare-tracker/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=6">
+<script src="/assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="/projects/solar-flare-tracker/flares.css?v=1">
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/solar-flare-tracker/flares.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="sf">
+<div class="sf-head"><div><p class="kick">Light, then plasma</p><h1>Solar flare <em>tracker</em></h1></div>
+<p id="finding">A flare is over in minutes. What it sends out keeps going: light at the speed of light, and sometimes a cloud of plasma, far behind.</p></div>
+<noscript><p class="sf-note">This page needs JavaScript to draw the map. The flare records are in data.json beside it.</p></noscript>
+
+<div class="sf-board">
+  <div class="sf-stage" id="stage" tabindex="0" role="application" aria-label="Map of the solar system and nearby stars, with each flare drawn as an arc of light. Drag to turn, scroll to zoom, click an arc to pick a flare. Everything on the map is also in the tables below.">
+    <div id="labels" aria-hidden="true"></div>
+    <div id="top">
+      <div class="seg" id="views" role="group" aria-label="How far out to look"><button data-r="2.35">Planets</button><button data-r="3.2">Sun's bubble</button><button data-r="5.75">Oort cloud</button><button data-r="7.0">Stars</button><button data-r="7.95" aria-pressed="true">Everything</button></div>
+      <button class="sw" id="xonly" type="button" role="switch" aria-checked="false"><i></i><span>X class only</span></button>
+    </div>
+    <div id="clock" aria-hidden="true"></div>
+    <ul id="key" aria-label="What the colours mean"><li><i class="m"></i>M flare</li><li><i class="x"></i>X flare</li><li><i class="c"></i>Plasma cloud</li><li><i class="g"></i>Your pick</li></ul>
+    <div id="tip" hidden></div>
+    <div id="zoom" role="group" aria-label="Zoom"><button data-z="1.35" aria-label="Zoom out">−</button><button data-z="0.74" aria-label="Zoom in">+</button></div>
+    <div id="msg" role="status">Loading the flares</div>
+  </div>
+  <aside class="sf-card" id="card" aria-label="The flare you picked"></aside>
+</div>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="sf-body">
+<section><h2>How to read it</h2>
+<div class="cols">
+<p><b>Each arc is one flare's light.</b> It left from one side of the Sun, so it is drawn as half a ring on that side, and it has been moving outward at the speed of light ever since. Blue and violet arcs are M class, pink are X class, ten times brighter or more.</p>
+<p><b>The map is stretched.</b> Each ring outward is about ten times farther than the last. That is the only way Mercury, Voyager 1 and a star 100 light-years away fit in one picture. It is also why old flares crowd together near the rim, in two bright bands: the Sun's busy years around 2014 and 2024. The map is flat, too. Things are drawn at their true distance, so a star or a Voyager far above the plane can sit inside an arc and still be out of its light.</p>
+<p><b>Pale bands are plasma clouds.</b> Some flares also throw a cloud of charged gas. It travels hundreds of times slower than the light, and only hits what lies in its path.</p>
+<p><b>Pick a flare</b> by clicking its arc, or from the list below. The card shows when its light reached each world and how bright it was there. "Follow it out" replays the trip, with the planets where they were.</p>
+</div></section>
+
+<section><h2>Every flare</h2>
+<div class="tools"><div class="chips" id="filters" role="group" aria-label="Which flares to list"><button class="chip" data-f="all" aria-pressed="true">All</button><button class="chip" data-f="x" aria-pressed="false">X class</button><button class="chip" data-f="cloud" aria-pressed="false">Threw a cloud</button><button class="chip" data-f="old" aria-pressed="false">Before 2010</button></div>
+<label class="pick">Order <select id="order"><option value="new">Newest first</option><option value="big">Brightest first</option><option value="old">Oldest first</option></select></label></div>
+<div class="scroll"><table id="list"><thead><tr><th>Peak seen at Earth (UTC)</th><th>Class</th><th>Where on the Sun</th><th>Cloud</th><th>Its light is now</th></tr></thead><tbody></tbody></table></div>
+<p class="more"><button id="more" type="button" hidden>Show more</button><span id="count"></span></p>
+</section>
+
+<section><h2>What this can and cannot show</h2>
+<div class="cols">
+<p><b>Only flares seen from Earth.</b> The classes come from X-ray sensors on weather satellites beside Earth, so a flare on the far side of the Sun is missing. NASA's record is also not a full census: before 2014, and in quiet years, staff mostly logged flares tied to other events. Flares before 2010 are a short list of famous ones.</p>
+<p><b>"As bright as" is simple geometry.</b> A flare's class is its X-ray brightness at Earth. For another world I scale it by distance squared, and call it out of sight if the flare was more than 95 degrees round the Sun from that world: a flare stands above the surface, so it shows a little past the edge. The arcs on the map are drawn as plain half rings.</p>
+<p><b>Cloud dates are estimates.</b> They use a standard drag model with typical values. When I checked it in December 2026 against 148 clouds aimed at Earth whose shock was recorded, it was within 12 hours for 81 of them, and the median miss was 10 hours. Real clouds bend, merge and are slowed by what is ahead. Past the giant planets they are no longer separate clouds at all.</p>
+<p><b>The stars are a thought experiment, mostly.</b> By the time it has crossed light-years, a flare's flash is spread very thin. An X-ray telescope there could still, in principle, see the Sun flicker: it is how we watch flares on other stars. The map ignores the stars' own slow drift.</p>
+</div></section>
+
+<section><h2>Sources</h2>
+<ul class="src">
+<li><b>Flares, clouds, shocks and storms:</b> the <a href="https://ccmc.gsfc.nasa.gov/tools/DONKI/">Space Weather Database Of Notifications, Knowledge, Information (DONKI)</a>, Community Coordinated Modeling Center, NASA Goddard. Public domain. Rebuilt daily by <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/tools/build_flares.py">a short script</a>; the records are in <a href="data.json">data.json</a>.</li>
+<li><b>Planets:</b> the approximate orbital elements published by NASA's Jet Propulsion Laboratory, checked here against <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>. <b>Spacecraft:</b> positions and velocities from JPL Horizons.</li>
+<li><b>Cloud model:</b> the drag-based model of Vr&scaron;nak and others, <i>Solar Physics</i> 285 (2013), with their typical values: a 450 km/s wind and a drag of 0.2 &times; 10<sup>&minus;7</sup> per km.</li>
+<li><b>Older flares:</b> classes as usually quoted from NOAA's records. The 1859 estimate is from Cliver and Dietrich, <i>Journal of Space Weather and Space Climate</i> 3 (2013).</li>
+</ul>
+<p class="fine">A creative project, not a forecast. For space weather alerts, use <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
+</section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
