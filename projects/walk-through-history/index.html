@@ -19,9 +19,10 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
-<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=1">
+<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=2">
 <script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
 <script src="/projects/walk-through-history/walk.js?v=3" type="module"></script>
+<script src="/projects/walk-through-history/cards.js?v=1" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,31 +47,20 @@
   <div id="plain" hidden></div>
 </div>
 <dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
-<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources.</p></noscript>
+<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources, below.</p></noscript>
 <p class="sr" id="say" role="status" aria-live="polite"></p>
 
 <div class="wh-body">
 <p class="lead">In the 1860s photographs were often sold in pairs, taken from two spots a few inches apart, so that a viewer held to the eyes would show the scene in depth. That second picture is still a measurement. This walk uses it to open the photographs up again, and to stand you in the middle of them.</p>
 
-<section><h2>What is real</h2><div class="cols">
-<p><b>The circle is my arrangement.</b> Each camera saw only what was in front of it, about 40 degrees of view. I have placed the nine photographs side by side, as if every camera had stood on the same spot, and together they go all the way round. When you turn away from one picture you meet the next, because nobody recorded what was behind the camera.</p>
-<p><b>Every person you see was photographed.</b> Nobody here has been added, moved or animated. The blur is theirs: they moved while the plate was being exposed.</p>
-<p><b>The depth is measured where it can be.</b> For seven of the nine, a computer found each point of one picture in the other and worked out how far away it was. A second program, which guesses depth from a single picture, was used to sharpen the edges. For the other two, the guess is all there is. In every room I have squeezed the very near and very far closer together, so that a small step does not tear the picture.</p>
-<p><b>The slivers behind people are filled in.</b> When you lean, a narrow strip of wall or ground appears that the camera never saw. That strip is painted in to match what is around it. No face or figure is meant to come from it.</p>
-<p><b>The tone has been evened out.</b> The prints have aged to different browns, and I have brought them closer together and added contrast. “See the original” shows each card as the archive scanned it.</p>
-</div></section>
+<section><h2>The words on the cards</h2>
+<p class="cards-intro">These photographs were sold as cards, and people wrote on them. Turn them over and read what they chose to say.</p>
+<div id="cards"></div>
+<p class="closing">Between them, these cards name plantations, photographers, publishers and a firm of slave dealers. They name no one who is in the pictures.</p>
+</section>
 
-<section><h2>How well each pair matched</h2><div class="scroll"><table><thead><tr><th scope="col">Room</th><th scope="col">Matched in both pictures</th><th scope="col">Depth</th></tr></thead><tbody><tr><th scope="row">The yard</th><td>Single photograph</td><td>Estimated</td></tr><tr><th scope="row">The cabins</th><td>75%</td><td>Measured</td></tr><tr><th scope="row">The church</th><td>88%</td><td>Measured</td></tr><tr><th scope="row">The dealers</th><td>93%</td><td>Measured</td></tr><tr><th scope="row">The cells</th><td>93%</td><td>Measured</td></tr><tr><th scope="row">The landing</th><td>Not a true pair</td><td>Estimated</td></tr><tr><th scope="row">The oaks</th><td>93%</td><td>Measured</td></tr><tr><th scope="row">The school</th><td>51%</td><td>Measured</td></tr><tr><th scope="row">The class</th><td>83%</td><td>Measured</td></tr></tbody></table></div>
-<p style="max-width:70ch;color:var(--muted)">“Matched” is the share of the photograph where going from one picture to the other and back again lands within about one part in 900 of the picture’s width of where it started. Leaves, sky and torn prints are the usual misses.</p></section>
-
-<section><h2>The words on the cards</h2><div class="cols">
-<p><b>The archives keep the titles they were given.</b> Some use words like “contrabands” and “Negro” that belong to the people who sold the pictures. They are shown when you open the original, because they are part of the record.</p>
-<p><b>What nobody wrote down.</b> The titles name plantations, a farmer and a town. The records for these nine photographs name none of the people who had been enslaved.</p>
-<p><b>The first photograph has two dates.</b> It is sometimes shown as 1863. The print at the National Gallery has “Bullard Plantation / 1864” written on the back, so that is the date used here. The collector Ross J. Kelbaugh has suggested the note could mean the property of Charles Adam Bullard in Natchitoches Parish.</p>
-<p><b>Two rooms are out of order.</b> The school is dated to about 1862 and the oaks to 1863 or after. I put the oaks first because the reading of the Proclamation there explains the school.</p>
-</div></section>
-
-<section><h2>Sources</h2>
+<section><details id="sources"><summary>Sources and how it was made</summary>
+<p>Nobody in the photographs has been added, moved or animated. Placing them in a circle is my arrangement, and the tone has been evened out. Thin slivers behind people are painted in so the picture can move. Each room says whether its depth was measured or estimated. The oaks come before the school, though the school is dated earlier, because the Proclamation read there explains it. Nine fronts and seven backs of the cards have been scanned by their archives; the other two backs are left blank here.</p>
 <ul class="src">
 <li><b>The yard, the landing and the class:</b> National Gallery of Art, Washington, open access. <a href="https://www.nga.gov/collection/art-object-page.227085.html">Refugee Camp, Bullard Plantation</a>, <a href="https://www.nga.gov/artworks/227076-refugees">Refugees</a>, <a href="https://www.nga.gov/artworks/227143-arithmetic-class-tuskegee-alabama">An Arithmetic Class, Tuskegee, Alabama</a>.</li>
 <li><b>The other six:</b> Library of Congress, Prints and Photographs Division, no known restrictions on publication. <a href="https://www.loc.gov/item/2015646702/">Slave quarters</a>, <a href="https://www.loc.gov/item/2015646709/">Rockville church</a>, <a href="https://www.loc.gov/item/2011648597/">the dealers’ street front</a>, <a href="https://www.loc.gov/item/2015647577/">the cells</a>, <a href="https://www.loc.gov/item/2016655000/">Smith Plantation</a>, <a href="https://www.loc.gov/item/2013648995/">children with their teachers</a>.</li>
@@ -84,7 +74,7 @@
 <li><b>Software:</b> RAFT (matching the pairs), Depth Anything 3 (single-picture depth), LaMa (filling the slivers), three.js.</li>
 </ul>
 <p style="color:var(--low);font-size:15px">Prefer to read? <a href="?flat=1">See the photographs and words without the 3D.</a></p>
-</section>
+</details></section>
 </div>
 </main>
 

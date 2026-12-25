@@ -20,11 +20,15 @@ class T(unittest.TestCase):
         for x, y in spots: self.assertTrue(0 < float(x) < 1 and 0 < float(y) < 1)
     def test_measured_rooms_really_were_measured(self):
         self.assertEqual(measured, {p for p, m in meta.items() if "matched" in m})
-    def test_table_matches_the_measurements(self):
-        got = re.findall(r"<td>(\d+)%</td><td>Measured</td>", page)
-        self.assertEqual(sorted(map(int, got)), sorted(round(meta[p]["matched"] * 100) for p in measured)); self.assertEqual(page.count("<td>Estimated</td>"), 2)
+    def test_cards_have_their_scans_and_marks(self):
+        c = (ROOT / "cards.js").read_text(); pics = re.findall(r"\{ pic: '(\w+)'", c); self.assertEqual(pics, [p for _, p in rooms[:-1]])
+        for line in re.split(r"\n  (?=\{ pic)", c)[1:]:
+            pic = re.match(r"\{ pic: '(\w+)'", line)[1]
+            for part in ("front", "mini") + (() if "missing:" in line else ("back",)): self.assertTrue((ROOT / f"img/{pic}-{part}.webp").is_file(), pic + part)
+        for box in re.findall(r"box: \[([^\]]+)\]", c):
+            x0, y0, x1, y1 = map(float, box.split(",")); self.assertTrue(0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1, box)
     def test_no_em_dashes(self):
-        for f in ("rooms.js", "index.html", "walk.js"): self.assertNotIn("\u2014", (ROOT / f).read_text())
+        for f in ("rooms.js", "index.html", "walk.js", "cards.js"): self.assertNotIn("\u2014", (ROOT / f).read_text())
     def test_every_card_links_to_its_record(self):
         self.assertEqual(len(re.findall(r"url: (?:LOC\(\d+\)|'https://www\.nga\.gov/)", js)), 10)
     def test_page_and_script_agree_on_names(self):
