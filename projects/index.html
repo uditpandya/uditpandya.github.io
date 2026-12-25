@@ -17,52 +17,86 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/udit.jpg">
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css?v=5">
-<script src="/assets/site.js?v=4" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=6">
+<script src="/assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="/projects/gallery.css?v=1">
 <script src="/assets/stage.js?v=3" type="module"></script>
+<script src="/projects/gallery.js?v=1" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
-  <a class="brand" href="/">udit<span>.</span></a>
-  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)">Search</a>
-  <nav><a href="/">Home</a><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
 </div></header>
 
 <main id="main">
-<div class="band"><div class="glow"></div><div id="stage" data-form="heart" aria-hidden="true"></div>
+<div class="band short"><div class="glow"></div><div id="stage" data-form="heart" aria-hidden="true"></div>
   <div class="wrap"><div class="txt"><h1>Projects</h1>
   <p class="lede">Open, hands-on builds that use animation, graphics and motion to make complicated systems easier to see, from how a disease develops to how attacks and rules move over time.</p></div></div>
 </div>
-<div class="wrap">
-
-  <div class="cards">
-    <article class="card">
-      <span class="tag">New analysis · from the simulator</span>
-      <h3><a href="/projects/patient-simulator/delay.html">The cost of an hour</a></h3>
-      <p>What an hour of delay costs across 239 simulated emergencies, which ones look calm and then collapse, and how 26 of them were checked against published patient data.</p>
-    </article>
-    <article class="card">
-      <span class="tag">Live data · refreshed weekly</span>
-      <h3><a href="/projects/incident-monitor/">Incident monitor</a></h3>
-      <p>Ransomware, data breaches, exploited flaws, hacks reported to investors, European privacy fines and AI incidents since 2018. Pick a question and 44,000 records fly into the answer in 3D: towers, a globe, or balls sized by the money. Click anything for its profile.</p>
-    </article>
-    <article class="card">
-      <span class="tag">Live data · refreshed weekly</span>
-      <h3><a href="/projects/regulation-tracker/">Regulation tracker</a></h3>
-      <p>Laws and rules on AI, automated decisions, privacy, security and governance in 3D: what is proposed, adopted, in effect and coming next. Sort, filter, and read the history behind each one.</p>
-    </article>
-    <article class="card">
-      <span class="tag">Open source · v0.3</span>
-      <h3><a href="/projects/patient-simulator/">Synthetic patient simulator</a></h3>
-      <p>More than 5,000 synthetic patients, one at a time, in one 3D room: 538 emergencies, 284 long-term illnesses and 4,325 rare diseases. Examine, listen, run the right test, decide, then see your patient beside the same one left untreated. The <a href="/projects/patient-simulator/chart.html">data explorer</a> behind it exports synthetic cohorts. A creative project with made-up patients: not medical advice, and not reviewed by a clinician.</p>
-    </article>
-    <article class="card">
-      <span class="tag">Just for fun · 118 elements in 3D</span>
-      <h3><a href="/projects/can-i-lick-it/">Can I lick it?</a></h3>
-      <p>The periodic table, sorted by one question. Lick any element and see what happens: gases float out of reach, the radioactive ones shed sparks, and every wrong lick leaves a ghost. Hide the answers for a three-tongue run, collect all 45 ghosts and earn the badges. Real chemistry behind every answer. A joke, not safety advice.</p>
-    </article>
+<div class="wrap wide" id="gallery">
+  <script>(function (g) { var v = new URLSearchParams(location.search).get("view"); g.dataset.view = v === "list" || v === "grid" ? v : matchMedia("(max-width: 720px)").matches ? "list" : "grid"; })(document.getElementById("gallery"));</script>
+  <!-- projects:start (written by tools/build_projects.py) -->
+  <div class="gal-tools" id="tools" hidden>
+    <div class="chips" role="group" aria-label="Show projects about"><button type="button" class="chip" data-topic="" aria-pressed="true">All <span>5</span></button><button type="button" class="chip" data-topic="health" aria-pressed="false">Health <span>2</span></button><button type="button" class="chip" data-topic="privacy-security" aria-pressed="false">Privacy and security <span>2</span></button><button type="button" class="chip" data-topic="ai" aria-pressed="false">AI <span>2</span></button><button type="button" class="chip" data-topic="science" aria-pressed="false">Science <span>1</span></button></div>
+    <label class="find"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="vh">Find a project</span><input id="find" type="search" placeholder="Find a project" autocomplete="off" spellcheck="false"></label>
+    <div class="gal-view" role="group" aria-label="Layout"><button type="button" data-view="grid" aria-pressed="true">Gallery</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
   </div>
+  <p class="vh" id="status" role="status"></p>
+  <ul class="gal" id="gal">
+    <li class="proj" id="p-cost-of-an-hour" data-topics="health" data-find="the cost of an hour new analysis · from the simulator what an hour of delay costs across 239 simulated emergencies, which ones look calm and then collapse, and how 26 of them were checked against published patient data. health">
+      <div class="shot"><img src="/projects/thumbs/cost-of-an-hour.webp" alt="" width="800" height="500" decoding="async"></div>
+      <div class="body">
+        <span class="tag">New analysis · from the simulator</span>
+        <h2><a href="/projects/patient-simulator/delay.html">The cost of an hour</a></h2>
+        <p>What an hour of delay costs across 239 simulated emergencies, which ones look calm and then collapse, and how 26 of them were checked against published patient data.</p>
+        <ul class="topics"><li>Health</li></ul>
+      </div>
+    </li>
+    <li class="proj" id="p-incident-monitor" data-topics="privacy-security ai" data-find="incident monitor live data · refreshed weekly ransomware, data breaches, exploited flaws, hacks reported to investors, european privacy fines and ai incidents since 2018. pick a question and 44,000 records fly into the answer in 3d: towers, a globe, or balls sized by the money. click anything for its profile. privacy and security ai">
+      <div class="shot"><img src="/projects/thumbs/incident-monitor.webp" alt="" width="800" height="500" decoding="async"></div>
+      <div class="body">
+        <span class="tag">Live data · refreshed weekly</span>
+        <h2><a href="/projects/incident-monitor/">Incident monitor</a></h2>
+        <p>Ransomware, data breaches, exploited flaws, hacks reported to investors, European privacy fines and AI incidents since 2018. Pick a question and 44,000 records fly into the answer in 3D: towers, a globe, or balls sized by the money. Click anything for its profile.</p>
+        <ul class="topics"><li>Privacy and security</li><li>AI</li></ul>
+      </div>
+    </li>
+    <li class="proj" id="p-regulation-tracker" data-topics="ai privacy-security" data-find="regulation tracker live data · refreshed weekly laws and rules on ai, automated decisions, privacy, security and governance in 3d: what is proposed, adopted, in effect and coming next. sort, filter, and read the history behind each one. ai privacy and security">
+      <div class="shot"><img src="/projects/thumbs/regulation-tracker.webp" alt="" width="800" height="500" decoding="async"></div>
+      <div class="body">
+        <span class="tag">Live data · refreshed weekly</span>
+        <h2><a href="/projects/regulation-tracker/">Regulation tracker</a></h2>
+        <p>Laws and rules on AI, automated decisions, privacy, security and governance in 3D: what is proposed, adopted, in effect and coming next. Sort, filter, and read the history behind each one.</p>
+        <ul class="topics"><li>AI</li><li>Privacy and security</li></ul>
+      </div>
+    </li>
+    <li class="proj" id="p-patient-simulator" data-topics="health" data-find="synthetic patient simulator open source · v0.3 more than 5,000 synthetic patients, one at a time, in one 3d room. examine, listen, run the right test, decide, then see your patient beside the same one left untreated. health">
+      <div class="shot"><img src="/projects/thumbs/patient-simulator.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="body">
+        <span class="tag">Open source · v0.3</span>
+        <h2><a href="/projects/patient-simulator/">Synthetic patient simulator</a></h2>
+        <p>More than 5,000 synthetic patients, one at a time, in one 3D room. Examine, listen, run the right test, decide, then see your patient beside the same one left untreated.</p>
+        <p class="caveat">A creative project with made-up patients: not medical advice, and not reviewed by a clinician.</p>
+        <p class="also">Also: <a href="/projects/patient-simulator/chart.html">Data explorer</a></p>
+        <ul class="topics"><li>Health</li></ul>
+      </div>
+    </li>
+    <li class="proj" id="p-can-i-lick-it" data-topics="science" data-find="can i lick it? just for fun · 118 elements in 3d the periodic table, sorted by one question. lick any element and see what happens, collect all 45 ghosts, or hide the answers for a three-tongue run. science">
+      <div class="shot"><img src="/projects/thumbs/can-i-lick-it.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="body">
+        <span class="tag">Just for fun · 118 elements in 3D</span>
+        <h2><a href="/projects/can-i-lick-it/">Can I lick it?</a></h2>
+        <p>The periodic table, sorted by one question. Lick any element and see what happens, collect all 45 ghosts, or hide the answers for a three-tongue run.</p>
+        <p class="caveat">A joke, not safety advice.</p>
+        <ul class="topics"><li>Science</li></ul>
+      </div>
+    </li>
+  </ul>
+  <p class="gal-empty" id="empty" hidden>Nothing matches that. <button type="button" id="reset">Show every project</button></p>
+  <!-- projects:end -->
 </div></main>
 
 <footer class="site"><div class="wrap">
