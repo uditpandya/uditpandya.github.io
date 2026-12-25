@@ -39,5 +39,6 @@ class Walk:
             if i != "scrim": self.assertIn(f'id="{i}"', page, i)
 class America(Walk, unittest.TestCase): pass
 class India(Walk, unittest.TestCase): ROOT = TOP / "india"; SPOTS = 37
+class Japan(Walk, unittest.TestCase): ROOT = TOP / "japan"; SPOTS = 37
 if __name__ == "__main__":
     unittest.main()

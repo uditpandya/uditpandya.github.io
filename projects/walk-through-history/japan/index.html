@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan: a walk through history · Udit Pandya</title>
+<meta name="description" content="Stand inside nine photographs sold to American homes in 1904 and 1905, follow a thread of silk from the egg to the loom, and see it lead to a school, an army and a war.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/walk-through-history/japan/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Japan: a walk through history · Udit Pandya">
+<meta property="og:description" content="Stand inside nine photographs sold to American homes in 1904 and 1905, follow a thread of silk from the egg to the loom, and see it lead to a school, an army and a war.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/walk-through-history/japan/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=6">
+<script src="/assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=7">
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/walk-through-history/walk.js?v=7" type="module"></script>
+<script src="/projects/walk-through-history/cards.js?v=2" type="module"></script>
+<script src="/projects/walk-through-history/japan/reel.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="wh">
+<div class="show" id="show" data-walk="./japan/">
+  <div id="stage" tabindex="0" role="application" aria-label="Nine photographs in a circle round you. Left and right arrows turn to the next or previous photograph, up and down arrows move in and out, Escape steps back until you can see all nine. All the words are also announced, and there is a plain version linked below."></div>
+  <div id="names"></div>
+  <div id="dots"></div>
+  <div class="over"><div><h1>A walk through history <em>Japan: the silk and the guns</em></h1><nav class="walks" aria-label="Walks"><a href="/projects/walk-through-history/">America</a><a href="/projects/walk-through-history/india/">India</a><a href="/projects/walk-through-history/japan/" aria-current="page">Japan</a></nav></div><div class="tools"><span id="seen" aria-live="off"></span><button class="btn sm" id="cardbtn" type="button">See the original</button></div></div>
+  <div class="hang" id="hang"><div class="glass" id="words"></div></div>
+  <div class="drive"><button class="btn sq" id="prev" type="button" aria-label="Previous photograph">←</button><button class="btn go" id="next" type="button">Next photograph</button><button class="btn" id="play" type="button">Guided walk</button></div>
+  <div class="side"><button id="dial" type="button" aria-label="Step back and see the whole circle" title="See the whole circle"></button><button class="btn sq" id="tilt" type="button" aria-pressed="false" aria-label="Look around by moving your phone" title="Look around by moving your phone"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="7" height="15" rx="1.8"/><path d="M3 7.5 1.5 10 3 12.5M17 7.5l1.5 2.5L17 12.5"/></svg></button><button class="btn sq" id="plus" type="button" aria-label="Move in" title="Move in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn sq" id="minus" type="button" aria-label="Move out" title="Move out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button><button class="btn sq" id="full" type="button" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button></div>
+  <ol class="rail" id="rail" aria-label="The photographs"></ol>
+  <p class="glass" id="hint" aria-hidden="true"></p>
+  <div id="msg" role="status"></div>
+  <div id="plain" hidden></div>
+</div>
+<dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
+<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources, below.</p></noscript>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="wh-body">
+<p class="lead">In 1904 Japan went to war with Russia, and American publishers sold the country both ways: gentle at home, and terrible at the front. Put nine of their cards in order and one thread runs through them, from a silkworm’s egg to a siege gun.</p>
+
+<section><h2>The words on the cards</h2>
+<p class="cards-intro">Turn them over. One of them has a whole scene printed on its back.</p>
+<div id="cards" data-walk="./japan/"></div>
+<p class="closing">Between them the cards name a private, a corporal and a school official. They do not name one of the women who made the silk.</p>
+</section>
+
+<section><h2>How much silk is a battleship?</h2>
+<p class="cards-intro">Turn the wheel. Each full turn winds ten times as much as the one before.</p>
+<div id="reel"></div>
+<p class="fine">This is a measure, not a receipt. Silk was Japan’s largest export, about a third of everything it sold abroad. But the Mikasa was bought with money China was made to pay after losing a war in 1895, and much of the war with Russia was paid for with loans raised in London and New York.</p>
+</section>
+
+<section><h2>The next walk</h2>
+<a class="nextwalk" href="/projects/walk-through-history/"><img src="/projects/thumbs/walk-through-history.webp" alt="" loading="lazy"><span><b>America: from slavery to freedom</b><i>Nine photographs, 1860 to about 1900, starting and ending in a yard in Louisiana.</i></span></a></section>
+
+<section><details id="sources"><summary>Sources and how it was made</summary>
+<p>Nobody in the photographs has been added, moved or animated. The order, and placing them in a circle, are my arrangement: these cards were not sold as one set. The tone has been evened out, thin slivers behind people are painted in so the picture can move, and the dark backs of the cards have been brightened so they can be read. All nine depths are measured from the two halves of the card. The last two cards were printed in dots of colored ink, which have been softened so that you can stand close. Place names are printed as the cards had them, with today’s names beside them.</p>
+<p>The reel counts one kilometer of thread and about 5,500 cocoons to a kilogram of silk, and prices it at $3.64 a pound, the average in New York in 1904. The people who raised the worms were paid far less than that. The pound sterling is taken at $4.87. Real silk thread is several filaments wound together, so a real thread would be shorter. The ship is my own drawing of the kind of battleship the Mikasa was, not a plan of her.</p>
+<ul class="src">
+<li><b>All nine cards, fronts and backs:</b> Keystone View Company and T. W. Ingersoll, copyright 1904 and 1905. Boston Public Library, no known restrictions: <a href="https://ark.digitalcommonwealth.org/ark:/50959/rr173785m">eggs</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/rr1738685">leaves</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/rr173782s">nests</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/rr173779g">loom</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/rr173800h">tea</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/rr173889x">school</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/pv63gb70m">lunch</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/5d86p660s">gun</a>, <a href="https://ark.digitalcommonwealth.org/ark:/50959/5d86p834k">letter</a>.</li>
+<li><b>Cocoons and thread:</b> Food and Agriculture Organization, <a href="https://www.fao.org/4/x2099e/x2099e02.htm">on filament length and drying cocoons</a>, and <a href="https://en.wikipedia.org/wiki/Sericulture">Sericulture</a>, on how many it takes.</li>
+<li><b>The price of silk in 1904:</b> National Bureau of Economic Research, <a href="https://fred.stlouisfed.org/data/M0426AUS000NYM292NNBR">Japanese raw silk, New York, month by month</a>.</li>
+<li><b>Silk as a share of exports:</b> University of Tokyo, <a href="https://www.iss.u-tokyo.ac.jp/publishments/dpf/pdf/f-142.pdf">Imposed Efficiency of Treaty Ports</a>.</li>
+<li><b>Overtaking China:</b> <a href="https://www.econstor.eu/bitstream/10419/251152/1/9780203086506.pdf">Intra-Asian Trade and the World Market</a>, which gives 1906 or 1909.</li>
+<li><b>Children in school:</b> Japan’s Ministry of Education, <a href="https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317322.htm">the rise from 1895 to 1905</a>.</li>
+<li><b>The Mikasa, what she cost and who paid:</b> <a href="https://en.wikipedia.org/wiki/Japanese_battleship_Mikasa">Japanese battleship Mikasa</a>.</li>
+<li><b>War loans:</b> London School of Economics, <a href="https://researchonline.lse.ac.uk/id/eprint/132230/1/U050350.pdf">thesis on Japan’s foreign borrowing</a>.</li>
+<li><b>The gun and the siege:</b> <a href="https://en.wikipedia.org/wiki/28_cm_howitzer_L/10">28 cm howitzer</a> and <a href="https://en.wikipedia.org/wiki/Siege_of_Port_Arthur">Siege of Port Arthur</a>. Counts of the losses differ. This page uses 57,780.</li>
+<li><b>Software:</b> RAFT (matching the pairs), Depth Anything 3 (single-picture depth), LaMa (filling the slivers), three.js.</li>
+</ul>
+<p style="color:var(--low);font-size:15px">Prefer to read? <a href="?flat=1">See the photographs and words without the 3D.</a></p>
+</details></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
