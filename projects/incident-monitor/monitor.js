@@ -365,7 +365,7 @@ let showKind = () => {}, topicId = "ransomware";
 }
 
 /* ---------- the dots at the top of the page ---------- */
-import("./dots.js").then(m => m.mount({ D, R, topic: id => topic(id), start: ASK, changed: id => { if (id && id !== topicId) topic(id); else remember(); }, yearOf: r => new Date(+start + (weekOf(r[1]) * 7 + 3) * 864e5).getFullYear() })).then(d => { dots = d; remember(); }).catch(e => { console.warn("The dots could not be drawn.", e); document.querySelector(".dscene").remove(); });
+import("./dots.js?v=2").then(m => m.mount({ D, R, topic: id => topic(id), start: ASK, changed: id => { if (id && id !== topicId) topic(id); else remember(); }, yearOf: r => new Date(+start + (weekOf(r[1]) * 7 + 3) * 864e5).getFullYear() })).then(d => { dots = d; remember(); }).catch(e => { console.warn("The dots could not be drawn.", e); document.querySelector(".dscene").remove(); });
 { // A link that names a week, a filter or a section opens the fold that holds it.
   const q = new URLSearchParams(FIRST), open = id => { const d = $(id); if (d?.matches("details.fold")) { d.open = true; d.scrollIntoView(); } };
   if (q.get("week") || q.get("from")) open("weeks"); if (["type", "cat", "year", "q", "all", "sort"].some(k => q.get(k))) open("all"); const jump = () => open(location.hash.slice(1)); jump(); addEventListener("hashchange", jump);

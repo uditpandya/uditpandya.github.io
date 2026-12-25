@@ -94,7 +94,7 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
   ];
 
   /* ---------- the page around the scene ---------- */
-  const host = $("dots"), asks = $("asks"), chip = $("follow"), slider = $("upto"), play = $("play");
+  const host = $("dots"), stage = host.closest(".dscene"), asks = $("asks"), chip = $("follow"), slider = $("upto"), play = $("play");
   let view = null, sel = null, now = null, upto = NOW, timer = 0, scene = null;
   VIEWS.forEach((v, k) => { const b = el("button", "", v.q); b.type = "button"; b.onclick = () => go(v.id); v.b = b; asks.append(b); });
   slider.min = Y0; slider.max = NOW; slider.value = NOW;
@@ -119,7 +119,7 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
   const row = (k, v, u) => { const d = el("div"), b = el("dd"); if (u) { const a = el("a", "", v); a.href = u; a.target = "_blank"; a.rel = "noopener"; b.append(a); } else b.append(v); d.append(el("dt", "", k), b); return d; };
   const btn = (t, f) => { const b = el("button", "", t); b.type = "button"; b.onclick = f; return b; };
   function profile(p) {
-    card.hidden = !p; host.closest(".dscene").classList.toggle("has-card", !!p); if (!p) { scene?.focus(null); return; }
+    card.hidden = !p; stage.classList.toggle("has-card", !!p); if (!p) { scene?.focus(null); return; }
     scene?.pin(p); const x = btn("×", () => profile(null)), out = [x]; x.className = "x"; x.setAttribute("aria-label", "Close this profile"); let ids;
     if (p.dot != null) {
       const i = p.dot, r = rec[i], k = r[0], money1 = k === 1 || k === 4; ids = [i]; out.push(el("small", "", NAMES[k].replace(/s$/, "").replace("Data breache", "Data breach").replace("Hacks reported", "Hack reported").replace("Flaws used", "Flaw used")), el("h3", "", r[2]));
@@ -142,16 +142,23 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
     }
     card.replaceChildren(...out); card.scrollTop = 0; scene?.focus(ids);
   }
-  const big = v => { const d = host.closest(".dscene"); d.classList.toggle("large", v); document.documentElement.style.overflow = v ? "hidden" : ""; $("large").textContent = v ? "Close large view" : "Large view"; $("large").setAttribute("aria-pressed", v); };
-  $("large").onclick = () => big(!host.closest(".dscene").classList.contains("large"));
+  const big = v => { const d = stage; d.classList.toggle("large", v); document.documentElement.style.overflow = v ? "hidden" : ""; $("large").textContent = v ? "Close large view" : "Large view"; $("large").setAttribute("aria-pressed", v); };
+  $("large").onclick = () => big(!stage.classList.contains("large"));
   addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!card.hidden) profile(null); else big(false); });
   chip.onclick = () => follow(null);
   const years = () => { slider.value = upto; $("uptot").textContent = upto === NOW ? `All years to ${NOW}` : upto === Y0 ? "2018 only" : `${Y0} to ${upto}`; slider.setAttribute("aria-valuetext", $("uptot").textContent); $("ghost").textContent = upto; $("ghost").classList.toggle("on", upto !== NOW || !!timer); scene?.years(); };
   const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play the years"; if (upto === NOW) $("ghost").classList.remove("on"); };
   slider.oninput = () => { stop(); upto = +slider.value; years(); };
   play.onclick = () => { if (timer) return stop(); play.textContent = "Pause"; upto = Y0; years(); timer = setInterval(() => { if (upto >= NOW) return stop(); upto++; years(); }, 1000); };
-  try { scene = make(); } catch (e) { console.warn("3D view unavailable; the answers still work.", e); host.remove(); document.querySelector(".dplay").remove(); }
+  try { scene = make(); } catch (e) { console.warn("No 3D here, so the answers are drawn as bars.", e); scene = bars(); }
   go(start || "worse"); return { ask: () => view.id === "worse" ? "" : view.id };
+
+  // Without 3D the same groups are listed as bars, and each one still opens its profile.
+  function bars() {
+    let o = null; stage.classList.add("no3d"); document.querySelector(".dtools").hidden = true;
+    const draw = () => { if (!o) return; const l = o.labels.filter(l => l.n).map(l => [l, l.n.slice(0, upto - Y0 + 1).reduce((a, b) => a + b, 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 12), m = l[0]?.[1] || 1; host.replaceChildren(...l.map(([x, n]) => { const b = el("button", "line"), i = el("i"); b.type = "button"; b.onclick = () => profile(x.pick); i.style.width = Math.max(1, n / m * 100) + "%"; b.append(el("span", "", x.t), el("b", "", x.say ? x.say(n) : fmt(n)), i); return b; })); };
+    return { show: next => { o = next; draw(); }, years: draw, focus() {}, pin() {} };
+  }
 
   /* ---------- the scene ---------- */
   function make() {
