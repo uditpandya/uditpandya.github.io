@@ -1,5 +1,5 @@
 // The walk: which way you are facing, what you have noticed, and the words, which hang in the space beside what they are about.
-import { ROOMS, MEASURED } from './rooms.js?v=1';
+import { ROOMS, MEASURED } from './rooms.js?v=2';
 const $ = s => document.querySelector(s), base = new URL('.', import.meta.url).href, q = new URLSearchParams(location.search), N = ROOMS.length - 1;   // the last stop is the first photograph again, one full turn later
 const el = Object.fromEntries('show stage dots names hang words rail msg say prev next play seen card cardbtn dial plus minus tilt full hint plain'.split(' ').map(k => [k, document.getElementById(k)]));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 700, found = new Set(), been = new Set();
