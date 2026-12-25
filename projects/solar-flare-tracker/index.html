@@ -19,9 +19,9 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
-<link rel="stylesheet" href="/projects/solar-flare-tracker/flares.css?v=2">
+<link rel="stylesheet" href="/projects/solar-flare-tracker/flares.css?v=3">
 <script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
-<script src="/projects/solar-flare-tracker/flares.js?v=3" type="module"></script>
+<script src="/projects/solar-flare-tracker/flares.js?v=4" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,11 +34,11 @@
 <main id="main" class="sf">
 <div class="show" id="show">
   <div class="ride" id="ride" tabindex="0" role="application" aria-label="A ride outward with the light of one solar flare. Left and right arrows move between the Sun, the planets, the spacecraft and the stars. Drag to look around. Everything shown is also written out below."><div id="rlabels" aria-hidden="true"></div></div>
-  <div class="sf-stage" id="stage" hidden tabindex="0" role="application" aria-label="Map of the solar system and nearby stars, with each flare drawn as an arc of light. Drag to turn, scroll to zoom, click an arc to pick a flare. Everything on the map is also in the tables below.">
+  <div class="sf-stage" id="stage" hidden tabindex="0" role="application" aria-label="Map of the solar system and nearby stars, with each flare drawn as a curtain of light. Drag to turn, scroll to zoom, click a curtain to pick a flare or a planet to visit it. Everything on the map is also in the tables below.">
     <div id="labels" aria-hidden="true"></div>
     <div id="top">
       <div class="seg" id="views" role="group" aria-label="How far out to look"><button data-r="2.35">Planets</button><button data-r="3.2">Sun's bubble</button><button data-r="5.75">Oort cloud</button><button data-r="7.0">Stars</button><button data-r="7.95" aria-pressed="true">Everything</button></div>
-      <button class="sw" id="xonly" type="button" role="switch" aria-checked="false"><i></i><span>X class only</span></button>
+      <span class="tools2"><button class="sw run" id="mapplay" type="button"><span class="a">Follow this flare out</span><span class="b">Stop</span></button><button class="sw" id="xonly" type="button" role="switch" aria-checked="false"><i></i><span>X class only</span></button></span>
     </div>
     <div id="clock" aria-hidden="true"></div>
     <ul id="key" aria-label="What the colours mean"><li><i class="m"></i>M flare</li><li><i class="x"></i>X flare</li><li><i class="c"></i>Plasma cloud</li><li><i class="g"></i>Your pick</li></ul>
@@ -71,8 +71,8 @@
 
 <section><h2>How to read the map</h2>
 <div class="cols">
-<p><b>Each arc is one flare's light.</b> It left from one side of the Sun, so it is drawn as half a ring, moving outward at the speed of light ever since. Blue and violet arcs are M class. Pink are X class, ten times brighter or more. Pale bands are plasma clouds, hundreds of times slower.</p>
-<p><b>The map is stretched.</b> Each ring outward is about ten times farther than the last, so Mercury and a star 100 light-years away fit in one picture. It is flat, too: a star far above the plane can sit inside an arc and still be out of its light.</p>
+<p><b>Each curtain is one flare's light.</b> It left from one side of the Sun, so it stands on that side, moving outward at the speed of light ever since. Taller means brighter. Blue and violet are M class. Pink are X class, ten times brighter or more. The one you picked is a gold dome, which is the shape they all really have. Pale drifts are plasma clouds, hundreds of times slower.</p>
+<p><b>The map is stretched.</b> Each ring outward is about ten times farther than the last, so Mercury and a star 100 light-years away fit in one picture. It is flat, too: a star far above the plane can sit inside a curtain and still be out of its light. The Sun, planets and spacecraft are drawn far too big, or you would not see them. Click a planet or a spacecraft to visit it in the ride.</p>
 </div></section>
 
 <section><h2>Every flare</h2>

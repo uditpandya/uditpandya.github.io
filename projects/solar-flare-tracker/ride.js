@@ -12,12 +12,12 @@ import { STARS, aim, planet, spin, eq } from './sky.js?v=2';
 
 const V = (a, o = new T.Vector3()) => o.set(a[0], a[2], -a[1]);          // the plane of Earth's orbit lies flat
 const UP = new T.Vector3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - (1 - x) ** 3, soft = x => x * x * (3 - 2 * x);
-const NOISE = `
+export const NOISE = `
   float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
   float fbm(vec3 p) { return .5 * n3(p) + .25 * n3(p * 2.03) + .125 * n3(p * 4.1) + .0625 * n3(p * 8.3); }`;
-const FIRE = `vec3 fire(float i) { return vec3(1.55, .19, .012) * pow(i, 1.7) * 1.5 + vec3(1.5, .72, .13) * pow(max(i - .34, 0.0), 1.7) * 2.2 + vec3(1.5, 1.35, 1.1) * pow(max(i - .74, 0.0), 2.0) * 7.0; }`;
+export const FIRE = `vec3 fire(float i) { return vec3(1.55, .19, .012) * pow(i, 1.7) * 1.5 + vec3(1.5, .72, .13) * pow(max(i - .34, 0.0), 1.7) * 2.2 + vec3(1.5, 1.35, 1.1) * pow(max(i - .74, 0.0), 2.0) * 7.0; }`;
 const BODY_VS = `varying vec3 vN; varying vec3 vP; varying vec2 vUv; varying vec3 vL;
   void main() { vUv = uv; vL = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 
@@ -36,6 +36,12 @@ const LOOK = {
   'Voyager 2': { model: 'voyager', far: 5.4, phase: 56, up: 20 }, 'Voyager 1': { model: 'voyager', far: 5.2, phase: 60, up: 14 },
 };
 
+// glare, computed in high precision so that it fades without rings; `spikes` adds the four-armed cross a camera makes of anything this bright
+export const glare = (spikes, n = 256) => { const d = new Uint16Array(n * n * 4), h = T.DataUtils.toHalfFloat; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + .5) / n * 2 - 1, y = (j + .5) / n * 2 - 1, r = Math.hypot(x, y), f = Math.max(0, 1 - r) ** 2, core = .0016 / (r * r + .0016), halo = .055 * Math.exp(-r * 4.5), u = Math.abs(x + y) * .7071, v = Math.abs(x - y) * .7071;
+    const ray = spikes ? .5 * (Math.exp(-u * 70) * Math.exp(-v * 5.5) + Math.exp(-v * 70) * Math.exp(-u * 5.5)) : 0, k = (core + halo + ray) * f, w = Math.min(1, r * 3); d.set([h(k), h(k * (1 - .2 * w)), h(k * (1 - .5 * w)), h(1)], (j * n + i) * 4); }
+    const t = new T.DataTexture(d, n, n, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
+
 export function makeRide({ host, labels, small, still, onArrive, onTravel }) {
   const ren = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75)); ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; host.prepend(ren.domElement);
@@ -47,11 +53,6 @@ export function makeRide({ host, labels, small, still, onArrive, onTravel }) {
   const blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
   const pic = (name, color = true) => { if (!pics.has(name)) pics.set(name, tl.loadAsync(new URL('img/' + name, base).href).then(t => { t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = small ? 4 : 8; return t; }).catch(() => blank)); return pics.get(name); };
   const time = { value: 0 }, add = { transparent: true, depthWrite: false, blending: T.AdditiveBlending };
-  // glare, computed in high precision so that it fades without rings; `spikes` adds the four-armed cross a camera makes of anything this bright
-  const glare = (spikes, n = 256) => { const d = new Uint16Array(n * n * 4), h = T.DataUtils.toHalfFloat; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = (i + .5) / n * 2 - 1, y = (j + .5) / n * 2 - 1, r = Math.hypot(x, y), f = Math.max(0, 1 - r) ** 2, core = .0016 / (r * r + .0016), halo = .055 * Math.exp(-r * 4.5), u = Math.abs(x + y) * .7071, v = Math.abs(x - y) * .7071;
-    const ray = spikes ? .5 * (Math.exp(-u * 70) * Math.exp(-v * 5.5) + Math.exp(-v * 70) * Math.exp(-u * 5.5)) : 0, k = (core + halo + ray) * f, w = Math.min(1, r * 3); d.set([h(k), h(k * (1 - .2 * w)), h(k * (1 - .5 * w)), h(1)], (j * n + i) * 4); }
-    const t = new T.DataTexture(d, n, n, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
   const glowMap = glare(false), burstMap = glare(true);
 
   /* the real sky: a Milky Way panorama, turned from galactic coordinates to ours */

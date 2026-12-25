@@ -129,20 +129,21 @@ async function setMode(m) {
   mode = m; stop(); hush(); $('show').dataset.mode = m; for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m === m); $('stage').hidden = m !== 'map'; $('ride').hidden = m === 'map'; if (ride) ride.on = m === 'ride';
   if (m === 'map' && !view) {
     msg.hidden = false; msg.textContent = 'Drawing the map';
-    try { const { makeScene } = await import('./scene.js?v=2');
-      view = makeScene({ stage, labels: $('labels'), small, still, clock, onFrame: frame, onHover: hover, onPick: at => { const i = nearest(at); if (i >= 0) select(i); } });
+    try { const { makeScene } = await import('./scene.js?v=3');
+      view = makeScene({ stage, labels: $('labels'), small, still, clock, onFrame: frame, onHover: hover, onPick: at => { if (at.world) return visit(at.world); const i = nearest(at); if (i >= 0) select(i); } });
       view.setFlares(F.map(f => ({ t: f.left, lon: f.elon, span: f.span, k: f.k })), built); view.setClouds(clouds); view.minK = S.xonly ? 1 : 0; aimMap(); msg.hidden = true; window.__flares.view = view;
     } catch (err) { console.warn('map unavailable', err); msg.textContent = 'The map could not start on this device.'; }
   }
   if (view) view.on = m === 'map';
 }
+function visit(name) { setMode('ride'); const i = ride ? ride.stops.indexOf(name) : -1; if (i >= 0) ride.go(i, true); }
 function aimMap() { const f = F[S.sel]; view && view.select({ left: f.left, lon: f.elon, dir: J.dir, cloud: f.cloud ? { t: f.cloud.t, speed: f.cloud.speed, half: f.cloud.half * Math.PI / 180, dir: J.cloudDir } : null }); }
 const pickOf = { new: () => F.length - 1, newx: () => F.findLastIndex(f => f.k >= 1), big: () => F.reduce((b, f, i) => !f.mark && (b < 0 || f.k > F[b].k) ? i : b, -1), 1859: () => 0 };
 
 /* following one flare out: time runs logarithmically, so the light crosses the map at a steady pace */
 function follow() {
   if (mode === 'ride') { $('show').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); hush(); ride && ride.go(0, true); return board(); }
-  if (!view || !J) return; stop();
+  if (!view || !J) return; stop(); $('tip').hidden = true; stage.classList.remove('aim');
   const end = Math.log10(Math.max(200, (clock() - J.left) / 1000));
   play = { from: Math.log10(45), end, t: 0, len: (end - Math.log10(45)) * 2300, seen: new Set(), reach: 0 };
   stage.classList.add('playing'); card.classList.add('playing'); for (const tr of card.querySelectorAll('.trip tbody tr')) tr.classList.add('wait');
@@ -165,7 +166,7 @@ function frame(dt) {
 
 /* pointing at the map */
 function nearest(at) {
-  if (!at) return -1;
+  if (!at || at.r == null) return -1;
   const now = clock(); let best = -1, score = at.slack;
   for (let i = 0; i < F.length; i++) {
     const f = F[i]; if (S.xonly && f.k < 1) continue;
@@ -176,6 +177,7 @@ function nearest(at) {
   return best;
 }
 function hover(at, e) {
+  if (at && at.world && !play) { const tip = $('tip'), b = stage.getBoundingClientRect(); tip.hidden = false; stage.classList.add('aim'); tip.textContent = `Visit ${at.world}`; tip.style.transform = `translate(${Math.min(b.width - 190, e.clientX - b.left + 14)}px,${e.clientY - b.top + 14}px)`; return; }
   const i = play ? -1 : nearest(at), tip = $('tip'); tip.hidden = i < 0; stage.classList.toggle('aim', i >= 0); if (i < 0) return;
   const b = stage.getBoundingClientRect(); tip.textContent = `${F[i].cls} · ${when(F[i])}`; tip.style.transform = `translate(${Math.min(b.width - 190, e.clientX - b.left + 14)}px,${e.clientY - b.top + 14}px)`;
 }
@@ -197,6 +199,7 @@ function headline(data) {
 }
 
 /* wiring */
+$('mapplay').addEventListener('click', () => play ? stop() : follow());
 $('rail').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hop(+b.dataset.i); });
 $('play').addEventListener('click', () => auto ? hush() : board());
 $('back').addEventListener('click', () => hop(ride.at - 1)); $('on').addEventListener('click', () => hop(ride.at + 1));
@@ -228,7 +231,7 @@ try {
   { const now = clock(); clouds = F.filter(f => f.cloud && now - f.cloud.t < 600 * 864e5).map(f => { const d = aim(f.cloud.lat, f.cloud.lon, f.cloud.t); return { t: f.cloud.t, speed: f.cloud.speed, lon: Math.atan2(d[1], d[0]), half: f.cloud.half * Math.PI / 180 }; }); }
   try {
     if (q.get('flat')) throw new Error('flat');
-    const { makeRide } = await import('./ride.js?v=2');
+    const { makeRide } = await import('./ride.js?v=3');
     ride = makeRide({ host: $('ride'), labels: $('rlabels'), small, still, onArrive: arrive, onTravel: travel }); msg.hidden = true;
   } catch (err) {
     if (err.message !== 'flat') console.warn('3D ride unavailable; the card and the list still work.', err);
