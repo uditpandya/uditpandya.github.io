@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { planet, craft, aim, angle, len, flux, grade, cloudAt, cloudReaches, journey, squash, unsquash, far, span, STARS, LANDMARKS, LIGHT, AU_DAY, LY, START, WIND } from "../projects/solar-flare-tracker/sky.js";
+import { planet, craft, aim, angle, len, flux, grade, cloudAt, cloudReaches, journey, squash, unsquash, spin, eq, far, span, STARS, LANDMARKS, LIGHT, AU_DAY, LY, START, WIND } from "../projects/solar-flare-tracker/sky.js";
 
 const jdMs = jd => (jd - 2440587.5) * 864e5;
 // JPL Horizons, Sun-centred, ecliptic J2000, AU: [Julian date, x, y, z]
@@ -118,4 +118,19 @@ test("the data file holds what the page expects", { skip: !existsSync(DATA) }, (
     if (r[6]) { assert.equal(r[6].length, 7); assert.ok(r[6][1] >= 50 && r[6][1] <= 4000 && r[6][2] <= 180); }
   }
   assert.ok(rows[0][0] * 6e4 < Date.UTC(2010, 11, 31) && last * 6e4 > Date.UTC(2026, 10, 1), "from 2010 to now");
+});
+
+test("worlds are turned the right way", () => {
+  const t = Date.UTC(2024, 4, 14, 16, 51), q = spin("Earth", t), s = planet("Earth", t).map(x => -x), east = [q.pole[1] * q.zero[2] - q.pole[2] * q.zero[1], q.pole[2] * q.zero[0] - q.pole[0] * q.zero[2], q.pole[0] * q.zero[1] - q.pole[1] * q.zero[0]];
+  const d = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0), lon = Math.atan2(d(s, east), d(s, q.zero)) * 180 / Math.PI, lat = Math.asin(d(s, q.pole) / len(s)) * 180 / Math.PI;
+  assert.ok(Math.abs(lon + 73.7) < .6, `the Sun was overhead at 73.7 degrees west (${lon.toFixed(1)})`); assert.ok(Math.abs(lat - 18.8) < .3, `and 18.8 degrees north (${lat.toFixed(1)})`);
+  const tilt = n => angle(spin(n, t).pole, [0, 0, 1]); assert.ok(Math.abs(tilt("Earth") - 23.44) < .01); assert.ok(Math.abs(tilt("Saturn") - 28.05) < .3); assert.ok(tilt("Uranus") > 80);
+  assert.ok(Math.abs(eq(266.405, -28.936)[2] + Math.sin(5.6 * Math.PI / 180)) < .01, "the middle of the Milky Way lies 5.6 degrees south of Earth's orbit");
+});
+test("every photograph the page asks for is there", () => {
+  const at = f => new URL("../projects/solar-flare-tracker/" + f, import.meta.url), idx = JSON.parse(readFileSync(at("img/sun/index.json"), "utf8"));
+  const have = Object.entries(idx).filter(([, v]) => v); assert.ok(have.length > 150);
+  for (const [k, v] of have) { assert.ok(existsSync(at(`img/sun/${k}.webp`)), k); assert.ok(v[0] > .42 && v[0] < .47); assert.ok(Math.abs(Date.parse(v[1].replace(" ", "T") + "Z") - k * 6e4) <= 20 * 6e4, `${k} was taken within 20 minutes`); }
+  for (const f of ["sky", "sunmap", "mercury", "venus", "earth", "night", "clouds", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"]) assert.ok(existsSync(at(`img/${f}.webp`)), f);
+  for (const f of ["voyager", "new-horizons", "pioneer"]) assert.ok(existsSync(at(`models/${f}.glb`)), f);
 });

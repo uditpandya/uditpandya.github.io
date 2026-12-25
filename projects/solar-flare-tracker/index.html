@@ -19,9 +19,9 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
-<link rel="stylesheet" href="/projects/solar-flare-tracker/flares.css?v=1">
+<link rel="stylesheet" href="/projects/solar-flare-tracker/flares.css?v=2">
 <script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
-<script src="/projects/solar-flare-tracker/flares.js?v=1" type="module"></script>
+<script src="/projects/solar-flare-tracker/flares.js?v=2" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,12 +32,9 @@
 </div></header>
 
 <main id="main" class="sf">
-<div class="sf-head"><div><p class="kick">Light, then plasma</p><h1>Solar flare <em>tracker</em></h1></div>
-<p id="finding">A flare is over in minutes. What it sends out keeps going: light at the speed of light, and sometimes a cloud of plasma, far behind.</p></div>
-<noscript><p class="sf-note">This page needs JavaScript to draw the map. The flare records are in data.json beside it.</p></noscript>
-
-<div class="sf-board">
-  <div class="sf-stage" id="stage" tabindex="0" role="application" aria-label="Map of the solar system and nearby stars, with each flare drawn as an arc of light. Drag to turn, scroll to zoom, click an arc to pick a flare. Everything on the map is also in the tables below.">
+<div class="show" id="show">
+  <div class="ride" id="ride" tabindex="0" role="application" aria-label="A ride outward with the light of one solar flare. Left and right arrows move between the Sun, the planets, the spacecraft and the stars. Drag to look around. Everything shown is also written out below."><div id="rlabels" aria-hidden="true"></div></div>
+  <div class="sf-stage" id="stage" hidden tabindex="0" role="application" aria-label="Map of the solar system and nearby stars, with each flare drawn as an arc of light. Drag to turn, scroll to zoom, click an arc to pick a flare. Everything on the map is also in the tables below.">
     <div id="labels" aria-hidden="true"></div>
     <div id="top">
       <div class="seg" id="views" role="group" aria-label="How far out to look"><button data-r="2.35">Planets</button><button data-r="3.2">Sun's bubble</button><button data-r="5.75">Oort cloud</button><button data-r="7.0">Stars</button><button data-r="7.95" aria-pressed="true">Everything</button></div>
@@ -47,19 +44,35 @@
     <ul id="key" aria-label="What the colours mean"><li><i class="m"></i>M flare</li><li><i class="x"></i>X flare</li><li><i class="c"></i>Plasma cloud</li><li><i class="g"></i>Your pick</li></ul>
     <div id="tip" hidden></div>
     <div id="zoom" role="group" aria-label="Zoom"><button data-z="1.35" aria-label="Zoom out">−</button><button data-z="0.74" aria-label="Zoom in">+</button></div>
-    <div id="msg" role="status">Loading the flares</div>
   </div>
-  <aside class="sf-card" id="card" aria-label="The flare you picked"></aside>
+  <div class="over">
+    <div class="title"><h1>Solar flare <em>tracker</em></h1>
+      <label class="which"><span class="sr">Pick a flare</span><select id="which"></select></label></div>
+    <div class="seg mode" id="mode" role="group" aria-label="How to see it"><button data-m="ride" aria-pressed="true">Ride</button><button data-m="map" aria-pressed="false">Map</button></div>
+  </div>
+  <div class="third" id="third" aria-live="off"></div>
+  <div class="drive" id="drive"><button class="go" id="play" type="button">Ride the light</button><button id="back" type="button" aria-label="Previous stop">←</button><button id="on" type="button" aria-label="Next stop">→</button></div>
+  <ol class="rail" id="rail" aria-label="Stops on the ride"></ol>
+  <div id="msg" role="status">Loading the flares</div>
 </div>
+<noscript><p class="sf-note">This page needs JavaScript to draw the ride. The flare records are in data.json beside it.</p></noscript>
 <p class="sr" id="say" role="status" aria-live="polite"></p>
 
 <div class="sf-body">
-<section><h2>How to read it</h2>
+<p id="finding" class="finding"></p>
+<section class="sf-card" id="card" aria-label="The flare you picked, world by world"></section>
+<section><h2>What is real in the ride</h2>
 <div class="cols">
-<p><b>Each arc is one flare's light.</b> It left from one side of the Sun, so it is drawn as half a ring on that side, and it has been moving outward at the speed of light ever since. Blue and violet arcs are M class, pink are X class, ten times brighter or more.</p>
-<p><b>The map is stretched.</b> Each ring outward is about ten times farther than the last. That is the only way Mercury, Voyager 1 and a star 100 light-years away fit in one picture. It is also why old flares crowd together near the rim, in two bright bands: the Sun's busy years around 2014 and 2024. The map is flat, too. Things are drawn at their true distance, so a star or a Voyager far above the plane can sit inside an arc and still be out of its light.</p>
-<p><b>Pale bands are plasma clouds.</b> Some flares also throw a cloud of charged gas. It travels hundreds of times slower than the light, and only hits what lies in its path.</p>
-<p><b>Pick a flare</b> by clicking its arc, or from the list below. The card shows when its light reached each world and how bright it was there. "Follow it out" replays the trip, with the planets where they were.</p>
+<p><b>The Sun is a photograph.</b> For each X-class flare, it is NASA's own picture taken within 20 minutes of the peak, in the ultraviolet light of hot helium, wrapped onto a globe. The side Earth could not see is stitched from five photos of May 2024. The poles are filled in, because no camera saw them. M-class flares use the stitched Sun throughout.</p>
+<p><b>The worlds are turned the right way.</b> Each one is tilted and rotated as it was when the light arrived, and lit from where the Sun was. So the face of Earth you see lit is the one that was in daylight. Clouds are from another day. The spacecraft are NASA's models.</p>
+<p><b>The sky is right too.</b> The Milky Way sits where it does from here, and the Sun's disc shrinks to its true size at each stop. Out past Saturn I have raised the exposure, or you would see very little.</p>
+<p><b>Some of it is drawn.</b> X-rays are invisible, so they wash over each world in gold. The erupting loops, the cloud and the aurora are animations, set off by what was recorded. The leaps between worlds are not to scale.</p>
+</div></section>
+
+<section><h2>How to read the map</h2>
+<div class="cols">
+<p><b>Each arc is one flare's light.</b> It left from one side of the Sun, so it is drawn as half a ring, moving outward at the speed of light ever since. Blue and violet arcs are M class. Pink are X class, ten times brighter or more. Pale bands are plasma clouds, hundreds of times slower.</p>
+<p><b>The map is stretched.</b> Each ring outward is about ten times farther than the last, so Mercury and a star 100 light-years away fit in one picture. It is flat, too: a star far above the plane can sit inside an arc and still be out of its light.</p>
 </div></section>
 
 <section><h2>Every flare</h2>
@@ -80,7 +93,9 @@
 <section><h2>Sources</h2>
 <ul class="src">
 <li><b>Flares, clouds, shocks and storms:</b> the <a href="https://ccmc.gsfc.nasa.gov/tools/DONKI/">Space Weather Database Of Notifications, Knowledge, Information (DONKI)</a>, Community Coordinated Modeling Center, NASA Goddard. Public domain. Rebuilt daily by <a href="https://github.com/uditpandya/uditpandya.github.io/blob/main/tools/build_flares.py">a short script</a>; the records are in <a href="data.json">data.json</a>.</li>
-<li><b>Planets:</b> the approximate orbital elements published by NASA's Jet Propulsion Laboratory, checked here against <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>. <b>Spacecraft:</b> positions and velocities from JPL Horizons.</li>
+<li><b>Pictures of the Sun:</b> the AIA camera on NASA's <a href="https://sdo.gsfc.nasa.gov/">Solar Dynamics Observatory</a>, courtesy of NASA/SDO and the AIA science team, through the <a href="https://helioviewer.org/">Helioviewer Project</a>.</li>
+<li><b>Planet maps and Milky Way:</b> <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized, with Neptune paled toward its true colour. <b>Pluto, and the Voyager, New Horizons and Pioneer models:</b> <a href="https://science.nasa.gov/3d-resources/">NASA 3D Resources</a>.</li>
+<li><b>Planets:</b> the approximate orbital elements published by NASA's Jet Propulsion Laboratory, checked here against <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>. <b>Tilt and spin:</b> the International Astronomical Union's 2015 report. <b>Spacecraft:</b> positions and velocities from JPL Horizons.</li>
 <li><b>Cloud model:</b> the drag-based model of Vr&scaron;nak and others, <i>Solar Physics</i> 285 (2013), with their typical values: a 450 km/s wind and a drag of 0.2 &times; 10<sup>&minus;7</sup> per km.</li>
 <li><b>Older flares:</b> classes as usually quoted from NOAA's records. The 1859 estimate is from Cliver and Dietrich, <i>Journal of Space Weather and Space Climate</i> 3 (2013).</li>
 </ul>

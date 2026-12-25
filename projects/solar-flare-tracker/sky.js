@@ -84,6 +84,18 @@ export const LANDMARKS = [
   { t: Date.UTC(2005, 8, 7, 17, 40), cls: "X17", lat: -11, lon: -77, name: "September 2005", note: "" },
 ];
 
+/* A point on the sky, from right ascension and declination in degrees to the plane of Earth's orbit. */
+export function eq(ra, dec) { const a = ra * RAD, d = dec * RAD, e = 23.4392911 * RAD, y = Math.cos(d) * Math.sin(a), z = Math.sin(d); return [Math.cos(d) * Math.cos(a), y * Math.cos(e) + z * Math.sin(e), z * Math.cos(e) - y * Math.sin(e)]; }
+
+/* How each world is tilted and turned: north pole (right ascension, declination), prime meridian at J2000 and degrees a day,
+   from the International Astronomical Union's working group on cartographic coordinates (2015 report, main terms). */
+const SPIN = { Mercury: [281.0103, 61.4155, 329.5988, 6.1385108], Venus: [272.76, 67.16, 160.2, -1.4813688], Earth: [0, 90, 190.147, 360.9856235], Mars: [317.681, 52.886, 176.63, 350.89198226],
+  Jupiter: [268.0566, 64.4953, 284.95, 870.536], Saturn: [40.589, 83.537, 38.9, 810.7939024], Uranus: [257.311, -15.175, 203.81, -501.1600928], Neptune: [299.36, 43.46, 249.978, 541.1397757], Pluto: [132.993, -6.163, 302.695, 56.3625225] };
+export function spin(name, ms) {
+  const [ra, dec, w0, rate] = SPIN[name], W = ((w0 + rate * (jd(ms) - 2451545)) % 360) * RAD, pole = eq(ra, dec), node = eq(ra + 90, 0), q = cross(pole, node);
+  return { pole, zero: node.map((x, i) => x * Math.cos(W) + q[i] * Math.sin(W)) };
+}
+
 // vectors
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const len = a => Math.hypot(a[0], a[1], a[2]);

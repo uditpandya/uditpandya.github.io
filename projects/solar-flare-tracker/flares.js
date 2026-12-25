@@ -1,5 +1,5 @@
 // Solar flare tracker: the page. Loads NASA's flare records, works out each flare's journey with sky.js, and wires the map, the card and the list.
-import { journey, aim, flux, grade, far, span, squash, len, planet, LANDMARKS, LIGHT, LY, craftNote } from './sky.js?v=1';
+import { journey, aim, flux, grade, far, span, squash, len, planet, LANDMARKS, LIGHT, LY, craftNote } from './sky.js?v=2';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -15,7 +15,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const key = f => new Date(f.t).toISOString().slice(0, 16);
 const when = f => f.mark ? day.format(f.t) : `${day.format(f.t)}, ${hm.format(f.t)}`;
 
-let F = [], view = null, S = { sel: -1, xonly: false, filter: 'all', order: 'new', shown: 60 }, J = null, play = null;
+let F = [], view = null, ride = null, SUNS = {}, mode = 'ride', auto = null, clouds = null, built = 0, S = { sel: -1, xonly: false, filter: 'all', order: 'new', shown: 60 }, J = null, play = null;
 
 function where(f) {
   if (f.lat == null) return 'Place on the Sun not recorded';
@@ -68,15 +68,80 @@ function drawCard() {
 function select(i, opt = {}) {
   if (i < 0 || i >= F.length) return;
   stop(); S.sel = i; const f = F[i]; drawCard();
-  view && view.select({ left: f.left, lon: f.elon, dir: J.dir, cloud: f.cloud ? { t: f.cloud.t, speed: f.cloud.speed, half: f.cloud.half * Math.PI / 180, dir: J.cloudDir } : null });
+  aimMap();
   for (const tr of document.querySelectorAll('#list tbody tr')) tr.classList.toggle('on', +tr.dataset.i === i);
   if (!opt.quiet) { const u = new URL(location.href); u.searchParams.set('f', key(f)); history.replaceState(null, '', u); $('say').textContent = `${f.cls} flare of ${when(f)}. Its light is ${far(J.front)} out.`; }
   if (opt.frame && view) view.frame(Math.min(7.95, Math.max(2.35, squash(J.front) * 1.25 + .3)));
+  boardFlare(f); picker();
 }
+
+/* ---- the ride ---- */
+const NOTE = {
+  Mercury: 'No air to stop them here. The X-rays strike bare rock, which glows back in X-rays of its own.',
+  Venus: 'The X-rays stop in the thin air far above the clouds, and strip electrons from it.',
+  Earth: 'High in the air the X-rays are stopped. Shortwave radio on the day side can fade within minutes.',
+  Mars: 'Thin air, but enough. Orbiters have watched flares charge up its upper atmosphere.',
+  Jupiter: 'The giant acts as a poor mirror: X-ray telescopes see a little of the Sun reflected in it.',
+  Saturn: 'In 2004 the Chandra telescope caught Saturn echoing a flare back at us.',
+  Uranus: 'Tipped on its side, so its seasons last 21 years. One craft has been here: Voyager 2, in 1986.',
+  Neptune: 'The last planet. Sunlight is 900 times weaker than at home.',
+  Pluto: 'A heart of frozen nitrogen, first seen close up by New Horizons in 2015.',
+  'New Horizons': 'It passed Pluto in 2015 and is still sending data from beyond it.',
+  'Pioneer 11': 'First to Saturn, in 1979. It fell silent in 1995 and coasts on.',
+  'Pioneer 10': 'First past Jupiter, in 1973. Its last faint signal came in 2003.',
+  'Voyager 2': 'The only craft to visit all four giants. It left the Sun\'s bubble in 2018.',
+  'Voyager 1': 'The farthest thing people have made. It left the Sun\'s bubble in 2012.',
+};
+const dwell = n => n === 'Sun' ? 7600 : n === 'Earth' && F[S.sel].cloud && F[S.sel].cloud.shock ? 10500 : /Voyager|Horizons|Pioneer/.test(n) ? 5600 : 7000;
+function boardFlare(f) {
+  if (!ride) return; const p = f.mark ? 0 : SUNS[Math.round(f.t / 6e4)]; hush();
+  ride.setFlare(f, J, p ? { src: `img/sun/${Math.round(f.t / 6e4)}.webp`, R: p[0] } : null);
+  $('rail').innerHTML = ride.stops.map((n, i) => { const s = J.stops.find(x => x.name === n), late = s && s.at > clock(); return `<li><button type="button" data-i="${i}" class="${s && s.faces === false ? 'dark' : ''}${late ? ' late' : ''}"><i></i><span>${n === 'Now' ? 'Today' : esc(n)}</span><small>${n === 'Sun' ? 'start' : n === 'Now' ? far(J.front) : '+' + span(s.at - J.left)}</small></button></li>`; }).join('');
+  ride.go(0, true);
+}
+function arrive(i) {
+  const n = ride.stops[i], f = F[S.sel], s = J.stops.find(x => x.name === n), T = $('third'), photo = !f.mark && SUNS[Math.round(f.t / 6e4)]; let h;
+  if (n === 'Sun') h = `<p class="kick">${f.mark ? esc(f.name) : f.region ? 'Sunspot region ' + f.region : 'NASA record'}</p><h2>${esc(f.cls)}${f.est ? '+' : ''}</h2><p class="big">${when(f)}${f.mark ? '' : ' UTC'}</p><p>${photo ? 'This is NASA\'s photograph of the Sun from that moment.' : 'No photo from that moment, so this is the Sun as it looked in May 2024.'}${f.cloud ? ` It threw a cloud at ${f.cloud.speed.toLocaleString('en-US')} km a second.` : ''}</p>`;
+  else if (n === 'Now') { const past = J.marks.filter(m => m.star && m.at <= clock() && m.faces !== false), nx = J.marks.find(m => m.star && m.at > clock() && m.faces !== false); h = `<p class="kick">Where its light is today</p><h2 class="long">${far(J.front)}</h2><p class="big">out, and still going</p><p>${past.length ? `It has passed ${past.length === 1 ? past[0].name : `${past.length} of the 19 stars here, ${past[past.length - 1].name} the latest`}.` : 'It has not reached another star yet.'}${nx ? ` Next is ${nx.name}, in ${month.format(nx.at)}.` : ''}</p>`; }
+  else {
+    const late = s.at > clock(), hit = n === 'Earth' && f.cloud && f.cloud.shock;
+    h = `<p class="kick">${late ? 'Will arrive' : 'Light arrived'} +${span(s.at - J.left)}</p><h2>${esc(n)}</h2><p class="big">${s.faces === false ? 'Out of sight, behind the Sun' : `As bright as <b>${grade(s.flux)}</b>`} <span>${far(s.au)}</span></p><p>${s.faces === false ? 'The flare was on the far side of the Sun from here, so none of its light came this way.' : NOTE[n]}${hit ? ` <em>${span(f.cloud.shock - f.cloud.t)} later its cloud hit${f.cloud.kp >= 5 ? `, and the storm reached Kp ${Math.round(f.cloud.kp * 10) / 10} of 9` : ''}. Watch the poles.</em>` : ''}</p>`;
+  }
+  T.innerHTML = h; T.classList.remove('in'); void T.offsetWidth; T.classList.add('in'); mark(i);
+  if (!opening) $('say').textContent = T.textContent; opening = false;
+  if (auto) { clearTimeout(auto.id); if (i >= ride.stops.length - 1) hush(); else auto.id = setTimeout(() => auto && ride.go(i + 1), dwell(n)); }
+}
+let opening = true;
+function mark(i) { [...$('rail').children].forEach((li, k) => { const b = li.firstChild; b.toggleAttribute('aria-current', k === i); if (k === i) b.setAttribute('aria-current', 'step'); li.classList.toggle('done', k <= i); if (k === i) { const r = $('rail'); r.scrollTo({ left: li.offsetLeft - r.clientWidth / 2 + li.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }); } }); $('back').disabled = i <= 0; $('on').disabled = i >= ride.stops.length - 1; }
+function travel(a, b, k) { const T = $('third'); if (k < .1) T.classList.remove('in'); }
+function board() { if (!ride) return; auto = { id: 0 }; $('play').textContent = 'Pause'; $('show').classList.add('riding'); const i = ride.at; ride.go(i < 0 || i >= ride.stops.length - 1 ? 0 : i + 1); }
+function hush() { if (auto) clearTimeout(auto.id); auto = null; $('play').textContent = 'Ride the light'; $('show').classList.remove('riding'); }
+function hop(i) { hush(); ride && ride.go(i); }
+function picker() {
+  const el = $('which'); if (!el.options.length) {
+    const real = F.map((f, i) => i).filter(i => !F[i].mark), big = [...real].sort((a, b) => F[b].k - F[a].k).slice(0, 10), opt = i => `<option value="${i}">${esc(F[i].cls)} · ${day.format(F[i].t)}${F[i].mark ? ' · ' + esc(F[i].name) : ''}</option>`;
+    el.innerHTML = `<optgroup label="Brightest since 2010">${big.map(opt).join('')}</optgroup><optgroup label="Newest X class">${real.filter(i => F[i].k >= 1 && !big.includes(i)).slice(-5).reverse().map(opt).join('')}</optgroup><optgroup label="Before 2010">${F.map((f, i) => i).filter(i => F[i].mark).map(opt).join('')}</optgroup>`;
+  }
+  let o = [...el.options].find(x => +x.value === S.sel); const old = el.querySelector('[data-extra]'); if (old && old !== o) old.remove();
+  if (!o) { o = new Option(`${F[S.sel].cls} · ${day.format(F[S.sel].t)}`, S.sel); o.dataset.extra = 1; el.prepend(o); } o.selected = true;
+}
+async function setMode(m) {
+  mode = m; stop(); hush(); $('show').dataset.mode = m; for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m === m); $('stage').hidden = m !== 'map'; $('ride').hidden = m === 'map'; if (ride) ride.on = m === 'ride';
+  if (m === 'map' && !view) {
+    msg.hidden = false; msg.textContent = 'Drawing the map';
+    try { const { makeScene } = await import('./scene.js?v=2');
+      view = makeScene({ stage, labels: $('labels'), small, still, clock, onFrame: frame, onHover: hover, onPick: at => { const i = nearest(at); if (i >= 0) select(i); } });
+      view.setFlares(F.map(f => ({ t: f.left, lon: f.elon, span: f.span, k: f.k })), built); view.setClouds(clouds); view.minK = S.xonly ? 1 : 0; aimMap(); msg.hidden = true; window.__flares.view = view;
+    } catch (err) { console.warn('map unavailable', err); msg.textContent = 'The map could not start on this device.'; }
+  }
+  if (view) view.on = m === 'map';
+}
+function aimMap() { const f = F[S.sel]; view && view.select({ left: f.left, lon: f.elon, dir: J.dir, cloud: f.cloud ? { t: f.cloud.t, speed: f.cloud.speed, half: f.cloud.half * Math.PI / 180, dir: J.cloudDir } : null }); }
 const pickOf = { new: () => F.length - 1, newx: () => F.findLastIndex(f => f.k >= 1), big: () => F.reduce((b, f, i) => !f.mark && (b < 0 || f.k > F[b].k) ? i : b, -1), 1859: () => 0 };
 
 /* following one flare out: time runs logarithmically, so the light crosses the map at a steady pace */
 function follow() {
+  if (mode === 'ride') { $('show').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); hush(); ride && ride.go(0, true); return board(); }
   if (!view || !J) return; stop();
   const end = Math.log10(Math.max(200, (clock() - J.left) / 1000));
   play = { from: Math.log10(45), end, t: 0, len: (end - Math.log10(45)) * 2300, seen: new Set(), reach: 0 };
@@ -132,6 +197,13 @@ function headline(data) {
 }
 
 /* wiring */
+$('rail').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hop(+b.dataset.i); });
+$('play').addEventListener('click', () => auto ? hush() : board());
+$('back').addEventListener('click', () => hop(ride.at - 1)); $('on').addEventListener('click', () => hop(ride.at + 1));
+$('which').addEventListener('change', e => select(+e.target.value, { frame: true }));
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+$('ride').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') hop(Math.max(0, ride.at - 1)); else if (e.key === 'ArrowRight') hop(Math.min(ride.stops.length - 1, ride.at + 1)); else if (e.key === 'Escape') hush(); else return; e.preventDefault(); });
+$('ride').addEventListener('pointerdown', () => { if (auto) hush(); });
 card.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'follow') return play ? stop() : follow();
@@ -146,27 +218,26 @@ $('xonly').addEventListener('click', () => { S.xonly = !S.xonly; $('xonly').setA
 $('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; S.shown = 60; for (const x of $('filters').children) x.setAttribute('aria-pressed', x === b); drawList(); });
 $('order').addEventListener('change', e => { S.order = e.target.value; S.shown = 60; drawList(); });
 $('more').addEventListener('click', () => { S.shown += 120; drawList(); });
-$('list').addEventListener('click', e => { const tr = e.target.closest('tbody tr'); if (!tr) return; select(+tr.dataset.i, { frame: true }); stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }); });
+$('list').addEventListener('click', e => { const tr = e.target.closest('tbody tr'); if (!tr) return; select(+tr.dataset.i, { frame: true }); $('show').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
 stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') select(S.sel - 1, { frame: true }); else if (e.key === 'ArrowRight') select(S.sel + 1, { frame: true }); else if (e.key === 'Escape') stop(); else return; e.preventDefault(); });
 
 try {
   const data = await (await fetch('data.json?v=' + Math.floor(Date.now() / 36e5))).json();
   load(data); headline(data); drawList();
+  built = Date.parse(data.built); SUNS = await fetch('img/sun/index.json').then(r => r.json()).catch(() => ({}));
+  { const now = clock(); clouds = F.filter(f => f.cloud && now - f.cloud.t < 600 * 864e5).map(f => { const d = aim(f.cloud.lat, f.cloud.lon, f.cloud.t); return { t: f.cloud.t, speed: f.cloud.speed, lon: Math.atan2(d[1], d[0]), half: f.cloud.half * Math.PI / 180 }; }); }
   try {
     if (q.get('flat')) throw new Error('flat');
-    const { makeScene } = await import('./scene.js?v=1');
-    view = makeScene({ stage, labels: $('labels'), small, still, clock, onFrame: frame, onHover: hover, onPick: at => { const i = nearest(at); if (i >= 0) select(i); } });
-    view.setFlares(F.map(f => ({ t: f.left, lon: f.elon, span: f.span, k: f.k })), Date.parse(data.built));
-    const now = clock(); view.setClouds(F.filter(f => f.cloud && now - f.cloud.t < 600 * 864e5).map(f => { const d = aim(f.cloud.lat, f.cloud.lon, f.cloud.t); return { t: f.cloud.t, speed: f.cloud.speed, lon: Math.atan2(d[1], d[0]), half: f.cloud.half * Math.PI / 180 }; }));
-    msg.hidden = true;
+    const { makeRide } = await import('./ride.js?v=1');
+    ride = makeRide({ host: $('ride'), labels: $('rlabels'), small, still, onArrive: arrive, onTravel: travel }); msg.hidden = true;
   } catch (err) {
-    if (err.message !== 'flat') console.warn('3D map unavailable; the card and the list still work.', err);
-    stage.classList.add('flat'); msg.textContent = 'The 3D map could not start on this device. Everything it shows is in the card and the list.';
+    if (err.message !== 'flat') console.warn('3D ride unavailable; the card and the list still work.', err);
+    $('show').classList.add('flat'); msg.textContent = 'The 3D ride could not start on this device. Everything it shows is written out below.';
   }
   const want = q.get('f'), i = want ? F.findIndex(f => key(f) === want) : -1;
-  select(i >= 0 ? i : pickOf.newx(), { quiet: i < 0 });
+  select(i >= 0 ? i : F.findIndex(f => key(f) === '2024-05-14T16:51'), { quiet: i < 0 });
   setInterval(() => { if (!play && J && F[S.sel]) { J.front = (clock() - J.left) / 1000 / LIGHT; if ($('front')) $('front').textContent = far(J.front); } }, 1000);
-  window.__flares = { F, S, view, select, follow, stop, nearest, get J() { return J; }, get play() { return play; } };
+  window.__flares = { F, S, view, ride, setMode, select, follow, stop, nearest, get J() { return J; }, get play() { return play; } };
 } catch (err) {
   console.error(err); msg.textContent = 'The flare records could not be loaded. Try again in a moment.';
 }

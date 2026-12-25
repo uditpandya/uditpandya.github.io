@@ -2,7 +2,7 @@
 // Every flare is an arc of light on the side of the Sun it left from, moving outward at the speed of light. Clouds of plasma follow, far behind.
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { PLANETS, CRAFTS, STARS, body, squash, unsquash, cloudAt, LY, AU_DAY } from './sky.js?v=1';
+import { PLANETS, CRAFTS, STARS, body, squash, unsquash, cloudAt, LY, AU_DAY } from './sky.js?v=2';
 
 // Space to map. The map is flat: a thing is drawn at its true distance from the Sun, in the direction it lies around Earth's orbit.
 const put = (v, out = new T.Vector3()) => { const s = squash(Math.hypot(v[0], v[1], v[2])) / (Math.hypot(v[0], v[1]) || 1e-9); return out.set(v[0] * s, 0, -v[1] * s); };
@@ -186,10 +186,12 @@ export function makeScene({ stage, labels, small, still, clock, onPick, onHover,
     }
   }
   let last = performance.now(), manual = false;
-  function loop(t) { if (!manual) { draw(Math.min(80, t - last)); last = t; requestAnimationFrame(loop); } }
+  let on = true;
+  function loop(t) { if (!manual) { if (on) draw(Math.min(80, t - last)); last = t; requestAnimationFrame(loop); } }
   requestAnimationFrame(loop);
 
   return {
+    set on(v) { on = v; if (v) resize(); },
     setFlares, setClouds, select, pulse, view, zoom, resize,
     set age(ms) { showAge = ms; }, set minK(k) { U.uMinK.value = k; },
     frame(r) { view(r); },                                       // keep a moving front in view
