@@ -73,7 +73,7 @@ export const ROOMS = [
   { id: 'class', pic: 'tusk', year: '1900', name: 'The class', place: 'Tuskegee, Alabama, about 1900', title: 'One generation later', at: [.5, .42],
     text: 'Tuskegee opened on July 4, 1881, with 30 students, most of them children of people who had been enslaved. Here there are books on the desks, and the board is covered in algebra.',
     spots: [
-      { at: [.119, .245], zoom: .46, low: -.045, name: 'Solve it', text: 'Two x over seven, plus five, is fifteen. She has got as far as 105 minus 35. Finish it, and x comes out at 35.' },
+      { at: [.119, .245], zoom: .46, side: .28, low: -.045, name: 'Solve it', text: 'Two x over seven, plus five, is fifteen. She has got as far as 105 minus 35. Finish it, and x comes out at 35.' },
       { at: [.46, .4], name: 'Watching the board', text: 'He stands by the table, turned toward the students at the board.' },
       { at: [.553, .27], zoom: .42, low: -.045, name: 'A name', text: 'Above this sum someone has chalked “Margarette”. In all nine pictures you can read only two sets of names. One is the slave dealers’, on their sign. This is the other.' },
     ],

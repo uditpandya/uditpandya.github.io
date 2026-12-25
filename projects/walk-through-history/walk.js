@@ -1,5 +1,5 @@
 // The walk: which way you are facing, what you have noticed, and the words, which hang in the space beside what they are about.
-import { ROOMS, MEASURED } from './rooms.js?v=2';
+import { ROOMS, MEASURED } from './rooms.js?v=3';
 const $ = s => document.querySelector(s), base = new URL('.', import.meta.url).href, q = new URLSearchParams(location.search), N = ROOMS.length - 1;   // the last stop is the first photograph again, one full turn later
 const el = Object.fromEntries('show stage dots names hang words rail msg say prev next play seen card cardbtn dial plus minus tilt full hint plain'.split(' ').map(k => [k, document.getElementById(k)]));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 700, found = new Set(), been = new Set();
@@ -11,6 +11,7 @@ el.rail.innerHTML = '<li class="thumb" aria-hidden="true"></li>' + ROOMS.map((r,
 el.names.innerHTML = ROOMS.slice(0, N).map((r, i) => `<button type="button" data-i="${i}" tabindex="-1"><b>${esc(r.name)}</b><small>${r.year}</small></button>`).join('');
 const thumb = el.rail.firstChild, stops = [...el.rail.querySelectorAll('button')], names = [...el.names.children];
 
+let walls = []; walls.t = 0;
 /* words */
 let word = { key: '', pose: null }, shown = { pose: null };
 function setWords(key, html, pose) { if (word.key === key) return; word = { key, pose }; el.words.classList.remove('in'); clearTimeout(setWords.t); setWords.t = setTimeout(() => { shown = { pose }; el.words.innerHTML = html; el.words.classList.add('in'); hang(); }, still ? 0 : 240); }
@@ -33,8 +34,12 @@ function frame(dt) {
     const d = Math.hypot(c.x - aim.x, c.y - aim.y); if (d < bd) { best = i; bd = d; } });
   // look at something for a moment, close up, and it tells you what it is
   if (best >= 0 && spot < 0 && !far && !space.busy && p.Z > .34 && !playing) { if (dwellOn !== best) { dwellOn = best; dwell = 0; } else if ((dwell += dt) > 420) { spot = best; notice(best); setWords(`s${idx}-${best}`, spotHTML(r.spots[best]), { Y: p.Y, X: p.X, Z: p.Z }); controls(); } } else if (spot < 0) dwellOn = -1;
-  /* names under the ring */
-  names.forEach((b, i) => { const c = space.label(i), on = p.o > .5 && c.d > 0 ? c.on * ss(.5, .85, p.o) : 0; b.style.opacity = on.toFixed(2); b.style.pointerEvents = on > .4 ? 'auto' : 'none'; if (on > .01) b.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, 0) scale(${clamp(3.1 / c.d, .62, 1.12).toFixed(3)})`; });
+  /* names under the ring: they fade with their photograph, and give way to the words, the buttons and the line of years */
+  if (p.o > .5 && (walls.t -= dt) < 0) { const o = el.stage.getBoundingClientRect(); walls = [...el.show.querySelectorAll('.hang .glass, .drive, .side, .rail, .over .btn')].map(e => e.getBoundingClientRect()).filter(b => b.width).map(b => [b.left - o.left - 8, b.top - o.top - 4, b.right - o.left + 8, b.bottom - o.top + 4]); walls.t = 250; names.forEach(b => { b.w = b.offsetWidth; b.h = b.offsetHeight; }); }
+  if (p.o > .4) { const put = walls.slice(); names.map((b, i) => { const c = space.label(i), k = clamp(3.1 / c.d, .62, 1.12), hw = (b.w || 90) * k / 2 - 6; return { b, c, k, box: [c.x - hw, c.y + 4, c.x + hw, c.y + (b.h || 56) * k], to: p.o > .5 && c.d > 0 ? c.on * ss(.5, .85, p.o) : 0 }; }).sort((m, n) => n.to - m.to || Math.abs(m.c.x - p.W / 2) - Math.abs(n.c.x - p.W / 2)).forEach(({ b, c, k, box, to }) => {
+    if (to > .02 && put.some(w => box[2] > w[0] && box[0] < w[2] && box[3] > w[1] && box[1] < w[3])) to = 0; else if (to > .02) put.push(box);
+    const on = b.v = (b.v ?? 0) + (to - (b.v ?? 0)) * (still ? 1 : 1 - Math.exp(-dt / 110)); b.style.opacity = on.toFixed(2); b.style.pointerEvents = on > .4 ? 'auto' : 'none'; if (on > .01) b.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, 0) scale(${k.toFixed(3)})`; }); }
+  else if (names[0].v !== 0) names.forEach(b => { b.v = 0; b.style.opacity = 0; b.style.pointerEvents = 'none'; });
   /* the dial and the line of years */
   cone.setAttribute('transform', `rotate(${(p.Y * 57.2958).toFixed(2)})`); const w = Math.min(1.2, p.half) * 57.2958; if (Math.abs(w - cone.w) > .4 || !cone.w) { cone.w = w; const s = Math.sin(w / 57.2958) * 27, c = Math.cos(w / 57.2958) * 27; cone.setAttribute('d', `M0 0L${-s} ${-c}A27 27 0 0 1 ${s} ${-c}Z`); }
   if (!centres) { centres = stops.map(b => b.parentElement.offsetLeft + b.parentElement.offsetWidth / 2); } { const R = space.rooms, m = mesh(idx), a = wrap(p.Y - R[m].th), nb = a > 0 ? (m + 1) % N : (m + N - 1) % N, k = clamp(Math.abs(a) / Math.abs(wrap(R[nb].th - R[m].th))), to = clamp(idx + Math.sign(a), 0, N); thumb.style.transform = `translateX(${(centres[idx] + (centres[to] - centres[idx]) * k).toFixed(1)}px)`; }
@@ -100,7 +105,7 @@ function flat() {
 (async () => {
   try {
     if (q.has('flat')) throw 0; const slow = setTimeout(() => { el.msg.textContent = 'Developing the photographs'; }, 500);
-    const [{ makeSpace }, meta] = await Promise.all([import('./space.js?v=1'), fetch(base + 'depth.json?v=1').then(r => r.json())]);
+    const [{ makeSpace }, meta] = await Promise.all([import('./space.js?v=2'), fetch(base + 'depth.json?v=1').then(r => r.json())]);
     space = makeSpace({ host: el.stage, pad: el.show, meta, base, order: ROOMS.slice(0, N).map(r => r.pic), small, still, onFrame: frame, onTap: tap, onMove: stop, onRoom: m => { const i = m === 0 && idx >= N - 1 ? N : m; if (i !== idx) setRoom(i); } });
     space.onLost = () => { stop(); flat(); }; const sized = () => { centres = null; el.show.classList.toggle('tall', space.tall()); }; space.onSize = sized; sized(); dial(); if (!('DeviceOrientationEvent' in window) || !touch) el.tilt.hidden = true; if (!el.show.requestFullscreen) el.full.hidden = true;
     const i = Math.max(0, ROOMS.findIndex(r => '#' + r.id === location.hash)); setRoom(i); window.__walk = { space, enter, look, overview, back, ROOMS, get idx() { return idx; }, get spot() { return spot; }, get far() { return far; }, found };
