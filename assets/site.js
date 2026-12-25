@@ -84,3 +84,37 @@
     links.forEach(function (l) { var s = document.getElementById(l.hash.slice(1)); if (s) io.observe(s); });
   }
 })();
+
+// The search hint shows the shortcut this keyboard has. Touch screens get none.
+(function () {
+  var k = document.querySelector(".search-link kbd");
+  if (!k || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  k.textContent = /Mac|iPhone|iPad/.test(navigator.platform || "") ? "\u2318K" : "Ctrl K";
+  k.hidden = false;
+})();
+
+// More projects: under every project page, three others from the one list in projects/projects.json.
+// Ones that share a topic come first. A new project needs no edit here or on any other page.
+(function () {
+  var foot = document.querySelector("footer.site");
+  var here = location.pathname.replace(/index\.html$/, "");
+  if (!foot || here.indexOf("/projects/") !== 0 || here === "/projects/") return;
+  fetch("/projects/projects.json?v=1").then(function (r) { return r.json(); }).then(function (d) {
+    var me = d.projects.filter(function (p) { return p.url === here; })[0];
+    var near = function (p) { return me && p.topics.some(function (t) { return me.topics.indexOf(t) >= 0; }) ? 0 : 1; };
+    var rest = d.projects.filter(function (p) { return p !== me; });
+    var pick = rest.map(function (p, i) { return [near(p), i, p]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).slice(0, 3);
+    if (!pick.length) return;
+    var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    var box = el("aside", "more"), inner = el("div", "more-in"), head = el("div", "more-head"), h = el("h2", "", "More projects"), all = el("a", "", "All projects"), ul = el("ul");
+    h.id = "more-h"; box.setAttribute("aria-labelledby", "more-h"); all.href = "/projects/";
+    pick.forEach(function (x) {
+      var p = x[2], li = el("li"), a = el("a"), img = el("img"), txt = el("span");
+      a.href = p.url; img.src = "/projects/thumbs/" + p.thumb; img.alt = ""; img.width = 800; img.height = 500; img.loading = "lazy";
+      txt.appendChild(el("span", "tag", p.tag)); txt.appendChild(el("b", "", p.title));
+      a.appendChild(img); a.appendChild(txt); li.appendChild(a); ul.appendChild(li);
+    });
+    head.appendChild(h); head.appendChild(all); inner.appendChild(head); inner.appendChild(ul); box.appendChild(inner);
+    foot.parentNode.insertBefore(box, foot);
+  }).catch(function () {});
+})();

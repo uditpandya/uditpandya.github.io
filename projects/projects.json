@@ -1,0 +1,63 @@
+{
+  "topics": {
+    "health": "Health",
+    "privacy-security": "Privacy and security",
+    "ai": "AI",
+    "science": "Science"
+  },
+  "projects": [
+    {
+      "slug": "cost-of-an-hour",
+      "title": "The cost of an hour",
+      "url": "/projects/patient-simulator/delay.html",
+      "tag": "New analysis · from the simulator",
+      "topics": ["health"],
+      "added": "2026-12-21",
+      "thumb": "cost-of-an-hour.webp",
+      "text": "What an hour of delay costs across 239 simulated emergencies, which ones look calm and then collapse, and how 26 of them were checked against published patient data."
+    },
+    {
+      "slug": "incident-monitor",
+      "title": "Incident monitor",
+      "url": "/projects/incident-monitor/",
+      "tag": "Live data · refreshed weekly",
+      "topics": ["privacy-security", "ai"],
+      "added": "2026-12-21",
+      "thumb": "incident-monitor.webp",
+      "text": "Ransomware claims, breaches, exploited flaws, GDPR fines and AI incidents since 2018, week by week in 3D. Sort and filter every record, with notes on what each source can and cannot show."
+    },
+    {
+      "slug": "regulation-tracker",
+      "title": "Regulation tracker",
+      "url": "/projects/regulation-tracker/",
+      "tag": "Live data · refreshed weekly",
+      "topics": ["ai", "privacy-security"],
+      "added": "2026-12-23",
+      "thumb": "regulation-tracker.webp",
+      "text": "Laws and rules on AI, automated decisions, privacy, security and governance in 3D: what is proposed, adopted, in effect and coming next. Sort, filter, and read the history behind each one."
+    },
+    {
+      "slug": "patient-simulator",
+      "title": "Synthetic patient simulator",
+      "url": "/projects/patient-simulator/",
+      "tag": "Open source · v0.3",
+      "topics": ["health"],
+      "added": "2026-12-13",
+      "thumb": "patient-simulator.webp",
+      "text": "More than 5,000 synthetic patients, one at a time, in one 3D room. Examine, listen, run the right test, decide, then see your patient beside the same one left untreated.",
+      "caveat": "A creative project with made-up patients: not medical advice, and not reviewed by a clinician.",
+      "links": [{ "label": "Data explorer", "url": "/projects/patient-simulator/chart.html" }]
+    },
+    {
+      "slug": "can-i-lick-it",
+      "title": "Can I lick it?",
+      "url": "/projects/can-i-lick-it/",
+      "tag": "Just for fun · 118 elements in 3D",
+      "topics": ["science"],
+      "added": "2026-12-24",
+      "thumb": "can-i-lick-it.webp",
+      "text": "The periodic table, sorted by one question. Lick any element and see what happens, collect all 45 ghosts, or hide the answers for a three-tongue run.",
+      "caveat": "A joke, not safety advice."
+    }
+  ]
+}
