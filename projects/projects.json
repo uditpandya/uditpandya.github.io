@@ -3,9 +3,20 @@
     "health": "Health",
     "privacy-security": "Privacy and security",
     "ai": "AI",
-    "science": "Science"
+    "science": "Science",
+    "history": "History"
   },
   "projects": [
+    {
+      "slug": "walk-through-history",
+      "title": "A walk through history",
+      "url": "/projects/walk-through-history/",
+      "tag": "America: from slavery to freedom",
+      "topics": ["history"],
+      "added": "2026-12-25",
+      "thumb": "walk-through-history.webp",
+      "text": "Stand inside nine real photographs that surround you in a full circle, from a plantation street in 1860 to an algebra class at Tuskegee. Turn all the way round, move in until you meet someone's eyes, or pull back to see the whole ring. The depth of most of them is measured from the pairs of pictures taken for stereo viewers."
+    },
     {
       "slug": "solar-flare-tracker",
       "title": "Solar flare tracker",

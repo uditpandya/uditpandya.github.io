@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A walk through history · Udit Pandya</title>
+<meta name="description" content="Stand inside nine real photographs that surround you in a full circle, from a plantation street in 1860 to an algebra class at Tuskegee, rebuilt in 3D from the pairs of pictures the cameras took.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/walk-through-history/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A walk through history · Udit Pandya">
+<meta property="og:description" content="Stand inside nine real photographs that surround you in a full circle, from a plantation street in 1860 to an algebra class at Tuskegee, rebuilt in 3D from the pairs of pictures the cameras took.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/walk-through-history/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=6">
+<script src="/assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=1">
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/walk-through-history/walk.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="wh">
+<div class="show" id="show">
+  <div id="stage" tabindex="0" role="application" aria-label="Nine photographs in a circle round you. Left and right arrows turn to the next or previous photograph, up and down arrows move in and out, Escape steps back until you can see all nine. All the words are also announced, and there is a plain version linked below."></div>
+  <div id="names"></div>
+  <div id="dots"></div>
+  <div class="over"><h1>A walk through history <em>America: from slavery to freedom</em></h1><div class="tools"><span id="seen" aria-live="off"></span><button class="btn sm" id="cardbtn" type="button">See the original</button></div></div>
+  <div class="hang" id="hang"><div class="glass" id="words"></div></div>
+  <div class="drive"><button class="btn sq" id="prev" type="button" aria-label="Previous photograph">←</button><button class="btn go" id="next" type="button">Next photograph</button><button class="btn" id="play" type="button">Guided walk</button></div>
+  <div class="side"><button id="dial" type="button" aria-label="Step back and see the whole circle" title="See the whole circle"></button><button class="btn sq" id="tilt" type="button" aria-pressed="false" aria-label="Look around by moving your phone" title="Look around by moving your phone"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="7" height="15" rx="1.8"/><path d="M3 7.5 1.5 10 3 12.5M17 7.5l1.5 2.5L17 12.5"/></svg></button><button class="btn sq" id="plus" type="button" aria-label="Move in" title="Move in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn sq" id="minus" type="button" aria-label="Move out" title="Move out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button><button class="btn sq" id="full" type="button" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button></div>
+  <ol class="rail" id="rail" aria-label="The photographs"></ol>
+  <p class="glass" id="hint" aria-hidden="true"></p>
+  <div id="msg" role="status"></div>
+  <div id="plain" hidden></div>
+</div>
+<dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
+<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources.</p></noscript>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="wh-body">
+<p class="lead">In the 1860s photographs were often sold in pairs, taken from two spots a few inches apart, so that a viewer held to the eyes would show the scene in depth. That second picture is still a measurement. This walk uses it to open the photographs up again, and to stand you in the middle of them.</p>
+
+<section><h2>What is real</h2><div class="cols">
+<p><b>The circle is my arrangement.</b> Each camera saw only what was in front of it, about 40 degrees of view. I have placed the nine photographs side by side, as if every camera had stood on the same spot, and together they go all the way round. When you turn away from one picture you meet the next, because nobody recorded what was behind the camera.</p>
+<p><b>Every person you see was photographed.</b> Nobody here has been added, moved or animated. The blur is theirs: they moved while the plate was being exposed.</p>
+<p><b>The depth is measured where it can be.</b> For seven of the nine, a computer found each point of one picture in the other and worked out how far away it was. A second program, which guesses depth from a single picture, was used to sharpen the edges. For the other two, the guess is all there is. In every room I have squeezed the very near and very far closer together, so that a small step does not tear the picture.</p>
+<p><b>The slivers behind people are filled in.</b> When you lean, a narrow strip of wall or ground appears that the camera never saw. That strip is painted in to match what is around it. No face or figure is meant to come from it.</p>
+<p><b>The tone has been evened out.</b> The prints have aged to different browns, and I have brought them closer together and added contrast. “See the original” shows each card as the archive scanned it.</p>
+</div></section>
+
+<section><h2>How well each pair matched</h2><div class="scroll"><table><thead><tr><th scope="col">Room</th><th scope="col">Matched in both pictures</th><th scope="col">Depth</th></tr></thead><tbody><tr><th scope="row">The yard</th><td>Single photograph</td><td>Estimated</td></tr><tr><th scope="row">The cabins</th><td>75%</td><td>Measured</td></tr><tr><th scope="row">The church</th><td>88%</td><td>Measured</td></tr><tr><th scope="row">The dealers</th><td>93%</td><td>Measured</td></tr><tr><th scope="row">The cells</th><td>93%</td><td>Measured</td></tr><tr><th scope="row">The landing</th><td>Not a true pair</td><td>Estimated</td></tr><tr><th scope="row">The oaks</th><td>93%</td><td>Measured</td></tr><tr><th scope="row">The school</th><td>51%</td><td>Measured</td></tr><tr><th scope="row">The class</th><td>83%</td><td>Measured</td></tr></tbody></table></div>
+<p style="max-width:70ch;color:var(--muted)">“Matched” is the share of the photograph where going from one picture to the other and back again lands within about one part in 900 of the picture’s width of where it started. Leaves, sky and torn prints are the usual misses.</p></section>
+
+<section><h2>The words on the cards</h2><div class="cols">
+<p><b>The archives keep the titles they were given.</b> Some use words like “contrabands” and “Negro” that belong to the people who sold the pictures. They are shown when you open the original, because they are part of the record.</p>
+<p><b>What nobody wrote down.</b> The titles name plantations, a farmer and a town. The records for these nine photographs name none of the people who had been enslaved.</p>
+<p><b>The first photograph has two dates.</b> It is sometimes shown as 1863. The print at the National Gallery has “Bullard Plantation / 1864” written on the back, so that is the date used here. The collector Ross J. Kelbaugh has suggested the note could mean the property of Charles Adam Bullard in Natchitoches Parish.</p>
+<p><b>Two rooms are out of order.</b> The school is dated to about 1862 and the oaks to 1863 or after. I put the oaks first because the reading of the Proclamation there explains the school.</p>
+</div></section>
+
+<section><h2>Sources</h2>
+<ul class="src">
+<li><b>The yard, the landing and the class:</b> National Gallery of Art, Washington, open access. <a href="https://www.nga.gov/collection/art-object-page.227085.html">Refugee Camp, Bullard Plantation</a>, <a href="https://www.nga.gov/artworks/227076-refugees">Refugees</a>, <a href="https://www.nga.gov/artworks/227143-arithmetic-class-tuskegee-alabama">An Arithmetic Class, Tuskegee, Alabama</a>.</li>
+<li><b>The other six:</b> Library of Congress, Prints and Photographs Division, no known restrictions on publication. <a href="https://www.loc.gov/item/2015646702/">Slave quarters</a>, <a href="https://www.loc.gov/item/2015646709/">Rockville church</a>, <a href="https://www.loc.gov/item/2011648597/">the dealers’ street front</a>, <a href="https://www.loc.gov/item/2015647577/">the cells</a>, <a href="https://www.loc.gov/item/2016655000/">Smith Plantation</a>, <a href="https://www.loc.gov/item/2013648995/">children with their teachers</a>.</li>
+<li><b>The first photograph:</b> Ross J. Kelbaugh, <a href="https://www.militaryimagesmagazine-digital.com/2021/08/31/free-at-last/">“Free at Last”</a>, <i>Military Images</i>, 2021.</li>
+<li><b>1315 Duke Street:</b> City of Alexandria, <a href="https://www.alexandriava.gov/go/1761">Building and property history</a>. The building is now the Freedom House Museum.</li>
+<li><b>Cumberland Landing:</b> <a href="https://encyclopediavirginia.org/694hpr-a4f9f8c39883779/">Encyclopedia Virginia</a>, and the University of Nebraska&ndash;Lincoln on <a href="https://railroads.unl.edu/documents/view_document_id=rail.iw.015.html">the July 1862 act</a>.</li>
+<li><b>The reading at Port Royal:</b> National Park Service, <a href="https://www.nps.gov/places/camp-saxton.htm">Camp Saxton</a> and <a href="https://www.nps.gov/articles/000/the-1st-south-carolina-volunteers.htm">the 1st South Carolina Volunteers</a>, which puts the crowd at 5,000 to 7,000.</li>
+<li><b>The 1834 law:</b> as set out in John Belton O’Neall, <a href="https://mormonr.org/records/dAzxtc-c32VCk"><i>The Negro Law of South Carolina</i></a>, 1848, section 41.</li>
+<li><b>Population in 1860:</b> <a href="https://en.wikipedia.org/wiki/1860_United_States_census">United States census</a>: 402,406 of 703,708 people in South Carolina were enslaved.</li>
+<li><b>Tuskegee:</b> National Park Service, <a href="https://www.nps.gov/places/tuskegee-institute-national-historic-site.htm">Tuskegee Institute National Historic Site</a>. <b>The Thirteenth Amendment:</b> <a href="https://www.archives.gov/milestone-documents/13th-amendment">National Archives</a>.</li>
+<li><b>Software:</b> RAFT (matching the pairs), Depth Anything 3 (single-picture depth), LaMa (filling the slivers), three.js.</li>
+</ul>
+<p style="color:var(--low);font-size:15px">Prefer to read? <a href="?flat=1">See the photographs and words without the 3D.</a></p>
+</section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>

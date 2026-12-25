@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects · Udit Pandya</title>
-<meta name="description" content="Interactive projects by Udit Pandya: a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, a solar flare tracker, and a periodic table you can lick.">
+<meta name="description" content="Interactive projects by Udit Pandya: a walk through real photographs of American history in 3D, a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, a solar flare tracker, and a periodic table you can lick.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Projects · Udit Pandya">
-<meta property="og:description" content="Interactive projects by Udit Pandya: a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, a solar flare tracker, and a periodic table you can lick.">
+<meta property="og:description" content="Interactive projects by Udit Pandya: a walk through real photographs of American history in 3D, a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, a solar flare tracker, and a periodic table you can lick.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/">
 <meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
 <meta name="twitter:card" content="summary">
@@ -40,12 +40,21 @@
   <script>(function (g) { var v = new URLSearchParams(location.search).get("view"); g.dataset.view = v === "list" || v === "grid" ? v : matchMedia("(max-width: 720px)").matches ? "list" : "grid"; })(document.getElementById("gallery"));</script>
   <!-- projects:start (written by tools/build_projects.py) -->
   <div class="gal-tools" id="tools" hidden>
-    <div class="chips" role="group" aria-label="Show projects about"><button type="button" class="chip" data-topic="" aria-pressed="true">All <span>6</span></button><button type="button" class="chip" data-topic="health" aria-pressed="false">Health <span>2</span></button><button type="button" class="chip" data-topic="privacy-security" aria-pressed="false">Privacy and security <span>2</span></button><button type="button" class="chip" data-topic="ai" aria-pressed="false">AI <span>2</span></button><button type="button" class="chip" data-topic="science" aria-pressed="false">Science <span>2</span></button></div>
+    <div class="chips" role="group" aria-label="Show projects about"><button type="button" class="chip" data-topic="" aria-pressed="true">All <span>7</span></button><button type="button" class="chip" data-topic="health" aria-pressed="false">Health <span>2</span></button><button type="button" class="chip" data-topic="privacy-security" aria-pressed="false">Privacy and security <span>2</span></button><button type="button" class="chip" data-topic="ai" aria-pressed="false">AI <span>2</span></button><button type="button" class="chip" data-topic="science" aria-pressed="false">Science <span>2</span></button><button type="button" class="chip" data-topic="history" aria-pressed="false">History <span>1</span></button></div>
     <label class="find"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="vh">Find a project</span><input id="find" type="search" placeholder="Find a project" autocomplete="off" spellcheck="false"></label>
     <div class="gal-view" role="group" aria-label="Layout"><button type="button" data-view="grid" aria-pressed="true">Gallery</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
   </div>
   <p class="vh" id="status" role="status"></p>
   <ul class="gal" id="gal">
+    <li class="proj" id="p-walk-through-history" data-topics="history" data-find="a walk through history america: from slavery to freedom stand inside nine real photographs that surround you in a full circle, from a plantation street in 1860 to an algebra class at tuskegee. turn all the way round, move in until you meet someone&#x27;s eyes, or pull back to see the whole ring. the depth of most of them is measured from the pairs of pictures taken for stereo viewers. history">
+      <div class="shot"><img src="/projects/thumbs/walk-through-history.webp" alt="" width="800" height="500" decoding="async"></div>
+      <div class="body">
+        <span class="tag">America: from slavery to freedom</span>
+        <h2><a href="/projects/walk-through-history/">A walk through history</a></h2>
+        <p>Stand inside nine real photographs that surround you in a full circle, from a plantation street in 1860 to an algebra class at Tuskegee. Turn all the way round, move in until you meet someone&#x27;s eyes, or pull back to see the whole ring. The depth of most of them is measured from the pairs of pictures taken for stereo viewers.</p>
+        <ul class="topics"><li>History</li></ul>
+      </div>
+    </li>
     <li class="proj" id="p-solar-flare-tracker" data-topics="science" data-find="solar flare tracker live data · refreshed daily ride the light of a solar flare, from an eruption on nasa&#x27;s own photograph of the sun, past every planet and both voyagers, to where it is among the stars today. covers every big flare nasa has logged since 2010. science">
       <div class="shot"><img src="/projects/thumbs/solar-flare-tracker.webp" alt="" width="800" height="500" decoding="async"></div>
       <div class="body">
@@ -65,7 +74,7 @@
       </div>
     </li>
     <li class="proj" id="p-incident-monitor" data-topics="privacy-security ai" data-find="incident monitor live data · refreshed weekly ransomware, data breaches, exploited flaws, hacks reported to investors, european privacy fines and ai incidents since 2018. pick a question and 44,000 records fly into the answer in 3d: towers, a globe, or balls sized by the money. click anything for its profile. privacy and security ai">
-      <div class="shot"><img src="/projects/thumbs/incident-monitor.webp" alt="" width="800" height="500" decoding="async"></div>
+      <div class="shot"><img src="/projects/thumbs/incident-monitor.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <div class="body">
         <span class="tag">Live data · refreshed weekly</span>
         <h2><a href="/projects/incident-monitor/">Incident monitor</a></h2>
