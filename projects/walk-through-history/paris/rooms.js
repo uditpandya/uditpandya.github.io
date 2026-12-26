@@ -1,7 +1,7 @@
 // The fifth walk: nine stereo photographs of the 1900 World's Fair in Paris, all from the city's own history museum, the Musee Carnavalet. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
 // Captions say only what the picture shows, what the card or the museum says, or what a source listed on the page says.
 const COM = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), sip = 'Société Industrielle de Photographie', un = 'Photographer not recorded', kept = 'Musée Carnavalet, Paris';
-export const WALK = { name: 'Paris: the world, for one summer', short: 'Paris', other: { name: 'America: from slavery to freedom', url: '/projects/walk-through-history/' }, last: 'Walk through America, 1860 to 1900' };
+export const WALK = { name: 'Paris: the world, for one summer', short: 'Paris', other: { name: 'San Francisco: 5:12 in the morning', url: '/projects/walk-through-history/san-francisco/' }, last: 'Walk through San Francisco, 1906' };
 export const ROOMS = [
   { id: 'gate', pic: 'gate', year: '1900', name: 'The gate', place: 'Place de la Concorde, Paris, 1900', title: 'The world, for one summer', at: [.5, .52],
     text: 'This is the main gate of the 1900 World’s Fair. It was built to be pulled down again. So was almost everything inside: iron frames, with plaster on them made to look like stone.',

@@ -43,5 +43,7 @@ class Japan(Walk, unittest.TestCase): ROOT = TOP / "japan"; SPOTS = 37
 class Egypt(Walk, unittest.TestCase): ROOT = TOP / "egypt"; SPOTS = 37
 class Paris(Walk, unittest.TestCase):
     ROOT = TOP / "paris"; SPOTS = 37; PAIRS = ["pagoda", "porte", "luxembourg", "presse", "ride"]   # here the cards are shop cards, not the nine rooms
+class SanFrancisco(Walk, unittest.TestCase):
+    ROOT = TOP / "san-francisco"; SPOTS = 37; PAIRS = ["pajamas", "street", "sweater", "bread", "safes"]
 if __name__ == "__main__":
     unittest.main()
