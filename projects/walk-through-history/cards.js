@@ -13,7 +13,7 @@ if (root) {
     if (m?.box && m.side === side) { const [a, b, c, d] = m.box, w = (c - a) * W, h = (d - b) * H, r = m.turn || 0; to.x = ((a + c) / 2 - .5) * W; to.y = ((b + d) / 2 - .5) * H; to.rz = r; to.s = Math.min(r ? fit(h, w, .84, .5) : fit(w, h, .84, .5), 1.75); }
     else { to.x = to.y = 0; to.rz = up; to.s = up ? fit(H, W, .9, .84) : fit(W, H, .86, .78); }
     veils.forEach((v, i) => { const on = m?.box && m.side === side && i === side; if (on) { const [a, b, c, d] = m.box; v.style.cssText = `left:${a * 100}%;top:${b * 100}%;width:${(c - a) * 100}%;height:${(d - b) * 100}%`; } v.classList.toggle('on', !!on); });
-    flip.textContent = side ? 'Back to the front' : 'Turn it over'; wake();
+    flip.textContent = (card.flip || ['Turn it over', 'Back to the front'])[side]; wake();
   };
   const face = s => { if (s !== side) { to.ry += 180; side = s; } };
   const show = (i, m = -1) => {
@@ -21,10 +21,10 @@ if (root) {
     to.ry = now.ry = 0; Object.assign(now, { x: 0, y: 40, rz: -3 }); now.s = to.s * .9;
     body.style.cssText = `width:${W}px;height:${H}px;margin:${-H / 2}px 0 0 ${-W / 2}px`;
     body.innerHTML = [-3, -1, 1, 3].map(z => `<div class="board" style="transform:translateZ(${z}px)"></div>`).join('')
-      + `<div class="face" style="-webkit-mask-image:url(${f});mask-image:url(${f})"><img src="${f}" alt="Front of the card: ${card.name}" draggable="false"><i class="veil"></i><u></u></div>`
-      + (b ? `<div class="face back" style="-webkit-mask-image:url(${b});mask-image:url(${b})"><img src="${b}" alt="Back of the card: ${card.name}" draggable="false"><i class="veil"></i><u></u></div>` : `<div class="face back none"><p>${card.missing}</p><i class="veil"></i><u></u></div>`);
+      + `<div class="face" style="-webkit-mask-image:url(${f});mask-image:url(${f})"><img src="${f}" alt="${card.sides ? card.sides[0] : 'Front of the card'}: ${card.name}" draggable="false"><i class="veil"></i><u></u></div>`
+      + (b ? `<div class="face back" style="-webkit-mask-image:url(${b});mask-image:url(${b})"><img src="${b}" alt="${card.sides ? card.sides[1] : 'Back of the card'}: ${card.name}" draggable="false"><i class="veil"></i><u></u></div>` : `<div class="face back none"><p>${card.missing}</p><i class="veil"></i><u></u></div>`);
     veils = [...body.querySelectorAll('.veil')]; which.innerHTML = `${card.name} <span>${card.year}</span>`;
-    lines.innerHTML = card.marks.map((k, j) => `<div class="line"><button type="button" data-m="${j}" aria-expanded="false"><small>${k.side ? 'On the back' : 'On the front'}</small>${k.words}</button><div class="note"><p>${k.note}</p></div></div>`).join('');
+    lines.innerHTML = card.marks.map((k, j) => `<div class="line"><button type="button" data-m="${j}" aria-expanded="false"><small>${(card.sides || ['On the front', 'On the back'])[k.side]}</small>${k.words}</button><div class="note"><p>${k.note}</p></div></div>`).join('');
     strip.forEach((x, j) => j === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); { const x = strip[i], p = x.parentElement; if (p.scrollWidth > p.clientWidth + 4) p.scrollTo({ left: x.offsetLeft - p.clientWidth / 2 + x.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }); }
     if (!card.missing) new Image().src = b; pick(m);
   };

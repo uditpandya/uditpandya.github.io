@@ -24,7 +24,7 @@ class Walk:
     def test_measured_rooms_really_were_measured(self):
         self.assertEqual(measured, {p for p, m in meta.items() if "matched" in m})
     def test_cards_have_their_scans_and_marks(self):
-        c = (ROOT / "words.js").read_text(); pics = re.findall(r"\{ pic: '(\w+)'", c); self.assertEqual(pics, [p for _, p in rooms[:-1]])
+        c = (ROOT / "words.js").read_text(); pics = re.findall(r"\{ pic: '(\w+)'", c); self.assertEqual(pics, getattr(self, 'PAIRS', None) or [p for _, p in rooms[:-1]])
         for line in re.split(r"\n  (?=\{ pic)", c)[1:]:
             pic = re.match(r"\{ pic: '(\w+)'", line)[1]
             for part in ("front", "mini") + (() if "missing:" in line else ("back",)): self.assertTrue((ROOT / f"img/{pic}-{part}.webp").is_file(), pic + part)
@@ -33,7 +33,7 @@ class Walk:
     def test_no_em_dashes(self):
         for f in list(ROOT.glob("*.js")) + list(ROOT.glob("*.html")): self.assertNotIn("\u2014", f.read_text(), f.name)
     def test_every_card_links_to_its_record(self):
-        self.assertEqual(len(re.findall(r"url: (?:LOC\(\d+\)|BPL\('\w+'\)|AUC\(\d+\)|'https://www\.nga\.gov/)", js)), 10)
+        self.assertEqual(len(re.findall(r"url: (?:LOC\(\d+\)|BPL\('\w+'\)|AUC\(\d+\)|COM\('(?:[^'\\]|\\.)+'\)|'https://www\.nga\.gov/)", js)), 10)
     def test_page_and_script_agree_on_names(self):
         for i in re.findall(r"'(show stage [^']+)'\.split", (TOP / "walk.js").read_text())[0].split():
             if i != "scrim": self.assertIn(f'id="{i}"', page, i)
@@ -41,5 +41,7 @@ class America(Walk, unittest.TestCase): pass
 class India(Walk, unittest.TestCase): ROOT = TOP / "india"; SPOTS = 37
 class Japan(Walk, unittest.TestCase): ROOT = TOP / "japan"; SPOTS = 37
 class Egypt(Walk, unittest.TestCase): ROOT = TOP / "egypt"; SPOTS = 37
+class Paris(Walk, unittest.TestCase):
+    ROOT = TOP / "paris"; SPOTS = 37; PAIRS = ["pagoda", "porte", "luxembourg", "presse", "ride"]   # here the cards are shop cards, not the nine rooms
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paris: a walk through history · Udit Pandya</title>
+<meta name="description" content="Stand inside nine photographs of the 1900 World’s Fair in Paris, go round the world along one river, and ride the moving sidewalk at its real speed.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/walk-through-history/paris/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paris: a walk through history · Udit Pandya">
+<meta property="og:description" content="Stand inside nine photographs of the 1900 World’s Fair in Paris, go round the world along one river, and ride the moving sidewalk at its real speed.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/walk-through-history/paris/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=6">
+<script src="/assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=9">
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/walk-through-history/walk.js?v=8" type="module"></script>
+<script src="/projects/walk-through-history/cards.js?v=3" type="module"></script>
+<script src="/projects/walk-through-history/paris/ride.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="wh">
+<div class="show" id="show" data-walk="./paris/">
+  <div id="stage" tabindex="0" role="application" aria-label="Nine photographs in a circle round you. Left and right arrows turn to the next or previous photograph, up and down arrows move in and out, Escape steps back until you can see all nine. All the words are also announced, and there is a plain version linked below."></div>
+  <div id="names"></div>
+  <div id="dots"></div>
+  <div class="over"><div><h1>A walk through history <em>Paris: the world, for one summer</em></h1><nav class="walks" aria-label="Walks"><a href="/projects/walk-through-history/">America</a><a href="/projects/walk-through-history/india/">India</a><a href="/projects/walk-through-history/japan/">Japan</a><a href="/projects/walk-through-history/egypt/">Egypt</a><a href="/projects/walk-through-history/paris/" aria-current="page">Paris</a></nav></div><div class="tools"><span id="seen" aria-live="off"></span><button class="btn sm" id="cardbtn" type="button">See the original</button></div></div>
+  <div class="hang" id="hang"><div class="glass" id="words"></div></div>
+  <div class="drive"><button class="btn sq" id="prev" type="button" aria-label="Previous photograph">←</button><button class="btn go" id="next" type="button">Next photograph</button><button class="btn" id="play" type="button">Guided walk</button></div>
+  <div class="side"><button id="dial" type="button" aria-label="Step back and see the whole circle" title="See the whole circle"></button><button class="btn sq" id="tilt" type="button" aria-pressed="false" aria-label="Look around by moving your phone" title="Look around by moving your phone"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="7" height="15" rx="1.8"/><path d="M3 7.5 1.5 10 3 12.5M17 7.5l1.5 2.5L17 12.5"/></svg></button><button class="btn sq" id="plus" type="button" aria-label="Move in" title="Move in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn sq" id="minus" type="button" aria-label="Move out" title="Move out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button><button class="btn sq" id="full" type="button" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button></div>
+  <ol class="rail" id="rail" aria-label="The photographs"></ol>
+  <p class="glass" id="hint" aria-hidden="true"></p>
+  <div id="msg" role="status"></div>
+  <div id="plain" hidden></div>
+</div>
+<dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
+<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources, below.</p></noscript>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="wh-body">
+<p class="lead">For 212 days in 1900, Paris was the world: forty countries, a street from Algiers, a sidewalk that moved. Most of it was plaster and was gone within months. What we have left are the pictures, and the labels people put on them.</p>
+
+<section><h2>The words on the cards</h2>
+<p class="cards-intro">These were sold as souvenirs by a grocer, a department store and a newspaper. Often it was the same picture. Switch between the two cards, and read them closely: one of the labels is wrong.</p>
+<div id="cards" data-walk="./paris/"></div>
+<p class="closing">Whoever wrote “Chinese pagoda” had the word SIAM in front of him. The shops printed what they were given.</p>
+</section>
+
+<section><h2>Ride the street of the future</h2>
+<p class="cards-intro">Three strips of boards, seven meters above the street: one that stands still, one that moves, and one that moves twice as fast. Go over to the fast one, then get off at the right stop. Step when a pole is beside you.</p>
+<div id="ride"></div>
+<p class="fine">The strips move at their real speeds, 4.2 and 8.5 kilometers an hour, and they are as wide and as high as the real ones. The electric train goes the other way at 17. The poles, the wooden railing and the lamps follow the photographs. The houses, palaces, people and the stop are made up. The tower is in the yellow it was painted in 1899.</p>
+</section>
+
+<section><h2>The next walk</h2>
+<a class="nextwalk" href="/projects/walk-through-history/"><img src="/projects/thumbs/walk-through-history.webp" alt="" loading="lazy"><span><b>America: from slavery to freedom</b><i>Nine photographs, 1860 to about 1900, starting and ending in a yard in Louisiana.</i></span></a></section>
+
+<section><details id="sources"><summary>Sources and how it was made</summary>
+<p>Nobody in the photographs has been added, moved or animated. The choice, the order and placing them in a circle are mine. The tone has been evened out, and thin slivers behind people are painted in so the picture can move. All nine depths are measured from the two halves of the pair. The readings of the French signs are my own, and so is reading “Tonk” as Tonkin.</p>
+<p>In the ride, one trip is 240 meters instead of the whole 3.5 kilometers, and the man with the umbrella walks at 5 kilometers an hour. How often a pole comes past, and what counts as a stumble, are my own rules. The tower stands closer to the stop than a map would put it.</p>
+<ul class="src">
+<li><b>All nine photographs:</b> Musée Carnavalet, Histoire de Paris, released by Paris Musées under CC0, copied from Wikimedia Commons. Three are by the Société Industrielle de Photographie; the museum’s copies of the other six carry no title. <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._L%27int%C3%A9rieur_de_la_porte_monumentale%2C_place_de_la_Concorde%2C_1er_et_8%C3%A8me_arrondissements%2C_PH24611.jpg">gate</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_Universelle_de_1900_voiture_%C3%A0_cheval_transportant_des_sculptures%2C_7%C3%A8me_arrondissement%2C_Paris._PH14258.jpg">horses</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_Universelle_de_1900_au_pied_de_la_tour_Eiffel%2C_vue_prise_de_la_fa%C3%A7ade_du_palais_des_mines_et_de_la_m%C3%A9tallur%2C_PH14248.jpg">tower</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_Universelle_de_1900_perspective_de_la_partie_ouest_de_la_Rue_des_Nations%2C_sur_le_quai_d%27Orsay%2C_7%C3%A8me_arrondi%2C_PH14315.jpg">river</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_Universelle_de_1900_personnage_dans_une_salle_d%27exposition_du_Pavillon_de_Saint-Marin._PH14274.jpg">keeper</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Dans_la_rue_d%27Alger%2C_7%C3%A8me_arrondissement%2C_Paris._PH19112%282%29.jpg">ticket window</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Un_magasin_chinois%2C_exposition_coloniale%2C_16%C3%A8me_arrondissement%2C_Paris._PH24584.jpg">shop</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_Universelle_de_1900_la_structure_de_la_plate-forme_mobile_et_du_chemin_de_fer_%C3%A9lectrique%2C_7%C3%A8me_arrondisseme%2C_PH14260.jpg">underneath</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_Universelle_de_1900_sur_le_trottoir_roulant_%C3%A0_c%C3%B4t%C3%A9_du_Pavillon_du_Creusot%2C_7%C3%A8me_arrondissement%2C_Paris._PH14306.jpg">on top</a>.</li>
+<li><b>The other cards:</b> the same museum, also CC0: <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Pagole_chinoise%2C_Paris._PH19107%282%29.jpg">pagoda, grocer</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Le_Tour_du_Monde%2C_Champs-de-Mars%2C_7%C3%A8me_arrondissement%2C_Paris._PH24574.jpg">pagoda, department store</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._L%27int%C3%A9rieur_de_la_porte_monumentale%2C_place_de_la_Concorde%2C_1er_et_8%C3%A8me_arrondissements%2C_PH24610.jpg">gate, grocer</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Pavillon_du_Luxembourg%2C_rue_des_Nations_%28quai_d%27Orsay%29%2C_7%C3%A8me_arrondissement%2C_Paris._PH24535.jpg">Luxembourg, newspaper</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Pavillon_du_Luxembourg%2C_rue_des_Nations_%28quai_d%27Orsay%29%2C_7%C3%A8me_arrondissement%2C_Paris._PH24536.jpg">Luxembourg, department store</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Pavillon_de_la_Presse%2C_quai_Branly%2C_7%C3%A8me_arrondissement%2C_Paris._PH24549.jpg">press, department store</a>, <a href="https://commons.wikimedia.org/wiki/File:Exposition_universelle_de_1900._Pavillon_de_la_Presse%2C_quai_Branly%2C_7%C3%A8me_arrondissement%2C_Paris._PH24548.jpg">press, newspaper</a>. The museum <a href="https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/exposition-universelle-de-1900-la-fete-de-l-horticulture-1">on who sold them</a>, and <a href="https://en.wikipedia.org/wiki/F%C3%A9lix_Potin">Félix Potin</a>.</li>
+<li><b>The fair:</b> <a href="https://en.wikipedia.org/wiki/Exposition_Universelle_(1900)">Exposition Universelle, 1900</a>, on the plaster, the gate and what was left; the City of Paris, <a href="https://www.paris.fr/pages/sur-les-traces-des-expositions-universelles-de-paris-2-2-19671">on the 212 days and 51 million visitors</a>; École Polytechnique, <a href="https://artsandculture.google.com/story/gQUxlJulFRZmXg">on the forty nations</a>.</li>
+<li><b>The moving sidewalk:</b> <a href="https://en.wikipedia.org/wiki/Rue_de_l%27Avenir">Rue de l’Avenir</a>, for the widths, the height and the speeds, and the University of British Columbia, <a href="https://blogs.ubc.ca/buildingempire/?p=1187">on its route</a>.</li>
+<li><b>The yellow tower:</b> <a href="https://www.toureiffel.paris/en/the-monument/painting-eiffel-tower">the Eiffel Tower’s own history of its paint</a>.</li>
+<li><b>The dome:</b> The Works of Messrs. Schneider and Co., 1900, <a href="https://tekniskkulturarv.dk/book/2a25bfc0-ca8c-42e4-9313-1506afd41523?page=712">on the guns in the pavilion</a>. <b>The signal:</b> Grace’s Guide, <a href="https://www.gracesguide.co.uk/Illius_Augustus_Timmis">on Illius Timmis</a>; that the disc is one of his is my reading of the words on it.</li>
+<li><b>Software:</b> RAFT (matching the pairs), Depth Anything 3 (single-picture depth), LaMa (filling the slivers), three.js.</li>
+</ul>
+<p style="color:var(--low);font-size:15px">Prefer to read? <a href="?flat=1">See the photographs and words without the 3D.</a></p>
+</details></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
