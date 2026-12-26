@@ -33,12 +33,13 @@ class Walk:
     def test_no_em_dashes(self):
         for f in list(ROOT.glob("*.js")) + list(ROOT.glob("*.html")): self.assertNotIn("\u2014", f.read_text(), f.name)
     def test_every_card_links_to_its_record(self):
-        self.assertEqual(len(re.findall(r"url: (?:LOC\(\d+\)|BPL\('\w+'\)|'https://www\.nga\.gov/)", js)), 10)
+        self.assertEqual(len(re.findall(r"url: (?:LOC\(\d+\)|BPL\('\w+'\)|AUC\(\d+\)|'https://www\.nga\.gov/)", js)), 10)
     def test_page_and_script_agree_on_names(self):
         for i in re.findall(r"'(show stage [^']+)'\.split", (TOP / "walk.js").read_text())[0].split():
             if i != "scrim": self.assertIn(f'id="{i}"', page, i)
 class America(Walk, unittest.TestCase): pass
 class India(Walk, unittest.TestCase): ROOT = TOP / "india"; SPOTS = 37
 class Japan(Walk, unittest.TestCase): ROOT = TOP / "japan"; SPOTS = 37
+class Egypt(Walk, unittest.TestCase): ROOT = TOP / "egypt"; SPOTS = 37
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egypt: a walk through history · Udit Pandya</title>
+<meta name="description" content="Stand inside nine photographs of Egypt from 1896 and 1897, sold as pictures of monuments, and look at the people standing in front of them.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/walk-through-history/egypt/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Egypt: a walk through history · Udit Pandya">
+<meta property="og:description" content="Stand inside nine photographs of Egypt from 1896 and 1897, sold as pictures of monuments, and look at the people standing in front of them.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/walk-through-history/egypt/">
+<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=6">
+<script src="/assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=8">
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/walk-through-history/walk.js?v=8" type="module"></script>
+<script src="/projects/walk-through-history/cards.js?v=2" type="module"></script>
+<script src="/projects/walk-through-history/egypt/haul.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="wh">
+<div class="show" id="show" data-walk="./egypt/">
+  <div id="stage" tabindex="0" role="application" aria-label="Nine photographs in a circle round you. Left and right arrows turn to the next or previous photograph, up and down arrows move in and out, Escape steps back until you can see all nine. All the words are also announced, and there is a plain version linked below."></div>
+  <div id="names"></div>
+  <div id="dots"></div>
+  <div class="over"><div><h1>A walk through history <em>Egypt: the people in front</em></h1><nav class="walks" aria-label="Walks"><a href="/projects/walk-through-history/">America</a><a href="/projects/walk-through-history/india/">India</a><a href="/projects/walk-through-history/japan/">Japan</a><a href="/projects/walk-through-history/egypt/" aria-current="page">Egypt</a></nav></div><div class="tools"><span id="seen" aria-live="off"></span><button class="btn sm" id="cardbtn" type="button">See the original</button></div></div>
+  <div class="hang" id="hang"><div class="glass" id="words"></div></div>
+  <div class="drive"><button class="btn sq" id="prev" type="button" aria-label="Previous photograph">←</button><button class="btn go" id="next" type="button">Next photograph</button><button class="btn" id="play" type="button">Guided walk</button></div>
+  <div class="side"><button id="dial" type="button" aria-label="Step back and see the whole circle" title="See the whole circle"></button><button class="btn sq" id="tilt" type="button" aria-pressed="false" aria-label="Look around by moving your phone" title="Look around by moving your phone"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="7" height="15" rx="1.8"/><path d="M3 7.5 1.5 10 3 12.5M17 7.5l1.5 2.5L17 12.5"/></svg></button><button class="btn sq" id="plus" type="button" aria-label="Move in" title="Move in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn sq" id="minus" type="button" aria-label="Move out" title="Move out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button><button class="btn sq" id="full" type="button" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button></div>
+  <ol class="rail" id="rail" aria-label="The photographs"></ol>
+  <p class="glass" id="hint" aria-hidden="true"></p>
+  <div id="msg" role="status"></div>
+  <div id="plain" hidden></div>
+</div>
+<dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
+<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources, below.</p></noscript>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="wh-body">
+<p class="lead">In the 1890s an American company sold Egypt in a box of a hundred cards. Most of the titles name a monument or a place. But on card after card somebody is standing in front of it, and the title does not say who. Here are nine of those cards, and those people.</p>
+
+<section><h2>The words on the cards</h2>
+<p class="cards-intro">Turn them over. The titles were put into six languages, and on this one the translators seem never to have seen the picture.</p>
+<div id="cards" data-walk="./egypt/"></div>
+<p class="closing">Six languages, for everyone who might buy the card. Nobody thought to add the one spoken by the people on the front.</p>
+</section>
+
+<section><h2>Move the obelisk</h2>
+<p class="cards-intro">The obelisk in this walk weighed about 320 tons when it was whole. Put people on the ropes, wet the sand, and see how few can shift it. Too little water and it digs in. Too much, and it is mud.</p>
+<div id="haul"></div>
+<p class="fine">An Egyptian tomb painting nearly 4,000 years old shows 172 men dragging a statue of about 58 tons, while one man on the sledge pours a liquid in front of it. Physicists at the University of Amsterdam tested the idea in 2014, and found that the right amount of water in the sand halves the pull. Some Egyptologists think that the pouring was a ceremony. How the Egyptians moved this obelisk is not recorded, and it would have gone most of the way by river.</p>
+</section>
+
+<section><h2>The next walk</h2>
+<a class="nextwalk" href="/projects/walk-through-history/"><img src="/projects/thumbs/walk-through-history.webp" alt="" loading="lazy"><span><b>America: from slavery to freedom</b><i>Nine photographs, 1860 to about 1900, starting and ending in a yard in Louisiana.</i></span></a></section>
+
+<section><details id="sources"><summary>Sources and how it was made</summary>
+<p>Nobody in the photographs has been added, moved or animated. The nine come from one box of a hundred, but the choice, the order and placing them in a circle are mine. The tone has been evened out, and thin slivers behind people are painted in so the picture can move. All nine depths are measured from the two halves of the card. I left out the cards that show small children without clothes. The meanings given for the French, German, Spanish, Swedish and Russian titles are my own readings.</p>
+<p>In the piece with the obelisk, everything is drawn to one scale and the people are simple figures, not anyone in the photographs. It takes the painting’s 172 men for 58 tons as the number needed on damp sand, and twice that on dry sand. By that rule 323 tons takes about 960 people, or 1,920 on dry sand. The way the sand gets worse again as it turns to mud, and how fast it dries, are my own curve. It is a rule of thumb, not a calculation of what happened.</p>
+<ul class="src">
+<li><b>All nine cards, fronts and backs:</b> Underwood &amp; Underwood, copyright 1896 and 1897. The American University in Cairo, Rare Books and Special Collections Library, Underwood &amp; Underwood Egypt Stereoviews, given by Richard F. Pedersen. Public domain: <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/20">Sphinx</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/23">climb</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/26">table</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/299">parade</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/38">boy</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/230">wheel</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/164">king</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/221">obelisk</a>, <a href="https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/248">lunch</a>.</li>
+<li><b>Climbing the pyramid:</b> Hallwyl Museum, <a href="https://artsandculture.google.com/asset/view-over-the-pyramids/GgE7UlwN0XHAKA">on Baedeker’s advice to hire three men</a>. Climbing is now against <a href="https://www.outlooktraveller.com/News/great-pyramid-of-giza-incident-why-travellers-must-respect-rules-at-historic-landmarks">Egypt’s antiquities law</a> without a permit.</li>
+<li><b>British troops, 1882 to 1956:</b> <a href="https://en.wikipedia.org/wiki/History_of_Egypt_under_the_British">History of Egypt under the British</a>. <b>The Chicago wheel:</b> <a href="https://en.wikipedia.org/wiki/Ferris_Wheel_(1893)">Ferris Wheel, 1893</a>.</li>
+<li><b>The parade:</b> <a href="https://en.wikipedia.org/wiki/Mahmal">Mahmal</a>, and University of Exeter, <a href="https://humanities-collections.exeter.ac.uk/dame/s/ar/item/769">on why it was not a carpet</a>.</li>
+<li><b>The obelisk, how it fell and how it was put back:</b> The National, <a href="https://thenationalnews.com/mena/egypt/2022/04/10/ancient-obelisk-re-erected-in-original-location-at-luxors-karnak-temple">April 2022</a>, and <a href="https://digitalkarnak.ucsc.edu/?p=3882">Digital Karnak</a>, on its height. Published weights for the whole obelisk run from about 320 to 374 tons. This page uses 323.</li>
+<li><b>Water on the sand:</b> University of Amsterdam, <a href="https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html">the experiment</a>, and The Christian Science Monitor, <a href="https://csmonitor.com/Science/2014/0501/How-did-ancient-Egyptians-move-those-huge-pyramid-stones">on 2 to 5 percent water</a>. For the doubts, <a href="https://sites.uwm.edu/nosonovs/?p=665">Michael Nosonovsky</a> and <a href="https://www.jstage.jst.go.jp/article/trol/11/3/11_466/_article">Simon Ayrinhac</a>.</li>
+<li><b>Software:</b> RAFT (matching the pairs), Depth Anything 3 (single-picture depth), LaMa (filling the slivers), three.js.</li>
+</ul>
+<p style="color:var(--low);font-size:15px">Prefer to read? <a href="?flat=1">See the photographs and words without the 3D.</a></p>
+</details></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
