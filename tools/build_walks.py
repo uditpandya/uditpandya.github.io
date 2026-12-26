@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP, HUB = ROOT / "projects/walk-through-history", "/projects/walk-through-history/"
-V = dict(css=12, walk=9, cards=3, own=1, atlas=1)     # raise a number here when that file changes; every page follows
+V = dict(css=13, walk=9, cards=3, own=1, atlas=1)     # raise a number here when that file changes; every page follows
 NEED = ("slug", "title", "country", "lat", "lon", "from", "to", "line", "do", "about")
 FILES = ("rooms.js", "words.js", "depth.json", "next.webp")
 
