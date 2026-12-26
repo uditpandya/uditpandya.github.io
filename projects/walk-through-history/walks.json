@@ -1,0 +1,23 @@
+{
+  "note": "One entry per walk is the whole job of listing it. Then run: python3 tools/build_walks.py",
+  "walks": [
+    { "slug": "slavery-to-freedom", "title": "From slavery to freedom", "country": "United States", "place": "The South", "lat": 32.4, "lon": -86.5, "from": 1860, "to": 1900,
+      "line": "Nine photographs, starting and ending in a yard in Louisiana.", "do": "Turn the cards over and read who wrote on them",
+      "about": "Stand inside nine photographs from 1860 to about 1900, and follow people from a row of plantation cabins to an arithmetic class at Tuskegee." },
+    { "slug": "egypt", "title": "The people in front", "country": "Egypt", "place": "", "lat": 29.98, "lon": 31.13, "from": 1896, "to": 1897, "script": "haul.js",
+      "line": "Nine cards sold as pictures of monuments. Look at who is standing in front.", "do": "Pull a 320 ton obelisk across the sand",
+      "about": "Stand inside nine photographs of Egypt from 1896 and 1897, sold as pictures of monuments, and look at the people standing in front of them." },
+    { "slug": "paris", "title": "The world, for one summer", "country": "France", "place": "Paris", "lat": 48.86, "lon": 2.35, "from": 1900, "to": 1900, "script": "ride.js",
+      "line": "Nine photographs of the World’s Fair, and the wrong labels people put on them.", "do": "Ride the moving sidewalk",
+      "about": "Stand inside nine photographs of the 1900 World’s Fair in Paris, go round the world along one river, and ride the moving sidewalk at its real speed." },
+    { "slug": "india", "title": "The tour that was sold", "country": "India", "place": "", "lat": 24.5, "lon": 77.5, "from": 1902, "to": 1903, "script": "prices.js",
+      "line": "You could buy India in a box. Nine cards from it, Bombay to Delhi.", "do": "See what things cost in years of work",
+      "about": "Stand inside nine photographs from a boxed tour of India sold in 1903, from the station at Bombay to the elephants at the Delhi Durbar, and read what was printed on the back of each one." },
+    { "slug": "japan", "title": "The silk and the guns", "country": "Japan", "place": "", "lat": 36.2, "lon": 138.6, "from": 1904, "to": 1905, "script": "reel.js",
+      "line": "Nine cards that follow a thread of silk from the egg to the loom, and into a war.", "do": "Turn a silk reel to pay for a battleship",
+      "about": "Stand inside nine photographs sold to American homes in 1904 and 1905, follow a thread of silk from the egg to the loom, and see it lead to a school, an army and a war." },
+    { "slug": "san-francisco", "title": "5:12 in the morning", "country": "United States", "place": "San Francisco", "lat": 37.77, "lon": -122.42, "from": 1906, "to": 1906, "script": "shake.js",
+      "line": "Nine photographs, before and after the earthquake of April 18.", "do": "Keep three houses standing",
+      "about": "Stand inside nine photographs of San Francisco, before and after the morning of April 18, 1906, then shake three houses on three kinds of ground." }
+  ]
+}

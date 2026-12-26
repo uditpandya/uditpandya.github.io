@@ -37,7 +37,7 @@ class Walk:
     def test_page_and_script_agree_on_names(self):
         for i in re.findall(r"'(show stage [^']+)'\.split", (TOP / "walk.js").read_text())[0].split():
             if i != "scrim": self.assertIn(f'id="{i}"', page, i)
-class America(Walk, unittest.TestCase): pass
+class Freedom(Walk, unittest.TestCase): ROOT = TOP / "slavery-to-freedom"
 class India(Walk, unittest.TestCase): ROOT = TOP / "india"; SPOTS = 37
 class Japan(Walk, unittest.TestCase): ROOT = TOP / "japan"; SPOTS = 37
 class Egypt(Walk, unittest.TestCase): ROOT = TOP / "egypt"; SPOTS = 37
@@ -45,5 +45,18 @@ class Paris(Walk, unittest.TestCase):
     ROOT = TOP / "paris"; SPOTS = 37; PAIRS = ["pagoda", "porte", "luxembourg", "presse", "ride"]   # here the cards are shop cards, not the nine rooms
 class SanFrancisco(Walk, unittest.TestCase):
     ROOT = TOP / "san-francisco"; SPOTS = 37; PAIRS = ["pajamas", "street", "sweater", "bread", "safes"]
+class Catalogue(unittest.TestCase):
+    """walks.json is the only list of walks: every page, link and count must have come from it."""
+    def test_pages_are_built_from_the_catalogue(self):
+        import subprocess, sys
+        r = subprocess.run([sys.executable, str(TOP.parents[1] / "tools/build_walks.py"), "--check"], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout)
+    def test_every_walk_is_tested(self):
+        slugs = {w["slug"] for w in json.loads((TOP / "walks.json").read_text())["walks"]}; self.assertEqual(slugs, {c.ROOT.name for c in Walk.__subclasses__()})
+    def test_the_way_in_does_not_name_walks_itself(self):
+        for f in ("atlas.js", "atlas.html", "walk.js", "stage.html"):
+            t = (TOP / f).read_text()
+            for w in json.loads((TOP / "walks.json").read_text())["walks"]: self.assertNotIn(w["slug"], t, f)
+    def test_no_em_dashes(self):
+        for f in TOP.glob("*.*"): self.assertNotIn("\u2014", f.read_text(), f.name)
 if __name__ == "__main__":
     unittest.main()

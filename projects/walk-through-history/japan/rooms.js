@@ -1,7 +1,6 @@
 // The third walk: nine cards sold in America in 1904 and 1905, put in an order that follows silk and then war. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
 // Captions say only what the picture shows, what the card itself says, or what a source listed on the page says.
 const BPL = id => `https://ark.digitalcommonwealth.org/ark:/50959/${id}`, key = 'Keystone View Company, Meadville, Pennsylvania', ing = 'T. W. Ingersoll', kept = 'Boston Public Library';
-export const WALK = { name: 'Japan: the silk and the guns', short: 'Japan', other: { name: 'Egypt: the people in front', url: '/projects/walk-through-history/egypt/' }, last: 'Walk on to Egypt, 1896' };
 export const ROOMS = [
   { id: 'eggs', pic: 'eggs', year: '1904', name: 'The eggs', place: 'Japan, on a card dated 1904', title: 'It starts with a warm box', at: [.5, .5],
     text: 'Silkworm eggs are hatching in this cabinet. Silk was the biggest thing Japan had to sell to the world, and it began on wooden porches like this one.',

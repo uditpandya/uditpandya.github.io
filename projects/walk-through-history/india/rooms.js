@@ -1,7 +1,6 @@
 // The second walk: nine cards from one boxed tour, in the order they were numbered. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
 // Captions say only what the picture shows, what the card itself says, or what a source listed on the page says.
 const BPL = id => `https://ark.digitalcommonwealth.org/ark:/50959/${id}`, who = 'James Ricalton for Underwood & Underwood, New York', kept = 'Boston Public Library';
-export const WALK = { name: 'India: the tour that was sold', short: 'India', other: { name: 'Japan: the silk and the guns', url: '/projects/walk-through-history/japan/' }, last: 'Walk on to Japan, 1904' };
 export const ROOMS = [
   { id: 'bombay', pic: 'bombay', year: 'Card 2', name: 'Bombay', place: 'Bombay, now Mumbai, on a card dated 1903', title: 'The tour starts at the station', at: [.56, .55],
     text: 'In 1903 you could buy India in a box: a hundred cards, a viewer, a guidebook and maps. This is card 2. The back tells you which way you are facing, as if you had just stepped off a train.',

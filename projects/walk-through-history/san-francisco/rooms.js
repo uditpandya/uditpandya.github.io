@@ -1,7 +1,6 @@
 // The sixth walk: nine stereo photographs of San Francisco, one from 1866 and eight from after 18 April 1906, all from the Boston Public Library. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
 // Captions say only what the picture shows, what the card says, or what a source listed on the page says.
 const BPL = id => 'https://www.digitalcommonwealth.org/search/commonwealth:' + id, uu = 'Underwood & Underwood', kept = 'Boston Public Library', sf = 'San Francisco, 1906';
-export const WALK = { name: 'San Francisco: 5:12 in the morning', short: 'San Francisco', other: { name: 'America: from slavery to freedom', url: '/projects/walk-through-history/' }, last: 'Walk through America, 1860 to 1900' };
 export const ROOMS = [
   { id: 'before', pic: 'before', year: '1866', name: 'The city before', place: 'From Rincon Hill, San Francisco, 1866', title: 'A city made of wood', at: [.55, .52],
     text: 'San Francisco, forty years before the earthquake. Most of the houses near you are timber, and they stand close together. In April 1906 the fire crossed almost all of this ground in three days.',

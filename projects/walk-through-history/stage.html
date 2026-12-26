@@ -1,0 +1,18 @@
+<main id="main" class="wh">
+<div class="show" id="show" data-walk="./{{SLUG}}/" data-title="{{TITLE}}" data-next="{{NEXT}}" data-nextline="{{NEXTLINE}}">
+  <div id="stage" tabindex="0" role="application" aria-label="Nine photographs in a circle round you. Left and right arrows turn to the next or previous photograph, up and down arrows move in and out, Escape steps back until you can see all nine. All the words are also announced, and there is a plain version linked below."></div>
+  <div id="names"></div>
+  <div id="dots"></div>
+  <div class="over"><div><h1><a href="{{HUB}}#{{SLUG}}">A walk through history</a> <em>{{TITLE}}</em></h1><nav class="where" aria-label="Walks"><a href="{{HUB}}#{{SLUG}}">{{GLOBE}}All walks</a><span>{{WHERE}}</span></nav></div><div class="tools"><span id="seen" aria-live="off"></span><button class="btn sm" id="cardbtn" type="button">See the original</button></div></div>
+  <div class="hang" id="hang"><div class="glass" id="words"></div></div>
+  <div class="drive"><button class="btn sq" id="prev" type="button" aria-label="Previous photograph">←</button><button class="btn go" id="next" type="button">Next photograph</button><button class="btn" id="play" type="button">Guided walk</button></div>
+  <div class="side"><button id="dial" type="button" aria-label="Step back and see the whole circle" title="See the whole circle"></button><button class="btn sq" id="tilt" type="button" aria-pressed="false" aria-label="Look around by moving your phone" title="Look around by moving your phone"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="7" height="15" rx="1.8"/><path d="M3 7.5 1.5 10 3 12.5M17 7.5l1.5 2.5L17 12.5"/></svg></button><button class="btn sq" id="plus" type="button" aria-label="Move in" title="Move in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn sq" id="minus" type="button" aria-label="Move out" title="Move out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button><button class="btn sq" id="full" type="button" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button></div>
+  <ol class="rail" id="rail" aria-label="The photographs"></ol>
+  <p class="glass" id="hint" aria-hidden="true"></p>
+  <div id="msg" role="status"></div>
+  <div id="plain" hidden></div>
+</div>
+<dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
+<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources, below.</p></noscript>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+

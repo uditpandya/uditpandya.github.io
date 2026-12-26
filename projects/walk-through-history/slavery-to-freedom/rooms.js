@@ -1,7 +1,6 @@
 // The rooms of the walk, in order. `spots` are places in the photograph: [across, down] from its top left corner, 0 to 1.
 // Captions say only what the picture shows or what the archive's record says. Sources are on the page.
 const LOC = id => `https://www.loc.gov/item/${id}/`;
-export const WALK = { name: 'America: from slavery to freedom', short: 'America', other: { name: 'India: the tour that was sold', url: '/projects/walk-through-history/india/' }, last: 'Walk on to India, 1903' };
 export const ROOMS = [
   { id: 'yard', pic: 'bullard', year: '1864', name: 'The yard', place: 'Louisiana, around 1864', title: 'A yard in Louisiana', at: [.5, .52],
     text: 'Men, women and children who had been held in slavery, gathered in front of a plantation house in the middle of the Civil War. Somebody wrote the name of the plantation on the back. No one’s name is recorded with it.',

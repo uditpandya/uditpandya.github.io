@@ -1,0 +1,20 @@
+<main id="main" class="at">
+<div class="room" id="room">
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div id="pins"></div>
+  <div class="head"><h1>A walk through history</h1><p>Real photographs you can stand inside. Choose a place, or a year.</p></div>
+  <div class="now" id="now" aria-live="polite"></div>
+  <div class="line" id="line" role="group" aria-label="The walks, by year"></div>
+</div>
+<div class="at-body">
+<section aria-labelledby="alltitle">
+  <div class="at-tools"><h2 id="alltitle">All the walks</h2><div class="sort" id="sort" role="group" aria-label="Order" hidden><button type="button" data-by="time" aria-pressed="true">By year</button><button type="button" data-by="place" aria-pressed="false">By country</button></div><label class="look" id="look" hidden><span class="vh">Find a walk</span><input type="search" placeholder="Find a walk" autocomplete="off" spellcheck="false"></label></div>
+  <p class="none" id="none" role="status" hidden>No walk matches that yet.</p>
+  <ul class="walks" id="walks">
+{{ITEMS}}
+  </ul>
+</section>
+<p class="at-foot">A walk is nine photographs, taken in pairs, that hang around you in a circle. Each one has cards you can turn over, and most have something to do with your own hands. The pins show roughly where a walk is set. Walks in several places have one pin. The map of the Earth is NASA’s, tinted.</p>
+</div>
+<script type="application/json" id="data">{{DATA}}</script>
+</main>

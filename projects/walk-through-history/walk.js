@@ -1,5 +1,5 @@
 // The walk: which way you are facing, what you have noticed, and the words, which hang in the space beside what they are about.
-const base = new URL(document.getElementById('show').dataset.walk || './', import.meta.url).href, { ROOMS, MEASURED, WALK } = await import(base + 'rooms.js?v=6');
+const base = new URL(document.getElementById('show').dataset.walk || './', import.meta.url).href, { ROOMS, MEASURED } = await import(base + 'rooms.js?v=7');
 const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), N = ROOMS.length - 1;   // the last stop is the first photograph again, one full turn later
 const el = Object.fromEntries('show stage dots names hang words rail msg say prev next play seen card cardbtn dial plus minus tilt full hint plain'.split(' ').map(k => [k, document.getElementById(k)]));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 700, found = new Set(), been = new Set();
@@ -15,8 +15,8 @@ let walls = []; walls.t = 0;
 /* words */
 let word = { key: '', pose: null }, shown = { pose: null };
 function setWords(key, html, pose) { if (word.key === key) return; word = { key, pose }; el.words.classList.remove('in'); clearTimeout(setWords.t); setWords.t = setTimeout(() => { shown = { pose }; el.words.innerHTML = html; el.words.classList.add('in'); hang(); }, still ? 0 : 240); }
-const roomHTML = r => `<p class="kick">${esc(r.place)}</p><h2>${esc(r.title)}</h2><p>${esc(r.text)}</p>${ROOMS[N] === r ? `<p class="on"><a href="${WALK.other.url}">${esc(WALK.last)}</a></p>` : `<p class="how">${depthLine(r)}</p>`}`, spotHTML = s => `<h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>`;
-const allHTML = () => `<p class="kick">${esc(WALK.name)}</p><h2>Nine photographs, one circle</h2><p>They hang as if all nine cameras had stood on the same spot. Drag to turn the ring, and choose one to step inside.</p>${found.size ? `<p class="how">${found.size} of ${all} details noticed</p>` : ''}`;
+const roomHTML = r => `<p class="kick">${esc(r.place)}</p><h2>${esc(r.title)}</h2><p>${esc(r.text)}</p>${ROOMS[N] === r ? `<p class="on"><a href="${el.show.dataset.next}">${esc(el.show.dataset.nextline)}</a></p>` : `<p class="how">${depthLine(r)}</p>`}`, spotHTML = s => `<h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>`;
+const allHTML = () => `<p class="kick">${esc(el.show.dataset.title)}</p><h2>Nine photographs, one circle</h2><p>They hang as if all nine cameras had stood on the same spot. Drag to turn the ring, and choose one to step inside.</p>${found.size ? `<p class="how">${found.size} of ${all} details noticed</p>` : ''}`;
 function hang() {
   const p = space.pose(), at = shown.pose; let v = 1, tr = 'none';
   if (at && !space.tall()) { const a = clamp(wrap(at.Y - p.Y), -1.2, 1.2), dx = Math.tan(a) * p.focal, dy = -Math.tan(clamp(at.X - p.X, -.6, .6)) * p.focal, k = clamp(4 ** ((p.Z - at.Z) * .55), .7, 1.5); v = (1 - ss(.2, .44, Math.abs(dx) / p.W)) * (1 - ss(.16, .46, Math.abs(p.Z - at.Z))); tr = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) perspective(1100px) rotateY(${clamp(a * 46, -34, 34).toFixed(2)}deg) scale(${k.toFixed(3)})`; }

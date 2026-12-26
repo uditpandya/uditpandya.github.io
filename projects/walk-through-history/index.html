@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A walk through history · Udit Pandya</title>
-<meta name="description" content="Stand inside nine real photographs that surround you in a full circle, from a row of plantation cabins in 1860 to an arithmetic class at Tuskegee, rebuilt in 3D from the pairs of pictures the cameras took.">
+<meta name="description" content="Real photographs you can stand inside, from 1860 to 1906. Find a place on the globe or a year on the line, and step in.">
 <link rel="canonical" href="https://uditpandya.github.io/projects/walk-through-history/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="A walk through history · Udit Pandya">
-<meta property="og:description" content="Stand inside nine real photographs that surround you in a full circle, from a row of plantation cabins in 1860 to an arithmetic class at Tuskegee, rebuilt in 3D from the pairs of pictures the cameras took.">
+<meta property="og:title" content="A walk through history">
+<meta property="og:description" content="Real photographs you can stand inside, from 1860 to 1906. Find a place on the globe or a year on the line, and step in.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/walk-through-history/">
-<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://uditpandya.github.io/projects/walk-through-history/slavery-to-freedom/next.webp">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -19,10 +19,10 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
-<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=10">
+<link rel="stylesheet" href="/projects/walk-through-history/atlas.css?v=1">
 <script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
-<script src="/projects/walk-through-history/walk.js?v=8" type="module"></script>
-<script src="/projects/walk-through-history/cards.js?v=3" type="module"></script>
+<script src="/projects/walk-through-history/atlas.js?v=1" type="module"></script>
+<script>if(/^#(yard|cabins|church|dealers|cells|landing|oaks|school|class|again)$/.test(location.hash))location.replace("slavery-to-freedom/"+location.hash)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,53 +32,30 @@
   <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
 </div></header>
 
-<main id="main" class="wh">
-<div class="show" id="show">
-  <div id="stage" tabindex="0" role="application" aria-label="Nine photographs in a circle round you. Left and right arrows turn to the next or previous photograph, up and down arrows move in and out, Escape steps back until you can see all nine. All the words are also announced, and there is a plain version linked below."></div>
-  <div id="names"></div>
-  <div id="dots"></div>
-  <div class="over"><div><h1>A walk through history <em>America: from slavery to freedom</em></h1><nav class="walks" aria-label="Walks"><a href="/projects/walk-through-history/" aria-current="page">America</a><a href="/projects/walk-through-history/india/">India</a><a href="/projects/walk-through-history/japan/">Japan</a><a href="/projects/walk-through-history/egypt/">Egypt</a><a href="/projects/walk-through-history/paris/">Paris</a><a href="/projects/walk-through-history/san-francisco/">San Francisco</a></nav></div><div class="tools"><span id="seen" aria-live="off"></span><button class="btn sm" id="cardbtn" type="button">See the original</button></div></div>
-  <div class="hang" id="hang"><div class="glass" id="words"></div></div>
-  <div class="drive"><button class="btn sq" id="prev" type="button" aria-label="Previous photograph">←</button><button class="btn go" id="next" type="button">Next photograph</button><button class="btn" id="play" type="button">Guided walk</button></div>
-  <div class="side"><button id="dial" type="button" aria-label="Step back and see the whole circle" title="See the whole circle"></button><button class="btn sq" id="tilt" type="button" aria-pressed="false" aria-label="Look around by moving your phone" title="Look around by moving your phone"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="7" height="15" rx="1.8"/><path d="M3 7.5 1.5 10 3 12.5M17 7.5l1.5 2.5L17 12.5"/></svg></button><button class="btn sq" id="plus" type="button" aria-label="Move in" title="Move in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn sq" id="minus" type="button" aria-label="Move out" title="Move out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button><button class="btn sq" id="full" type="button" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button></div>
-  <ol class="rail" id="rail" aria-label="The photographs"></ol>
-  <p class="glass" id="hint" aria-hidden="true"></p>
-  <div id="msg" role="status"></div>
-  <div id="plain" hidden></div>
+<main id="main" class="at">
+<div class="room" id="room">
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div id="pins"></div>
+  <div class="head"><h1>A walk through history</h1><p>Real photographs you can stand inside. Choose a place, or a year.</p></div>
+  <div class="now" id="now" aria-live="polite"></div>
+  <div class="line" id="line" role="group" aria-label="The walks, by year"></div>
 </div>
-<dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
-<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources, below.</p></noscript>
-<p class="sr" id="say" role="status" aria-live="polite"></p>
-
-<div class="wh-body">
-<p class="lead">In the 1860s photographs were often sold in pairs, taken from two spots a few inches apart, so that a viewer held to the eyes would show the scene in depth. That second picture is still a measurement. This walk uses it to open the photographs up again, and to stand you in the middle of them.</p>
-
-<section><h2>The words on the cards</h2>
-<p class="cards-intro">These photographs were sold as cards, and people wrote on them. Turn them over and read what they chose to say.</p>
-<div id="cards"></div>
-<p class="closing">Between them, these cards name plantations, photographers, publishers and a firm of slave dealers. They name no one who is in the pictures.</p>
+<div class="at-body">
+<section aria-labelledby="alltitle">
+  <div class="at-tools"><h2 id="alltitle">All the walks</h2><div class="sort" id="sort" role="group" aria-label="Order" hidden><button type="button" data-by="time" aria-pressed="true">By year</button><button type="button" data-by="place" aria-pressed="false">By country</button></div><label class="look" id="look" hidden><span class="vh">Find a walk</span><input type="search" placeholder="Find a walk" autocomplete="off" spellcheck="false"></label></div>
+  <p class="none" id="none" role="status" hidden>No walk matches that yet.</p>
+  <ul class="walks" id="walks">
+    <li id="w-slavery-to-freedom" data-slug="slavery-to-freedom" data-country="United States" data-from="1860"><a href="/projects/walk-through-history/slavery-to-freedom/"><img src="/projects/walk-through-history/slavery-to-freedom/next.webp" alt="" loading="lazy" width="1000" height="620"><span class="wk">The South, United States, 1860 to 1900</span><b>From slavery to freedom</b><span class="wl">Nine photographs, starting and ending in a yard in Louisiana.</span><span class="wd">Turn the cards over and read who wrote on them</span></a></li>
+    <li id="w-egypt" data-slug="egypt" data-country="Egypt" data-from="1896"><a href="/projects/walk-through-history/egypt/"><img src="/projects/walk-through-history/egypt/next.webp" alt="" loading="lazy" width="1000" height="620"><span class="wk">Egypt, 1896 to 1897</span><b>The people in front</b><span class="wl">Nine cards sold as pictures of monuments. Look at who is standing in front.</span><span class="wd">Pull a 320 ton obelisk across the sand</span></a></li>
+    <li id="w-paris" data-slug="paris" data-country="France" data-from="1900"><a href="/projects/walk-through-history/paris/"><img src="/projects/walk-through-history/paris/next.webp" alt="" loading="lazy" width="1000" height="620"><span class="wk">Paris, France, 1900</span><b>The world, for one summer</b><span class="wl">Nine photographs of the World’s Fair, and the wrong labels people put on them.</span><span class="wd">Ride the moving sidewalk</span></a></li>
+    <li id="w-india" data-slug="india" data-country="India" data-from="1902"><a href="/projects/walk-through-history/india/"><img src="/projects/walk-through-history/india/next.webp" alt="" loading="lazy" width="1000" height="620"><span class="wk">India, 1902 to 1903</span><b>The tour that was sold</b><span class="wl">You could buy India in a box. Nine cards from it, Bombay to Delhi.</span><span class="wd">See what things cost in years of work</span></a></li>
+    <li id="w-japan" data-slug="japan" data-country="Japan" data-from="1904"><a href="/projects/walk-through-history/japan/"><img src="/projects/walk-through-history/japan/next.webp" alt="" loading="lazy" width="1000" height="620"><span class="wk">Japan, 1904 to 1905</span><b>The silk and the guns</b><span class="wl">Nine cards that follow a thread of silk from the egg to the loom, and into a war.</span><span class="wd">Turn a silk reel to pay for a battleship</span></a></li>
+    <li id="w-san-francisco" data-slug="san-francisco" data-country="United States" data-from="1906"><a href="/projects/walk-through-history/san-francisco/"><img src="/projects/walk-through-history/san-francisco/next.webp" alt="" loading="lazy" width="1000" height="620"><span class="wk">San Francisco, United States, 1906</span><b>5:12 in the morning</b><span class="wl">Nine photographs, before and after the earthquake of April 18.</span><span class="wd">Keep three houses standing</span></a></li>
+  </ul>
 </section>
-
-<section><h2>The next walk</h2>
-<a class="nextwalk" href="/projects/walk-through-history/india/"><img src="/projects/walk-through-history/india/next.webp" alt="" loading="lazy"><span><b>India: the tour that was sold</b><i>In 1903 you could buy India in a box. Nine cards from it, Bombay to Delhi, and what was printed on the back of each.</i></span></a></section>
-
-<section><details id="sources"><summary>Sources and how it was made</summary>
-<p>Nobody in the photographs has been added, moved or animated. Placing them in a circle is my arrangement, and the tone has been evened out. Thin slivers behind people are painted in so the picture can move. Each room says whether its depth was measured or estimated. The oaks come before the school, though the school is dated earlier, because the Proclamation read there explains it. Nine fronts and seven backs of the cards have been scanned by their archives; the other two backs are left blank here.</p>
-<ul class="src">
-<li><b>The yard, the landing and the class:</b> National Gallery of Art, Washington, open access. <a href="https://www.nga.gov/collection/art-object-page.227085.html">Refugee Camp, Bullard Plantation</a>, <a href="https://www.nga.gov/artworks/227076-refugees">Refugees</a>, <a href="https://www.nga.gov/artworks/227143-arithmetic-class-tuskegee-alabama">An Arithmetic Class, Tuskegee, Alabama</a>.</li>
-<li><b>The other six:</b> Library of Congress, Prints and Photographs Division, no known restrictions on publication. <a href="https://www.loc.gov/item/2015646702/">Slave quarters</a>, <a href="https://www.loc.gov/item/2015646709/">Rockville church</a>, <a href="https://www.loc.gov/item/2011648597/">the dealers’ street front</a>, <a href="https://www.loc.gov/item/2015647577/">the cells</a>, <a href="https://www.loc.gov/item/2016655000/">Smith Plantation</a>, <a href="https://www.loc.gov/item/2013648995/">children with their teachers</a>.</li>
-<li><b>The first photograph:</b> Ross J. Kelbaugh, <a href="https://www.militaryimagesmagazine-digital.com/2021/08/31/free-at-last/">“Free at Last”</a>, <i>Military Images</i>, 2021.</li>
-<li><b>1315 Duke Street:</b> City of Alexandria, <a href="https://www.alexandriava.gov/go/1761">Building and property history</a>. The building is now the Freedom House Museum.</li>
-<li><b>Cumberland Landing:</b> <a href="https://encyclopediavirginia.org/694hpr-a4f9f8c39883779/">Encyclopedia Virginia</a>, and the University of Nebraska&ndash;Lincoln on <a href="https://railroads.unl.edu/documents/view_document_id=rail.iw.015.html">the July 1862 act</a>.</li>
-<li><b>The reading at Port Royal:</b> National Park Service, <a href="https://www.nps.gov/places/camp-saxton.htm">Camp Saxton</a> and <a href="https://www.nps.gov/articles/000/the-1st-south-carolina-volunteers.htm">the 1st South Carolina Volunteers</a>, which puts the crowd at 5,000 to 7,000.</li>
-<li><b>The 1834 law:</b> as set out in John Belton O’Neall, <a href="https://mormonr.org/records/dAzxtc-c32VCk"><i>The Negro Law of South Carolina</i></a>, 1848, section 41.</li>
-<li><b>Population in 1860:</b> <a href="https://en.wikipedia.org/wiki/1860_United_States_census">United States census</a>: 402,406 of 703,708 people in South Carolina were enslaved.</li>
-<li><b>Tuskegee:</b> National Park Service, <a href="https://www.nps.gov/places/tuskegee-institute-national-historic-site.htm">Tuskegee Institute National Historic Site</a>. <b>The Thirteenth Amendment:</b> <a href="https://www.archives.gov/milestone-documents/13th-amendment">National Archives</a>.</li>
-<li><b>Software:</b> RAFT (matching the pairs), Depth Anything 3 (single-picture depth), LaMa (filling the slivers), three.js.</li>
-</ul>
-<p style="color:var(--low);font-size:15px">Prefer to read? <a href="?flat=1">See the photographs and words without the 3D.</a></p>
-</details></section>
+<p class="at-foot">A walk is nine photographs, taken in pairs, that hang around you in a circle. Each one has cards you can turn over, and most have something to do with your own hands. The pins show roughly where a walk is set. Walks in several places have one pin. The map of the Earth is NASA’s, tinted.</p>
 </div>
+<script type="application/json" id="data">[{"slug": "slavery-to-freedom", "title": "From slavery to freedom", "country": "United States", "lat": 32.4, "lon": -86.5, "from": 1860, "to": 1900, "line": "Nine photographs, starting and ending in a yard in Louisiana.", "do": "Turn the cards over and read who wrote on them", "place": "The South"}, {"slug": "egypt", "title": "The people in front", "country": "Egypt", "lat": 29.98, "lon": 31.13, "from": 1896, "to": 1897, "line": "Nine cards sold as pictures of monuments. Look at who is standing in front.", "do": "Pull a 320 ton obelisk across the sand", "place": ""}, {"slug": "paris", "title": "The world, for one summer", "country": "France", "lat": 48.86, "lon": 2.35, "from": 1900, "to": 1900, "line": "Nine photographs of the World’s Fair, and the wrong labels people put on them.", "do": "Ride the moving sidewalk", "place": "Paris"}, {"slug": "india", "title": "The tour that was sold", "country": "India", "lat": 24.5, "lon": 77.5, "from": 1902, "to": 1903, "line": "You could buy India in a box. Nine cards from it, Bombay to Delhi.", "do": "See what things cost in years of work", "place": ""}, {"slug": "japan", "title": "The silk and the guns", "country": "Japan", "lat": 36.2, "lon": 138.6, "from": 1904, "to": 1905, "line": "Nine cards that follow a thread of silk from the egg to the loom, and into a war.", "do": "Turn a silk reel to pay for a battleship", "place": ""}, {"slug": "san-francisco", "title": "5:12 in the morning", "country": "United States", "lat": 37.77, "lon": -122.42, "from": 1906, "to": 1906, "line": "Nine photographs, before and after the earthquake of April 18.", "do": "Keep three houses standing", "place": "San Francisco"}]</script>
 </main>
 
 <footer class="site"><div class="wrap">

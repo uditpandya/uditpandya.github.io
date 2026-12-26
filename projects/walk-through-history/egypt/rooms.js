@@ -1,7 +1,6 @@
 // The fourth walk: nine cards from one box of a hundred, photographed in Egypt and copyrighted in 1896 and 1897. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
 // Captions say only what the picture shows, what the card itself says, or what a source listed on the page says.
 const AUC = id => `https://digitalcollections.aucegypt.edu/digital/collection/p15795coll8/id/${id}`, uu = 'Underwood & Underwood', kept = 'American University in Cairo, Rare Books and Special Collections Library';
-export const WALK = { name: 'Egypt: the people in front', short: 'Egypt', other: { name: 'Paris: the world, for one summer', url: '/projects/walk-through-history/paris/' }, last: 'Walk on to Paris, 1900' };
 export const ROOMS = [
   { id: 'sphinx', pic: 'sphinx', year: '1896', name: 'The Sphinx', place: 'Giza, on a card dated 1896', title: 'Look for the people', at: [.52, .5],
     text: 'The card is called “The Sphinx and Pyramid of Chefren”. Five people are in this picture and it mentions none of them. This walk is about the people standing in front.',
