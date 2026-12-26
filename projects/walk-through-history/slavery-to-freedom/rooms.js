@@ -2,7 +2,7 @@
 // Captions say only what the picture shows or what the archive's record says. Sources are on the page.
 const LOC = id => `https://www.loc.gov/item/${id}/`;
 export const ROOMS = [
-  { id: 'yard', pic: 'bullard', year: '1864', name: 'The yard', place: 'Louisiana, around 1864', title: 'A yard in Louisiana', at: [.5, .52],
+  { id: 'yard', pic: 'bullard', single: 'This was printed as a single small card, about the size of a playing card.', year: '1864', name: 'The yard', place: 'Louisiana, around 1864', title: 'A yard in Louisiana', at: [.5, .52],
     text: 'Men, women and children who had been held in slavery, gathered in front of a plantation house in the middle of the Civil War. Somebody wrote the name of the plantation on the back. No one’s name is recorded with it.',
     spots: [
       { at: [.341, .562], name: 'The boy who kept still', text: 'A camera of the 1860s needed people to hold still while the plate was exposed. He did, so we can see him.' },
@@ -78,7 +78,7 @@ export const ROOMS = [
       { at: [.553, .27], zoom: .42, low: -.045, name: 'A name', text: 'Above this sum someone has chalked “Margarette”. In all nine pictures you can read only two sets of names. One is the slave dealers’, on their sign. This is the other.' },
     ],
     card: 'An Arithmetic Class, Tuskegee', who: 'Underwood & Underwood, sold by the Keystone View Company', kept: 'National Gallery of Art, Washington', url: 'https://www.nga.gov/artworks/227143-arithmetic-class-tuskegee-alabama' },
-  { id: 'again', pic: 'bullard', year: '1864', name: 'The yard again', place: 'Louisiana, around 1864', title: 'Look at him again', at: [.36, .56],
+  { id: 'again', pic: 'bullard', single: 'This was printed as a single small card, about the size of a playing card.', year: '1864', name: 'The yard again', place: 'Louisiana, around 1864', title: 'Look at him again', at: [.36, .56],
     text: 'Slavery ended in law on December 6, 1865, when the Thirteenth Amendment was ratified. If he was about ten in this yard, he would have been in his forties when that class met at Tuskegee. We do not know if he lived to see it.',
     spots: [
       { at: [.341, .562], name: 'The boy who kept still', text: 'He held still, and that is why he is here.' },

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The home of the blizzard: a walk through history · Udit Pandya</title>
+<meta name="description" content="Stand inside nine photographs of Douglas Mawson’s expedition to Antarctica in 1912 and 1913, the hut, the wind and the one who came back, then try to walk to the wind gauge and home again.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/walk-through-history/antarctica/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The home of the blizzard: a walk through history">
+<meta property="og:description" content="Stand inside nine photographs of Douglas Mawson’s expedition to Antarctica in 1912 and 1913, the hut, the wind and the one who came back, then try to walk to the wind gauge and home again.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/walk-through-history/antarctica/">
+<meta property="og:image" content="https://uditpandya.github.io/projects/walk-through-history/antarctica/next.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=6">
+<script src="/assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="/projects/walk-through-history/walk.css?v=14">
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/walk-through-history/walk.js?v=10" type="module"></script>
+<script src="/projects/walk-through-history/cards.js?v=4" type="module"></script>
+<script src="/projects/walk-through-history/antarctica/wind.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="wh">
+<div class="show" id="show" data-walk="./antarctica/" data-title="The home of the blizzard" data-next="/projects/walk-through-history/slavery-to-freedom/" data-nextline="Next walk: The South, 1860 to 1900">
+  <div id="stage" tabindex="0" role="application" aria-label="Nine photographs in a circle round you. Left and right arrows turn to the next or previous photograph, up and down arrows move in and out, Escape steps back until you can see all nine. All the words are also announced, and there is a plain version linked below."></div>
+  <div id="names"></div>
+  <div id="dots"></div>
+  <div class="over"><div><h1><a href="/projects/walk-through-history/#antarctica">A walk through history</a> <em>The home of the blizzard</em></h1><nav class="where" aria-label="Walks"><a href="/projects/walk-through-history/#antarctica"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M1.7 8h12.6M8 1.7c4 3.6 4 9 0 12.6M8 1.7c-4 3.6-4 9 0 12.6"/></svg>All walks</a><span>Cape Denison<i>, Antarctica</i>, 1912 to 1913</span></nav></div><div class="tools"><span id="seen" aria-live="off"></span><button class="btn sm" id="cardbtn" type="button">See the original</button></div></div>
+  <div class="hang" id="hang"><div class="glass" id="words"></div></div>
+  <div class="drive"><button class="btn sq" id="prev" type="button" aria-label="Previous photograph">←</button><button class="btn go" id="next" type="button">Next photograph</button><button class="btn" id="play" type="button">Guided walk</button></div>
+  <div class="side"><button id="dial" type="button" aria-label="Step back and see the whole circle" title="See the whole circle"></button><button class="btn sq" id="tilt" type="button" aria-pressed="false" aria-label="Look around by moving your phone" title="Look around by moving your phone"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="7" height="15" rx="1.8"/><path d="M3 7.5 1.5 10 3 12.5M17 7.5l1.5 2.5L17 12.5"/></svg></button><button class="btn sq" id="plus" type="button" aria-label="Move in" title="Move in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn sq" id="minus" type="button" aria-label="Move out" title="Move out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button><button class="btn sq" id="full" type="button" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button></div>
+  <ol class="rail" id="rail" aria-label="The photographs"></ol>
+  <p class="glass" id="hint" aria-hidden="true"></p>
+  <div id="msg" role="status"></div>
+  <div id="plain" hidden></div>
+</div>
+<dialog id="card" aria-label="The original photograph"><button class="x" type="button" aria-label="Close">×</button><div class="body"></div></dialog>
+<noscript><p style="padding:20px">This page needs JavaScript to open the photographs. Every one is linked to its archive under Sources, below.</p></noscript>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="wh-body"><p class="lead">In January 1912 eighteen men landed on a rocky point in Antarctica that nobody had set foot on before, and built a hut. It was a calm day. They had chosen the windiest place anyone has measured at the level of the sea.</p>
+
+<section><h2>The words that go with them</h2>
+<p class="cards-intro">Douglas Mawson led the expedition, and in 1915 he published a book about it, The Home of the Blizzard. These are his words, put next to the photographs they belong with.</p>
+<div id="cards" data-walk="./antarctica/"></div>
+<p class="closing">Two of the eighteen did not come home: Belgrave Ninnis and Xavier Mertz.</p>
+</section>
+
+<section><h2>Walk in the wind</h2>
+<p class="cards-intro">Somebody had to go out and read the wind gauge, up on the ridge. Go out and read it. Lean on the wind just enough: too little and it knocks you over, too much and you fall when it drops. When it is really bad, do what they did, and crawl.</p>
+<div id="wind" class="piece"></div>
+<p class="fine">How far you have to lean is worked out from the push of air on a person, for somebody who weighs 85 kilograms with all his clothes on. At 50 miles an hour it is 14 degrees, and at 100 it is 45, which is about what you can see in the photograph. The gusts are of the size Mawson describes, but they come faster here than they did there. The path is short, the hut is only like the real one, and the figure is nobody in particular.</p>
+</section>
+
+<section><h2>The next walk</h2>
+<a class="nextwalk" href="/projects/walk-through-history/slavery-to-freedom/"><img src="/projects/walk-through-history/slavery-to-freedom/next.webp" alt="" loading="lazy"><span><small>The South, United States, 1860 to 1900</small><b>From slavery to freedom</b><i>Nine photographs, starting and ending in a yard in Louisiana.</i></span></a>
+<p class="allwalks"><a href="/projects/walk-through-history/#slavery-to-freedom">See all the walks on the globe</a></p></section>
+
+<section><details id="sources"><summary>Sources and how it was made</summary>
+<p>Nobody in the photographs has been added, moved or animated. The choice, the order and placing them in a circle are mine. None of these was taken as a pair, so all nine depths are a computer’s estimate from one picture. Every photograph is cropped to stand in the ring; “See the original” shows the whole of it. Thin slivers behind people are painted in so the picture can move.</p>
+<ul class="src">
+<li><b>The nine photographs:</b> eight from the State Library of New South Wales, one from a printed book: <a href="https://commons.wikimedia.org/wiki/File:Aurora%20anchored%20to%20floe-ice%20off%20the%20West%20Base.jpg">the ship</a>, <a href="https://commons.wikimedia.org/wiki/File:Unloading%20supplies%20at%20Cape%20Denison%2C%201911-1914%20%286438929857%29.jpg">the landing</a>, <a href="https://commons.wikimedia.org/wiki/File:H131%20Getting%20ice%20on%20the%20glacier%20in%20drifting%20snow%2C%20High%20velocity%20wind%20Frank%20Hurley.jpg">the hut</a>, <a href="https://commons.wikimedia.org/wiki/File:Antarctica%20wind%20Mawson%20Hurley.jpg">the wind</a>, <a href="https://commons.wikimedia.org/wiki/File:File-Ice%20cased%20Adelie%20penguins%20after%20a%20blizzard%20at%20Cape%20Denison.jpg">the neighbors</a>, <a href="https://commons.wikimedia.org/wiki/File:Bickerton%20repairs%20the%20Air-tractor%2C%20Antarctica%2C%201912-1913%2C%20Frank%20Hurley.jpg">the workshop</a>, <a href="https://commons.wikimedia.org/wiki/File:Air-tractor1.jpg">the airplane</a>, <a href="https://commons.wikimedia.org/wiki/File:Southern%20party%20Antarctica%20SLNSW%20FL1091888.jpg">the camp</a>, <a href="https://commons.wikimedia.org/wiki/File:Douglas%20Mawson%20recuperating.jpg">Mawson</a>. The scans came through Wikimedia Commons.</li>
+<li><b>Mawson’s own account:</b> <a href="https://www.gutenberg.org/ebooks/6137">The Home of the Blizzard</a> (1915). The words on this page, the crane, the crampons, the airplane, and the death of Ninnis are all from it. It also has the day when the wind averaged 90 miles an hour for twenty-four hours.</li>
+<li><b>The wind:</b> Thomas Parish, <a href="https://resolve.cambridge.org/core/journals/polar-record/article/katabatic-winds-of-cape-denison-and-port-martin/C1555111AB29A7987ED757DBC1DEC78A">on the average of 43 miles an hour</a>. The Australian government’s site on the huts, <a href="https://mawsonshuts.antarctica.gov.au/cape-denison/at-home/windy-windier/">on the gauge and the men who read it</a>. Geoscience Australia, <a href="https://www.ga.gov.au/ausgeonews/ausgeonews201112/denison.jsp">on the good weather on the day they landed</a>.</li>
+<li><b>The three who went east:</b> the same site, <a href="https://mawsonshuts.antarctica.gov.au/cape-denison/mawsons-fatal-journey/last-gasp/">on Mawson’s return</a> and <a href="https://mawsonshuts.antarctica.gov.au/cape-denison/another-winter/a-difficult-parting/">on the ship and the radio message</a>; the <a href="https://www.nma.gov.au/defining-moments/resources/mawson-in-the-antarctic">National Museum of Australia</a>; and <a href="https://en.wikipedia.org/wiki/Far_Eastern_Party">Wikipedia</a>, for the dates.</li>
+<li><b>Software:</b> Depth Anything 3 (depth from one picture), LaMa (filling the slivers), three.js.</li>
+</ul>
+<p style="color:var(--low);font-size:15px">Prefer to read? <a href="?flat=1">See the photographs and words without the 3D.</a></p>
+</details></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>

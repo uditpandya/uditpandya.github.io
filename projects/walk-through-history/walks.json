@@ -18,6 +18,15 @@
       "about": "Stand inside nine photographs sold to American homes in 1904 and 1905, follow a thread of silk from the egg to the loom, and see it lead to a school, an army and a war." },
     { "slug": "san-francisco", "title": "5:12 in the morning", "country": "United States", "place": "San Francisco", "lat": 37.77, "lon": -122.42, "from": 1906, "to": 1906, "script": "shake.js",
       "line": "Nine photographs, before and after the earthquake of April 18.", "do": "Keep three houses standing",
-      "about": "Stand inside nine photographs of San Francisco, before and after the morning of April 18, 1906, then shake three houses on three kinds of ground." }
+      "about": "Stand inside nine photographs of San Francisco, before and after the morning of April 18, 1906, then shake three houses on three kinds of ground." },
+    { "slug": "peru", "title": "The wall underneath", "country": "Peru", "place": "Cuzco", "lat": -13.52, "lon": -71.97, "from": 1906, "to": 1907, "script": "fit.js",
+      "line": "Nine photographs of a Spanish city, standing on an Inca one.", "do": "Fit a stone so close that a needle will not go in",
+      "about": "Stand inside nine photographs of Cuzco in Peru from 1906 and 1907, a Spanish city built on Inca walls, then fit an Inca stone yourself." },
+    { "slug": "australia", "title": "The man with the gold", "country": "Australia", "place": "The goldfields", "lat": -33.03, "lon": 149.42, "from": 1870, "to": 1900, "script": "pan.js",
+      "line": "Nine photographs of the gold rush. The most famous one never happened.", "do": "Pan for gold, and try not to pour it away",
+      "about": "Stand inside nine photographs of the Australian gold rushes, from about 1870 to about 1900, from a street two months old to the room-sized camera the gold paid for, then pan for gold yourself." },
+    { "slug": "antarctica", "title": "The home of the blizzard", "country": "Antarctica", "place": "Cape Denison", "lat": -67.01, "lon": 142.66, "from": 1912, "to": 1913, "script": "wind.js",
+      "line": "Nine photographs from the windiest place there is.", "do": "Lean on a hundred-mile-an-hour wind",
+      "about": "Stand inside nine photographs of Douglas Mawson’s expedition to Antarctica in 1912 and 1913, the hut, the wind and the one who came back, then try to walk to the wind gauge and home again." }
   ]
 }

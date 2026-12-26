@@ -13,7 +13,7 @@ if (root) {
     if (m?.box && m.side === side) { const [a, b, c, d] = m.box, w = (c - a) * W, h = (d - b) * H, r = m.turn || 0; to.x = ((a + c) / 2 - .5) * W; to.y = ((b + d) / 2 - .5) * H; to.rz = r; to.s = Math.min(r ? fit(h, w, .84, .5) : fit(w, h, .84, .5), 1.75); }
     else { to.x = to.y = 0; to.rz = up; to.s = up ? fit(H, W, .9, .84) : fit(W, H, .86, .78); }
     veils.forEach((v, i) => { const on = m?.box && m.side === side && i === side; if (on) { const [a, b, c, d] = m.box; v.style.cssText = `left:${a * 100}%;top:${b * 100}%;width:${(c - a) * 100}%;height:${(d - b) * 100}%`; } v.classList.toggle('on', !!on); });
-    flip.textContent = (card.flip || ['Turn it over', 'Back to the front'])[side]; wake();
+    flip.hidden = card.missing === true; flip.textContent = (card.flip || ['Turn it over', 'Back to the front'])[side]; wake();
   };
   const face = s => { if (s !== side) { to.ry += 180; side = s; } };
   const show = (i, m = -1) => {
@@ -22,7 +22,7 @@ if (root) {
     body.style.cssText = `width:${W}px;height:${H}px;margin:${-H / 2}px 0 0 ${-W / 2}px`;
     body.innerHTML = [-3, -1, 1, 3].map(z => `<div class="board" style="transform:translateZ(${z}px)"></div>`).join('')
       + `<div class="face" style="-webkit-mask-image:url(${f});mask-image:url(${f})"><img src="${f}" alt="${card.sides ? card.sides[0] : 'Front of the card'}: ${card.name}" draggable="false"><i class="veil"></i><u></u></div>`
-      + (b ? `<div class="face back" style="-webkit-mask-image:url(${b});mask-image:url(${b})"><img src="${b}" alt="${card.sides ? card.sides[1] : 'Back of the card'}: ${card.name}" draggable="false"><i class="veil"></i><u></u></div>` : `<div class="face back none"><p>${card.missing}</p><i class="veil"></i><u></u></div>`);
+      + (b ? `<div class="face back" style="-webkit-mask-image:url(${b});mask-image:url(${b})"><img src="${b}" alt="${card.sides ? card.sides[1] : 'Back of the card'}: ${card.name}" draggable="false"><i class="veil"></i><u></u></div>` : `<div class="face back none"><p>${card.missing === true ? '' : card.missing}</p><i class="veil"></i><u></u></div>`);
     veils = [...body.querySelectorAll('.veil')]; which.innerHTML = `${card.name} <span>${card.year}</span>`;
     lines.innerHTML = card.marks.map((k, j) => `<div class="line"><button type="button" data-m="${j}" aria-expanded="false"><small>${(card.sides || ['On the front', 'On the back'])[k.side]}</small>${k.words}</button><div class="note"><p>${k.note}</p></div></div>`).join('');
     strip.forEach((x, j) => j === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); { const x = strip[i], p = x.parentElement; if (p.scrollWidth > p.clientWidth + 4) p.scrollTo({ left: x.offsetLeft - p.clientWidth / 2 + x.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }); }
@@ -31,7 +31,7 @@ if (root) {
   const pick = m => { mark = m; if (m >= 0) face(card.marks[m].side); [...lines.children].forEach((l, j) => { l.classList.toggle('on', j === m); l.firstChild.setAttribute('aria-expanded', j === m); }); aim(); };
   /* turning it by hand opens the first words on that side */
   const settle = s => { const m = card.marks.findIndex(k => k.side === s); mark = -1; pick(-1); clearTimeout(settle.t); if (m >= 0) settle.t = setTimeout(() => pick(m), 1100); };
-  const turn = () => { face(side ? 0 : 1); settle(side); };
+  const turn = () => { if (card.missing === true) return settle(0); face(side ? 0 : 1); settle(side); };
 
   const draw = () => {
     const c = Math.cos(now.ry * Math.PI / 180), lift = 1 - .16 * Math.abs(Math.sin(now.ry * Math.PI / 180)), s = now.s * lift;
@@ -46,9 +46,9 @@ if (root) {
   desk.addEventListener('pointermove', e => {
     const b = desk.getBoundingClientRect(); if (!drag) { if (e.pointerType === 'mouse') { to.tx = ((e.clientX - b.left) / b.width - .5) * 13; to.ty = (.5 - (e.clientY - b.top) / b.height) * 9; wake(); } return; }
     const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); drag.v = e.clientX - drag.px; drag.px = e.clientX;
-    if (drag.moved > 5) { if (!drag.on) { drag.on = 1; clearTimeout(settle.t); veils.forEach(v => v.classList.remove('on')); mark = -1; to.x = to.y = 0; to.rz = 0; to.s = Math.min(DW * .86 / W, DH * .78 / (W * card.h)); desk.classList.add('drag'); } to.ry = drag.ry + dx / b.width * 230; wake(); }
+    if (drag.moved > 5) { if (!drag.on) { drag.on = 1; clearTimeout(settle.t); veils.forEach(v => v.classList.remove('on')); mark = -1; to.x = to.y = 0; to.rz = 0; to.s = Math.min(DW * .86 / W, DH * .78 / (W * card.h)); desk.classList.add('drag'); } { const a = dx / b.width * 230; to.ry = drag.ry + (card.missing === true ? 38 * Math.tanh(a / 60) : a); } wake(); }
   });
-  const drop = e => { if (!drag) return; const d = drag; drag = null; desk.classList.remove('drag'); if (!d.on) { if (e.type === 'pointerup') turn(); return; } const n = Math.round((to.ry + Math.max(-70, Math.min(70, d.v * 7))) / 180); to.ry = n * 180; side = Math.abs(n % 2); settle(side); };
+  const drop = e => { if (!drag) return; const d = drag; drag = null; desk.classList.remove('drag'); if (!d.on) { if (e.type === 'pointerup') turn(); return; } const n = card.missing === true ? 0 : Math.round((to.ry + Math.max(-70, Math.min(70, d.v * 7))) / 180); to.ry = n * 180; side = Math.abs(n % 2); settle(side); };
   desk.addEventListener('pointerup', drop); desk.addEventListener('pointercancel', drop); desk.addEventListener('pointerleave', () => { if (!drag) { to.tx = to.ty = 0; wake(); } });
   flip.addEventListener('click', turn);
   lines.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; clearTimeout(settle.t); const m = +b.dataset.m; pick(m === mark ? -1 : m); });

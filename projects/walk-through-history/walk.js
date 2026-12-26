@@ -1,5 +1,5 @@
 // The walk: which way you are facing, what you have noticed, and the words, which hang in the space beside what they are about.
-const base = new URL(document.getElementById('show').dataset.walk || './', import.meta.url).href, { ROOMS, MEASURED } = await import(base + 'rooms.js?v=7');
+const base = new URL(document.getElementById('show').dataset.walk || './', import.meta.url).href, { ROOMS, MEASURED } = await import(base + 'rooms.js?v=8');
 const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), N = ROOMS.length - 1;   // the last stop is the first photograph again, one full turn later
 const el = Object.fromEntries('show stage dots names hang words rail msg say prev next play seen card cardbtn dial plus minus tilt full hint plain'.split(' ').map(k => [k, document.getElementById(k)]));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 700, found = new Set(), been = new Set();
@@ -76,9 +76,9 @@ function guide() { const r = ROOMS[idx], now = spot < 0 ? r.text : r.spots[spot]
 
 /* the original card */
 function openCard() {
-  stop(); const r = ROOMS[idx], pair = r.pic !== 'bullard', flat = r.pic === 'foller';
-  el.card.querySelector('.body').innerHTML = `<figure><img src="${base}img/${r.pic}-card.webp" alt="The original photograph on its card mount"></figure><div class="say"><h2>${esc(r.card)}</h2><p>${esc(r.who)}. ${esc(r.place)}.<br>${esc(r.kept)}. <a href="${r.url}">See the record</a></p>
-    ${pair ? `<div class="flick" style="background-image:url(${base}img/${r.pic}-pair.webp)" role="img" aria-label="The left and right pictures, shown in turn"></div><p>${flat ? '<b>The same view, twice.</b> The two halves of this card do not differ enough to measure depth from, so it was always flat, even through a viewer. The depth you see is a computer’s estimate from one picture.' : '<b>Two pictures, taken side by side.</b> The two halves are shown here in turn. Near things jump more than far things, and that jump is what the depth is measured from.'}</p>` : '<p><b>One picture, not a pair.</b> This was printed as a single small card, about the size of a playing card. The depth you see is a computer’s estimate, so read it as a way of looking, not a measurement.</p>'}</div>`;
+  stop(); const r = ROOMS[idx], pair = !r.single, flat = r.pic === 'foller';
+  el.card.querySelector('.body').innerHTML = `<figure><img src="${base}img/${r.pic}-card.webp" alt="${pair ? 'The original photograph on its card mount' : 'The whole photograph'}"></figure><div class="say"><h2>${esc(r.card)}</h2><p>${esc(r.who)}. ${esc(r.place)}.<br>${esc(r.kept)}. <a href="${r.url}">See the record</a></p>
+    ${pair ? `<div class="flick" style="background-image:url(${base}img/${r.pic}-pair.webp)" role="img" aria-label="The left and right pictures, shown in turn"></div><p>${flat ? '<b>The same view, twice.</b> The two halves of this card do not differ enough to measure depth from, so it was always flat, even through a viewer. The depth you see is a computer’s estimate from one picture.' : '<b>Two pictures, taken side by side.</b> The two halves are shown here in turn. Near things jump more than far things, and that jump is what the depth is measured from.'}</p>` : `<p><b>One picture, not a pair.</b> ${esc(r.single)} The depth you see is a computer’s estimate, so read it as a way of looking, not a measurement.</p>`}</div>`;
   el.card.showModal();
 }
 

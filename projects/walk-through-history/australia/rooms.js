@@ -1,0 +1,82 @@
+// Australia: nine photographs from the gold rushes, about 1870 to about 1900. All were made with one lens, so every depth here is an estimate. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
+// Captions say only what the picture shows, what the library's record says, or what a source listed on the page says.
+const COM = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), aa = 'American & Australasian Photographic Company', nsw = 'State Library of New South Wales', vic = 'State Library Victoria';
+export const ROOMS = [
+  { id: 'shops', pic: 'shops', single: 'This was one glass plate, made with one lens.', year: '1872', name: 'The street', place: 'Home Rule, New South Wales, 1872', title: 'Two months old', at: [.55, .6],
+    text: 'Home Rule, in the winter of 1872. Gold was found here in May. By July there were about three thousand people, and a street. This is the country of the Wiradjuri people, who were here long before any of it.',
+    spots: [
+      { at: [.45, .22], zoom: .72, low: 0, name: 'The tree', text: 'Everything else in the picture was put up in a hurry. The tree was already here.' },
+      { at: [.4, .68], zoom: .5, side: .04, name: 'The shops', text: 'Rough boards, and signs that promise more than the building does.' },
+      { at: [.91, .8], zoom: .54, side: -.12, name: 'The wagon', text: 'A cloth cover over hoops. It has only just come into the picture, or it is just leaving.' },
+      { at: [.22, .84], zoom: .56, side: .06, low: -.03, name: 'The road', text: 'Wheel ruts, and the long shadow of something behind the camera.' },
+    ], card: 'Shops at Home Rule, New South Wales', who: aa, kept: 'Holtermann Collection, ' + nsw, url: COM('Shops at Home Rule, New South Wales c.1872.jpg') },
+  { id: 'hotel', pic: 'hotel', single: 'This was one glass plate, made with one lens.', year: '1872', name: 'The hotel', place: 'Home Rule, New South Wales, 1872', title: 'Eight men and a dog', at: [.52, .66],
+    text: 'The Home Rule Hotel. The men have come out and lined up in the sun. Taking a picture on wet glass was slow, so everybody had to keep still, and the dog seems to have managed it as well.',
+    spots: [
+      { at: [.62, .75], zoom: .52, name: 'The men', text: 'Hands in pockets, hats on. One in white has put his hand up to the post, and he is the only one who has thought about how to stand.' },
+      { at: [.545, .81], zoom: .4, low: -.02, name: 'The dog', text: 'It looks straight at the camera, which is more than some of the men do.' },
+      { at: [.47, .51], zoom: .5, low: 0, name: 'The sign', text: 'The lamp post stands right in front of it. The name of the owner is underneath, patched and partly gone.' },
+      { at: [.17, .77], zoom: .56, side: .12, name: 'The cart', text: 'High wheels, for roads that were not really roads.' },
+    ], card: 'Home Rule Hotel, New South Wales', who: aa, kept: 'Holtermann Collection, ' + nsw, url: COM('Home Rule Hotel, New South Wales, c.1872.jpg') },
+  { id: 'coach', pic: 'coach', single: 'This is one photograph, made with one lens.', year: 'About 1900', name: 'The coach', place: 'Australia, about 1900', title: 'Everything they had', at: [.46, .5],
+    text: 'The library’s record says these are Chinese passengers on their way to the goldfields. It gives no names. Chinese miners had been coming since the 1850s, when the colony of Victoria put a tax of ten pounds on each one. Many landed in other colonies instead, and walked.',
+    spots: [
+      { at: [.3, .2], zoom: .52, side: .02, low: 0, name: 'On the roof', text: 'They are sitting on top of the baggage. The one in the middle looks back at us.' },
+      { at: [.1, .48], zoom: .54, side: .14, low: 0, name: 'The baggage', text: 'Baskets, bundles, and wide hats, all roped to the back.' },
+      { at: [.64, .37], zoom: .5, side: -.02, low: 0, name: 'Up front', text: 'One man sits apart from the others, where the driver sits.' },
+      { at: [.31, .64], zoom: .54, side: .04, name: 'The wheel', text: 'Taller than a child, and it carries all of this.' },
+    ], card: 'Stage coach laden with luggage and many Chinese people en route to the gold fields (the library’s title)', who: 'Photographer not known', kept: vic, url: COM('Chinese on stagecoach to goldfields.jpg') },
+  { id: 'hut', pic: 'hut', single: 'This is one photograph, made with one lens.', year: 'About 1870', name: 'The hut', place: 'Upper Dargo, Victoria, about 1870', title: 'Dug in', at: [.45, .52],
+    text: 'Prospectors in the mountains of Victoria. The hut is logs and split wood, pushed back into the side of the hill. There is a third man in the full photograph, sitting off to the left. You can see him if you open the original.',
+    spots: [
+      { at: [.33, .47], zoom: .5, side: .03, name: 'The two', text: 'They are looking at each other and not at us. It could be the middle of a conversation.' },
+      { at: [.12, .78], zoom: .5, side: .12, name: 'The ax', text: 'Somebody has put it down with the handle up, ready to be picked up again.' },
+      { at: [.56, .4], zoom: .52, low: 0, name: 'The roof', text: 'Slabs of wood laid side by side. Daylight must have come in, and rain with it.' },
+      { at: [.79, .85], zoom: .54, side: -.12, low: -.02, name: 'The truck', text: 'A box on four small wheels, standing on rails, for bringing rock out of the hill.' },
+    ], card: 'Prospectors’ hut, Upper Dargo, Gippsland', who: 'Thomas J. Washbourne', kept: vic, url: COM('Prospectors\' hut Upper Dargo, Gippsland, ca 1870 (SLV b19603).jpg') },
+  { id: 'gold', pic: 'gold', single: 'This was one glass plate, made with one lens.', year: '1872', name: 'The gold', place: 'Hill End, New South Wales, 1872', title: 'It does not look like much', at: [.48, .55],
+    text: 'The rocks on the table are full of gold. They came out of the Star of Hope mine. The library can name three of the five men: Bernhardt Holtermann, second from the left, Richard Kerr behind the table, and Louis Beyers, second from the right.',
+    spots: [
+      { at: [.45, .56], zoom: .48, name: 'On the table', text: 'Lumps of white quartz, set out on dark cloth like something in a shop.' },
+      { at: [.3, .41], zoom: .46, side: .06, low: 0, name: 'Holtermann', text: 'A bow tie and a watch chain. He had left Germany to stay out of the army. You will meet him again in the next picture.' },
+      { at: [.22, .24], zoom: .52, side: .1, low: 0, name: 'The raised hand', text: 'Two of them have a hand up against the wall. It is a good way to keep still for a slow photograph.' },
+      { at: [.43, .83], zoom: .5, low: -.02, name: 'The bush', text: 'Somebody has planted something by the front step, in a town that lived on digging things up.' },
+    ], card: 'Holtermann, Kerr and Beyers, with reef gold from the Star of Hope mine', who: aa, kept: nsw, url: COM('Star of Hope Mine, NSW.jpg') },
+  { id: 'nugget', pic: 'nugget', single: 'This glass plate was put together from three photographs, each made with one lens.', year: '1872–76', name: 'The nugget', place: 'Hill End and Sydney, 1872 to 1876', title: 'This never happened', at: [.5, .5],
+    text: 'It is the most famous photograph of the gold rush, and it is three photographs. One is the rock. One is the man. One is his front porch. The rock was found at two in the morning on October 19, 1872, by the night shift. Holtermann was at home, asleep.',
+    spots: [
+      { at: [.32, .28], zoom: .46, side: .05, low: 0, name: 'His hand', text: 'It is not on the rock. He was resting it on an iron stand, the kind photographers used to keep people’s heads still.' },
+      { at: [.27, .58], zoom: .62, side: .05, low: 0, name: 'The rock', text: 'Quartz, slate and gold, 285 kilograms in all. About 93 of them were gold. It was crushed to get the gold out, so this is what is left of it.' },
+      { at: [.26, .885], zoom: .42, side: .02, low: -.03, name: 'The label', text: 'Weight, height, width, thickness. The last line is the price: twelve thousand pounds.' },
+      { at: [.87, .3], zoom: .52, side: -.12, low: 0, name: 'The porch', text: 'This is his house in Sydney, bought with the money. The rock had been gone for about three years when the porch was photographed.' },
+    ], card: 'B. O. Holtermann with the Holtermann nugget (a montage)', who: aa, kept: nsw, url: COM('B.O. Holtermann with the Holtermann Nugget, North Sydney, 1874-1876 ? - American & Australasian Photographic Company (8575721367).jpg') },
+  { id: 'bendigo', pic: 'bendigo', single: 'This was one glass plate, made with one lens.', year: '1873', name: 'The diggings', place: 'Bendigo, Victoria, about 1873', title: 'What it does to the ground', at: [.5, .6],
+    text: 'Holtermann spent part of his fortune on photographs of towns like this, to show the rest of the world what Australia had become. The city is at the back. In front of it is the ground that paid for it.',
+    spots: [
+      { at: [.61, .7], zoom: .5, name: 'On the frame', text: 'He has climbed up on the timbers over a hole, put his hands together, and waited for the picture.' },
+      { at: [.455, .84], zoom: .44, side: .02, low: -.02, name: 'The man in white trousers', text: 'He has stopped halfway up the slope. White trousers were a strange choice for the day.' },
+      { at: [.27, .56], zoom: .54, side: .06, low: 0, name: 'The tower', text: 'It stands over a deep shaft, for hauling things up and down. By now this was work for companies and steam engines.' },
+      { at: [.72, .43], zoom: .56, side: -.04, low: 0, name: 'The city', text: 'Small white houses, all the way out to the hills.' },
+    ], card: 'Goldfields and town of Bendigo', who: aa, kept: nsw, url: COM('Bendigo c.1873 SLNSW FL1238986.jpg') },
+  { id: 'ballarat', pic: 'ballarat', single: 'This was one glass plate, made with one lens.', year: 'About 1872', name: 'The city', place: 'Dana Street, Ballarat, Victoria, about 1872', title: 'What it can pay for', at: [.55, .62],
+    text: 'People rushed to Ballarat for gold in 1851. Twenty years later it had this: a wide straight street, gas lamps, brick chimneys and a church tower with a pattern worked into it.',
+    spots: [
+      { at: [.75, .7], zoom: .42, side: -.02, name: 'The sign', text: '“Bottrell’s Medico Electro Galvanic Establishment.” Treatment by electricity, in a very smart little building.' },
+      { at: [.92, .52], zoom: .66, side: -.14, low: 0, name: 'The tower', text: 'Two colors of brick, and slats in the windows to let the sound of bells out.' },
+      { at: [.57, .57], zoom: .52, low: 0, name: 'The street', text: 'It goes straight down the hill and up the other side until you lose it.' },
+      { at: [.52, .765], zoom: .42, side: .02, name: 'The ghost', text: 'Somebody crossed the street while the lens was open, and all that is left is a smear. There is another one by the white fence.' },
+    ], card: 'View down Dana Street, Ballarat', who: aa, kept: nsw, url: COM('Dana St Ballarat Victoria c1872 63783.jpg') },
+  { id: 'harbour', pic: 'harbour', single: 'This was one very large glass plate, made with one lens.', year: '1875', name: 'The harbor', place: 'Lavender Bay, Sydney, 1875', title: 'The camera was a room', at: [.52, .6],
+    text: 'Holtermann built a house above Sydney Harbour, with a tower. In 1875 he and the photographer Charles Bayliss turned a room in the tower into a camera, put the lens in the window, and worked inside it. This was made from up there, on a sheet of glass more than four feet wide.',
+    spots: [
+      { at: [.57, .53], zoom: .5, low: 0, name: 'The lookout', text: 'A neighbor’s house, with a small glass room on the roof. Everybody up here wanted the view.' },
+      { at: [.36, .44], zoom: .46, side: .06, low: 0, name: 'The boat', text: 'It had to lie still for the plate too. It did well.' },
+      { at: [.45, .27], zoom: .58, side: .02, low: 0, name: 'The point', text: 'Houses and rock, right down to the water. Sydney is across the harbor, behind it.' },
+      { at: [.2, .8], zoom: .56, side: .1, name: 'The sheds', text: 'You can count the shingles on the roofs. That is what a plate this size was for.' },
+    ], card: 'Lavender Bay, Sydney Harbour', who: 'Charles Bayliss and Bernhardt Holtermann', kept: nsw, url: COM('North Sydney and Sydney Harbour, by C Bayliss B Holtermann, 1875, edit.jpg') },
+  { id: 'again', pic: 'shops', single: 'This was one glass plate, made with one lens.', year: '1872', name: 'The street, once more', place: 'Home Rule, New South Wales, 1872', title: 'Look at it again', at: [.55, .6],
+    text: 'The gold is spent, and there is not much left of Home Rule. The glass plates lay in a garden shed in a suburb of Sydney until 1951. There were about 3,500 of them. They turned out to be the thing worth finding. You can pan for the other kind further down this page.',
+    spots: [{ at: [.45, .22], zoom: .76, low: 0, name: 'The tree', text: 'It was the only thing here that was not in a hurry.' }],
+    card: 'Shops at Home Rule, New South Wales', who: aa, kept: 'Holtermann Collection, ' + nsw, url: COM('Shops at Home Rule, New South Wales c.1872.jpg') },
+];
+export const MEASURED = new Set([]);

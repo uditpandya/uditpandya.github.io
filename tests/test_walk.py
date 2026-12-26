@@ -4,19 +4,20 @@ TOP = Path(__file__).parents[1] / "projects/walk-through-history"
 class Walk:
     ROOT = TOP; SPOTS = 32
     def setUp(self):
-        global ROOT, js, page, meta, rooms, measured
+        global ROOT, js, page, meta, rooms, measured, single
         ROOT = self.ROOT; js = (ROOT / "rooms.js").read_text(); page = (ROOT / "index.html").read_text(); meta = json.loads((ROOT / "depth.json").read_text())
-        rooms = re.findall(r"\{ id: '(\w+)', pic: '(\w+)'", js); measured = set(re.findall(r"'(\w+)'", js.split("MEASURED = new Set(")[1]))
+        single = set(re.findall(r"pic: '(\w+)', single: '", js)); rooms = re.findall(r"\{ id: '(\w+)', pic: '(\w+)'", js); measured = set(re.findall(r"'(\w+)'", js.split("MEASURED = new Set(")[1]))
     def test_every_room_has_its_pictures(self):
         self.assertEqual(len(rooms), 10)
         for _, pic in rooms:
             self.assertIn(pic, meta)
-            for part in ("", "-behind", "-depth", "-s", "-behind-s", "-depth-s", "-card") + (("-pair",) if pic != "bullard" else ()):
+            for part in ("", "-behind", "-depth", "-s", "-behind-s", "-depth-s", "-card") + (("-pair",) if pic not in single else ()):
                 self.assertTrue((ROOT / f"img/{pic}{part}.webp").is_file(), pic + part)
     def test_nine_photographs_make_one_circle(self):
         self.assertEqual(rooms[0][1], rooms[-1][1]); self.assertEqual(len({p for _, p in rooms}), 9)
         self.assertEqual(sum(meta[p]["fov"] for _, p in rooms[:-1]), 360)
     def test_depth_grids_are_whole(self):
+        self.assertFalse(single & measured)
         for p, m in meta.items(): self.assertEqual(len(bytes.fromhex(m["grid"])), m["n"] ** 2, p); self.assertLess(m["l0"], m["l1"])
     def test_spots_are_inside_the_picture(self):
         spots = re.findall(r"at: \[([\d.]+), ([\d.]+)\]", js); self.assertEqual(len(spots), 10 + self.SPOTS)
@@ -45,6 +46,12 @@ class Paris(Walk, unittest.TestCase):
     ROOT = TOP / "paris"; SPOTS = 37; PAIRS = ["pagoda", "porte", "luxembourg", "presse", "ride"]   # here the cards are shop cards, not the nine rooms
 class SanFrancisco(Walk, unittest.TestCase):
     ROOT = TOP / "san-francisco"; SPOTS = 37; PAIRS = ["pajamas", "street", "sweater", "bread", "safes"]
+class Peru(Walk, unittest.TestCase):
+    ROOT = TOP / "peru"; SPOTS = 37; PAIRS = ["balcony", "market", "men", "room", "fort"]
+class Australia(Walk, unittest.TestCase):
+    ROOT = TOP / "australia"; SPOTS = 37; PAIRS = ["nugget", "ballarat", "hotel"]
+class Antarctica(Walk, unittest.TestCase):
+    ROOT = TOP / "antarctica"; SPOTS = 37; PAIRS = ["lean", "blizzard", "landing", "tractor"]
 class Catalogue(unittest.TestCase):
     """walks.json is the only list of walks: every page, link and count must have come from it."""
     def test_pages_are_built_from_the_catalogue(self):

@@ -1,0 +1,82 @@
+// Peru: nine stereo photographs of Cuzco, copyrighted 1906 and 1907, from the Library of Congress. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
+// Captions say only what the picture shows, what the card says, or what a source listed on the page says.
+const LOC = n => 'https://www.loc.gov/pictures/item/' + n + '/', uu = 'Underwood & Underwood', as = 'American Stereoscopic Company', kept = 'Library of Congress', cz = 'Cuzco, Peru, 1907';
+export const ROOMS = [
+  { id: 'city', pic: 'city', year: '1907', name: 'The city', place: cz, title: 'One city on top of another', at: [.46, .5],
+    text: 'Cuzco, more than eleven thousand feet up in the Andes. It was the capital of the Incas. The Spanish took it in the 1530s, and built their houses on the walls they found. In most of these nine photographs you can see both cities.',
+    spots: [
+      { at: [.26, .72], zoom: .54, side: .06, name: 'Her hat', text: 'A flat disc with a cloth middle. An American traveler, Hiram Bingham, saw these in 1909 and wrote that they turn over: tinsel on velvet for dry days, red flannel for rain.' },
+      { at: [.58, .72], zoom: .52, side: -.02, name: 'His poncho', text: 'The card has a good deal to say about courtyards and lanes. It does not mention the two people standing in front of them.' },
+      { at: [.6, .42], zoom: .6, low: 0, name: 'The roofs', text: 'Red tile over white walls. From up here it could be a town in Spain.' },
+      { at: [.3, .2], zoom: .7, low: 0, name: 'The hills', text: 'Fields go right up to the foot of them. The railroad was still a year away.' },
+    ], card: '2086. Overlooking spacious courtyards and narrow lanes of Cuzco, “City of the Sun”', who: as, kept, url: LOC(2021640163) },
+  { id: 'market', pic: 'market', year: '1907', name: 'The market', place: cz, title: 'Potatoes, at home', at: [.5, .6],
+    text: 'The card is called “Selling potatoes in their native land”, and it is right. People in these mountains were growing potatoes thousands of years before anyone in Europe had seen one. The church behind belonged to the Jesuits.',
+    spots: [
+      { at: [.42, .83], zoom: .48, side: .02, name: 'The potatoes', text: 'Small ones, spread out on a cloth. She is reaching over to one side of the pile.' },
+      { at: [.62, .8], zoom: .56, side: -.03, name: 'The child', text: 'A pale hat and a striped poncho, held close between two women in long shawls.' },
+      { at: [.73, .54], zoom: .52, side: -.04, name: 'The shades', text: 'Cloth stretched over bent poles. Bingham thought they looked as if they had come off the top of a covered wagon.' },
+      { at: [.42, .22], zoom: .6, low: 0, name: 'The bells', text: 'Look through the arches of the two towers. A bell hangs in each.' },
+    ], card: '(53) 9270. Selling potatoes in their native land: market before Jesuit church and college', who: uu, kept, url: LOC(2021640165) },
+  { id: 'water', pic: 'water', year: '1907', name: 'The fountain', place: cz, title: 'This is where the water was', at: [.45, .56],
+    text: 'People have come with pots and cans to a fountain in front of the cathedral. The card says it is “of curious design”. There is a fish standing on its head on the top.',
+    spots: [
+      { at: [.46, .65], zoom: .48, name: 'The pot', text: 'It is already full. The water runs over the shoulder of it and on to the stones.' },
+      { at: [.13, .55], zoom: .58, side: .1, name: 'The boy with the can', text: 'He holds it against his side and looks straight at us. The ground is wet and his feet are bare.' },
+      { at: [.345, .32], zoom: .5, side: .04, low: 0, name: 'The fish', text: 'Its tail is up in the air. The jet comes out of a carved face lower down.' },
+      { at: [.87, .74], zoom: .56, side: -.12, name: 'The two boys', text: 'They are not interested in the camera. One seems to have the other by the front of his coat.' },
+    ], card: '(54) 9271. Drawing water from a fountain of curious design before old Spanish cathedral', who: uu, kept, url: LOC(2021640129) },
+  { id: 'balcony', pic: 'balcony', year: '1906', name: 'The balcony', place: 'Cuzco, Peru, 1906', title: 'A fine balcony, and a drain', at: [.46, .6],
+    text: 'The card calls it a “beautifully carved balcony overlooking an open sewer”, and says the street is typical. Bingham wrote that channels like this ran down the middle of the streets, and that heavy rain was what kept them clean.',
+    spots: [
+      { at: [.24, .33], zoom: .56, side: .08, low: 0, name: 'The carving', text: 'Two rows of small squares, each with its own pattern cut into it.' },
+      { at: [.55, .56], zoom: .56, name: 'The drain', text: 'A dark line straight down the hill. It gets wider as it comes toward you.' },
+      { at: [.24, .72], zoom: .5, side: .1, name: 'The corner', text: 'Big cut stones at the bottom, plaster above. Bingham saw that all over the city, and the stone was usually Inca. For this corner, nothing tells us.' },
+      { at: [.42, .84], zoom: .52, side: .05, name: 'The man and the horse', text: 'He stands with the rope in his hand. Behind him the whole street has turned to look.' },
+    ], card: '(60) 9277. Beautifully carved balcony overlooking an open sewer, a typical hillside street', who: uu, kept, url: LOC(2021640149) },
+  { id: 'room', pic: 'room', year: '1907', name: 'The drawing room', place: cz, title: 'Nobody is home', at: [.5, .55],
+    text: 'The “drawing-room of a wealthy citizen”, the card says, with furniture “inlaid with ivory and pearl”. The railroad would reach Cuzco in 1908. Until then, anything from abroad had to do the last of the journey by road, over the mountains.',
+    spots: [
+      { at: [.55, .64], zoom: .54, name: 'The table', text: 'Twisted legs, and a pale pattern let into the edge. This is the inlay the card is so proud of.' },
+      { at: [.84, .53], zoom: .56, side: -.1, name: 'The covers', text: 'White sheets on the good sofas, to keep them good. One small couch has been left uncovered.' },
+      { at: [.09, .28], zoom: .54, side: .12, low: 0, name: 'The mirror', text: 'It shows a lamp, and flowers, and the part of the room behind the camera.' },
+      { at: [.8, .9], zoom: .56, side: -.08, low: -.03, name: 'The cushions', text: 'Two of them, in the way. They may have been moved to the front to give the picture some depth.' },
+    ], card: '(58) 9275. Drawing-room of a wealthy citizen, its furniture inlaid with ivory and pearl', who: uu, kept, url: LOC(2021640117) },
+  { id: 'wall', pic: 'wall', year: '1907', name: 'The wall', place: cz, title: 'Nothing between them', at: [.5, .56],
+    text: 'Every stone is a different shape, and each was made to meet the ones around it. There is no mortar. Bingham looked at the joints in walls like this and wrote that there was “no space for a needle to enter”.',
+    spots: [
+      { at: [.83, .47], zoom: .68, side: -.08, name: 'The woman', text: 'Bare feet, a hat, and a bundle on her back. The library’s title for the picture is “Native standing by Inca masonry wall”. Nobody wrote down her name.' },
+      { at: [.155, .455], zoom: .5, side: .1, name: 'The step', text: 'The big stone below has a corner cut out of it, and the one above sits down into the corner.' },
+      { at: [.5, .605], zoom: .46, name: 'The lump', text: 'Several blocks have one, near the bottom edge. They may have been left there to give ropes or levers something to hold.' },
+      { at: [.33, .12], zoom: .5, side: .05, low: 0, name: 'The surface', text: 'Thousands of small pits. The masons shaped the stone by hitting it with harder stones, and each blow left a mark.' },
+    ], card: 'Native standing by Inca masonry wall, Cuzco, Peru (the library’s title)', who: 'Photographer not named', kept, url: LOC(90714640) },
+  { id: 'men', pic: 'men', year: '1907', name: 'Four men', place: cz, title: '“Descendants of the Incas”', at: [.48, .5],
+    text: 'That is all the card says about these four men, and then it goes on about the Incas: “who ruled Peru before the Spanish conquest”. They are standing in front of what looks like one enormous stone.',
+    spots: [
+      { at: [.73, .32], zoom: .58, side: -.05, name: 'On the right', text: 'A knitted cap, and a long band round his neck that hangs almost to his feet. He looks right into the camera.' },
+      { at: [.49, .5], zoom: .48, name: 'The hat', text: 'He has taken it off, and holds it in front of him with both hands.' },
+      { at: [.25, .46], zoom: .46, side: .06, name: 'The belt', text: 'Woven, with a pattern running round it. His poncho is folded over his arm.' },
+      { at: [.37, .61], zoom: .54, side: .04, name: 'In front', text: 'He is down on one knee among the white flowers, leaning on his arm.' },
+    ], card: '2079. Descendants of the Incas, who ruled Peru before the Spanish conquest', who: as, kept, url: LOC(2021640135) },
+  { id: 'cross', pic: 'cross', year: '1906', name: 'The cross', place: 'Cuzco, Peru, 1906', title: 'Four kneel, one stands', at: [.48, .56],
+    text: 'The card says these are “prayers at a churchyard shrine”, below the wall of an Inca “fortress”. We cannot tell whether the men were praying when the photographer came, or whether he asked them to kneel.',
+    spots: [
+      { at: [.5, .78], zoom: .54, name: 'The one standing', text: 'He is nearest to us, and his back is all we get to see of him.' },
+      { at: [.44, .22], zoom: .54, low: 0, name: 'The cloth', text: 'A white cloth is hung over the arms, and a ladder runs up the shaft. Ladders like that stand for taking Jesus down from the cross.' },
+      { at: [.125, .36], zoom: .5, side: .1, low: 0, name: 'The doorway', text: 'It is narrower at the top than at the bottom. That is how the Incas built a door.' },
+      { at: [.645, .3], zoom: .46, side: -.04, low: 0, name: 'The little house', text: 'It sits up on top of the wall, with two arches and a roof. We do not know what it was for.' },
+    ], card: '(52) 9269. Prayers at a churchyard shrine below wall of the ancient Inca princes’ fortress', who: uu, kept, url: LOC(2021640166) },
+  { id: 'fort', pic: 'fort', year: '1907', name: 'The fortress', place: 'Sacsayhuamán, above Cuzco, 1907', title: 'They nearly got it back', at: [.46, .56],
+    text: 'In May 1536 an Inca ruler, Manco Inca, surrounded the Spanish in the city below. The worst of the fighting was for these walls. The Incas lost them. After that, people came up here for years to take away the stones that were small enough to carry.',
+    spots: [
+      { at: [.74, .36], zoom: .5, side: -.04, low: 0, name: 'On top', text: 'One man has climbed up. Use him to measure the wall.' },
+      { at: [.23, .74], zoom: .56, side: .1, name: 'Against the stone', text: 'He is standing, and the single stone behind him is more than twice as tall as he is.' },
+      { at: [.54, .84], zoom: .5, side: -.02, name: 'The loose one', text: 'A third man sits beside a stone that is not part of any wall now.' },
+      { at: [.68, .55], zoom: .54, side: -.04, low: 0, name: 'The joints', text: 'Even at this size, every stone has been cut to fit its neighbors.' },
+    ], card: 'The fort where native chiefs held off the 16th century Spaniards', who: as, kept, url: LOC(96511537) },
+  { id: 'again', pic: 'city', year: '1907', name: 'The city, once more', place: cz, title: 'Look at it again', at: [.46, .5],
+    text: 'The Spanish pulled some of the Inca buildings down for their stone, and built on top of others. So under a good many of these tiled roofs, the bottom few feet of the house are older than the Spanish city itself. You can try fitting a stone further down this page.',
+    spots: [{ at: [.6, .42], zoom: .66, low: 0, name: 'The roofs', text: 'It could still be a town in Spain, until you get down to the street.' }],
+    card: '2086. Overlooking spacious courtyards and narrow lanes of Cuzco, “City of the Sun”', who: as, kept, url: LOC(2021640163) },
+];
+export const MEASURED = new Set(['city', 'market', 'water', 'balcony', 'room', 'wall', 'men', 'cross', 'fort']);

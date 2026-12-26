@@ -1,0 +1,82 @@
+// Antarctica: nine photographs of Douglas Mawson's Australasian Antarctic Expedition, 1912 and 1913. All were made with one lens, so every depth here is an estimate. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
+// Captions say only what the picture shows, what the library's record says, or what a source listed on the page says.
+const COM = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), fh = 'Frank Hurley', nsw = 'State Library of New South Wales', cd = 'Cape Denison, Antarctica, 1912';
+export const ROOMS = [
+  { id: 'ship', pic: 'ship', single: 'This was one glass plate, made with one lens.', year: '1913', name: 'The ship', place: 'Shackleton Ice Shelf, Antarctica, 1913', title: 'The way in, and the way out', at: [.5, .6],
+    text: 'The Aurora, tied up to the edge of the ice. In January 1912 she had left Douglas Mawson and seventeen other men at Cape Denison, and sailed away. A year later she came back for them. Three of them were late.',
+    spots: [
+      { at: [.68, .8], zoom: .46, name: 'The penguins', text: 'About twenty, most of them standing in a group. They seem to have come to look at the ship.' },
+      { at: [.265, .16], zoom: .52, side: .04, low: 0, name: 'The barrel', text: 'High on the mast. A lookout stood in it, to find a way through the ice.' },
+      { at: [.845, .67], zoom: .46, side: -.1, low: 0, name: 'The ladder', text: 'It hangs from the front of the ship and stops in the air. There is nothing here to tie up to but the ice.' },
+      { at: [.22, .54], zoom: .52, side: .1, low: 0, name: 'The funnel', text: 'She had sails and a steam engine. In this sea you wanted both.' },
+    ], card: 'The ship Aurora anchored to floe ice off the West Base', who: fh, kept: nsw, url: COM('Aurora anchored to floe-ice off the West Base.jpg') },
+  { id: 'landing', pic: 'landing', single: 'This is one photograph, made with one lens.', year: '1912', name: 'The landing', place: cd, title: 'Everything came over this ledge', at: [.52, .55],
+    text: 'A house in pieces, coal, food for a year and more, and an airplane, all moved from ship to shore in small boats. The leaning pole is part of a crane. They had nothing to build one from, so they used two of their radio masts.',
+    spots: [
+      { at: [.55, .42], zoom: .62, name: 'The two at the edge', text: 'They have their backs to us, and they are watching the boat.' },
+      { at: [.17, .64], zoom: .5, side: .12, name: 'In the boat', text: 'He is bending over the side with the water behind him. Everything you can see up on the ice was lifted like this.' },
+      { at: [.86, .28], zoom: .44, side: -.1, low: 0, name: 'The one walking', text: 'Shirt sleeves and big gloves. It was summer.' },
+      { at: [.72, .76], zoom: .66, side: -.06, low: -.02, name: 'The anchor', text: 'Dropped on the ice with its chain. In February a storm took one of their boats, and nobody saw it go.' },
+    ], card: 'Unloading supplies at Cape Denison', who: fh, kept: nsw, url: COM('Unloading supplies at Cape Denison, 1911-1914 (6438929857).jpg') },
+  { id: 'blizzard', pic: 'blizzard', single: 'This was one glass plate, made with one lens.', year: '1912', name: 'The hut', place: cd, title: 'The windiest place there is', at: [.52, .5],
+    text: 'They could not have known. They had put their hut at the bottom of a slope where cold air runs down off the ice, and it hardly ever stopped. Over almost two years the wind averaged 43 miles an hour.',
+    spots: [
+      { at: [.47, .49], zoom: .42, name: 'The one with the ax', text: 'He is chopping ice. It was the only water they had, and somebody had to go and get it, whatever the weather.' },
+      { at: [.27, .5], zoom: .42, side: .08, name: 'The other one', text: 'Down on his knees, with his back to the wind.' },
+      { at: [.7, .26], zoom: .54, side: -.04, low: 0, name: 'The roof', text: 'A pyramid, so that the wind had no flat side to push. The snow soon covered nearly everything else.' },
+      { at: [.575, .27], zoom: .66, side: .02, low: 0, name: 'The chimney', text: 'The tall dark shape beside the roof. Everybody who lived here lived under it, in one building.' },
+    ], card: 'Getting ice on the glacier in drifting snow, high velocity wind', who: fh, kept: nsw, url: COM('H131 Getting ice on the glacier in drifting snow, High velocity wind Frank Hurley.jpg') },
+  { id: 'lean', pic: 'lean', single: 'This was one glass plate, made with one lens.', year: '1912', name: 'The wind', place: cd, title: 'He is not falling', at: [.52, .52],
+    text: 'The wind is holding him up. The library puts it at about a hundred miles an hour. He has gone out for ice, and he can only swing the ax if he lies down on the air. Mawson’s book has a picture of a man doing this, and says it is Webb.',
+    spots: [
+      { at: [.12, .36], zoom: .5, side: .12, low: 0, name: 'The ax', text: 'It was moving too fast for the camera.' },
+      { at: [.88, .83], zoom: .48, side: -.1, low: -.02, name: 'The boots', text: 'There are spikes under them. “We soon learned never to go about without crampons on the feet,” Mawson wrote.' },
+      { at: [.48, .3], zoom: .68, side: -.02, low: 0, name: 'His back', text: 'If the wind stopped, he would go down on his face.' },
+      { at: [.66, .74], zoom: .8, side: .02, low: -.02, name: 'The shadow', text: 'Long and thin. The sun does not get far up here.' },
+    ], card: 'Leaning on the wind while picking ice', who: fh, kept: nsw, url: COM('Antarctica wind Mawson Hurley.jpg') },
+  { id: 'penguins', pic: 'penguins', single: 'This was one glass plate, made with one lens.', year: '1912', name: 'The neighbors', place: cd, title: 'After a blizzard', at: [.5, .5],
+    text: 'Adélie penguins at Cape Denison, when the storm was over. The snow has frozen on to them in lumps. They had been standing out in it the whole time.',
+    spots: [
+      { at: [.24, .5], zoom: .68, side: .1, name: 'The ice', text: 'It has set hard in the feathers of the chest, right down to the feet.' },
+      { at: [.255, .22], zoom: .44, side: .08, low: 0, name: 'The face', text: 'The ring round the eye is always there. The expression is ours.' },
+      { at: [.46, .46], zoom: .46, side: .02, low: 0, name: 'The wing', text: 'Held out from the body, as if it were trying not to touch itself.' },
+      { at: [.74, .4], zoom: .6, side: -.06, low: 0, name: 'The next two', text: 'These have come off better. There is a fourth in the full photograph.' },
+    ], card: 'Ice cased Adélie penguins after a blizzard', who: fh, kept: nsw, url: COM('File-Ice cased Adelie penguins after a blizzard at Cape Denison.jpg') },
+  { id: 'workshop', pic: 'workshop', single: 'This was one glass plate, made with one lens.', year: '1912', name: 'The workshop', place: cd, title: 'Remember the one in the helmet', at: [.5, .45],
+    text: 'The library names three men in the full photograph. You are looking at two of them: Frank Bickerton, bent over the machine, and behind it Belgrave Ninnis, of the Royal Fusiliers. Ninnis had come to look after the dogs.',
+    spots: [
+      { at: [.3, .25], zoom: .46, side: .08, low: 0, name: 'Ninnis', text: 'On December 14, 1912 he was walking beside a sledge when the snow gave way under him. The hole was deeper than their rope was long. He was never found.' },
+      { at: [.62, .33], zoom: .58, side: -.03, low: 0, name: 'Bickerton', text: 'He was in charge of the machine. There is snow on his sweater, and he is indoors.' },
+      { at: [.1, .18], zoom: .54, side: .14, low: 0, name: 'The wall', text: 'Frost, as thick as fur, on everything that hangs there.' },
+      { at: [.6, .8], zoom: .72, side: -.04, low: -.02, name: 'The can', text: 'It hangs from the frame, close to where his hand is working.' },
+    ], card: 'Bickerton repairs the air-tractor in the hangar (left to right: Bage, Ninnis, Bickerton)', who: fh, kept: nsw, url: COM('Bickerton repairs the Air-tractor, Antarctica, 1912-1913, Frank Hurley.jpg') },
+  { id: 'tractor', pic: 'tractor', single: 'This was one glass plate, made with one lens.', year: '1912', name: 'The airplane', place: cd, title: 'It never flew here', at: [.52, .56],
+    text: 'It was built to fly, and it was going to be a sensation. Then it crashed in Adelaide, before the expedition had even left. So they took the wings off and brought it along to pull sledges. It got ten miles from the hut.',
+    spots: [
+      { at: [.3, .42], zoom: .5, side: .08, low: 0, name: 'The propeller', text: 'It was meant to pull an airplane through the air. Now it had to push air over the snow.' },
+      { at: [.815, .6], zoom: .48, side: -.1, low: 0, name: 'Bickerton', text: 'The same man, out of doors. It was his machine, and he had to make it go.' },
+      { at: [.55, .73], zoom: .5, name: 'The wheels', text: 'Four of them, and long wooden runners as well, like a sledge that could not make up its mind.' },
+      { at: [.7, .54], zoom: .72, low: 0, name: 'The bones', text: 'Tubes and wire, with nothing covering them. This is where the wings would have been.' },
+    ], card: 'Francis Bickerton with the air-tractor', who: fh, kept: nsw, url: COM('Air-tractor1.jpg') },
+  { id: 'tent', pic: 'tent', single: 'This was one glass plate, made with one lens.', year: '1912–13', name: 'The camp', place: 'Antarctica, 1912 to 1913', title: 'Out there', at: [.52, .56],
+    text: 'In November 1912 small parties set out from the hut in several directions. This is one of them, the one that went south. Mawson went east, with Ninnis, a Swiss skier called Xavier Mertz, and the dogs. Nobody took a picture of how that ended.',
+    spots: [
+      { at: [.52, .6], zoom: .48, side: .02, low: 0, name: 'At the tent', text: 'He is on his knees in the doorway with a bundle in his arms. Everything outside had to be tied down, or brought in.' },
+      { at: [.24, .55], zoom: .5, side: .08, low: 0, name: 'Behind him', text: 'Two more men, and dogs, going pale in the blowing snow.' },
+      { at: [.7, .42], zoom: .6, side: -.06, low: 0, name: 'The tent', text: 'One thin layer of cloth, stretched over poles.' },
+      { at: [.3, .28], zoom: .56, side: .04, low: 0, name: 'The rock', text: 'Bare, because the snow could not hold on to it either.' },
+    ], card: 'Southern party encamped in snow', who: fh, kept: nsw, url: COM('Southern party Antarctica SLNSW FL1091888.jpg') },
+  { id: 'mawson', pic: 'mawson', single: 'This is one photograph, made with one lens. It has come to us through a printed book, which is where the dots are from.', year: '1913', name: 'Mawson', place: 'Cape Denison, Antarctica, 1913', title: 'One came back', at: [.5, .45],
+    text: 'Nearly all the food went down with Ninnis. Mertz died on January 8. Mawson went on alone for a month, and came down to the hut on February 8, 1913. The Aurora had sailed that same day. This was taken after he got back.',
+    spots: [
+      { at: [.5, .4], zoom: .86, side: -.02, low: 0, name: 'His face', text: 'He does not look at the camera so much as past it.' },
+      { at: [.5, .74], zoom: .84, name: 'The sweater', text: 'Patched across the front, or knitted from what there was.' },
+      { at: [.3, .34], zoom: .8, side: .08, low: 0, name: 'The rock', text: 'It fills the picture behind him. He seems to be leaning back on it.' },
+      { at: [.62, .52], zoom: .42, side: -.04, low: 0, name: 'The dots', text: 'The picture is made of them. Somebody copied it from the page of a book.' },
+    ], card: 'Douglas Mawson after he returned from the Far Eastern party', who: 'Photographer not known', kept: 'Wikimedia Commons, from a printed book', url: COM('Douglas Mawson recuperating.jpg') },
+  { id: 'again', pic: 'ship', single: 'This was one glass plate, made with one lens.', year: '1913', name: 'The ship, once more', place: 'Shackleton Ice Shelf, Antarctica, 1913', title: 'Look at it again', at: [.5, .6],
+    text: 'They called her back by radio that night. She came, but the wind was too strong to land a boat, and she had to go. Mawson and six others stayed for a second winter. She fetched them in December. You can try the walk to the wind gauge further down this page.',
+    spots: [{ at: [.845, .67], zoom: .56, side: -.1, low: 0, name: 'The ladder', text: 'It was ten more months before he could use it.' }],
+    card: 'The ship Aurora anchored to floe ice off the West Base', who: fh, kept: nsw, url: COM('Aurora anchored to floe-ice off the West Base.jpg') },
+];
+export const MEASURED = new Set([]);
