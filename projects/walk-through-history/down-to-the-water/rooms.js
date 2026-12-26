@@ -1,0 +1,82 @@
+// Water in India: nine stereo photographs, 1903 to 1909, from the Boston Public Library, from the mountains down to the sea. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
+// Captions say only what the picture shows, what the card says, or what a source listed on the page says.
+const BPL = id => `https://ark.digitalcommonwealth.org/ark:/50959/${id}`, uu = 'Underwood & Underwood, New York', ks = 'Keystone View Company', kept = 'Boston Public Library';
+export const ROOMS = [
+  { id: 'rope', pic: 'rope', year: 'Card 18', name: 'The rope', place: 'The Jhelum River at Uri, Kashmir, 1903', title: 'One rope', at: [.515, .849],
+    text: 'This is a bridge. It is one rope of twisted rawhide, about an inch thick, and a yoke shaped like a V that hangs from it. You sit in the yoke, somebody on the far bank pulls on a cord, and you go over. The card says it is “not recommended for stout elderly ladies with troublesome nerves.”',
+    spots: [
+      { at: [.518, .81], zoom: .44, name: 'The man on the rope', text: 'He is holding on with both hands. The card says that river is going at more than twenty miles an hour.' },
+      { at: [.249, .472], zoom: .5, side: .1, low: 0, name: 'The old bridge', text: 'These are what is left of it: ropes of braided twigs. You walked along one and held on to two others.' },
+      { at: [.665, .692], zoom: .6, side: -.03, name: 'The water', text: 'It has come down off the snow, and it is on its way to the Arabian Sea.' },
+      { at: [.698, .315], zoom: .62, side: -.02, low: 0, name: 'The other side', text: 'No road that you can see, and no house. People still had to get there.' },
+    ], card: 'Crossing the boiling floods of Jhelum River by a bridge of one raw-hide rope, at Uri, India', who: uu, kept, url: BPL('sq87dj76r') },
+  { id: 'srinagar', pic: 'srinagar', year: 'Card 22', name: 'The city', place: 'Srinagar, Kashmir, 1903', title: 'The street is the river', at: [.605, .661],
+    text: 'Srinagar, sixty miles up the same river. Look at what holds the bridge up: whole logs, laid one way and then the other, each layer longer than the one below. The card says 120,000 people lived here, and that a good deal of the city’s business was done from boats.',
+    spots: [
+      { at: [.655, .425], zoom: .5, side: -.02, low: 0, name: 'The legs of the bridge', text: 'They get wider as they go up, like something built upside down.' },
+      { at: [.564, .842], zoom: .42, name: 'The boat', text: 'Two people under a cloth roof, and one more at the end with a paddle.' },
+      { at: [.299, .648], zoom: .4, side: .1, name: 'The others', text: 'Three people are standing up in this one, and nobody seems worried about it.' },
+      { at: [.564, .134], zoom: .56, side: .02, low: 0, name: 'The houses', text: 'The card tells you to look at the roofs, where grass and flowers are growing.' },
+    ], card: 'Everyday life in the Vale of Cashmere, S. W. to quaint bridge and houses in the City of the Sun', who: uu, kept, url: BPL('sq87dj97h') },
+  { id: 'milk', pic: 'milk', year: 'Card 39', name: 'The milk', place: 'The public fountain, Darjeeling, 1903', title: 'A milk can that grew', at: [.537, .724],
+    text: 'Darjeeling, up in the Himalayas, where the British went when it was too hot. The horse is carrying milk, in cans made from bamboo with lids of the same. The milk was from cows, goats and yaks. The card has a lot to say about the yak’s temper.',
+    spots: [
+      { at: [.578, .684], zoom: .4, side: .02, name: 'The cans', text: 'One joint of bamboo each. The plant had already made the bottom.' },
+      { at: [.956, .574], zoom: .46, side: -.1, low: 0, name: 'The milkman', text: 'He is standing at the horse’s head, very straight, looking at the camera.' },
+      { at: [.062, .661], zoom: .42, side: .12, name: 'The boy', text: 'Sitting on the edge of the fountain, with his hands in his lap.' },
+      { at: [.295, .315], zoom: .44, side: .06, low: 0, name: 'The man in the box', text: 'A policeman, the card says, on guard beside the notice board.' },
+    ], card: 'Bhutanese milkman with curious bamboo-jars, at the public water fountain, Darjeeling, India', who: uu, kept, url: BPL('sq87dh99v') },
+  { id: 'alwar', pic: 'alwar', year: 'Card 84', name: 'The tank', place: 'Ulwar, now Alwar, Rajasthan, 1903', title: 'A lake with stairs', at: [.544, .481],
+    text: 'In dry country, if you want water you have to keep it. This is called a tank, but it is really a lake that somebody made, and then put little pavilions all round. Behind it is the tomb of a king. The card tells of a party here when all of it was lit with lamps.',
+    spots: [
+      { at: [.667, .45], zoom: .42, side: -.03, low: 0, name: 'In the pavilion', text: 'Look between the pillars. There are people sitting in there, out of the sun.' },
+      { at: [.313, .875], zoom: .44, side: .08, name: 'On the steps', text: 'Four of them, on the warm stone, not doing anything that we can see.' },
+      { at: [.741, .835], zoom: .52, side: -.04, name: 'The other one', text: 'It goes on under the water. It is only the reflection, but you can see each pillar.' },
+      { at: [.379, .151], zoom: .6, side: .06, low: 0, name: 'The tomb', text: 'All those domes are for one person.' },
+    ], card: 'One of the loveliest spots in India, kiosk-bordered tank at Ulwar by stately tomb of royalty', who: uu, kept, url: BPL('sq87dh23h') },
+  { id: 'bullock', pic: 'bullock', year: 'No. 12516', name: 'The water carrier', place: 'Mount Abu, Rajasthan, on a card dated 1909', title: 'The village waterworks', at: [.507, .639],
+    text: 'A bag made from a whole skin goes over the bullock’s back, and it is filled here at the pool. Then the two of them walk up to the village. The back of the card tells the man’s religion, his opinion of pigs, and what the bullock is thinking. It does not give the man’s name.',
+    spots: [
+      { at: [.723, .403], zoom: .42, side: -.04, low: 0, name: 'The man', text: 'A big white turban, and his eyes on the camera. He is standing in his work.' },
+      { at: [.146, .576], zoom: .4, side: .12, low: 0, name: 'The bullock', text: '“His beautiful eye seems to indicate that he understands what a valuable public servant he is,” says the card.' },
+      { at: [.491, .623], zoom: .44, side: .02, name: 'The bag', text: 'Full. You can see how it pulls down on both sides.' },
+      { at: [.908, .654], zoom: .42, side: -.12, name: 'The skin', text: 'He has one of his own, slung round him, and it still has the shape of the goat.' },
+    ], card: 'A Water Carrier, Mount Abu, India', who: ks, kept, url: BPL('rr173803b') },
+  { id: 'dhobis', pic: 'dhobis', year: 'Card 62', name: 'The washing', place: 'The Goomti River, now the Gomti, at Lucknow, 1903', title: 'A whole city’s laundry', at: [.449, .497],
+    text: 'Every white patch on this bank is somebody’s shirt, or their sheets. The men who did this work were called dhobis. They stood in the river and beat the clothes clean on boards. The card says it was cheap, but that anything fine with lace on it soon came back as rags.',
+    spots: [
+      { at: [.755, .654], zoom: .42, side: -.08, name: 'The men in the water', text: 'Each of them has a board set up at the edge of the water, and works at that all day.' },
+      { at: [.102, .859], zoom: .5, side: .1, name: 'The sheets', text: 'The card says there was a line for drying, but that most of it was simply laid out on the ground.' },
+      { at: [.182, .658], zoom: .4, side: .08, name: 'The one sitting down', text: 'On his own, halfway up the bank. Somebody had to stay with it all.' },
+      { at: [.664, .175], zoom: .6, side: -.06, low: 0, name: 'The bridge', text: 'Iron, on stone legs. It is about the only thing here that is not to do with washing.' },
+    ], card: 'Industrious dhobies (washer men) at work in river, W. from Lucknow, India', who: uu, kept, url: BPL('sq87dk12d') },
+  { id: 'well', pic: 'well', year: 'Card 57', name: 'The well', place: 'Manikarnika, Benares, now Varanasi, 1903', title: 'The god dug it himself', at: [.493, .522],
+    text: 'This is Manikarnika, in the holiest city in India. It is a few steps from the Ganges. The story is that the god Vishnu dug this pool himself, and that some of his sweat is still in it. The card says that millions had come to bathe here, hoping it would save them several lives before they could reach heaven.',
+    spots: [
+      { at: [.337, .903], zoom: .42, side: .08, name: 'In the water', text: 'One man, right at the bottom of the steps. You have to look for him.' },
+      { at: [.48, .305], zoom: .46, side: .02, low: 0, name: 'The umbrellas', text: 'They are tied up on poles, all along the top. Priests sat under them, to help people with the prayers.' },
+      { at: [.246, .719], zoom: .46, side: .1, name: 'Along the wall', text: 'They are waiting, or they are resting. The steps are wide enough for a crowd.' },
+      { at: [.43, .507], zoom: .44, side: .03, low: 0, name: 'Halfway up', text: 'One person, wet or dry, is going back to the rest of the day.' },
+    ], card: 'Hindu pilgrims bathing in sacred well of their god Vishnu, N. bank of Ganges, Benares, India', who: uu, kept, url: BPL('sq87dj703') },
+  { id: 'bhisti', pic: 'bhisti', year: 'Card 42', name: 'The water skins', place: 'The Maidan, Calcutta, now Kolkata, 1903', title: 'Six men who watered a city', at: [.52, .491],
+    text: 'These men were called bheestis, and they carried water all day long: to houses, for cooking and washing, and out on to the roads, to keep the dust down. The bags are goat skins. One of them is dripping.',
+    spots: [
+      { at: [.865, .507], zoom: .4, side: -.08, name: 'The full one', text: 'Full to the top, and the whole weight of it hangs from one strap.' },
+      { at: [.339, .404], zoom: .44, side: .04, low: 0, name: 'The one in the middle', text: 'A vest, a cap, and his hands together. The others have made a ring round him, or the photographer has.' },
+      { at: [.734, .632], zoom: .44, side: -.05, name: 'The drip', text: 'He is not wasting it. A hand on the neck of the skin was all the tap there was.' },
+      { at: [.232, .192], zoom: .5, side: .08, low: 0, name: 'The streetlight', text: 'Five lamps on one post. This side of the city had the best of everything, and it was brought to them.' },
+    ], card: 'Welcome fellows in thirsty India, Bheestis (water carriers) with their leather bottles, Calcutta', who: uu, kept, url: BPL('sq87dh936') },
+  { id: 'hooghly', pic: 'hooghly', year: 'Card 43', name: 'The river', place: 'The Hooghly, near Howrah Bridge, Calcutta, now Kolkata, 1906', title: 'Nearly at the sea', at: [.515, .428],
+    text: 'This is the end of the walk, and almost the end of the water. The Hooghly is the branch of the Ganges that goes to the sea past Kolkata. It is morning, or it looks like it, and half the street has come down the steps to bathe.',
+    spots: [
+      { at: [.243, .648], zoom: .42, side: .06, name: 'The one with the stick', text: 'White hair and a long shawl. He is coming away from the water and nobody is in his way.' },
+      { at: [.383, .381], zoom: .52, side: .02, low: 0, name: 'In the river', text: 'You go right under. The card says that even one hair left out might spoil it.' },
+      { at: [.424, .79], zoom: .42, side: .02, name: 'On the mud', text: 'He has sat down by the boats, and he is in no hurry.' },
+      { at: [.234, .176], zoom: .56, side: .06, low: 0, name: 'The boats', text: 'Masts all the way along. The card says that this part of the river, above the bridge, was busy with smaller ships.' },
+    ], card: 'Bathing at a ghat on the Ganges near Howrah bridge, Calcutta, India', who: uu, kept, url: BPL('sq87dh17c') },
+  { id: 'again', pic: 'rope', year: 'Card 18', name: 'The rope, once more', place: 'The Jhelum River at Uri, Kashmir, 1903', title: 'Look at it again', at: [.515, .849],
+    text: 'The snow that made this river is a thousand miles from the steps in Calcutta. Every person in these nine photographs is getting something from the water: across it, clean, paid, or closer to God. You can send some lamps down a river further down this page.',
+    spots: [{ at: [.515, .881], zoom: .46, name: 'The man on the rope', text: 'He would like to be across it.' }],
+    card: 'Crossing the boiling floods of Jhelum River by a bridge of one raw-hide rope, at Uri, India', who: uu, kept, url: BPL('sq87dj76r') },
+];
+export const MEASURED = new Set(['rope', 'srinagar', 'milk', 'alwar', 'bullock', 'dhobis', 'well', 'bhisti', 'hooghly']);

@@ -1,0 +1,82 @@
+// China: nine stereo photographs taken by James Ricalton in 1900, from Te Papa in New Zealand, in the order he traveled, south to north. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
+// Captions say only what the picture shows, what the card or the museum's record says, or what a source listed on the page says.
+const TP = id => `https://collections.tepapa.govt.nz/object/${id}`, jr = 'James Ricalton, for Underwood & Underwood', kept = 'Te Papa, New Zealand';
+export const ROOMS = [
+  { id: 'signs', pic: 'signs', year: '1900', name: 'The street', place: 'Canton, now Guangzhou, 1900', title: 'Read the signs', at: [.394, .739],
+    text: 'In 1900 James Ricalton, who had been a schoolteacher in New Jersey, was traveling through China with a camera that took two pictures at once. He had tried this street three times and failed. This time he climbed on to one of the bridges that the night watchmen used to cross from roof to roof.',
+    spots: [
+      { at: [.394, .794], zoom: .46, side: .04, name: 'The one in the middle', text: 'Read it downward: Tai Chung Loong. That is the owner. The small writing under his name says what he sells, and Ricalton’s translator read it as goods made on sewing machines.' },
+      { at: [.189, .865], zoom: .42, side: .12, name: 'The one on the left', text: 'White letters on black. Ricalton gives this one as Kwo Heung, a shopkeeper’s name.' },
+      { at: [.374, .626], zoom: .42, side: .04, low: 0, name: 'The one that lies flat', text: 'Everything else hangs down. This board is in two languages, and he says it is for a shop that sells phonographs.' },
+      { at: [.542, .417], zoom: .62, low: 0, name: 'The poles', text: 'Bamboo, laid across from roof to roof. The signs hang from them, and so did the washing.' },
+    ], card: 'Street from one of the Nightwatch Bridges, Canton (Guangzhou)', who: jr, kept, url: TP(1426977) },
+  { id: 'exam', pic: 'exam', year: '1900', name: 'The exam', place: 'The Examination Hall, Canton, now Guangzhou, 1900', title: 'Twelve thousand boxes', at: [.338, .629],
+    text: 'Every three years, anybody could try for a government post, if he was a man and he had read enough. He was shut up here for two days and two nights to write. Ricalton measured a cell: 3 feet 8 inches wide, 5 feet 6 deep. There were about 12,000 of them, row behind row, off this road.',
+    spots: [
+      { at: [.117, .585], zoom: .42, side: .12, name: 'The signs on the rows', text: 'One character for each row, so you could find your cell. As far as I can read them, they follow the Thousand Character Classic, a poem that every schoolboy knew by heart.' },
+      { at: [.42, .857], zoom: .42, side: .02, name: 'Two men', text: 'One of them is looking down the empty road. When it was full, there were more people in here than in most towns.' },
+      { at: [.42, .338], zoom: .95, side: .02, low: 0, name: 'The trees', text: 'Bare, so it is winter. Behind the branches, all those low roofs are the cells.' },
+      { at: [.798, .566], zoom: .62, side: -.08, name: 'The road', text: 'In 1905 the exams were stopped for good. They had been going, on and off, for about 1,300 years.' },
+    ], card: 'Examination Hall, rows of cubicles for the triennial Ku-yan examinations, Canton (Guangzhou)', who: jr, kept, url: TP(1426980) },
+  { id: 'canal', pic: 'canal', year: 'Card 22', name: 'The canal', place: 'The Woo Men Bridge and the Grand Canal, Suzhou, 1900', title: 'Everything in the same water', at: [.518, .551],
+    text: 'The Grand Canal, at Suzhou. The bridge was knocked down in the Taiping war and built up again, and Ricalton guessed the arch at more than fifty feet across. The women on the bank are washing clothes. He noticed that they washed the rice there too.',
+    spots: [
+      { at: [.402, .787], zoom: .42, side: .06, name: 'The washing', text: 'Four or five of them in a row, all bent over, at the bottom of the steps.' },
+      { at: [.908, .113], zoom: .44, side: -.1, low: 0, name: 'The people on top', text: 'They have stopped along the rail to look down. A man with a camera was worth stopping for.' },
+      { at: [.784, .417], zoom: .5, side: -.08, low: 0, name: 'The boat', text: 'Mats for a roof. Whoever works on it probably lives on it.' },
+      { at: [.513, .422], zoom: .46, low: 0, name: 'Through the arch', text: 'Another boat is coming, and there are more behind that. This was the main road from the south to Peking.' },
+    ], card: 'The picturesque Land of Confucius, Woo Men Bridge and Grand Imperial Canal, Soo-Chow, China', who: jr, kept, url: TP(1426991) },
+  { id: 'boats', pic: 'boats', year: '1900', name: 'The bridge of boats', place: 'Ningpo, now Ningbo, 1900', title: 'Walk across sixteen boats', at: [.54, .497],
+    text: 'Sixteen barges, chained side by side and held by anchors, with planks tied down over the top. That is the whole bridge. It is two hundred yards long and five yards wide, and people had set up shop on it.',
+    spots: [
+      { at: [.54, .765], zoom: .56, side: .06, name: 'The nearest barge', text: 'A boat that never goes anywhere, because there is a road on it.' },
+      { at: [.769, .387], zoom: .42, low: 0, name: 'The crowd', text: 'This is a quiet day, Ricalton says. On market days it was so full that people gave up and paid the ferrymen.' },
+      { at: [.209, .835], zoom: .46, side: .14, name: 'The firewood', text: 'Tied up in bundles on the boat below. Everything that the town burned had to come from somewhere else.' },
+      { at: [.311, .198], zoom: .6, side: .06, low: 0, name: 'The far end', text: 'It gets so small that you cannot tell the people from the rail.' },
+    ], card: 'Bridge over the Yong River, Ningpo (Ningbo)', who: jr, kept, url: TP(1426995) },
+  { id: 'admiral', pic: 'admiral', year: '1900', name: 'The admiral', place: 'Jingzhou, 1900', title: 'The best clothes in the house', at: [.561, .403],
+    text: 'Six hundred miles up the Yangtze. The museum’s record calls him a naval mandarin, an admiral of the river fleet, with his wife and daughter. Ricalton photographed them, and gave the man’s rank, and did not write down any of their names.',
+    spots: [
+      { at: [.602, .371], zoom: .4, low: 0, name: 'The square', text: 'Officials wore a panel like this on the chest and the back. What was sewn on it told you how important they were.' },
+      { at: [.528, .473], zoom: .38, side: .02, name: 'The fan', text: 'There seems to be writing on his. Both of the women have one as well.' },
+      { at: [.365, .311], zoom: .42, side: .06, low: 0, name: 'The one sitting down', text: 'She has a panel too. A wife wore the badge of her husband’s rank.' },
+      { at: [.204, .261], zoom: .42, side: .12, low: 0, name: 'The one on the left', text: 'White silk, and a round fan held up very straight, like something she had been told to hold.' },
+    ], card: 'Official of inland China, Naval Mandarin (Admiral River Fleet), with wife and daughter, Kinkow (Jingzhou)', who: jr, kept, url: TP(1427006) },
+  { id: 'elephants', pic: 'elephants', year: '1900', name: 'The elephants', place: 'Near Nanjing, 1900', title: 'On guard for five hundred years', at: [.475, .466],
+    text: 'Each of these is cut from a single stone, twelve feet high. They stand on the road to the tomb of the Hongwu Emperor, who started the Ming dynasty and died in 1398. The emperor’s family lost the throne in 1644. The elephants were never told.',
+    spots: [
+      { at: [.426, .576], zoom: .38, side: .02, name: 'The person underneath', text: 'Leaning on a leg. Now you can see how big they are.' },
+      { at: [.312, .269], zoom: .46, side: .04, low: 0, name: 'The stones on its back', text: 'People threw them up there. Ricalton could not find out if it was a game or if it meant something.' },
+      { at: [.653, .458], zoom: .52, side: -.06, low: 0, name: 'The other one', text: 'Its ears lie flat, and its trunk goes straight down to the ground. Whoever carved it had probably seen a real one.' },
+      { at: [.67, .859], zoom: .62, side: -.04, name: 'The grass', text: 'It was once a paved avenue, with stone lions, camels, horses and soldiers down both sides.' },
+    ], card: 'Huge stone figures on the avenue leading to the Tombs of the Kings, Nankin (Nanjing)', who: jr, kept, url: TP(1427007) },
+  { id: 'barrows', pic: 'barrows', year: '1900', name: 'The barrows', place: 'The boat landing, Tientsin, now Tianjin, 1900', title: 'What an army runs on', at: [.495, .569],
+    text: 'That summer eight countries had sent soldiers to China, to fight the Boxers and then the Chinese army as well. They took Tianjin in July. Now all those soldiers have to be fed, and this is how it is done: hundreds of men, hired with their own barrows by the Japanese army, waiting at the river.',
+    spots: [
+      { at: [.247, .766], zoom: .44, side: .1, name: 'The barrows', text: 'The wheel is in the middle, so it takes the weight, and one man could move half a ton. The little white flags with a dark spot are Japanese. In black and white, red comes out dark.' },
+      { at: [.425, .79], zoom: .36, side: .05, name: 'In front', text: 'He is looking straight at you. You are in his way.' },
+      { at: [.75, .082], zoom: .44, side: -.04, low: 0, name: 'The flag', text: 'American. Ricalton says the building with the arches was the U.S. Army’s supply office.' },
+      { at: [.531, .365], zoom: .38, low: 0, name: 'The two in dark hats', text: 'They look like foreign soldiers. They are standing above everybody else, and they are not carrying anything.' },
+    ], card: 'Wheelbarrow transportation, China’s best and cheapest freighters, at the boat landing, Teintsin (Tianjin)', who: jr, kept, url: TP(1427024) },
+  { id: 'market', pic: 'market', year: 'Card 76', name: 'The market', place: 'Peking, now Beijing, November 1900', title: 'Lunch, and it is getting cold', at: [.516, .632],
+    text: 'Peking was taken in August. This is three months later. Ricalton says there was thin ice on the pools, and that people had put their padded coats on. Things that had been stolen from the city had been sold in this street. When he took this, it was mostly food.',
+    spots: [
+      { at: [.797, .667], zoom: .46, side: -.04, low: 0, name: 'The one in the apron', text: 'Two people have turned round to look at the camera. She, or he, is one of them.' },
+      { at: [.513, .648], zoom: .44, side: .02, low: 0, name: 'The one next to him', text: 'Everything he is wearing is padded. It was November.' },
+      { at: [.908, .703], zoom: .44, low: 0, name: 'The baskets', text: 'Ricalton saw rice, and persimmons, and a lot of cooking that he could not put a name to.' },
+      { at: [.418, .333], zoom: .62, side: .04, low: 0, name: 'The street', text: 'Soldiers from abroad had given it a new name. The card calls it Kaiser street.' },
+    ], card: 'Busy market in Chinese (Southern) Peking, on Kaiser street', who: jr, kept, url: TP(1427036) },
+  { id: 'throne', pic: 'throne', year: '1900', name: 'The throne', place: 'The Forbidden City, Peking, now Beijing, 1900', title: 'Nobody is sitting on it', at: [.607, .569],
+    text: 'The Empress Dowager and the Emperor had left in a cart, dressed as country people, the day after the foreign armies came in. A photographer from New Jersey could now walk into the hall where the Emperor received people, and put his camera down in front of the throne.',
+    spots: [
+      { at: [.708, .098], zoom: .58, side: -.03, low: 0, name: 'The board', text: '“Upright and open”, or something like it: Ricalton put “Purity and Righteousness”. Four emperors in a row got this throne because their names had been hidden in a box behind it.' },
+      { at: [.615, .428], zoom: .46, side: -.04, low: 0, name: 'The dragons', text: 'Count them if you like. Ricalton said that they held the first place, “indeed all the places”.' },
+      { at: [.513, .75], zoom: .44, side: .02, name: 'The burner', text: 'For incense. It is cold.' },
+      { at: [.354, .459], zoom: .44, side: .08, low: 0, name: 'The words at the side', text: 'Good advice, all of it. He copied some of it down, and wondered how well it fitted.' },
+    ], card: 'Sacred to the Son of Heaven, Grand Throne in the Emperor’s Palace, Forbidden City, Peking (Beijing)', who: jr, kept, url: TP(1427045) },
+  { id: 'again', pic: 'signs', year: '1900', name: 'The street, once more', place: 'Canton, now Guangzhou, 1900', title: 'Look at it again', at: [.394, .739],
+    text: 'From this street to that throne is about 1,200 miles. The last emperor gave it up in 1912, less than twelve years after Ricalton stood in front of it. The shopkeepers were still here. You can try loading one of the barrows further down this page.',
+    spots: [{ at: [.394, .834], zoom: .5, side: .04, name: 'The one in the middle', text: 'Tai Chung Loong. In nine photographs, only the shopkeepers have names.' }],
+    card: 'Street from one of the Nightwatch Bridges, Canton (Guangzhou)', who: jr, kept, url: TP(1426977) },
+];
+export const MEASURED = new Set(['signs', 'exam', 'canal', 'boats', 'admiral', 'elephants', 'barrows', 'market', 'throne']);

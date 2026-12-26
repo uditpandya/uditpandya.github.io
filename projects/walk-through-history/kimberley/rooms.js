@@ -1,0 +1,82 @@
+// Kimberley: nine stereo photographs published by Underwood & Underwood in 1900 and 1901, from the Rijksmuseum. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
+// Captions say only what the picture shows, what the card says, or what a source listed on the page says.
+const RM = id => `https://id.rijksmuseum.nl/${id}`, uu = 'Underwood & Underwood, New York', kept = 'Rijksmuseum, Amsterdam';
+export const ROOMS = [
+  { id: 'handful', pic: 'handful', year: 'Card 151', name: 'The handful', place: 'Kimberley, South Africa, about 1900', title: '“A mere handful of earth”', at: [.541, .472],
+    text: 'That is what the card calls it, and then it gives the price: $30,000. These are rough diamonds from the De Beers mines. Nobody says whose hand it is. The other eight photographs are of the town these stones built, the war that was fought around it, and the people who did the digging.',
+    spots: [
+      { at: [.599, .462], zoom: .3, name: 'The stones', text: 'They do not sparkle. Uncut diamonds look a good deal like bits of broken glass, and that was a problem for everyone who had to find them.' },
+      { at: [.353, .496], zoom: .42, side: .06, name: 'The cuff', text: 'Clean and white, with a good wool sleeve. This is not the hand that dug them up.' },
+      { at: [.771, .503], zoom: .95, side: -.02, low: 0, name: 'The sheet', text: 'Somebody has hung up a cloth, creases and all, so that there would be nothing else to look at.' },
+      { at: [.164, .472], zoom: .6, side: .04, low: 0, name: 'The rest of him', text: 'There is a whole man over here. The photographer has left him out.' },
+    ], card: 'A mere handful of earth, $30,000 worth of rough diamonds, De Beers Diamond Mines', who: uu, kept, url: RM(200357510) },
+  { id: 'road', pic: 'road', year: 'Card 146', name: 'The town', place: 'Du Toit’s Pan Road, Kimberley, 1900', title: 'Shut in for 124 days', at: [.501, .519],
+    text: 'On October 14, 1899, the soldiers of the two Boer republics closed in on Kimberley. For 124 days hardly anything got in or out. The card says this is the street after the British cavalry had come. A telegram sent just before that says there were more than 45,000 people here.',
+    spots: [
+      { at: [.622, .374], zoom: .5, low: 0, name: 'The clock', text: 'It is striking how ordinary it looks. This town had been shelled for months.' },
+      { at: [.434, .585], zoom: .4, side: .04, name: 'The cart', text: 'One horse, a woman in a hat standing beside it, and nobody in the seat. By the end of the siege people had been eating horses.' },
+      { at: [.18, .519], zoom: .56, side: .1, low: 0, name: 'The shade', text: 'Iron posts and canvas all the way down the street. You are on a dry plain, in the south, at the end of summer.' },
+      { at: [.7, .739], zoom: .6, side: -.03, name: 'The tracks', text: 'Streetcar lines. There was money here for the best of everything, and it came out of one kind of hole.' },
+    ], card: 'Du Toit’s Pan Road, Kimberley, after the siege was raised by Gen. French’s dashing advance', who: uu, kept, url: RM(200357505) },
+  { id: 'gun', pic: 'gun', year: 'Card 153', name: 'The gun', place: 'Kimberley, South Africa, about 1900', title: 'They built it themselves', at: [.52, .519],
+    text: 'The Boers’ guns could reach further than the town’s. So George Labram, an American engineer at the mines, made a bigger one in the De Beers workshops, during the siege. The card says it took 22 days. They called it Long Cecil, after Cecil Rhodes, the head of the company, who was shut in with everybody else.',
+    spots: [
+      { at: [.527, .267], zoom: .42, low: 0, name: 'Down the barrel', text: 'The back is open, and you are looking all the way through. That bright spot is daylight.' },
+      { at: [.587, .629], zoom: .42, side: -.04, name: 'The screw', text: 'This goes into the hole and turns, to close it. Everything here was cut by people who made mining machines.' },
+      { at: [.384, .574], zoom: .42, side: .04, name: 'The shell', text: 'It stands on the box like a bottle. The Boers answered with a bigger gun. One of its shells killed Labram, about a week before the siege ended.' },
+      { at: [.495, .884], zoom: .4, name: 'The shadow', text: 'A square shape with a handle on top. It looks very much like the camera that is taking this picture.' },
+    ], card: '“Long Cecil”, the wonderful gun made by an American engineer in 22 days during the siege', who: uu, kept, url: RM(200357512) },
+  { id: 'train', pic: 'train', year: 'February 22, 1900', name: 'The train', place: 'Kimberley, February 22, 1900', title: 'The first train out', at: [.522, .497],
+    text: 'A week after the siege was over. There are no seats and there is no roof: these are open trucks, and people are sitting on their luggage. The telegram had said what they had been living on. “The chief food of the whites has been bread and horseflesh for a long time past, and for the blacks meal and salt only.”',
+    spots: [
+      { at: [.6, .607], zoom: .52, side: -.02, name: 'The white sleeves', text: 'She has dressed for it. A straw hat, a long pale skirt, and a crowd of strangers’ knees.' },
+      { at: [.595, .898], zoom: .5, name: 'The nearest ones', text: 'Headscarves and shawls, packed so close that you cannot see what they are sitting on.' },
+      { at: [.522, .135], zoom: .46, low: 0, name: 'The front', text: 'It goes on like this all the way to the engine.' },
+      { at: [.641, .23], zoom: .4, side: -.05, low: 0, name: 'The one standing up', text: 'A white shirt and a dark vest. He can see where they are going.' },
+    ], card: 'First train of refugees out of Kimberley after the siege (Feb. 22nd)', who: uu, kept, url: RM(200357430) },
+  { id: 'rock', pic: 'rock', year: 'Card 149', name: 'The field', place: 'Kimberley, South Africa, about 1900', title: 'They planted rock', at: [.496, .623],
+    text: 'It looks like a plowed field, and they treated it like one. The hard blue rock from the mine was spread out here and left in the sun and the rain for months, until it began to crumble. They even ran harrows over it. Somewhere in what you are looking at, there are probably diamonds.',
+    spots: [
+      { at: [.669, .705], zoom: .4, side: -.03, name: 'A big one', text: 'This piece has a long way to go. Nobody could hurry it, so it had to lie here being valuable.' },
+      { at: [.183, .906], zoom: .42, side: .08, name: 'The crack', text: 'This is what they were waiting for.' },
+      { at: [.463, .316], zoom: .6, low: 0, name: 'The hill', text: 'The land was like this before anybody dug: flat, with a few low hills.' },
+      { at: [.851, .327], zoom: .46, side: -.08, low: 0, name: 'The white line', text: 'Something long and pale at the edge of the field. I cannot tell you what it is.' },
+    ], card: 'Diamond bearing blue rock exposed to the air to disintegrate before washing', who: uu, kept, url: RM(200357508) },
+  { id: 'compound', pic: 'compound', year: 'Card 148', name: 'The compound', place: 'A De Beers compound, Kimberley, about 1900', title: 'You could not leave until it was over', at: [.514, .591],
+    text: 'The card says “rest hour”. It is a walled yard, and these men lived in it. About three thousand of them, in one of these, on four acres. Once a man had signed on he could not go out until his contract ended. The company’s manager wrote that down himself, in a book that was proud of it.',
+    spots: [
+      { at: [.514, .23], zoom: .6, low: 0, name: 'The net', text: 'It is strung over the whole yard. It is there so that nobody can throw a diamond over the wall to a friend.' },
+      { at: [.534, .576], zoom: .34, low: 0, name: 'The one looking at you', text: 'Most of them are busy with the food. He has seen the camera.' },
+      { at: [.275, .623], zoom: .4, side: .08, name: 'The one bending over', text: 'He seems to be passing something down. There were twenty to twenty-five men to a room.' },
+      { at: [.946, .709], zoom: .44, side: -.12, name: 'The pots', text: 'Three-legged, black, and big enough for a crowd.' },
+    ], card: 'Among the African employees, rest hour in the De Beers Diamond Mining Compound', who: uu, kept, url: RM(200357507) },
+  { id: 'sorters', pic: 'sorters', year: 'Card 150', name: 'The table', place: 'Kimberley, South Africa, about 1900', title: 'The last pair of eyes', at: [.527, .648],
+    text: 'After the digging, the months in the field, the crushing and the washing, it came down to this: gravel on a table, and somebody looking at it. They made mistakes. Even people who did it for years could take a zircon for a diamond.',
+    spots: [
+      { at: [.524, .777], zoom: .36, side: .02, name: 'The hand', text: 'He is picking through one small heap at a time.' },
+      { at: [.634, .554], zoom: .56, side: -.03, low: 0, name: 'His face', text: 'You can hardly see it under the hat. All his attention is on the table.' },
+      { at: [.283, .541], zoom: .44, side: .06, low: 0, name: 'The big heap', text: 'That is what there is still to do.' },
+      { at: [.128, .483], zoom: .44, side: .12, low: 0, name: 'The one standing', text: 'He has his back to the light and he is looking down as well. Whether he is sorting or watching, the card does not say.' },
+    ], card: 'Sorting the rough diamonds, De Beers Mines', who: uu, kept, url: RM(200357509) },
+  { id: 'vats', pic: 'vats', year: 'Card 38', name: 'The gold', place: 'The Robinson Mine, Johannesburg, about 1900', title: 'And there was gold', at: [.501, .742],
+    text: 'Johannesburg is about 300 miles away, and it was only fourteen years old. The card calls this “the World’s richest Gold District”. It was in the Boer republic, and most of the mines belonged to people who were not Boers. How far that is what the war was about, historians still argue.',
+    spots: [
+      { at: [.209, .672], zoom: .4, side: .12, low: 0, name: 'The man', text: 'He is leaning out to look into the tank. It is the only thing in the picture that tells you how big they are.' },
+      { at: [.501, .86], zoom: .56, side: .02, name: 'The tank', text: 'The gold is in there. You cannot see it, because it has been dissolved.' },
+      { at: [.844, .648], zoom: .56, side: -.1, low: 0, name: 'The rest of them', text: 'One after another, as far as the light goes.' },
+      { at: [.419, .475], zoom: .6, side: .02, low: 0, name: 'The roof', text: 'What light there is comes in through the gaps.' },
+    ], card: 'Precipitating vats, extracting gold from the ore, Robinson Mine', who: uu, kept, url: RM(200348276) },
+  { id: 'village', pic: 'village', year: 'Card 164', name: 'The village', place: 'Thaba Nchu, South Africa, about 1900', title: 'They had been here all along', at: [.493, .491],
+    text: 'The card spells it Thatanchu, and calls it a Barolong village. The Barolong had lived at Thaba Nchu since the 1830s. In this war one army and then the other went over their country. The card says “Orange River Colony”. That name was a few months old, and it was British.',
+    spots: [
+      { at: [.387, .53], zoom: .54, side: .04, name: 'The ones in front', text: 'They are coming straight at the camera, and at least one of them is carrying a child.' },
+      { at: [.808, .404], zoom: .4, side: -.08, low: 0, name: 'The one with the jar', text: 'It is balanced on top of her head, and she has not put it down for the photographer.' },
+      { at: [.109, .507], zoom: .44, side: .12, name: 'The children', text: 'They have stopped at a careful distance.' },
+      { at: [.885, .294], zoom: .56, side: -.1, low: 0, name: 'The roof', text: 'Thatch, on a smooth round wall. Behind it there is another, and another.' },
+    ], card: 'Thatanchu, a Barolong Village, Orange River Colony', who: uu, kept, url: RM(200357523) },
+  { id: 'again', pic: 'handful', year: 'Card 151', name: 'The handful, once more', place: 'Kimberley, South Africa, about 1900', title: 'Look at it again', at: [.541, .472],
+    text: 'Thirty thousand dollars, in a hand with a clean white cuff. Now you know about some of the other hands. You can try telling a diamond from everything that looks like one further down this page.',
+    spots: [{ at: [.599, .462], zoom: .42, name: 'The stones', text: 'A mere handful of earth.' }],
+    card: 'A mere handful of earth, $30,000 worth of rough diamonds, De Beers Diamond Mines', who: uu, kept, url: RM(200357510) },
+];
+export const MEASURED = new Set(['handful', 'road', 'gun', 'train', 'rock', 'compound', 'sorters', 'vats', 'village']);

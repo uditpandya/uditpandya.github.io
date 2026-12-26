@@ -34,7 +34,7 @@ class Walk:
     def test_no_em_dashes(self):
         for f in list(ROOT.glob("*.js")) + list(ROOT.glob("*.html")): self.assertNotIn("\u2014", f.read_text(), f.name)
     def test_every_card_links_to_its_record(self):
-        self.assertEqual(len(re.findall(r"url: (?:LOC\(\d+\)|BPL\('\w+'\)|AUC\(\d+\)|COM\('(?:[^'\\]|\\.)+'\)|'https://www\.nga\.gov/)", js)), 10)
+        self.assertEqual(len(re.findall(r"url: (?:LOC\(\d+\)|BPL\('\w+'\)|AUC\(\d+\)|COM\('(?:[^'\\]|\\.)+'\)|'https://www\.nga\.gov/|TP\(\d+\)|RM\(\d+\))", js)), 10)
     def test_page_and_script_agree_on_names(self):
         for i in re.findall(r"'(show stage [^']+)'\.split", (TOP / "walk.js").read_text())[0].split():
             if i != "scrim": self.assertIn(f'id="{i}"', page, i)
@@ -52,6 +52,14 @@ class Australia(Walk, unittest.TestCase):
     ROOT = TOP / "australia"; SPOTS = 37; PAIRS = ["nugget", "ballarat", "hotel"]
 class Antarctica(Walk, unittest.TestCase):
     ROOT = TOP / "antarctica"; SPOTS = 37; PAIRS = ["lean", "blizzard", "landing", "tractor"]
+class GrandCanyon(Walk, unittest.TestCase):
+    ROOT = TOP / "grand-canyon"; SPOTS = 37; PAIRS = ["start", "grotto", "walls", "spring"]
+class Kimberley(Walk, unittest.TestCase):
+    ROOT = TOP / "kimberley"; SPOTS = 37; PAIRS = ["handful", "gun", "train", "compound", "village"]
+class China(Walk, unittest.TestCase):
+    ROOT = TOP / "china"; SPOTS = 37; PAIRS = ["canal", "camels", "market", "cart"]   # the camels and the cart are not in the circle
+class Water(Walk, unittest.TestCase):
+    ROOT = TOP / "down-to-the-water"; SPOTS = 37; PAIRS = ["rope", "milk", "bullock", "well", "hooghly"]
 class Catalogue(unittest.TestCase):
     """walks.json is the only list of walks: every page, link and count must have come from it."""
     def test_pages_are_built_from_the_catalogue(self):

@@ -27,6 +27,18 @@
       "about": "Stand inside nine photographs of the Australian gold rushes, from about 1870 to about 1900, from a street two months old to the room-sized camera the gold paid for, then pan for gold yourself." },
     { "slug": "antarctica", "title": "The home of the blizzard", "country": "Antarctica", "place": "Cape Denison", "lat": -67.01, "lon": 142.66, "from": 1912, "to": 1913, "script": "wind.js",
       "line": "Nine photographs from the windiest place there is.", "do": "Lean on a hundred-mile-an-hour wind",
-      "about": "Stand inside nine photographs of Douglas Mawson’s expedition to Antarctica in 1912 and 1913, the hut, the wind and the one who came back, then try to walk to the wind gauge and home again." }
+      "about": "Stand inside nine photographs of Douglas Mawson’s expedition to Antarctica in 1912 and 1913, the hut, the wind and the one who came back, then try to walk to the wind gauge and home again." },
+    { "slug": "grand-canyon", "title": "The wrong way up", "country": "United States", "place": "The Grand Canyon", "lat": 35.77, "lon": -113.37, "from": 1871, "to": 1872, "script": "tow.js",
+      "line": "Nine photographs from the Army’s trip up the Grand Canyon, against the river.", "do": "Haul a boat up a rapid without parting the rope",
+      "about": "Stand inside nine photographs from Lieutenant Wheeler’s surveys of 1871 and 1872, when the Army hauled boats up the Colorado River into the Grand Canyon, then haul one up a rapid yourself." },
+    { "slug": "kimberley", "title": "A handful of earth", "country": "South Africa", "place": "Kimberley", "lat": -28.74, "lon": 24.77, "from": 1900, "to": 1901, "script": "gems.js",
+      "line": "Nine photographs of diamonds, a siege, and the men who could not leave.", "do": "Tell a diamond from everything that looks like one",
+      "about": "Stand inside nine photographs of Kimberley in South Africa from about 1900, the diamond mines, the siege, and the walled yard where the miners lived, then find the diamonds yourself." },
+    { "slug": "china", "title": "The road to the throne", "country": "China", "place": "Canton to Peking", "lat": 39.92, "lon": 116.39, "from": 1900, "to": 1900, "script": "barrow.js",
+      "line": "Nine photographs, from a shopping street in the south to an empty throne.", "do": "Balance half a ton on one wheel",
+      "about": "Stand inside nine photographs that James Ricalton took across China in 1900, from a street in Canton to the Emperor’s empty throne, then load a Chinese wheelbarrow yourself." },
+    { "slug": "down-to-the-water", "title": "Down to the water", "country": "India", "place": "Kashmir to Calcutta", "lat": 25.31, "lon": 83.01, "from": 1903, "to": 1909, "script": "lamp.js",
+      "line": "Nine photographs of people and water, from a rope in the mountains to a river near the sea.", "do": "Send nine lamps down a river at dusk",
+      "about": "Stand inside nine photographs of people at the water in India, from a rope across a mountain river to the steps at Calcutta, then send nine lamps down a river at dusk." }
   ]
 }

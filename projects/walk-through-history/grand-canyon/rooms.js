@@ -1,0 +1,82 @@
+// The Grand Canyon: nine stereo photographs from Lieutenant George Wheeler's Army surveys of 1871 and 1872, from the Boston Public Library. `at` is a place in the photograph, [across, down] from its top left corner, 0 to 1.
+// Captions say only what the picture shows, what the card says, or what a source listed on the page says.
+const BPL = id => `https://www.digitalcommonwealth.org/search/commonwealth:${id}`, kept = 'Boston Public Library', os = 'Timothy H. O’Sullivan, for the U.S. Army', wb = 'William Bell, for the U.S. Army';
+export const ROOMS = [
+  { id: 'start', pic: 'start', year: '1871', name: 'The start', place: 'Camp Mojave, Arizona, September 15, 1871', title: 'Thirty-one days, the wrong way', at: [.499, .519],
+    text: 'Two years earlier, John Wesley Powell had gone down the Colorado River through the Grand Canyon. Lieutenant George Wheeler of the Army is about to go up it. The back of the card says how that went: 260 miles in 31 days, with the boats often carried round the rapids or dragged over rocks.',
+    spots: [
+      { at: [.186, .551], zoom: .5, side: .1, name: 'The first boat', text: 'There are four in the line. The report counts three boats and a barge from the Army.' },
+      { at: [.623, .393], zoom: .46, low: 0, name: 'The oars', text: 'Every one of them is standing straight up. In a few days, rowing will not be enough.' },
+      { at: [.356, .716], zoom: .5, side: .08, name: 'The ones who stayed', text: 'They have come out along the logs to watch them go. One turns her head, or his. The card does not mention them.' },
+      { at: [.588, .881], zoom: .62, name: 'The logs', text: 'A raft of tree trunks, tied together, with a rail down the middle.' },
+    ], card: 'The start from Camp Mojave, Arizona, September 15th, 1871', who: os, kept, url: BPL('gt54kv590') },
+  { id: 'mojave', pic: 'mojave', year: '1871', name: 'The Mojave', place: 'On the Colorado River, 1871', title: 'The people who knew the river', at: [.552, .519],
+    text: 'Captain Asquit and thirteen other Mojave men went up the river with the boats. Wheeler’s report prints his name. These two are Mojave as well, and the back of their card is headed “Types of Mojave Indians”. It gives their height. It does not say who they are.',
+    spots: [
+      { at: [.397, .433], zoom: .4, side: .06, name: 'The one sitting', text: 'He is not looking at the camera, and he is not looking at the other man either.' },
+      { at: [.786, .338], zoom: .4, side: -.08, low: 0, name: 'The one standing', text: 'One foot up on a rock. For the camera of 1871 you had to find a way to stand that you could hold.' },
+      { at: [.373, .551], zoom: .4, side: .06, name: 'The cord', text: 'It hangs from his neck to his waist. The other man has one too.' },
+      { at: [.631, .385], zoom: .62, low: 0, name: 'The river', text: 'Behind them, flat and quiet. It is the same water that the boats were pulled up.' },
+    ], card: 'Types of Mojave Indians', who: os, kept, url: BPL('gt54kv718') },
+  { id: 'mirror', pic: 'mirror', year: '1871', name: 'The mirror', place: 'Black Canyon, on the Colorado River, 1871', title: 'The sun left early', at: [.491, .535],
+    text: 'The walls of Black Canyon stood so close together that, by Wheeler’s reckoning, the river got no sun for a third of the day. The back of the card calls this place Mirror Bar, and says what you are looking at: “The walls repeated by reflection.”',
+    spots: [
+      { at: [.316, .547], zoom: .36, side: .05, name: 'Three small marks', text: 'They look like people, at the edge of the sand. If they are, use them to measure the wall.' },
+      { at: [.277, .739], zoom: .6, side: .05, name: 'The same wall again', text: 'Turn the picture over and it would be hard to say which half was the real one.' },
+      { at: [.779, .349], zoom: .4, side: -.08, low: 0, name: 'Not birds', text: 'Something has eaten into the print. There are more of these marks in the water.' },
+      { at: [.656, .267], zoom: .6, side: -.03, low: 0, name: 'The way on', text: 'Through that gap, round a corner, and then another one.' },
+    ], card: 'View down Black Cañon, from Mirror Bar. The walls repeated by reflection', who: os, kept, url: BPL('gt54kv654') },
+  { id: 'grotto', pic: 'grotto', year: '1871', name: 'The spring', place: 'Grotto Spring, Grand Canyon, October 1871', title: 'Water that builds its own roof', at: [.495, .576],
+    text: 'On October 8 they were passing springs, and naming them: Tufa, Grotto, Baptismal Font, Holy Water Cup. The water here comes out of the rock above full of minerals, and leaves them behind as it falls. This whole overhanging shape is something it has made.',
+    spots: [
+      { at: [.214, .497], zoom: .6, side: .12, name: 'The rock', text: 'The card calls it umbrella-shaped, and gives the stone its name, tufa. It grows as long as the spring runs.' },
+      { at: [.524, .765], zoom: .36, name: 'The light in the dark', text: 'You are seeing right through. That bright scrap is the beach on the other side.' },
+      { at: [.767, .182], zoom: .6, side: -.05, low: 0, name: 'The walls', text: '3,500 feet on either side, says the card.' },
+      { at: [.878, .941], zoom: .4, side: -.08, name: '136', text: 'Somebody has written on the photograph. You will find more of these numbers as you go on.' },
+    ], card: 'Grotto Spring, Grand Cañon, Colorado River', who: os, kept, url: BPL('c534j551v') },
+  { id: 'walls', pic: 'walls', year: '1871', name: 'The walls', place: 'Near Diamond Creek, Grand Canyon, October 1871', title: 'Three miles to the top', at: [.553, .497],
+    text: 'It has been a bad two weeks. Fifteen rapids in one day. A boat swamped, and Wheeler’s papers gone with it. Food so short that he slept with the rations under his pillow. On October 19 they reached Diamond Creek, where they could get out. Now look for the people.',
+    spots: [
+      { at: [.382, .831], zoom: .36, side: .05, name: 'By the water', text: 'One man, sitting in what looks like one of the boats.' },
+      { at: [.668, .658], zoom: .34, name: 'On his feet', text: 'A man standing in the rocks, with his arms at his sides. Without him you would think that this was a small hill.' },
+      { at: [.849, .513], zoom: .34, side: -.07, low: 0, name: 'Higher up', text: 'Another one, very small, standing against the rock.' },
+      { at: [.819, .23], zoom: .6, side: -.05, low: 0, name: 'The top', text: 'The card did the sum: 1,500 feet up to the first shelf, 3,500 more above that, and three miles from the camera.' },
+    ], card: 'View of Grand Cañon walls, near mouth of Diamond River', who: os, kept, url: BPL('gt54kv743') },
+  { id: 'packers', pic: 'packers', year: '1871', name: 'The mules', place: 'Arizona, 1871', title: 'The other way to get there', at: [.503, .576],
+    text: 'Most of an expedition is carrying things. The rest of Wheeler’s men crossed Arizona by land that year, and everything they ate or slept in went on an animal’s back. The card says exactly what is here: “Pack mule, Pack and Packers.”',
+    spots: [
+      { at: [.204, .426], zoom: .4, side: .08, low: 0, name: 'The one on the left', text: 'Tall boots, a wide hat, and what looks like a holster on his belt.' },
+      { at: [.845, .442], zoom: .4, side: -.08, low: 0, name: 'The one on the right', text: 'He has one hand in his pocket. Neither of them is named.' },
+      { at: [.634, .379], zoom: .42, side: -.04, low: 0, name: 'The antlers', text: 'Tied on top, above everything else they had to bring.' },
+      { at: [.395, .615], zoom: .46, side: .02, name: 'The others', text: 'A whole row of them behind, heads down. This one was picked to have its picture taken.' },
+    ], card: 'Mountain transportation. Pack mule, Pack and Packers', who: os, kept, url: BPL('gt54kv77x') },
+  { id: 'kanab', pic: 'kanab', year: '1872', name: 'The side canyon', place: 'The mouth of Kanab Creek, Grand Canyon, 1872', title: 'A year later, from the other side', at: [.495, .428],
+    text: 'In 1872 the Army sent a different photographer, William Bell, and he came at the canyon by land. This is where Kanab Creek runs out into it. The card says these gorges lie about 3,500 feet below the country around them, and that the walls are too steep to climb.',
+    spots: [
+      { at: [.509, .333], zoom: .8, low: 0, name: 'The pale wall', text: 'It is paler because it is further away. That is all the air there is between you and it.' },
+      { at: [.278, .755], zoom: .42, side: .06, name: 'The bright place', text: 'Water, where the light gets in. Almost everywhere else the walls are in the way.' },
+      { at: [.641, .884], zoom: .56, side: -.02, name: 'The creek', text: 'More stones than water. This was the road.' },
+      { at: [.117, .333], zoom: .6, side: .14, low: 0, name: 'The near wall', text: 'You can count the layers, one on top of another, like the edge of a book.' },
+    ], card: 'Mouth of Kanab Creek, Grand Cañon of the Colorado River', who: wb, kept, url: BPL('gt54kv86w') },
+  { id: 'spring', pic: 'spring', year: '1872', name: 'The shower', place: 'The canyon of Kanab Creek, 1872', title: '69 degrees', at: [.497, .648],
+    text: '“In the foreground is a dripping spring affording a shower bath,” says the back of this card. Then, because this was a survey and surveys measure things, it gives the temperature: 69° Fahrenheit.',
+    spots: [
+      { at: [.66, .887], zoom: .34, side: -.02, name: 'Two men', text: 'One is sitting by the water. The other is standing by what looks like a fire, with the camp things spread round it.' },
+      { at: [.245, .554], zoom: .6, side: .08, name: 'The green', text: 'It hangs down the rock wherever the water comes out. There is nothing like it on the dry side.' },
+      { at: [.138, .176], zoom: .6, side: .1, low: 0, name: 'The overhang', text: 'Bell put his camera underneath it, so that the roof comes into the picture.' },
+      { at: [.847, .459], zoom: .6, side: -.06, low: 0, name: 'The other wall', text: 'The sun is on it. Down where the men are, it is already evening.' },
+    ], card: 'The Cañon of Kanab Creek, near its junction with the Grand Cañon of the Colorado', who: wb, kept, url: BPL('gt54kv807') },
+  { id: 'rim', pic: 'rim', year: '1872', name: 'The edge', place: 'Above the Grand Canyon, near the foot of Toroweap Valley, 1872', title: 'From the top', at: [.414, .522],
+    text: 'The river is at the bottom of this. Wheeler’s boats never got so far: they had stopped at Diamond Creek, nearly fifty miles downstream. Bell came by land, set up his camera on the sandstone and pointed it at nothing.',
+    spots: [
+      { at: [.072, .519], zoom: .36, side: .12, name: 'The man on the edge', text: 'He has drawn up his knees, and his hands are at his face. He may be looking through something.' },
+      { at: [.785, .475], zoom: .52, side: -.08, low: 0, name: 'The balanced rock', text: 'The card says these rounded rocks are sandstone. It does not say how long this one has been sitting there.' },
+      { at: [.307, .239], zoom: .6, side: .03, low: 0, name: 'The far side', text: 'Thin layers, all of them level. That wall is on the other side of the drop.' },
+      { at: [.365, .821], zoom: .56, side: .02, name: 'Down', text: 'Where the light goes grey between the two rocks, there is no ground for a very long way.' },
+    ], card: 'Grand Cañon of the Colorado River, northern wall, near the foot of To-ro-weap Valley', who: wb, kept, url: BPL('gt54kv98p') },
+  { id: 'again', pic: 'start', year: '1871', name: 'The start, once more', place: 'Camp Mojave, Arizona, September 15, 1871', title: 'Look at it again', at: [.499, .519],
+    text: 'The card says that this was “the first and only one to ascend the Colorado through the Grand Cañon”. Read on, and it says how far: to Diamond Creek. The canyon is 277 miles long. Diamond Creek is 52 miles up from the bottom of it. You can try hauling a boat up a rapid further down this page.',
+    spots: [{ at: [.356, .716], zoom: .62, side: .08, name: 'The ones who stayed', text: 'They lived on this river. They could probably have told him.' }],
+    card: 'The start from Camp Mojave, Arizona, September 15th, 1871', who: os, kept, url: BPL('gt54kv590') },
+];
+export const MEASURED = new Set(['start', 'mojave', 'mirror', 'grotto', 'walls', 'packers', 'kanab', 'spring', 'rim']);
