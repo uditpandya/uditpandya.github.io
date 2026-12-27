@@ -127,3 +127,4 @@
 }
 @media (max-width: 720px) { .lk-stage { height: clamp(450px, calc(100svh - 302px), 760px); } .lk-card { left: 28px; right: 28px; } .edits { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .mug { filter: drop-shadow(0 0 .8px #12161E) drop-shadow(0 1px 1.5px rgb(10 16 32 / .35)); } } :root[data-theme="light"] .mug { filter: drop-shadow(0 0 .8px #12161E) drop-shadow(0 1px 1.5px rgb(10 16 32 / .35)); }
+@media (max-width: 1000px) { #zoom { display: flex; bottom: 176px; right: 18px; gap: 8px; } #zoom button { border-radius: 999px; min-height: 44px; min-width: 44px; } #zoom button[data-z="reset"] { font-size: 14px; } }

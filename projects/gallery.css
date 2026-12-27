@@ -83,3 +83,11 @@
 
 /* cards glide to their new places when the filter changes */
 ::view-transition-group(*) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+
+/* the newest project leads, across the full width */
+@media (min-width: 1080px) {
+  [data-view="grid"] .proj:first-child { grid-column: 1 / -1; flex-direction: row; } [data-view="grid"] .proj:first-child .shot { flex: 0 0 58%; aspect-ratio: auto; height: 400px; border: 0; border-right: 1px solid var(--rule); }
+  [data-view="grid"] .proj:first-child .body { justify-content: center; gap: 12px; padding: 32px 40px; } [data-view="grid"] .proj:first-child h2 { font-size: 38px; line-height: 1.1; } [data-view="grid"] .proj:first-child p { font-size: 17px; } [data-view="grid"] .proj:first-child .topics { margin: 6px 0 0; }
+}
+/* phones: the heart sits beside the title, not behind it */
+@media (max-width: 760px) { .band.short { padding-top: 26px; } .band.short #stage { left: 46%; right: -6%; top: 0; width: auto; height: 170px; opacity: .95; } .band.short h1 { min-height: 104px; display: flex; align-items: center; } }

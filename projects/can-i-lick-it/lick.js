@@ -176,7 +176,7 @@ marks(); $('blind').setAttribute('aria-checked', S.blind);
 const reserve = () => sheet.matches ? { top: 104, bottom: card.offsetHeight + 16 } : { top: 58, bottom: 56 };
 try {
   if (q.flat) throw new Error('flat');
-  const { makeScene } = await import('./scene.js?v=3');
+  const { makeScene } = await import('./scene.js?v=4');
   view = makeScene({ stage, labels: $('labels'), E, S, still, manual: q.clock === 'manual', reserve, shown, onPick: i => (i < 0 ? select(-1) : lick(i)), onHover: hover });
 } catch (err) { if (err.message !== 'flat') console.warn('3D view unavailable, showing the flat table.', err); view = flat(); }
 $('msg').remove(); chips(); draw(); view.refreshAll(); view.resize();

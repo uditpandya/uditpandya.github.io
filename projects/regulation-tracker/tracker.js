@@ -40,8 +40,8 @@ async function start() {
   Object.assign($('day'), { min: A, max: B, value: st.day }); past(); spread(); load(); ready = true;
   update();
   try {
-    const { globe, VIEWS } = await import('./globe.js?v=6');
-    map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip });
+    const { globe, VIEWS } = await import('./globe.js?v=7');
+    map = await globe({ box: $('globe'), css, names: [...new Set(items.map(r => r.w))], pick: k => { st.sel = null; go('place', k); }, tip, keep: () => { const b = $('view').getBoundingClientRect(); return ['.rt-title', '#topics', '.rt-now', '.rt-right', '.time', '#legend', '#rule'].map(q => document.querySelector(q)).filter(e => e && !e.hidden && e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [r.left - b.left - 4, r.top - b.top - 4, r.right - b.left + 4, r.bottom - b.top + 4]; }); } });
     $('jump').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('') + '<button data-z=".8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>';
     $('jump').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.v ? map.fly(VIEWS[b.dataset.v]) : map.zoom(+b.dataset.z); };
     new MutationObserver(() => map.paint()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => map.paint());
@@ -53,7 +53,7 @@ let byPlace = {}, upcoming = [], sorted = [];
 function gather() {
   byPlace = {}; const day = iso(st.day);
   for (const { r, v } of matching(day, true)) { if (v.s === 'ended') continue; const d = byPlace[r.w] ??= { n: 0, total: 0, soon: null, stage: undefined }; d.total++; const live = LIVE.includes(v.s); if (live) d.n++;
-    if (live) d.stage = 'live'; else if (v.s === 'adopted' && d.stage !== 'live') d.stage = 'adopted'; else if (v.s === 'proposed' && !d.stage) d.stage = 'proposed'; const x = v.next[0]?.d; if (x && (!d.soon || x < d.soon)) d.soon = x; }
+    if (live) d.stage = 'live'; else if (v.s === 'adopted' && d.stage !== 'live') d.stage = 'adopted'; else if (v.s === 'proposed' && !d.stage) d.stage = 'proposed'; d.near = (d.near || 0) + v.next.filter(p => num(p.d) - st.day <= 90).length; const x = v.next[0]?.d; if (x && (!d.soon || x < d.soon)) d.soon = x; }
 }
 const sums = d => d ? `${d.n} in effect, ${d.total - d.n} adopted, paused or proposed${d.soon ? `. Next date ${nice(d.soon)}` : ''}` : 'Nothing listed here for these filters';
 function tip(k, e) { const t = $('tip'); t.hidden = !k; if (!k) return; t.innerHTML = `<b>${esc(k)}</b><br>${sums(byPlace[k])}`; const b = $('view').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; t.style.transform = `translate(${Math.max(6, Math.min(b.width - t.offsetWidth - 6, x - t.offsetWidth / 2))}px,${y > t.offsetHeight + 24 ? y - t.offsetHeight - 18 : y + 22}px)`; }
@@ -72,12 +72,13 @@ function matching(day, anywhere) {
   }
   return out;
 }
-function update() {
+let lastCount = 0;
+function update(light) {
   const day = iso(st.day), c = {}, all = matching(day); all.forEach(o => o.r.tp.forEach(t => c[t] = (c[t] || 0) + 1)); shown = all.filter(o => !st.tp || o.r.tp.includes(st.tp)); gather();
   $('topics').innerHTML = lanes.map(t => `<button data-t="${t}" aria-pressed="${st.tp === t}">${dot(t)}${TOPICS[t]} <b>${c[t] || 0}</b></button>`).join('');
-  $('dayout').textContent = nice(day) + (day === TODAY ? ' (today)' : ''); $('today').hidden = day === TODAY;
-  next(day); list(day); card(day); if (view === 'map') map?.draw(byPlace, st.place); else view3?.draw();
-  $('wide').innerHTML = ['US federal', 'European Union'].map(k => `<button data-k="${k}" aria-pressed="${st.place === k}">${k} <b>${byPlace[k]?.total || 0}</b></button>`).join(''); remember();
+  $('dayout').textContent = day === TODAY ? `Today, ${nice(day)}` : nice(day); $('today').hidden = day === TODAY; const live = shown.filter(o => LIVE.includes(o.v.s)).length; $('count').textContent = live.toLocaleString('en-US'); $('countl').textContent = `${st.tp ? TOPICS[st.tp].replace(' (ADMT)', '').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase()) + ' ' : ''}${live === 1 ? 'law or rule' : 'laws and rules'} in effect${st.place ? `, ${st.place === '*us' ? 'all US states and cities' : st.place}` : ''}`; $('day').setAttribute('aria-valuetext', nice(day)); const hk = `${A}|${st.tp}|${st.place}|${st.stage}|${st.year}|${st.q}`; if (hk !== histKey) { histKey = hk; hist(); } $('hist').style.setProperty('--at', (st.day - A) / (B - A));
+  if (!light) { next(day); list(day); } card(day); if (view === 'map') map?.draw(byPlace, st.place); else view3?.draw();
+  $('wide').innerHTML = ['US federal', 'European Union'].map(k => `<button data-k="${k}" aria-pressed="${st.place === k}">${k} <b>${byPlace[k]?.n || byPlace[k]?.total || 0}</b></button>`).join(''); remember();
 }
 // The page's state lives in its address, so any view can be shared or bookmarked.
 const KEYS = { topic: 'tp', place: 'place', stage: 'stage', year: 'year', q: 'q', law: 'sel' };
@@ -105,13 +106,28 @@ function spread() {
   const by = {}; for (const l of [...L].sort((p, q) => p.a < q.a ? -1 : 1)) (by[l.a.slice(0, 4)] ??= []).push(l.r);
   $('spreadl').innerHTML = Object.entries(by).map(([Y, R]) => `<li><b>${Y}</b><span>${R.map(r => `<button class="ln" data-id="${esc(r.id)}">${esc(r.w)}</button>`).join(', ')}</span></li>`).join('');
 }
+// Bars over the slider: how many laws and rules took effect in each quarter, for the filters in use.
+let histKey = '';
+const start1 = r => r.e.find(e => e.d && (e.k === 'effective' || e.k === 'applies'));
+function hist() {
+  const n = 124, c = new Array(n).fill(0), all = items.filter(r => (!st.tp || r.tp.includes(st.tp)) && (st.place === '*us' ? r.st : !st.place || r.w === st.place) && (!st.q || r.low.includes(st.q))); for (const r of all) { const e = start1(r); if (e) { const i = Math.floor((num(e.d) - A) / (B - A) * n); if (i >= 0 && i < n) c[i]++; } }
+  const m = Math.max(1, ...c); $('hist').innerHTML = `<svg viewBox="0 0 ${n * 4} 40" preserveAspectRatio="none">${c.map((v, i) => v ? `<rect x="${i * 4 + .5}" y="${(40 - 38 * Math.sqrt(v / m)).toFixed(1)}" width="3" height="${(38 * Math.sqrt(v / m)).toFixed(1)}"/>` : '').join('')}</svg>`;
+}
+// While the years play, name the laws as they start.
+let starts = null, feed = [];
+function name(from, to) {
+  starts ??= items.map(r => ({ r, e: start1(r) })).filter(o => o.e).sort((a, b) => a.e.d < b.e.d ? -1 : 1); const a = iso(from), b = iso(to), x = starts.filter(o => o.e.d > a && o.e.d <= b && (!st.tp || o.r.tp.includes(st.tp)) && (st.place === '*us' ? o.r.st : !st.place || o.r.w === st.place));
+  if (!x.length) return; x.sort((p, q) => !!p.r.ctx - !!q.r.ctx); feed = [...feed, ...x.slice(-3)].slice(-4); $('feed').innerHTML = feed.map(o => `<li><i class="dot" style="--c:var(--t-${o.r.tp[0]})"></i><span><b>${esc(o.r.t)}</b> ${esc(o.r.w)}, ${o.e.d.slice(0, 4)}</span></li>`).join('');
+}
+let moreNext = false; $('nmore').onclick = () => { moreNext = true; next(iso(st.day)); };
 function next(day) {
   const by = {};
   for (const { r, v } of shown) for (const p of v.next) (by[p.d] ??= []).push({ r, n: p.e.n });
   const days = Object.keys(by).sort(), soon = days.filter(d => num(d) - num(day) <= 90).reduce((s, d) => s + by[d].length, 0);
   upcoming = days.flatMap(d => by[d].map(x => ({ ...x, d }))); $('ics').hidden = !upcoming.length; $('ics').textContent = `Add ${upcoming.length === 1 ? 'this date' : `all ${upcoming.length} dates`} to a calendar`;
   $('nh').textContent = soon ? `${soon} ${soon === 1 ? 'date' : 'dates'} in the next 90 days` : 'What comes next';
-  $('next').innerHTML = days.slice(0, 12).map(d => `<li><time datetime="${d}">${nice(d)}<small>${Math.round(num(d) - num(day))} days</small></time><ul>${by[d].map(({ r, n }) => `<li><button data-id="${esc(r.id)}">${dot(r.tp[0])}<span><b>${esc(r.t)}</b><small>${esc(r.w)}. ${esc(n)}</small></span></button></li>`).join('')}</ul></li>`).join('') || '<li class="none">No dates are set after this day for what you have chosen.</li>';
+  let left = moreNext ? 1e9 : 8; const cut = days.map(d => [d, by[d].slice(0, Math.max(0, left)), left -= by[d].length]).filter(x => x[1].length); $('nmore').hidden = moreNext || upcoming.length <= 8; $('nmore').textContent = `Show all ${upcoming.length} dates`;
+  $('next').innerHTML = cut.map(([d, on]) => `<li><time datetime="${d}">${nice(d)}<small>${Math.round(num(d) - num(day))} days</small></time><ul>${on.map(({ r, n }) => `<li><button data-id="${esc(r.id)}">${dot(r.tp[0])}<span><b>${esc(r.t)}</b><small>${esc(r.w)}. ${esc(n)}</small></span></button></li>`).join('')}</ul></li>`).join('') || '<li class="none">No dates are set after this day for what you have chosen.</li>';
 }
 // Each column: heading, sort value, first direction (true is largest or latest first).
 const COLS = { name: ['Law or rule', o => o.r.t.toLowerCase(), false], place: ['Place', o => o.r.w.toLowerCase(), false], topic: ['Topic', o => o.r.lane, false],
@@ -128,7 +144,7 @@ function list() {
 // The background: hand-written context, grouped by when each law began.
 function past() {
   const eras = [['Before 2010', '0', '2010'], ['2010 to 2017', '2010', '2018'], ['2018 to 2021', '2018', '2022'], ['2022 to 2024', '2022', '2025'], ['2025 and later', '2025', '9']];
-  $('past').innerHTML = eras.map(([n, a, b], i) => { const x = items.filter(r => r.ctx && r.first >= a && r.first < b).sort((p, q) => p.first < q.first ? -1 : 1); return x.length ? `<details${i ? '' : ' open'}><summary>${n} <span>${x.length}</span></summary><ol>${x.map(r => `<li><time>${r.first.slice(0, 4)}</time><div><button data-id="${esc(r.id)}">${dot(r.tp[0])}${esc(r.t)}</button><p>${esc(r.ctx)}</p></div></li>`).join('')}</ol></details>` : ''; }).join('');
+  $('past').innerHTML = eras.map(([n, a, b]) => { const x = items.filter(r => r.ctx && r.first >= a && r.first < b).sort((p, q) => p.first < q.first ? -1 : 1); return x.length ? `<details><summary>${n} <span>${x.length}</span></summary><ol>${x.map(r => `<li><time>${r.first.slice(0, 4)}</time><div><button data-id="${esc(r.id)}">${dot(r.tp[0])}${esc(r.t)}</button><p>${esc(r.ctx)}</p></div></li>`).join('')}</ol></details>` : ''; }).join('');
 }
 // A state with nothing listed is still a place you can pick, so the menu gets it for as long as it is chosen.
 function go(_, k) { const s = $('place'); if (k && ![...s.options].some(o => o.value === k)) s.add(new Option(k, k)); s.value = k; set('place', k); }
@@ -197,7 +213,7 @@ async function scene() {
   function render() {
     raf = 0; const w = box.clientWidth, h = box.clientHeight, asp = w / h, r = (asp > 1.5 ? 36 : asp > 1 ? 44 : Math.min(96, 56 / asp)) * cv.z;
     cam.aspect = asp; cam.position.set(Math.sin(cv.th) * Math.sin(cv.ph) * r, Math.cos(cv.ph) * r + 3, Math.cos(cv.th) * Math.sin(cv.ph) * r); cam.lookAt(0, 2.2, 0);
-    if (!$('rule').hidden) cam.setViewOffset(w, h, w > 640 ? 200 : 0, w > 640 ? 0 : h * .3, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); ren.render(sc, cam);
+    if (!$('rule').hidden) cam.setViewOffset(w, h, w > 640 ? 90 : 0, w > 640 ? 0 : h * .3, w, h); else if (w > 900) cam.setViewOffset(w, h, -w * .06, h * .05, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); ren.render(sc, cam);
     const used = []; if (hov) { tip.p.set(...hov.p); tip.e.innerHTML = `<b>${esc(hov.r.t)}</b><br>${nice(hov.t.d)}. ${esc(hov.t.e.n)}`; }
     for (const l of [tip, now, ...labs.filter(l => l !== tip && l !== now)]) {
       if (l === tip && !hov) { l.e.style.visibility = 'hidden'; continue; }
@@ -221,7 +237,7 @@ async function scene() {
 $('rule').onclick = e => { const b = e.target.closest('[data-id],[data-k]'); if (!b) return; if (b.dataset.id) { st.sel = b.dataset.id; update(); } else { st.sel = null; go('place', b.dataset.k); } };
 $('wide').onclick = e => { const b = e.target.closest('button'); if (b) { const k = st.place === b.dataset.k ? '' : b.dataset.k; st.sel = null; go('place', k); } };
 $('views').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.w); };
-const stop = () => { clearInterval(timer); timer = 0; $('play').textContent = 'Play'; }, goto = d => { st.day = d; $('day').value = d; update(); };
+const stop = () => { if (!timer) return; clearInterval(timer); timer = 0; $('play').textContent = 'Play the years'; $('view').classList.remove('playing'); map?.spin(0); update(); }, goto = d => { st.day = d; $('day').value = d; update(); };
 $('topics').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tp = st.tp === b.dataset.t ? '' : b.dataset.t; update(); document.querySelector(`[data-t=${b.dataset.t}]`).focus(); };
 function set(k, v) { st[k] = v; st.more = PAGE; update(); };
 $('place').onchange = e => { st.sel = null; set('place', e.target.value); }; $('stagef').onchange = e => set('stage', e.target.value); $('year').onchange = e => set('year', e.target.value); $('q').oninput = e => set('q', e.target.value.trim().toLowerCase());
@@ -232,7 +248,8 @@ $('cols').onclick = e => { const b = e.target.closest('button'); if (b) { order(
 $('sort').onchange = e => order(e.target.value); $('dir').onclick = () => { st.down = !st.down; list(); }; $('more').onclick = () => { st.more += PAGE; list(); };
 $('span').onchange = e => { SPAN[view] = e.target.value; A = num(e.target.value); $('day').min = A; if (st.day < A) st.day = A; $('day').value = st.day; update(); view3?.span(); };
 $('day').oninput = e => { stop(); st.day = +e.target.value; update(); }; $('today').onclick = () => { stop(); goto(num(TODAY)); }; $('reset').onclick = () => view3?.reset();
-$('play').onclick = () => { if (timer) return stop(); if (!items.length) return; if (st.day >= B) st.day = A; $('play').textContent = 'Pause'; timer = setInterval(() => { goto(Math.min(B, st.day + 10)); if (st.day >= B) stop(); }, 90); };
+$('play').onclick = () => { if (timer) return stop(); if (!items.length) return; if (st.day >= num(TODAY)) st.day = A; st.sel = null; feed = []; $('feed').innerHTML = ''; $('view').classList.add('playing'); $('play').textContent = 'Pause'; if (view === 'map' && !st.place) map?.spin(-5);
+  let t0 = performance.now(); timer = setInterval(() => { const t = performance.now(), dt = Math.min(.6, (t - t0) / 1000); t0 = t; const was = st.day, y = +iso(was).slice(0, 4), end = was < num(TODAY) ? num(TODAY) : B; st.day = Math.min(end, was + Math.max(1, Math.round(dt * (y < 2010 ? 800 : y < 2017 ? 450 : y < 2023 ? 210 : 120)))); $('day').value = st.day; name(was, st.day); update(true); if (st.day >= end) stop(); }, 100); };
 $('link').onclick = e => share.copy(e.target);
 $('csv').onclick = () => share.csv('laws-and-rules.csv', [['Law or rule', 'Place', 'Topics', 'Stage', 'Started', 'Latest step', 'What it was', 'Next date', 'What it is', 'What it does', 'Source', 'Official'], ...sorted.map(({ r, v }) => [r.t, r.w, r.tp.join('; '), STAGES[v.s], r.first, v.pts.at(-1).d, v.pts.at(-1).e.n, v.next[0]?.d, v.next[0]?.e.n, r.what, sources(r)[0][0], r.official !== false ? 'yes' : 'no'])]);
 $('ics').onclick = () => share.ics('regulation-dates.ics', upcoming.map(({ r, n, d }) => ({ id: `${r.id}-${d}`, d, t: `${r.t} (${r.w})`, n: `${n}. Not legal advice: check the source.`, u: sources(r)[0][0] })));

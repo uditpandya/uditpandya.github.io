@@ -39,6 +39,10 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; transition: opacity .7s; cursor: grab; }
 canvas#gl:active { cursor: grabbing; }
+/* a veil of the room's own colour behind the words, so they read over walls and furniture */
+main::before, main::after { content: ""; position: fixed; z-index: 1; pointer-events: none; transition: opacity .6s; } main::before { left: 0; top: 0; width: min(620px, 60vw); height: 400px; background: radial-gradient(100% 100% at 0% 0%, color-mix(in srgb, var(--bg) 94%, transparent) 38%, transparent); } main::after { right: 0; top: 0; width: min(460px, 44vw); height: 380px; background: radial-gradient(100% 100% at 100% 0%, color-mix(in srgb, var(--bg) 92%, transparent) 36%, transparent); }
+body.lensing main::before { opacity: 0; } body::after { content: ""; position: fixed; z-index: 1; inset: auto 0 0; height: 210px; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 92%, transparent) 20%, transparent); }
+@media (max-width: 760px) { main::before { width: 100%; height: 250px; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 95%, transparent) 62%, transparent); } main::after { display: none; } body::after { height: 270px; background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 95%, transparent) 66%, transparent); } }
 .num { font-variant-numeric: tabular-nums; }
 a { color: var(--goldt); }
 
@@ -177,6 +181,6 @@ dialog input { width: 100%; height: 48px; border-radius: 24px; border: 1px solid
 <script src="cohort.js"></script><script src="physio.js"></script><script src="chem.js"></script><script src="conditions-more.js"></script><script src="conditions-acute.js"></script><script src="conditions/acute/a.js"></script><script src="conditions/acute/b.js"></script><script src="conditions/acute/c.js"></script><script src="conditions/acute/d.js"></script><script src="micro-data.js"></script><script src="lib-engine.js"></script>
 <script src="signs.js"></script><script src="commons.js"></script><script src="reason.js"></script><script src="bedside-chart.js"></script><script src="listen.js"></script><script src="checked.js"></script><script src="long.js"></script><script src="clinic.js"></script><script src="ward.js"></script>
 <script src="bedside.js"></script>
-<script type="module" src="bedside3d.js"></script>
+<script type="module" src="bedside3d.js?v=2"></script>
 </body>
 </html>

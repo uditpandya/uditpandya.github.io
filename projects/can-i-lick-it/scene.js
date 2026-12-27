@@ -160,7 +160,7 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     R.box.copy(a.box); // Fit the camera to the corners of every slab and to the room its labels need.
     R.pts = a.marks.map(m => m.side === 'under' ? m.at.clone().add(V(0, W < 700 ? -3.4 : -1.6, 0)) : m.side === 'left' ? m.at.clone().add(V(-2.6, 0, 0)) : m.at);
     a.pos.forEach((p, i) => { for (const x of [-.5, .5]) for (const y of [-.5, .5]) R.pts.push(V(x, y, .6).applyQuaternion(a.quat[i]).add(p)); }); R.fit = fitDist(); R.atTo.copy(a.box.getCenter(V()));
-    if (was !== view) { R.azTo = c.az; R.elTo = c.el; R.zoom = 1; if (view !== 'tower') R.az = ((R.az + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
+    if (was !== view) { R.azTo = c.az; R.elTo = c.el; R.zoom = 1; cv.style.touchAction = ''; if (view !== 'tower') R.az = ((R.az + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
     R.distTo = R.fit * R.zoom;
     if (first || snap || still) { R.az = R.azTo; R.el = R.elTo; R.dist = R.distTo; R.at.copy(R.atTo); sunDir.copy(SUN[view]); }
     setLabels(a.marks); swapAt = first || still || snap ? 0 : now + 900;
@@ -350,6 +350,7 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (pinch) zoom(pinch / d); pinch = d; if (drag) drag.moved = true; return; }
     if (drag && fingers.size === 1) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 7) drag.moved = true;
+      if (drag.moved && e.pointerType === 'touch' && close()) { slide(e.clientX - (drag.lx ?? drag.x), e.clientY - (drag.ly ?? drag.y)); drag.lx = e.clientX; drag.ly = e.clientY; R.idle = clock() + 6000; return; }
       if (drag.moved) { R.azTo = drag.az - dx * .0055; if (e.pointerType !== 'touch') R.elTo = drag.el + dy * .0045; bound(); R.idle = clock() + 6000; setHover(-1, e); }
     } else if (e.pointerType !== 'touch') setHover(pick(e), e);
   });
@@ -358,8 +359,11 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
   cv.addEventListener('pointercancel', lift); cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') setHover(-1, e); });
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(Math.exp(e.deltaY * .0025)); }, { passive: false });
   function setHover(i, e) { if (i !== hover) { hover = i; cv.style.cursor = i >= 0 ? 'pointer' : ''; } onHover(i, e); }
-  function zoom(f) { R.zoom = clamp(R.zoom * f, .3, 1.5); R.distTo = R.fit * R.zoom; R.idle = clock() + 6000; }
-  function reset() { const c = CAM[R.view]; R.zoom = 1; R.distTo = R.fit; R.azTo = R.view === 'tower' ? R.az : c.az; R.elTo = c.el; }
+  // Close up on a touch screen, one finger moves across the table instead of turning it.
+  const close = () => R.zoom < .92 && R.view !== 'tower', sr = V(), su = V();
+  function slide(dx, dy) { const k = 2 * R.dist * Math.tan(cam.fov * Math.PI / 360) / H; sr.setFromMatrixColumn(cam.matrixWorld, 0); su.setFromMatrixColumn(cam.matrixWorld, 1); R.atTo.addScaledVector(sr, -dx * k).addScaledVector(su, dy * k); R.box.clampPoint(R.atTo, R.atTo); }
+  function zoom(f) { const was = close(); R.zoom = clamp(R.zoom * f, .3, 1.5); R.distTo = R.fit * R.zoom; R.idle = clock() + 6000; cv.style.touchAction = close() ? 'none' : ''; if (was && !close()) R.box.getCenter(R.atTo); }
+  function reset() { const c = CAM[R.view]; R.zoom = 1; cv.style.touchAction = ''; R.box.getCenter(R.atTo); R.distTo = R.fit; R.azTo = R.view === 'tower' ? R.az : c.az; R.elTo = c.el; }
   // Bring your pick round to the front of the tower.
   function face(i) { if (R.view !== 'tower' || i < 0) return; const a = Math.atan2(tiles[i].p1.x, tiles[i].p1.z); R.azTo = R.az + Math.atan2(Math.sin(a - R.az), Math.cos(a - R.az)); R.idle = clock() + 6000; }
 
