@@ -1,4 +1,4 @@
-import * as Play from '../../assets/play.js?v=1';
+import * as Play from '../../assets/play.js?v=2';
 // Call the arrival: a real cloud has left the Sun. When does it hit Earth? Scored against the shock NASA recorded.
 const AU = 149597870.7, FROM = 21.5 * 695700, LO = 12, HI = 120, ROUNDS = 5, PRO = 13; // PRO: mean absolute error, in hours, of the best models in Riley et al. 2018
 const RAD = Math.PI / 180, hrs = h => `${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`;

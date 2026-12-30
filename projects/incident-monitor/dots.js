@@ -1,6 +1,6 @@
 // One dot is one public record. Pick a question and the same dots rearrange into its answer.
 // Every arrangement is written once into buffers; the vertex shader flies each dot from the last one to the next.
-import * as Play from "/assets/play.js?v=1";
+import * as Play from "/assets/play.js?v=2";
 import * as THREE from "../patient-simulator/vendor/three.min.js";
 
 export async function mount({ D, R, yearOf, topic, start, changed }) {
@@ -99,7 +99,7 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
   let view = null, sel = null, now = null, upto = NOW, timer = 0, scene = null;
   VIEWS.forEach((v, k) => { const b = el("button", "", v.q); b.type = "button"; b.onclick = () => go(v.id); v.b = b; asks.append(b); });
   { const b = el("button", "draw", "Draw it yourself"), FULL = NOW - Y0, ASK = ["How many ransomware victims a year?", "How many data breaches a year?", "How many software flaws used in attacks a year?", "How many hacks reported to investors a year?", "How many privacy fines a year?", "How many AI incidents a year?"]; b.type = "button"; b.setAttribute("aria-pressed", "false"); asks.append(b);
-    import("./draw.js?v=2").then(m => {
+    import("./draw.js?v=3").then(m => {
       const base = KIND.map((ids, k) => ({ view: VIEWS.find(v => v.kinds.length === 1 && v.kinds[0] === k)?.id, name: NAMES[k], ask: ASK[k], v: perYear(ids).slice(0, FULL) }));
       const cut = (k, f, n, view, name, askIt) => group(KIND[k], i => A[f][i]).slice(0, n).filter(([c]) => !/unknown|not (given|known|stated)|other|^$/i.test(String(c))).map(([c, ids]) => ({ view, name: name(c), ask: askIt(c), v: perYear(ids).slice(0, FULL) }));
       const more = [...cut(0, "country", 14, "where", c => `Ransomware victims in ${the(place(c))}`, c => `How many ransomware victims a year in ${the(place(c))}?`), ...cut(0, "sector", 9, "who", c => `Ransomware victims in ${String(c).toLowerCase()}`, c => `How many ransomware victims a year in ${String(c).toLowerCase()}?`), ...cut(2, "vendor", 5, "software", c => `${c} flaws used in attacks`, c => `How many ${c} flaws were used in attacks each year?`), ...cut(4, "country", 5, "fines", c => `Privacy fines in ${the(place(c))}`, c => `How many privacy fines a year in ${the(place(c))}?`)];

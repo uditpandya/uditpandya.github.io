@@ -1,7 +1,7 @@
 // AI, automated decision, privacy, security and governance law, on a globe (globe.js) or a timeline (scene, below).
 // stateOn() comes from stage.js. rules.json is built weekly from the Federal Register; laws.json is kept by hand.
 import * as share from '../../assets/share.js';
-import * as Play from '/assets/play.js?v=1'; import { setup as ordering } from './order.js?v=1';
+import * as Play from '/assets/play.js?v=2'; import { setup as ordering } from './order.js?v=1';
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TOPICS = { AI: 'AI', ADMT: 'Automated decisions (ADMT)', Privacy: 'Privacy', Security: 'Security', Governance: 'Governance' };
 const STAGES = { proposed: 'Proposed', adopted: 'Adopted, not yet in effect', phasing: 'In effect, more dates ahead', live: 'In effect', paused: 'Paused or lapsed', ended: 'Withdrawn, repealed or struck down' };

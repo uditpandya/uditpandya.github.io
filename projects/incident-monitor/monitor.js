@@ -36,7 +36,7 @@ const $ = id => document.getElementById(id), el = (t, c, x) => { const e = docum
 const fmt = n => n.toLocaleString("en-US"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sum = a => a.reduce((s, x) => s + (x || 0), 0);
 
-const [D, R] = await Promise.all(["data.json", "records.json"].map(async f => (await fetch(new URL(f, import.meta.url), { cache: "no-cache" })).json())).catch(async e => { (await import("/assets/play.js?v=1")).fail(document.querySelector(".dscene"), "The records"); throw e; });
+const [D, R] = await Promise.all(["data.json", "records.json"].map(async f => (await fetch(new URL(f, import.meta.url), { cache: "no-cache" })).json())).catch(async e => { (await import("/assets/play.js?v=2")).fail(document.querySelector(".dscene"), "The records"); throw e; });
 const T = 104, start = new Date(D.start + "T12:00:00"); let off = D.weeks - T;   // the window starts at week "off"
 const day = (w, o = 0) => { const d = new Date(start); d.setDate(d.getDate() + (w + off) * 7 + o); return d; };
 const dm = (d, y) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(y ? { year: "numeric" } : {}) }), on = s => dm(new Date(s + "T12:00:00"), 1);
@@ -365,7 +365,7 @@ let showKind = () => {}, topicId = "ransomware";
 }
 
 /* ---------- the dots at the top of the page ---------- */
-import("./dots.js?v=6").then(m => m.mount({ D, R, topic: id => topic(id), start: ASK, changed: id => { if (id && id !== topicId) topic(id); else remember(); }, yearOf: r => new Date(+start + (weekOf(r[1]) * 7 + 3) * 864e5).getFullYear() })).then(d => { dots = d; remember(); }).catch(e => { console.warn("The dots could not be drawn.", e); document.querySelector(".dscene").remove(); });
+import("./dots.js?v=7").then(m => m.mount({ D, R, topic: id => topic(id), start: ASK, changed: id => { if (id && id !== topicId) topic(id); else remember(); }, yearOf: r => new Date(+start + (weekOf(r[1]) * 7 + 3) * 864e5).getFullYear() })).then(d => { dots = d; remember(); }).catch(e => { console.warn("The dots could not be drawn.", e); document.querySelector(".dscene").remove(); });
 { // A link that names a week, a filter or a section opens the fold that holds it.
   const q = new URLSearchParams(FIRST), open = id => { const d = $(id); if (d?.matches("details.fold")) { d.open = true; d.scrollIntoView(); } };
   if (q.get("week") || q.get("from")) open("weeks"); if (["type", "cat", "year", "q", "all", "sort"].some(k => q.get(k))) open("all"); const jump = () => open(location.hash.slice(1)); jump(); addEventListener("hashchange", jump);

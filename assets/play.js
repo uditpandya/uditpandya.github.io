@@ -35,7 +35,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const seen = e => { if (!e) return false; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 0 && r.height > 0; };
 export function mount(o) {
   const stage = document.querySelector(o.stage), K = keep(o.slug), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!stage) return null;
-  const host = stage === document.documentElement ? document.body : stage, ask = new URLSearchParams(location.search).get('today'), first = !K.get('visits', 0), back = !first && o.back ? o.back() : ''; K.set('visits', K.get('visits', 0) + 1); K.set('last', today());
+  const host = stage === document.documentElement ? document.body : stage, ask = new URL(performance.getEntriesByType('navigation')[0]?.name || location.href).searchParams.get('today') || new URLSearchParams(location.search).get('today'), first = !K.get('visits', 0), back = !first && o.back ? o.back() : ''; K.set('visits', K.get('visits', 0) + 1); K.set('last', today());
   /* ----- the button ----- */
   const b = el('button', 'gd ' + (o.cls || '')); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.6v.1"/></svg><span>Guide</span>'; b.title = 'Guide (?)'; b.setAttribute('aria-expanded', 'false');
   const seat = () => { if (o.corner && innerWidth <= 640) { b.classList.add('corner'); return host.append(b); } const fs = o.into ? null : stage.querySelector('.fs'); if (fs) fs.before(b); else document.querySelector(o.into || o.stage).append(b); }; if (o.into || stage.querySelector('.fs')) seat(); else addEventListener('load', seat, { once: true });
