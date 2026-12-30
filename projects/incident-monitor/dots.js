@@ -137,14 +137,13 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
       if (p.field === "vendor") top("Products named most", i => rec[i][2]); if (p.field === "harm") top("On purpose or not", i => /Done on purpose/.test(rec[i][3]) ? "Done on purpose" : /Not on purpose/.test(rec[i][3]) ? "Failure or accident" : "");
       const last = ids.filter(i => rec[i]).sort((a, b) => rec[a][1] < rec[b][1] ? 1 : -1).slice(0, 3); if (last.length) { const dl = el("dl"); last.forEach(i => dl.append(row(rec[i][1], rec[i][0] === 5 ? rec[i][3].split(".")[0] : rec[i][0] === 2 ? rec[i][3].split(". ").slice(0, 2).join(". ") : rec[i][2], rec[i][6]))); out.push(el("h4", "", "Latest"), dl); }
       const nx = el("div", "next"); if (NEXT[p.field] && !sel) for (const [id, f] of Object.entries(NEXT[p.field])) nx.append(btn(f(p.label), () => follow(p, id)));
-      if (isK) { const v = VIEWS.filter(v => v.kinds.length === 1 && v.kinds[0] === p.value); v.slice(0, 2).forEach(v => nx.append(btn(v.q, () => go(v.id)))); nx.append(btn("Full breakdown", () => { big(false); topic(TOPIC[p.value]); $("closer").scrollIntoView({ behavior: still ? "auto" : "smooth" }); })); }
+      if (isK) { const v = VIEWS.filter(v => v.kinds.length === 1 && v.kinds[0] === p.value); v.slice(0, 2).forEach(v => nx.append(btn(v.q, () => go(v.id)))); nx.append(btn("Full breakdown", () => { topic(TOPIC[p.value]); const down = () => $("closer").scrollIntoView({ behavior: still ? "auto" : "smooth" }); if (document.fullscreenElement) document.addEventListener("fullscreenchange", () => setTimeout(down, 150), { once: true }); big(false); if (!document.fullscreenElement) down(); })); }
       if (nx.children.length) out.push(nx);
     }
     card.replaceChildren(...out); card.scrollTop = 0; scene?.focus(ids);
   }
-  const big = v => { const d = stage; d.classList.toggle("large", v); document.documentElement.style.overflow = v ? "hidden" : ""; $("large").textContent = v ? "Close large view" : "Large view"; $("large").setAttribute("aria-pressed", v); };
-  $("large").onclick = () => big(!stage.classList.contains("large"));
-  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!card.hidden) profile(null); else big(false); });
+  const big = v => { if (!v) document.dispatchEvent(new Event("full:exit")); };
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!card.hidden) { profile(null); e.preventDefault(); } }, true);
   chip.onclick = () => follow(null);
   const years = () => { slider.value = upto; $("uptot").textContent = upto === NOW ? `All years to ${NOW}` : upto === Y0 ? "2018 only" : `${Y0} to ${upto}`; slider.setAttribute("aria-valuetext", $("uptot").textContent); $("ghost").textContent = upto; $("ghost").classList.toggle("on", upto !== NOW || !!timer); scene?.years(); };
   const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play the years"; if (upto === NOW) $("ghost").classList.remove("on"); };
@@ -226,7 +225,7 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
         t.e.style.transform = `translate(${l.toFixed(1)}px,${u.toFixed(1)}px)`; t.e.style.opacity = on ? show : 0; t.e.style.visibility = on ? "visible" : "hidden"; }
     }
     const wake = () => { if (!raf && o) { if (performance.now() - last > 200) last = performance.now(); raf = requestAnimationFrame(frame); } };
-    new ResizeObserver(() => { W = host.clientWidth; H = host.clientHeight; if (!W || !H) return; const wide = innerWidth > 1000; padL = wide ? 362 + Math.max(20, W / 2 - 640) : 0; if (!wide) padR = 0; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); wake(); }).observe(host);
+    new ResizeObserver(() => { W = host.clientWidth; H = host.clientHeight; if (!W || !H) return; const wide = innerWidth > 1000; padL = wide ? 342 + stage.querySelector(".dside").offsetLeft : 0; if (!wide) padR = 0; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); wake(); }).observe(host);
     new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(host);
     // nearest dot under the pointer
     function hit(px, py) {
@@ -243,7 +242,7 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
     cv.addEventListener("pointercancel", () => drag = null); host.addEventListener("pointerleave", () => { over = false; if (!drag) point(-1); wake(); });
     const z = k => { zoom = Math.max(.7, Math.min(4, zoom * k)); wake(); }; $("zin").onclick = () => z(1.35); $("zout").onclick = () => z(1 / 1.35);
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", theme); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); theme();
-    const focus = ids => { dim = ids ? 1 : 0; if (ids) { H1.array.fill(0); for (const i of ids) H1.array[i] = 1; H1.needsUpdate = true; } padR = ids && innerWidth > 1000 ? 352 + Math.max(20, W / 2 - 640) : 0; wake(); };
+    const focus = ids => { dim = ids ? 1 : 0; if (ids) { H1.array.fill(0); for (const i of ids) H1.array[i] = 1; H1.needsUpdate = true; } padR = ids && innerWidth > 1000 ? 352 + stage.querySelector(".dside").offsetLeft : 0; wake(); };
     const pin = p => tags.sort((a, b) => hits(b, p) - hits(a, p)), hits = (t, p) => +!!(t.l.pick && (p.dot != null ? t.l.pick.dot === p.dot : t.l.pick.field === p.field && t.l.pick.value === p.value));
     return { show, focus, pin, years: () => { count(); wake(); } };
   }

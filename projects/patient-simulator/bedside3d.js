@@ -341,7 +341,7 @@ export function create(canvas, opts) {
     arm.setFromMatrixPosition(new THREE.Matrix4().setPosition(marks.arm)); bags.redraw();
     const box = new THREE.Box3(); patients[0].root.updateMatrixWorld(true); let any = false; Object.values(patients[0].parts).forEach(m => { if (m.userData.must && (m.userData.w === 1)) { box.expandByObject(m); any = true; } });
     marks.organ = any ? box.getCenter(new THREE.Vector3()) : marks.chest.clone(); marks.size = any ? clamp(box.getSize(new THREE.Vector3()).length(), 0.22, 0.9) : 0.6;
-    cart.position.x = data.foot + 0.33; chair.position.x = data.foot + 0.03; moni.position.x = Math.min(0.05, data.foot - 0.5); moni.position.z = -data.half - 0.38; moni.scale.setScalar(clamp(0.5 + data.foot * 0.46, 0.68, 1));
+    cart.position.x = data.foot + 0.33; chair.position.x = data.foot + 0.03; moni.position.x = Math.min(0.05, data.foot - 0.5); moni.position.z = -data.half - 0.38; moni.scale.setScalar(clamp(0.5 + data.foot * 0.46, 0.68, 1) * 0.8);
     setTwin(false); win = null; probe.visible = false; arch.position.x = OPEN; Object.values(trays).forEach(g => { g.visible = false; }); if (trays[tool]) trays[tool].visible = true; dimT = dim = rest(); ready = true; renderer.shadowMap.needsUpdate = true; go("bed", 0); canvas.style.opacity = 1; support({}); return true;
   }
   function setTwin(on) {

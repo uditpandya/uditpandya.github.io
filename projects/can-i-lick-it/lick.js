@@ -173,10 +173,10 @@ function flat() {
 $('all').innerHTML = E.map(e => `<tr><td>${e.n}</td><th scope="row">${e.name} <small>${e.sym}</small></th><td data-l="Answer"><i style="--c:${TIERS[e.tier].color}"></i>${TIERS[e.tier].label}</td><td data-l="Why">${esc(e.why)}</td></tr>`).join('');
 document.querySelector('.edits').addEventListener('click', e => { const b = e.target.closest('button[data-el]'); if (!b) return; S.blind && $('blind').click(); S.off.clear(); chips(); view.refreshAll(); select(bySym[b.dataset.el]); stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); stage.focus({ preventScroll: true }); });
 marks(); $('blind').setAttribute('aria-checked', S.blind);
-const reserve = () => sheet.matches ? { top: 104, bottom: card.offsetHeight + 16 } : { top: 58, bottom: 56 };
+const reserve = () => sheet.matches ? { top: 196, bottom: card.offsetHeight + 22, right: 0 } : { top: document.querySelector('.lk-over').offsetHeight + 26, bottom: 70, right: stage.clientWidth - card.offsetLeft };
 try {
   if (q.flat) throw new Error('flat');
-  const { makeScene } = await import('./scene.js?v=4');
+  const { makeScene } = await import('./scene.js?v=5');
   view = makeScene({ stage, labels: $('labels'), E, S, still, manual: q.clock === 'manual', reserve, shown, onPick: i => (i < 0 ? select(-1) : lick(i)), onHover: hover });
 } catch (err) { if (err.message !== 'flat') console.warn('3D view unavailable, showing the flat table.', err); view = flat(); }
 $('msg').remove(); chips(); draw(); view.refreshAll(); view.resize();

@@ -19,9 +19,10 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
-<link rel="stylesheet" href="/projects/can-i-lick-it/lick.css?v=4">
+<link rel="stylesheet" href="/projects/can-i-lick-it/lick.css?v=5">
 <script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
-<script src="/projects/can-i-lick-it/lick.js?v=4" type="module"></script>
+<script src="/projects/can-i-lick-it/lick.js?v=5" type="module"></script>
+<script src="/assets/full.js?v=1" data-stage=".lk-board" data-into="#zoom" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,17 +33,16 @@
 </div></header>
 
 <main id="main" class="lk">
-<div class="lk-head"><div><p class="kick">118 elements, one question</p><h1>Can I <em>lick it?</em></h1></div>
-<p id="how">Pick any element and find out. Collect a ghost for every way to go.</p></div>
 <noscript><p class="lk-note">This page needs JavaScript. Every answer is in elements.js beside it.</p></noscript>
-
-<div class="lk-bar">
-  <div id="tiers" role="group" aria-label="Show or hide an answer"></div>
-</div>
 
 <div class="lk-board">
   <div class="lk-stage" id="stage" tabindex="0" role="application" aria-label="Periodic table. Arrow keys move between elements. Enter licks the one you are on.">
     <div id="labels" aria-hidden="true"></div>
+    <div class="lk-over"><div class="lk-head"><div><p class="kick">118 elements, one question</p><h1>Can I <em>lick it?</em></h1></div>
+<p id="how">Pick any element and find out. Collect a ghost for every way to go.</p></div>
+<div class="lk-bar">
+  <div id="tiers" role="group" aria-label="Show or hide an answer"></div>
+</div></div>
     <div id="top">
       <div class="seg" id="views" role="group" aria-label="Arrangement"><button data-v="table" aria-pressed="true">Table</button><button data-v="verdicts" aria-pressed="false">Verdicts</button><button data-v="tower" aria-pressed="false">Tower</button></div>
       <button class="sw" id="blind" type="button" role="switch" aria-checked="false"><i></i><span>Hide <span class="the">the </span>answers<small>Three tongues. See how far you get.</small></span></button>

@@ -139,9 +139,9 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
   const CAM = { table: { az: 0, el: 1.02, azLim: [-1.2, 1.2], elLim: [.3, 1.5] }, verdicts: { az: -.3, el: .12, azLim: [-1.25, 1.25], elLim: [-.12, 1] }, tower: { az: .3, el: .27, azLim: null, elLim: [-.05, 1.1] } };
   const R = { az: 0, el: 1, dist: 40, azTo: 0, elTo: 1, distTo: 40, zoom: 1, fit: 40, at: V(), atTo: V(), box: new T.Box3(), pts: [], view: null, idle: 0, shakeAt: -1e9 };
   const dir = (az, el, o = V()) => o.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
-  let W = 1, H = 1, padT = 0, padB = 0; const tall = () => W / Math.max(1, H - padT - padB) < .95;
+  let W = 1, H = 1, padT = 0, padB = 0, padR = 0; const tall = () => (W - padR) / Math.max(1, H - padT - padB) < .95;
   function fitDist() {
-    const c = CAM[R.view], ctr = R.box.getCenter(V()), d = dir(c.az, c.el), xl = Math.max(.3, (W - 30) / W), yl = Math.max(.2, (H - padT - padB - 20) / H);
+    const c = CAM[R.view], ctr = R.box.getCenter(V()), d = dir(c.az, c.el), xl = Math.max(.3, (W - padR - 40) / W), yl = Math.max(.2, (H - padT - padB - 20) / H);
     probe.aspect = W / H; probe.fov = cam.fov; probe.updateProjectionMatrix();
     let lo = 4, hi = 700;
     for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; probe.position.copy(ctr).addScaledVector(d, m); probe.lookAt(ctr); probe.updateMatrixWorld(); probe.matrixWorldInverse.copy(probe.matrixWorld).invert();
@@ -331,8 +331,8 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
 
   /* ---------- size, pointer, keys ---------- */
   function resize() {
-    W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); ({ top: padT, bottom: padB } = reserve());
-    ren.setSize(W, H, false); cam.aspect = W / H; cam.setViewOffset(W, H, 0, (padB - padT) / 2, W, H); cam.updateProjectionMatrix();
+    W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); ({ top: padT, bottom: padB, right: padR } = reserve());
+    ren.setSize(W, H, false); cam.aspect = W / H; cam.setViewOffset(W, H, padR / 2, (padB - padT) / 2, W, H); cam.updateProjectionMatrix();
     if (R.view) { const was = portrait; portrait = tall(); if (R.view === 'verdicts' && was !== portrait) setView('verdicts', clock(), true); else { R.fit = fitDist(); R.distTo = R.fit * R.zoom; } }
   }
   const ray = new T.Raycaster(), ndc = new T.Vector2(), targets = [...faces, bodies];

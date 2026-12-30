@@ -128,3 +128,18 @@
 @media (max-width: 720px) { .lk-stage { height: clamp(450px, calc(100svh - 302px), 760px); } .lk-card { left: 28px; right: 28px; } .edits { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .mug { filter: drop-shadow(0 0 .8px #12161E) drop-shadow(0 1px 1.5px rgb(10 16 32 / .35)); } } :root[data-theme="light"] .mug { filter: drop-shadow(0 0 .8px #12161E) drop-shadow(0 1px 1.5px rgb(10 16 32 / .35)); }
 @media (max-width: 1000px) { #zoom { display: flex; bottom: 176px; right: 18px; gap: 8px; } #zoom button { border-radius: 999px; min-height: 44px; min-width: 44px; } #zoom button[data-z="reset"] { font-size: 14px; } }
+
+/* Full bleed: the stage is the screen, and the title, filters and card sit on it. */
+.lk-board { --in: clamp(20px, 2.6vw, 72px); display: block; max-width: none; padding: 0; } .lk-stage { height: calc(100svh - 60px); min-height: 600px; border: 0; border-radius: 0; } .lk-board.is-full .lk-stage { height: 100vh; height: 100dvh; min-height: 0; }
+.lk-over { position: absolute; z-index: 2; left: var(--in); top: 22px; right: calc(var(--in) + 364px); pointer-events: none; --fg: #EEF1F6; --muted: #A6AEBC; --low: #8D97A5; --surface: rgb(17 20 27 / .7); --raised: #232836; --rule-strong: #2F3645; color: #EEF1F6; }
+.lk .lk-head { max-width: none; margin: 0; padding: 0; display: block; text-shadow: 0 1px 14px #0B0D12; } .lk .lk-head .kick { display: none; } .lk .lk-head h1 { font-size: clamp(30px, 3vw, 46px); line-height: 1.05; } .lk .lk-head h1 em { color: #FF5533 !important; } .lk .lk-head > p { margin: 6px 0 0; font-size: 16px; }
+.lk .lk-bar { max-width: none; margin: 0; padding: 14px 0 0; } .lk .lk-bar .chip { pointer-events: auto; min-height: 40px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#top { left: auto; right: calc(var(--in) + 364px); top: 22px; gap: 20px; flex-direction: row-reverse; } #hud { left: var(--in); bottom: 24px; } #zoom { right: calc(var(--in) + 364px); bottom: 24px; } #zoom button { border-radius: 999px; }
+.lk-card { position: absolute; z-index: 2; right: var(--in); top: 22px; width: 340px; max-height: calc(100% - 46px); background: rgb(17 20 27 / .82); border-color: #2F3645; border-radius: 18px; color: #EEF1F6; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); --fg: #EEF1F6; --muted: #A6AEBC; --low: #8D97A5; --surface: #181C25; --raised: #232836; --rule: #232836; --rule-strong: #2F3645; --gold: #D9A441; --gold-text: #E8BB5C; }
+@media (min-width: 1001px) and (max-width: 1240px) { #top .sw small { display: none; } .lk .lk-head > p { display: none; } #top { gap: 12px; } }
+@media (max-width: 1000px) {
+  .lk-stage { height: calc(100svh - 91px); min-height: 620px; } .lk-over { right: 0; top: 12px; } .lk .lk-head h1 { font-size: 27px; } .lk .lk-head > p { display: none; } .lk .lk-bar { padding: 8px 0 0; } .lk #tiers { width: auto; margin: 0; padding: 0 20px 0 0; pointer-events: auto; }
+  #top { left: 20px; right: 20px; top: 100px; flex-direction: row; } #hud { top: 150px; bottom: auto; left: 20px; right: 20px; } #toast { top: 196px; } #zoom { right: 20px; bottom: 182px; }
+  .lk-card { top: auto; left: 14px; right: 14px; bottom: 14px; width: auto; max-height: none; }
+}
+@media (min-width: 1001px) and (max-width: 1560px) { .lk #tiers { gap: 7px; } .lk .lk-bar .chip { font-size: 13px; padding: 0 10px; gap: 7px; min-height: 36px; } .lk .lk-bar .mug { width: 18px; height: 20px; } }
