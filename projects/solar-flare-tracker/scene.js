@@ -232,7 +232,8 @@ export function makeScene({ stage, labels, small, still, clock, onPick, onHover,
   let last = performance.now(), manual = false, slow = 0, frames = 0, level = 0;
   function pace(dt) { if (dt > 400) return; slow += dt; if (++frames < 40) return; const avg = slow / frames; slow = frames = 0; if (avg < 30 || level > 3) return; if (++level === 4) bloom.enabled = false; else { ren.setPixelRatio(ren.getPixelRatio() * .74); resize(); } }   // slower machines give up sharpness before smoothness
   let on = true;
-  function loop(t) { if (!manual) { if (on) { draw(Math.min(80, t - last)); pace(t - last); } last = t; requestAnimationFrame(loop); } }
+  let inView = true; new IntersectionObserver(e => { inView = e[0].isIntersecting; }).observe(ren.domElement);
+  function loop(t) { if (!manual) { if (on && inView) { draw(Math.min(80, t - last)); pace(t - last); } last = t; requestAnimationFrame(loop); } }
   requestAnimationFrame(loop);
 
   return {

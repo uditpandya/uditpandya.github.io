@@ -33,6 +33,11 @@ def problems(data, root=ROOT):
             out.append(f"{name}: no page at {p['url']}")
         if not (root / "projects/thumbs" / p["thumb"]).is_file():
             out.append(f"{name}: no picture projects/thumbs/{p['thumb']}")
+        share = root / "projects/cards" / f"{name}.jpg"
+        if not share.is_file():
+            out.append(f"{name}: no share picture projects/cards/{name}.jpg (1200 by 630)")
+        elif f"/projects/cards/{name}.jpg" not in (page / "index.html" if p["url"].endswith("/") else page).read_text():
+            out.append(f"{name}: its page does not use the share picture projects/cards/{name}.jpg")
     return out
 
 
@@ -57,6 +62,21 @@ def card(p, topics, first):
     return "\n".join(rows + ["      </div>", "    </li>"])
 
 
+def daily(data):
+    """Today's challenges: plain links that work without a script. today.js fills in what you have done."""
+    e, ps = escape, [p for p in data["projects"] if p.get("daily")]
+    rows = "".join(
+        f'<li data-slug="{p["slug"]}" data-title="{e(p["title"])}"><a href="{e(p["url"])}?today=1"><img src="/projects/thumbs/{e(p["thumb"])}" alt="" width="800" height="500" decoding="async"><span><small>{e(p["title"])}</small><b>{e(p["daily"]["do"])}</b><em>{e(p["daily"]["ask"])}</em></span></a></li>'
+        for p in ps)
+    return "\n".join([
+        '  <section class="today" id="today" aria-labelledby="today-h">',
+        f'    <div class="today-top"><h2 id="today-h">Today</h2><p id="today-p">{len(ps)} quick challenges, one from each project. The same for everyone, new every day.</p><button type="button" id="today-share" hidden>Share my day</button></div>',
+        f'    <ol>{rows}</ol>',
+        '    <p class="today-note" id="today-note" hidden>Saved in this browser and sent nowhere. <button type="button" id="today-clear">Clear it</button></p>',
+        "  </section>",
+    ])
+
+
 def build(data):
     topics, ps = data["topics"], data["projects"]
     used = [t for t in topics if any(t in p["topics"] for p in ps)]
@@ -64,6 +84,7 @@ def build(data):
     chips += [f'<button type="button" class="chip" data-topic="{t}" aria-pressed="false">{escape(topics[t])} <span>{sum(t in p["topics"] for p in ps)}</span></button>' for t in used]
     return "\n".join([
         START,
+        daily(data),
         '  <div class="gal-tools" id="tools" hidden>',
         '    <div class="chips" role="group" aria-label="Show projects about">' + "".join(chips) + "</div>",
         '    <label class="find"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="vh">Find a project</span><input id="find" type="search" placeholder="Find a project" autocomplete="off" spellcheck="false"></label>',
@@ -78,6 +99,22 @@ def build(data):
     ])
 
 
+SITE = "https://uditpandya.github.io"
+
+
+def sitemap(root=ROOT):
+    """Every page meant to be read: one with a canonical address and no noindex."""
+    urls = []
+    for f in sorted(root.rglob("*.html")):
+        if any(x.startswith(".") or x in ("vendor", "tests", "tools") for x in f.relative_to(root).parts):
+            continue
+        head = f.read_text(errors="ignore")[:6000]
+        m = re.search(r'<link rel="canonical" href="([^"]+)"', head)
+        if m and "noindex" not in head and m[1].startswith(SITE):
+            urls.append(m[1])
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{escape(u)}</loc></url>\n" for u in sorted(set(urls))) + "</urlset>\n"
+
+
 def written(html, block):
     a, b = html.index(START), html.index(END) + len(END)
     return html[:a] + block + html[b:]
@@ -90,9 +127,12 @@ def main():
         sys.exit("projects.json needs fixing:\n  " + "\n  ".join(bad))
     old = PAGE.read_text()
     new = written(old, build(data))
+    site = ROOT / "sitemap.xml"
     if "--check" in sys.argv:
-        sys.exit(0 if new == old else "projects/index.html is out of date: run python3 tools/build_projects.py")
+        ok = new == old and site.is_file() and site.read_text() == sitemap()
+        sys.exit(0 if ok else "projects/index.html or sitemap.xml is out of date: run python3 tools/build_projects.py")
     PAGE.write_text(new)
+    site.write_text(sitemap())
     print(f"{len(data['projects'])} projects written to projects/index.html")
 
 

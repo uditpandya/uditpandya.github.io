@@ -10,8 +10,8 @@
 <meta property="og:title" content="Projects · Udit Pandya">
 <meta property="og:description" content="Interactive projects by Udit Pandya: a walk through real photographs of American history in 3D, a synthetic patient simulator, a 3D regulation tracker, a monitor of cyber, privacy and AI incidents, a solar flare tracker, and a periodic table you can lick.">
 <meta property="og:url" content="https://uditpandya.github.io/projects/">
-<meta property="og:image" content="https://uditpandya.github.io/assets/udit.jpg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://uditpandya.github.io/projects/cards/solar-flare-tracker.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -19,9 +19,9 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
-<link rel="stylesheet" href="/projects/gallery.css?v=9">
+<link rel="stylesheet" href="/projects/gallery.css?v=10">
 <script src="/assets/stage.js?v=3" type="module"></script>
-<script src="/projects/gallery.js?v=1" type="module"></script>
+<script src="/projects/gallery.js?v=2" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -39,6 +39,11 @@
 <div class="wrap wide" id="gallery">
   <script>(function (g) { var v = new URLSearchParams(location.search).get("view"); g.dataset.view = v === "list" || v === "grid" ? v : matchMedia("(max-width: 720px)").matches ? "list" : "grid"; })(document.getElementById("gallery"));</script>
   <!-- projects:start (written by tools/build_projects.py) -->
+  <section class="today" id="today" aria-labelledby="today-h">
+    <div class="today-top"><h2 id="today-h">Today</h2><p id="today-p">6 quick challenges, one from each project. The same for everyone, new every day.</p><button type="button" id="today-share" hidden>Share my day</button></div>
+    <ol><li data-slug="solar-flare-tracker" data-title="Solar flare tracker"><a href="/projects/solar-flare-tracker/?today=1"><img src="/projects/thumbs/solar-flare-tracker.webp" alt="" width="800" height="500" decoding="async"><span><small>Solar flare tracker</small><b>Call the arrival</b><em>A real cloud has left the Sun. When does it hit Earth?</em></span></a></li><li data-slug="cost-of-an-hour" data-title="The cost of an hour"><a href="/projects/patient-simulator/delay.html?today=1"><img src="/projects/thumbs/cost-of-an-hour.webp" alt="" width="800" height="500" decoding="async"><span><small>The cost of an hour</small><b>Run the shift</b><em>Five patients, one team. Who goes first?</em></span></a></li><li data-slug="incident-monitor" data-title="Incident monitor"><a href="/projects/incident-monitor/?today=1"><img src="/projects/thumbs/incident-monitor.webp" alt="" width="800" height="500" decoding="async"><span><small>Incident monitor</small><b>Draw the line</b><em>One trend, from memory. How close can you get?</em></span></a></li><li data-slug="regulation-tracker" data-title="Regulation tracker"><a href="/projects/regulation-tracker/?today=1"><img src="/projects/thumbs/regulation-tracker.webp" alt="" width="800" height="500" decoding="async"><span><small>Regulation tracker</small><b>Order five laws</b><em>Which came first?</em></span></a></li><li data-slug="patient-simulator" data-title="Synthetic patient simulator"><a href="/projects/patient-simulator/?today=1"><img src="/projects/thumbs/patient-simulator.webp" alt="" width="800" height="500" decoding="async"><span><small>Synthetic patient simulator</small><b>Treat today’s patient</b><em>Nobody tells you what is wrong.</em></span></a></li><li data-slug="can-i-lick-it" data-title="Can I lick it?"><a href="/projects/can-i-lick-it/?today=1"><img src="/projects/thumbs/can-i-lick-it.webp" alt="" width="800" height="500" decoding="async"><span><small>Can I lick it?</small><b>Make the call</b><em>Two elements meet. Can you lick the result?</em></span></a></li></ol>
+    <p class="today-note" id="today-note" hidden>Saved in this browser and sent nowhere. <button type="button" id="today-clear">Clear it</button></p>
+  </section>
   <div class="gal-tools" id="tools" hidden>
     <div class="chips" role="group" aria-label="Show projects about"><button type="button" class="chip" data-topic="" aria-pressed="true">All <span>7</span></button><button type="button" class="chip" data-topic="health" aria-pressed="false">Health <span>2</span></button><button type="button" class="chip" data-topic="privacy-security" aria-pressed="false">Privacy and security <span>2</span></button><button type="button" class="chip" data-topic="ai" aria-pressed="false">AI <span>2</span></button><button type="button" class="chip" data-topic="science" aria-pressed="false">Science <span>2</span></button><button type="button" class="chip" data-topic="history" aria-pressed="false">History <span>1</span></button></div>
     <label class="find"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="vh">Find a project</span><input id="find" type="search" placeholder="Find a project" autocomplete="off" spellcheck="false"></label>

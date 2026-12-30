@@ -1,4 +1,5 @@
 // Solar flare tracker: the page. Loads NASA's flare records, works out each flare's journey with sky.js, and wires the map, the card and the list.
+import * as Play from '/assets/play.js?v=1';
 import { journey, aim, flux, grade, far, span, squash, len, planet, LANDMARKS, LIGHT, LY, craftNote } from './sky.js?v=2';
 
 const $ = id => document.getElementById(id);
@@ -129,7 +130,7 @@ async function setMode(m) {
   mode = m; stop(); hush(); $('show').dataset.mode = m; for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m === m); $('stage').hidden = m !== 'map'; $('ride').hidden = m === 'map'; if (ride) ride.on = m === 'ride';
   if (m === 'map' && !view) {
     msg.hidden = false; msg.textContent = 'Drawing the map';
-    try { const { makeScene } = await import('./scene.js?v=3');
+    try { const { makeScene } = await import('./scene.js?v=4');
       view = makeScene({ stage, labels: $('labels'), small, still, clock, onFrame: frame, onHover: hover, onPick: at => { if (at.world) return visit(at.world); const i = nearest(at); if (i >= 0) select(i); } });
       view.setFlares(F.map(f => ({ t: f.left, lon: f.elon, span: f.span, k: f.k })), built); view.setClouds(clouds); view.minK = S.xonly ? 1 : 0; aimMap(); msg.hidden = true; window.__flares.view = view;
     } catch (err) { console.warn('map unavailable', err); msg.textContent = 'The map could not start on this device.'; }
@@ -231,9 +232,15 @@ try {
   { const now = clock(); clouds = F.filter(f => f.cloud && now - f.cloud.t < 600 * 864e5).map(f => { const d = aim(f.cloud.lat, f.cloud.lon, f.cloud.t); return { t: f.cloud.t, speed: f.cloud.speed, lon: Math.atan2(d[1], d[0]), half: f.cloud.half * Math.PI / 180 }; }); }
   try {
     if (q.get('flat')) throw new Error('flat');
-    const { makeRide } = await import('./ride.js?v=3');
+    const { makeRide } = await import('./ride.js?v=4');
     ride = makeRide({ host: $('ride'), labels: $('rlabels'), small, still, onArrive: arrive, onTravel: travel }); msg.hidden = true;
-    import('./forecast.js?v=1').then(m => m.setup({ F, show: $('show'), open: $('call'), still, select: i => { if (mode !== 'ride') setMode('ride'); select(i, { frame: true }); hop(0); }, toEarth: () => { const k = ride.stops.findIndex(x => (x.name || x) === 'Earth'); if (k > 0) hop(k); } }));
+    import('./forecast.js?v=2').then(m => { let guide = null; const G = m.setup({ share: (b, t) => guide.share(b, t), F, show: $('show'), open: $('call'), still, select: i => { if (mode !== 'ride') setMode('ride'); select(i, { frame: true }); hop(0); }, toEarth: () => { const k = ride.stops.findIndex(x => (x.name || x) === 'Earth'); if (k > 0) hop(k); } });
+      guide = Play.mount({ slug: 'solar-flare-tracker', name: 'Solar flare tracker', stage: '#show', about: 'Every big flare NASA has logged since 2010, and how far its light has got.',
+        daily: { ask: 'A real cloud has left the Sun. When does it hit Earth?', run: G.daily },
+        back: () => { const was = Play.keep('solar-flare-tracker').get('last'), n = was ? F.filter(f => f.t > Date.parse(was + 'T23:59:59Z')).length : 0; return n ? `${n} new ${n === 1 ? 'flare' : 'flares'} since your last visit.` : ''; },
+        games: [['Forecast five clouds', G.start], ['Open the map', () => setMode('map')]],
+        tour: [['#play', 'Ride the light', 'Leave the Sun at the speed of light and pass every planet on the way out.'], ['#rail, .rail', 'Jump to any stop', 'Each dot is a world or a probe, with how long the light took to get there.'], ['#which', 'Pick another flare', 'The strongest and the newest are all here.'], ['#call', 'Forecast one', 'Guess when a real cloud reached Earth, then see what was recorded.'], ['#mode', 'Ride or map', 'The map shows every flare at once, spreading into the galaxy.']],
+        keys: [['← →', 'Last or next stop'], ['Space', 'Ride or pause']] }); });
   } catch (err) {
     if (err.message !== 'flat') console.warn('3D ride unavailable; the card and the list still work.', err);
     $('show').classList.add('flat'); msg.textContent = 'The 3D ride could not start on this device. Everything it shows is written out below.';
@@ -243,5 +250,5 @@ try {
   setInterval(() => { if (!play && J && F[S.sel]) { J.front = (clock() - J.left) / 1000 / LIGHT; if ($('front')) $('front').textContent = far(J.front); } }, 1000);
   window.__flares = { F, S, view, ride, setMode, select, follow, stop, nearest, get J() { return J; }, get play() { return play; } };
 } catch (err) {
-  console.error(err); msg.textContent = 'The flare records could not be loaded. Try again in a moment.';
+  console.error(err); msg.textContent = ''; Play.fail($('show'), 'The flare records');
 }

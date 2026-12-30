@@ -1,5 +1,6 @@
 // One dot is one public record. Pick a question and the same dots rearrange into its answer.
 // Every arrangement is written once into buffers; the vertex shader flies each dot from the last one to the next.
+import * as Play from "/assets/play.js?v=1";
 import * as THREE from "../patient-simulator/vendor/three.min.js";
 
 export async function mount({ D, R, yearOf, topic, start, changed }) {
@@ -98,7 +99,19 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
   let view = null, sel = null, now = null, upto = NOW, timer = 0, scene = null;
   VIEWS.forEach((v, k) => { const b = el("button", "", v.q); b.type = "button"; b.onclick = () => go(v.id); v.b = b; asks.append(b); });
   { const b = el("button", "draw", "Draw it yourself"), FULL = NOW - Y0, ASK = ["How many ransomware victims a year?", "How many data breaches a year?", "How many software flaws used in attacks a year?", "How many hacks reported to investors a year?", "How many privacy fines a year?", "How many AI incidents a year?"]; b.type = "button"; b.setAttribute("aria-pressed", "false"); asks.append(b);
-    import("./draw.js?v=1").then(m => m.setup({ stage, open: b, y0: Y0, still, go: k => { const v = VIEWS.find(v => v.kinds.length === 1 && v.kinds[0] === k) || VIEWS[0]; go(v.id); }, series: KIND.map((ids, k) => ({ k, name: NAMES[k], ask: ASK[k], v: perYear(ids).slice(0, FULL) })).filter(s => s.v.slice(0, 3).some(n => n > 0) && Math.max(...s.v) >= 20) })); }
+    import("./draw.js?v=2").then(m => {
+      const base = KIND.map((ids, k) => ({ view: VIEWS.find(v => v.kinds.length === 1 && v.kinds[0] === k)?.id, name: NAMES[k], ask: ASK[k], v: perYear(ids).slice(0, FULL) }));
+      const cut = (k, f, n, view, name, askIt) => group(KIND[k], i => A[f][i]).slice(0, n).filter(([c]) => !/unknown|not (given|known|stated)|other|^$/i.test(String(c))).map(([c, ids]) => ({ view, name: name(c), ask: askIt(c), v: perYear(ids).slice(0, FULL) }));
+      const more = [...cut(0, "country", 14, "where", c => `Ransomware victims in ${the(place(c))}`, c => `How many ransomware victims a year in ${the(place(c))}?`), ...cut(0, "sector", 9, "who", c => `Ransomware victims in ${String(c).toLowerCase()}`, c => `How many ransomware victims a year in ${String(c).toLowerCase()}?`), ...cut(2, "vendor", 5, "software", c => `${c} flaws used in attacks`, c => `How many ${c} flaws were used in attacks each year?`), ...cut(4, "country", 5, "fines", c => `Privacy fines in ${the(place(c))}`, c => `How many privacy fines a year in ${the(place(c))}?`)];
+      let guide = null; const G = m.setup({ stage, open: b, y0: Y0, still, share: (e, t) => guide.share(e, t), go: s => go(s.view || VIEWS[0].id), series: [...base, ...more].filter(s => s.v.slice(0, 3).some(n => n > 0) && Math.max(...s.v) >= 20) });
+      guide = Play.mount({ slug: "incident-monitor", name: "Incident monitor", stage: ".dscene", corner: true, about: `${fmt(N)} public records since 2018. One dot is one record.`,
+        daily: { ask: "Draw one trend from memory. How close can you get?", run: G.daily },
+        back: () => { const K2 = Play.keep("incident-monitor"), was = K2.get("count", 0); K2.set("count", N); return was && N > was ? `${fmt(N - was)} new records since your last visit.` : ""; },
+        games: [["Draw five lines", G.start]],
+        tour: [["#asks", "Ask a question", "Every dot flies into the answer. Towers, a globe, or balls sized by money."], [".asks .draw", "Draw it yourself", "Sketch the trend you expect, then see the real one."], ["#play", "Play the years", "Watch the records pile up from 2018, or drag the slider to any year."], ["#dots", "Click anything", "A tower, a country or a company opens its profile. Drag to turn it."]],
+        keys: [["Drag", "Turn the view"], ["Esc", "Close a panel"]] });
+      Play.keep("incident-monitor").set("count", N);
+    }); }
   slider.min = Y0; slider.max = NOW; slider.value = NOW;
   function go(id, keep) {
     const v = VIEWS.find(x => x.id === id) || VIEWS[0]; if (sel && !v.takes.includes(sel.field)) sel = null; if (sel?.field === "country" && view && view.kinds[0] !== v.kinds[0] && !keep) sel = null; view = v; stop(); upto = NOW;

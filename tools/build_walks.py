@@ -82,7 +82,7 @@ def stage(): return (TOP / "stage.html").read_text()
 def top(w, nxt):
     own = [f'{w["slug"]}/{w["script"]}?v={w.get("v", V["own"])}'] if w.get("script") else []
     m = stage().replace("{{SLUG}}", w["slug"]).replace("{{TITLE}}", e(w["title"])).replace("{{WHERE}}", (e(w["place"]) + f'<i>, {e(w["country"])}</i>' if w.get("place") else e(w["country"])) + f", {years(w)}").replace("{{HUB}}", HUB).replace("{{GLOBE}}", GLOBE).replace("{{NEXT}}", url(nxt)).replace("{{NEXTLINE}}", e(f"Next walk: {nxt.get('place') or nxt['country']}, {years(nxt)}"))
-    return head(f'{w["title"]}: a walk through history', w["about"], url(w), url(w) + "next.webp", [f'walk.css?v={V["css"]}'], [f'walk.js?v={V["walk"]}', f'cards.js?v={V["cards"]}'] + own) + m
+    return head(f'{w["title"]}: a walk through history', w["about"], url(w), f'/projects/cards/walk-{w["slug"]}.jpg', [f'walk.css?v={V["css"]}'], [f'walk.js?v={V["walk"]}', f'cards.js?v={V["cards"]}'] + own) + m
 
 
 def onward(w): return f'''<section><h2>The next walk</h2>
@@ -102,7 +102,7 @@ def hub_page(ws):
     items = "\n".join(f'''    <li id="w-{w["slug"]}" data-slug="{w["slug"]}" data-country="{e(w["country"])}" data-from="{w["from"]}"><a href="{url(w)}"><img src="{url(w)}next.webp" alt="" loading="lazy" width="1000" height="620"><span class="wk">{e(place(w))}, {years(w)}</span><b>{e(w["title"])}</b><span class="wl">{e(w["line"])}</span><span class="wd">{e(w["do"])}</span></a></li>''' for w in ws)
     data = json.dumps([{**{k: w[k] for k in ("slug", "title", "country", "lat", "lon", "from", "to", "line", "do")}, "place": w.get("place", "")} for w in ws], ensure_ascii=False).replace("</", "<\\/")
     old = "|".join(re.findall(r"\{ id: '(\w+)'", (TOP / "slavery-to-freedom/rooms.js").read_text()))
-    return head("A walk through history", about, HUB, url(ws[0]) + "next.webp", [f'atlas.css?v={V["atlas"]}'], [f'atlas.js?v={V["atlas"]}']).replace("</head>", f'''<script>if(/^#({old})$/.test(location.hash))location.replace("slavery-to-freedom/"+location.hash)</script>
+    return head("A walk through history", about, HUB, "/projects/cards/walk-through-history.jpg", [f'atlas.css?v={V["atlas"]}'], [f'atlas.js?v={V["atlas"]}']).replace("</head>", f'''<script>if(/^#({old})$/.test(location.hash))location.replace("slavery-to-freedom/"+location.hash)</script>
 </head>''') + (TOP / "atlas.html").read_text().replace("{{DATA}}", data).replace("{{ITEMS}}", items).replace("{{SPAN}}", span) + "\n" + shell("footer") + "\n</body>\n</html>\n"
 
 

@@ -237,6 +237,7 @@
       story = { name: null, wrong: wr.length, sure: done.sure, treated: !!r.treated, died: !!r.died, final: pct(r.final), never: pct(r.never), word: m.lab.metric.label.replace(/ without (care|treatment)/i, "").toLowerCase() };
     }
     if (night && g.blind && !g.shift) { g.shift = true; night.list.push({ label: m.label, ok: !!r.treated && !r.died, sure: K0 ? Math.round(K0.sure * 100) : 0, wrong: hist.filter(function (x) { return x.kind === "treat" && x.arg !== m.id; }).length, final: r.final * 100, never: r.never * 100, how: r.died ? "Died" : r.treated ? { "Fast": "In time", "Some delay": "Some delay", "Late": "Late", "Very late": "Very late" }[r.grade] || "Treated" : "Never treated" }); } tellNight();
+    if (day && day === C.today() && g.blind && window.Play) window.Play.done("patient-simulator", { score: r.died || !r.treated ? 0 : Math.max(10, Math.round(100 * Math.max(0, r.never - r.final) / Math.max(0.01, r.never)) - 10 * hist.filter(function (x) { return x.kind === "treat" && x.arg !== m.id; }).length), text: (r.treated ? (r.died ? "treated today\u2019s patient too late" : "treated today\u2019s patient") : "never treated today\u2019s patient") + (K0 && r.treated ? ", " + Math.round(K0.sure * 100) + "% sure" : "") });
     if (K0 && r.treated && !r.died && K0.sure < 0.5) $("name").textContent += ", on a guess";
     say("It was " + low(m.label) + ". " + (r.treated ? "You started treatment " + E.fmtT(r.sinceArrival) + " after arrival." : "Treatment never started."), m.lab.metric.label.replace(/ without (care|treatment)/i, "") + ", simulated: " + pct(r.final) + " for your patient, " + pct(r.never) + " untreated.");
     if (room) { room.scan(0, true); room.twin(true); room.go("twin", 2200); } refresh(); show(from);
@@ -455,5 +456,13 @@
   addEventListener("resize", function () { closeCard(); seat(); fit(); wire(); if (other) other.resize(); if (mode !== "play") drawRail(); });
   addEventListener("hashchange", function () { var h = location.hash.slice(1), to = resolve(h); if ((m || other) && to && h !== where()) admit(to.id, to); });
   window.Bedside = { state: function () { return { mode: mode, busy: busy, t: g && g.t, over: g && g.over, id: other ? other.id : m && m.id, exam: exam }; }, other: function () { return other; }, room: function () { return room; } };
+  function guide() {
+    var P = window.Play; P.mount({ slug: "patient-simulator", name: "Patient simulator", stage: "html", into: ".top", cls: "btn", about: "One made-up patient at a time. Examine, test, decide, then see what would have happened without you. Not medical advice.",
+      daily: { ask: "Today\u2019s patient is waiting. What is wrong?", run: function () { if (!(day === C.today() && !hist.length)) admitDay(C.today()); } },
+      games: [["Night shift", function () { $("night").click(); }], ["All patients", function () { $("patients").click(); }]],
+      tour: [[".who", "Your patient", "Who they are and what they came in with. Nobody tells you what it is."], ["#pins", "Touch to act", "The gold dots examine, take blood, scan or support breathing. Each one costs time."], [".mon", "The monitor", "Four numbers to watch. Turn the sound on and the beep drops as oxygen falls."], ["#decide", "Decide", "Name it and treat it. Then compare with the same patient left alone."], ["#night", "Night shift", "Five strangers in a row, scored together."]],
+      keys: [["Drag", "Look around"], ["Scroll", "Move closer"], ["Esc", "Close a card"]] });
+  }
+  if (window.Play) guide(); else addEventListener("play-ready", guide, { once: true });
   if (window.Room3D) boot(); else addEventListener("room3d-ready", boot);
 })();

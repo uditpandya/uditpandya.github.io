@@ -1,8 +1,8 @@
 // The cost of an hour: 239 conditions as rows, treatment delay as columns, harm added as height. Data: delay.json (tools/build_delay.js).
-import * as THREE from "./vendor/three.min.js";
+import * as THREE from "./vendor/three.min.js"; import * as Play from "/assets/play.js?v=1";
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const D = await (await fetch(new URL("delay.json", import.meta.url), { cache: "no-cache" })).json();
+const D = await (await fetch(new URL("delay.json", import.meta.url), { cache: "no-cache" }).catch(e => { Play.fail(document.getElementById("board"), "The simulator results"); throw e; })).json();
 const DL = D.delays, ND = DL.length, sys = Object.fromEntries(D.systems.map(s => [s.id, s.label]));
 const dur = h => h < 1 ? Math.round(h * 60) + " min" : (h % 1 ? h.toFixed(1) : h) + " h", long = h => h < 1 ? Math.round(h * 60) + " minutes" : h === 1 ? "an hour" : (h % 1 ? h.toFixed(1) : h) + " hours";
 const pts = x => { const v = x * 100; return v < 1 ? "under 1" : String(Math.round(v)); }, unit = x => Math.round(x * 100) === 1 ? "point" : "points";
@@ -52,13 +52,14 @@ const closer = t => { const r = el("div", "qrow"), x = el("button", "", "Close")
 // Run a shift: five patients, one team, 45 minutes each. Every order is worked out (there are 120), so the score is against the best one there is.
 const SLOT = .75, atH = h => { let i = 0; while (i < ND - 2 && DL[i + 1] < h) i++; return i + Math.min(1, Math.max(0, (h - DL[i]) / (DL[i + 1] - DL[i]))); }, loss = (r, h) => h <= 0 ? 0 : val(r, Math.min(ND - 1.001, atH(h)));
 const orders = a => a.length < 2 ? [a] : a.flatMap((x, i) => orders([...a.slice(0, i), ...a.slice(i + 1)]).map(o => [x, ...o])), total = o => o.reduce((s, i, k) => s + loss(R[i], k * SLOT), 0);
-function shift() {
-  const any = a => a.splice(Math.floor(Math.random() * a.length), 1)[0], is = f => R.map((r, i) => i).filter(i => f(loss(R[i], 1), loss(R[i], 3))); let P, best, worst, n = 0;
-  do { const fast = is((a, b) => a >= .3), quiet = is((a, b) => a < .12 && b >= .3), mid = is((a, b) => a >= .1 && a < .3), slow = is((a, b) => b < .08); P = [any(fast), any(quiet), any(quiet), any(mid), any(slow)].filter(i => i != null).sort(() => Math.random() - .5); const all = orders(P).map(o => [total(o), o]).sort((a, b) => a[0] - b[0]); best = all[0]; worst = all.at(-1); } while (worst[0] - best[0] < .5 && ++n < 40);
+let guide = null;
+function shift(day) {
+  const rand = day ? Play.rng("shift" + day) : Math.random, byName = R.map((r, i) => i).sort((a, b) => R[a].id < R[b].id ? -1 : 1), any = a => a.splice(Math.floor(rand() * a.length), 1)[0], is = f => byName.filter(i => f(loss(R[i], 1), loss(R[i], 3))); let P, best, worst, n = 0;
+  do { const fast = is((a, b) => a >= .3), quiet = is((a, b) => a < .12 && b >= .3), mid = is((a, b) => a >= .1 && a < .3), slow = is((a, b) => b < .08); P = [any(fast), any(quiet), any(quiet), any(mid), any(slow)].filter(i => i != null); P = Play.shuffle(P, rand); const all = orders(P).map(o => [total(o), o]).sort((a, b) => a[0] - b[0]); best = all[0]; worst = all.at(-1); } while (worst[0] - best[0] < .5 && ++n < 40);
   const q = $("qz"), pickd = [], ol = el("div", "beds"), go = el("button", "go", "Start the shift"); q.className = "quiz shift"; q.hidden = false; go.type = "button"; go.disabled = true;
   const rows = P.map(i => { const b = el("button", "bed"); b.type = "button"; b.append(el("i", "", ""), el("span", "", R[i].l), el("em", "", sys[R[i].s]), el("b")); b.onclick = () => { const k = pickd.indexOf(i); if (k >= 0) pickd.splice(k, 1); else pickd.push(i); mark(); }; ol.append(b); return b; });
   const mark = () => { rows.forEach((b, k) => { const n = pickd.indexOf(P[k]); b.firstChild.textContent = n < 0 ? "" : n + 1; b.setAttribute("aria-pressed", n >= 0); b.setAttribute("aria-label", `${R[P[k]].l}, ${sys[R[P[k]].s]}${n < 0 ? "" : `, treated number ${n + 1}`}`); }); go.disabled = pickd.length < P.length; };
-  const row = closer("Tap them in the order you would treat."); row.append(go); mark(); q.replaceChildren(el("h2", "", "Five patients. One team."), el("p", "", "Each treatment takes 45 minutes, so the last one waits three hours. Who goes first?"), ol, row); rows[0].focus({ preventScroll: true });
+  const row = closer("Tap them in the order you would treat."); row.append(go); mark(); q.replaceChildren(el("h2", "", day ? "Today’s shift. Five patients, one team." : "Five patients. One team."), el("p", "", "Each treatment takes 45 minutes, so the last one waits three hours. Who goes first?"), ol, row); rows[0].focus({ preventScroll: true });
   go.onclick = () => {
     rows.forEach(b => b.disabled = true); go.disabled = true; const mine = total(pickd), t0 = performance.now(), T = still ? 1 : 5200, end = (P.length - 1) * SLOT, me = game;
     const step = t => {
@@ -69,7 +70,8 @@ function shift() {
     function done() {
       const gap = Math.round((mine - best[0]) * 100), good = gap <= 2, b1 = best[1], w = pickd.map((i, k) => [i, loss(R[i], k * SLOT) - loss(R[i], b1.indexOf(i) * SLOT)]).sort((a, b) => b[1] - a[1])[0], pct = Math.round(100 * (worst[0] - mine) / (worst[0] - best[0]));
       q.querySelector("h2").textContent = good ? "Nobody could have ordered it better." : pct >= 80 ? "A good night." : pct >= 45 ? "It could have gone better." : "A hard night."; q.querySelector("p").textContent = `You lost ${Math.round(mine * 100)} points across the five. The best order loses ${Math.round(best[0] * 100)}, the worst ${Math.round(worst[0] * 100)}.${good ? "" : ` The costly wait was ${R[w[0]].l}: ${KIND[R[w[0]].k].toLowerCase()}.`}`;
-      const o = el("p", "best"); o.append(el("b", "", "Best order: "), b1.map(i => R[i].l).join(", then ") + "."); ol.after(o); const r = closer("Points are on each condition's own scale, in this teaching model."), a = el("button", "go", "Another shift"); a.type = "button"; a.onclick = () => { game = { shift: 1 }; shift(); }; r.append(a); q.querySelector(".qrow").replaceWith(r); a.focus({ preventScroll: true });
+      const text = `ran an emergency shift and scored ${pct} out of 100`, K = Play.keep("cost-of-an-hour"); if (day) Play.done("cost-of-an-hour", { score: pct, text }, day); K.set("best", Math.max(K.get("best", 0), pct));
+      const o = el("p", "best"); o.append(el("b", "", "Best order: "), b1.map(i => R[i].l).join(", then ") + "."); ol.after(o); const r = closer("Points are on each condition's own scale, in this teaching model."), a = el("button", "go", "Another shift"); a.type = "button"; a.onclick = () => { game = { shift: 1 }; shift(); }; if (day) { const s = el("button", "", "Share"); s.type = "button"; s.onclick = () => guide.share(s, text); r.append(s); } r.append(a); q.querySelector(".qrow").replaceWith(r); a.focus({ preventScroll: true });
     }
   };
 }
@@ -112,6 +114,13 @@ const pick = (i, scroll) => { cur = i; panel(); redraw(); if (scroll) $("board")
   $("gap").replaceChildren(...D.unmatched.map(u => { const li = el("li"); li.append(el("b", "", u.l + ". "), u.why); return li; }));
   $("nope").replaceChildren(...NO.map(e => { const li = el("li"); li.append(el("b", "", `${e.l}: ${e.who}, ${e.pct}%`), e.why + " "); const a = el("a", "", "Source"); a.href = e.src; li.append(a); return li; }));
 }
+
+guide = Play.mount({ slug: "cost-of-an-hour", name: "The cost of an hour", stage: "#board .show", corner: true, about: "239 simulated emergencies, and what waiting does to each. A teaching model, not medical advice.",
+  daily: { ask: "Five patients, one team. Who goes first?", run: d => { stop(); game = { shift: 1 }; shift(d); } },
+  back: () => { const b = Play.keep("cost-of-an-hour").get("best", 0); return b ? `Welcome back. Your best shift is ${b} out of 100.` : ""; },
+  games: [["Run a shift", () => { stop(); game = { shift: 1 }; shift(); }], ["Test your instinct", () => { stop(); game = { n: 0, ok: 0, used: new Set() }; ask(); }]],
+  tour: [["#view", "The landscape", "Each row is one emergency. Left to right, treatment starts later. Height is the harm that delay adds."], ["#play", "Let the clock run", "Watch which ones cannot wait, and which look calm and then collapse."], ["#sidebar", "Any condition, up close", "Pick a row or search for one to see its own curve."], ["#quiz", "Challenges", "Run a shift with five patients, or test your instinct on pairs."]],
+  keys: [["Drag", "Turn the view"], ["Esc", "Close a panel"]] });
 
 /* ---------- the coast ---------- */
 try { scene(); } catch (e) { console.warn("3D view unavailable; the rest of the page still works.", e); $("view").remove(); document.querySelector(".seg").remove(); }

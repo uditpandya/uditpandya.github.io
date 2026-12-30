@@ -1,6 +1,7 @@
 // The Projects gallery: filter by topic, find by word, switch between gallery and list.
 // The cards are plain HTML written by tools/build_projects.py, so the page reads the same with this file missing.
-// Every choice lives in the address (?topic=health&q=fines&view=list): shareable, and nothing is stored.
+// Every choice lives in the address (?topic=health&q=fines&view=list), so it can be shared. Today's results come from play.js and stay in this browser.
+import { result, streak, send, clearAll, days } from "/assets/play.js?v=1";
 
 const box = document.getElementById("gallery"), tools = document.getElementById("tools");
 const cards = [...document.querySelectorAll("#gal .proj")], chips = [...tools.querySelectorAll(".chip")], views = [...tools.querySelectorAll("[data-view]")];
@@ -53,4 +54,15 @@ phone.addEventListener("change", paint);
 
 tools.hidden = false;
 paint();
+// Today: tick off what is done, and offer to share it once something is.
+const tiles = [...document.querySelectorAll("#today li")];
+function tally() {
+  let n = 0, sum = 0; const lines = [];
+  for (const t of tiles) { const r = result(t.dataset.slug), em = t.querySelector("em"), a = t.querySelector("a"); t.classList.toggle("done", !!r); em.dataset.ask ??= em.textContent; em.textContent = r ? r.text[0].toUpperCase() + r.text.slice(1) : em.dataset.ask; a.setAttribute("aria-label", `${t.dataset.title}. ${r ? "Done. " : ""}${em.textContent}`); if (r) { n++; sum += r.score; lines.push(`${t.dataset.title}: ${r.score}`); } }
+  const s = streak(), p = document.getElementById("today-p"); if (n) p.textContent = `${n === tiles.length ? "All " + n + " done" : `${n} of ${tiles.length} done`}, ${Math.round(sum / n)} out of 100 on average.${s > 1 ? ` ${s} days in a row.` : ""}`; else if (s) p.textContent = `${s === 1 ? "You played yesterday" : `${s} days in a row so far`}. Any one of these keeps it going.`;
+  document.getElementById("today-share").hidden = !n; document.getElementById("today-note").hidden = !Object.keys(days()).length;
+  document.getElementById("today-share").onclick = e => send(e.target, `My ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" })}: ${n} of ${tiles.length} challenges. ${lines.join(", ")}.`, location.origin + "/projects/");
+}
+document.getElementById("today-clear").onclick = e => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Clear progress in every project?"; return; } clearAll(); location.reload(); };
+tally(); addEventListener("pageshow", tally); addEventListener("storage", tally);
 window.__gallery = { S, cards, paint };

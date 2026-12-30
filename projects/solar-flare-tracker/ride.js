@@ -297,7 +297,8 @@ export function makeRide({ host, labels, small, still, onArrive, onTravel }) {
     if (dt > 400) return; slow += dt; if (++frames < 40) return; const avg = slow / frames; slow = frames = 0; if (avg < 30 || level > 3) return;
     level++; if (level === 4) bloom.enabled = false; else { ren.setPixelRatio(ren.getPixelRatio() * .74); resize(); }
   }
-  function loop(t) { if (manual) return; const dt = t - last; if (on) { draw(Math.min(110, dt)); pace(dt); } last = t; requestAnimationFrame(loop); }
+  let inView = true; new IntersectionObserver(e => { inView = e[0].isIntersecting; }).observe(host);   // rest when scrolled out of sight
+  function loop(t) { if (manual) return; const dt = t - last; if (on && inView) { draw(Math.min(110, dt)); pace(dt); } last = t; requestAnimationFrame(loop); }
   requestAnimationFrame(t => { last = t; resize(); loop(t); });
   return { setFlare, go, resize, get at() { return at; }, get moving() { return !!move; }, get stops() { return stops; }, set on(v) { on = v; if (v) resize(); }, zoom(k) { cam.position.multiplyScalar(k); },
     step(ms, n = 1) { manual = true; for (let i = 0; i < n; i++) draw(ms / n); }, skip(ms) { here += ms; time.value += ms / 1000; }, cam, scene, worlds };
