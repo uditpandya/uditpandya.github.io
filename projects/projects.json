@@ -25,7 +25,7 @@
       "topics": ["science"],
       "added": "2026-12-24",
       "thumb": "solar-flare-tracker.webp",
-      "text": "Ride the light of a solar flare, from an eruption on NASA's own photograph of the Sun, past every planet and both Voyagers, to where it is among the stars today. Covers every big flare NASA has logged since 2010."
+      "text": "Ride the light of a solar flare, from an eruption on NASA's own photograph of the Sun, past every planet and both Voyagers, to where it is among the stars today. Covers every big flare NASA has logged since 2010. Then forecast when a real cloud reaches Earth, scored against the record."
     },
     {
       "slug": "cost-of-an-hour",
@@ -35,7 +35,7 @@
       "topics": ["health"],
       "added": "2026-12-21",
       "thumb": "cost-of-an-hour.webp",
-      "text": "Let the clock run and watch 239 simulated emergencies turn. See which cannot wait and which look calm and then collapse, test your own instinct, and read how 26 were checked against published patient data."
+      "text": "Let the clock run and watch 239 simulated emergencies turn. See which cannot wait and which look calm and then collapse, test your own instinct, and read how 26 were checked against published patient data. Then run a shift: five patients, one team, your order."
     },
     {
       "slug": "incident-monitor",
@@ -45,7 +45,7 @@
       "topics": ["privacy-security", "ai"],
       "added": "2026-12-21",
       "thumb": "incident-monitor.webp",
-      "text": "Ransomware, data breaches, exploited flaws, hacks reported to investors, European privacy fines and AI incidents since 2018. Pick a question and 44,000 records fly into the answer in 3D: towers, a globe, or balls sized by the money. Click anything for its profile."
+      "text": "Ransomware, data breaches, exploited flaws, hacks reported to investors, European privacy fines and AI incidents since 2018. Pick a question and 44,000 records fly into the answer in 3D: towers, a globe, or balls sized by the money. Click anything for its profile. Or draw the trend you expect and see the real one."
     },
     {
       "slug": "regulation-tracker",
@@ -55,7 +55,7 @@
       "topics": ["ai", "privacy-security"],
       "added": "2026-12-23",
       "thumb": "regulation-tracker.webp",
-      "text": "Play the years and watch the world fill with laws on AI, privacy, security and governance. Each one raises its state or country on a globe, and gold beams mark dates landing in the next 90 days."
+      "text": "Play the years and watch the world fill with laws on AI, privacy, security and governance. Each one raises its state or country on a globe, and gold beams mark dates landing in the next 90 days. Build your own footprint to see every law that covers you at once."
     },
     {
       "slug": "patient-simulator",
@@ -65,7 +65,7 @@
       "topics": ["health"],
       "added": "2026-12-13",
       "thumb": "patient-simulator.webp",
-      "text": "More than 5,000 synthetic patients, one at a time, in one 3D room. Examine, listen, run the right test, decide, then see your patient beside the same one left untreated.",
+      "text": "More than 5,000 synthetic patients, one at a time, in one 3D room. Examine, listen, run the right test, decide, then see your patient beside the same one left untreated. Take a night shift of five and see how you did.",
       "caveat": "A creative project with made-up patients: not medical advice, and not reviewed by a clinician.",
       "links": [{ "label": "Data explorer", "url": "/projects/patient-simulator/chart.html" }]
     },
@@ -77,7 +77,7 @@
       "topics": ["science"],
       "added": "2026-12-24",
       "thumb": "can-i-lick-it.webp",
-      "text": "The periodic table, sorted by one question. Lick any element and see what happens, collect all 45 ghosts, or hide the answers for a three-tongue run.",
+      "text": "The periodic table, sorted by one question. Lick any element and see what happens, collect all 45 ghosts, or hide the answers for a three-tongue run. Then put two elements together: sodium and chlorine make dinner.",
       "caveat": "A joke, not safety advice."
     }
   ]

@@ -1,5 +1,6 @@
 // The page around the 3D view: what you picked, what you have licked, the game, and a flat table for browsers that cannot draw 3D.
 import { TIERS, ORDER, ROWS, elements } from './elements.js';
+import { PAIRS, FLIPS } from './pairs.js?v=1'; const LONERS = FLIPS.split(' ');
 import { face } from './faces.js';
 import { read, write, copy } from '/assets/share.js';
 
@@ -9,7 +10,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches, sheet = ma
 const q = read(), VIEWS = ['table', 'verdicts', 'tower'];
 const fresh = () => ({ lives: 3, score: 0, licks: 0, over: '', by: '' });
 // Your picks, licks, ghosts and badges live in this object and nowhere else. A reload forgets them.
-const S = { view: VIEWS.includes(q.view) ? q.view : 'table', blind: q.blind === '1', cur: bySym[q.el] ?? -1, licked: new Set(), ghosts: new Set(), badges: new Set(), off: new Set(), run: fresh(), reveal: false, best: 0, last: '' };
+const S = { view: VIEWS.includes(q.view) ? q.view : 'table', blind: q.blind === '1', cur: bySym[q.el] ?? -1, licked: new Set(), ghosts: new Set(), badges: new Set(), off: new Set(), run: fresh(), reveal: false, mix: false, first: -1, partners: null, made: new Set(), best: 0, last: '' };
 const shown = i => !S.blind || S.reveal || S.licked.has(i);
 const ink = hex => { const c = [1, 3, 5].map(i => { const v = parseInt(hex.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .2 ? '#0A1020' : '#E6EEFF'; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -45,24 +46,46 @@ function pop(i, text, kind = '') {
 }
 
 /* ---------- the bar ---------- */
+const PAIR = {}; PAIRS.forEach((p, k) => { const [a, b] = p[0].split(' ').map(s => bySym[s]); PAIR[Math.min(a, b) + '-' + Math.max(a, b)] = k; (PAIR['of' + a] ??= new Set()).add(b); (PAIR['of' + b] ??= new Set()).add(a); });
+const mixes = () => { S.partners = !S.mix ? null : S.first < 0 ? new Set(E.map((e, i) => i).filter(i => PAIR['of' + i])) : new Set([S.first, ...(PAIR['of' + S.first] || [])]); };
+function mixing(on) { S.mix = on; S.first = -1; S.cur = -1; S.last = ''; view.unfuse?.(); mixes(); chips(); view.refreshAll(); draw(); }
+function choose(i) {
+  if (i < 0) { S.first = S.cur = -1; view.unfuse?.(); mixes(); return draw(); }
+  if (S.first < 0 || S.done) { if (S.done && !PAIR['of' + i]) mixes(); S.done = null; view.unfuse?.(); S.first = S.cur = i; mixes(); say(`${E[i].name}. Now pick a second element.`); return draw(); }
+  if (i === S.first) { S.last = `${E[i].name} with ${E[i].name} is still ${E[i].name}.`; return draw(); }
+  const a = Math.min(S.first, i), b = Math.max(S.first, i), k = PAIR[a + '-' + b];
+  if (k == null) { const lone = [a, b].find(x => LONERS.includes(E[x].sym)); S.last = lone != null ? `${E[lone].name} is a noble gas. It would rather be alone.` : `${E[a].name} and ${E[b].name}: no recipe for those two here. The bright ones have one.`; view.shrug?.(i); return draw(); }
+  S.cur = -1; const p = PAIRS[k], fresh = !S.made.has(k); S.busy = true; S.partners = null;
+  const show = () => { S.busy = false; S.made.add(k); S.done = { k, a, b, fresh }; S.partners = new Set([a, b]); S.last = fresh ? `New mix. ${p[1]} makes ${S.made.size} of ${PAIRS.length}.` : `${p[1]} again.`; draw(); say(`${p[1]}. ${TIERS[p[3]].label}. ${p[6]}`); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); };
+  draw(); view.fuse ? view.fuse(a, b, p[4], p[5], p[3], show) : show();
+}
+const sub = f => esc(f).replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>').replace(/\)n$/, ')<sub>n</sub>');
+function mixCard() {
+  const D = S.done, left = `<p class="fine">${S.made.size} of ${PAIRS.length} mixes found</p>`; card.className = 'lk-card';
+  if (D) { const p = PAIRS[D.k], t = TIERS[p[3]], sq = i => `<span class="sq mini" style="--c:${TIERS[E[i].tier].color};--k:${ink(TIERS[E[i].tier].color)}">${E[i].sym}</span>`;
+    card.innerHTML = `<p class="eq">${sq(D.a)}<i>+</i>${sq(D.b)}<i>=</i><b>${sub(p[2])}</b></p><h2>${esc(p[1])}</h2><p class="verdict" style="--c:${t.color}">${face(p[3])}${t.label}</p><p class="because">${esc(p[6])}</p>${left}<div class="acts"><button id="mixagain" class="main">Mix another</button><button id="mixoff">Back to licking</button></div>`; return; }
+  card.innerHTML = S.first < 0 ? `<h2>Put two together</h2><p class="because">Pick any bright element, then a second one. Compounds play by different rules.</p><p class="fine">Try the two worst things on the table: sodium and chlorine.</p>${left}<div class="acts"><button id="mixoff">Back to licking</button></div>`
+    : `<p class="eq"><span class="sq mini" style="--c:${TIERS[E[S.first].tier].color};--k:${ink(TIERS[E[S.first].tier].color)}">${E[S.first].sym}</span><i>+</i><span class="sq mini q">?</span></p><h2>${E[S.first].name} and what?</h2><p class="because">${PAIR['of' + S.first] ? `${PAIR['of' + S.first].size} ${PAIR['of' + S.first].size === 1 ? 'partner is' : 'partners are'} lit up on the table.` : 'Nothing here will have it. Pick another to start.'}</p>${left}<div class="acts"><button id="mixclear">Start over</button><button id="mixoff">Back to licking</button></div>`;
+}
 function chips() {
-  $('tiers').innerHTML = ORDER.map(t => { const all = E.filter(e => e.tier === t), found = all.filter(e => S.licked.has(bySym[e.sym])).length;
+  $('tiers').innerHTML = `<button class="chip mix" id="mix" aria-pressed="${S.mix}"${S.blind ? ' disabled' : ''}><span>Put two together</span><b>${S.made.size} of ${PAIRS.length}</b></button>` + ORDER.map(t => { const all = E.filter(e => e.tier === t), found = all.filter(e => S.licked.has(bySym[e.sym])).length;
     return `<button class="chip" data-t="${t}" aria-pressed="${!S.off.has(t)}"${S.blind ? ' disabled' : ''} style="--c:${TIERS[t].color}"><i></i>${face(t)}<span>${TIERS[t].label}</span><b>${S.blind ? found + ' of ' + all.length : all.length}</b></button>`; }).join('');
 }
-$('tiers').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || S.blind) return; const t = b.dataset.t;
+$('tiers').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || S.blind) return; if (b.id === 'mix') return mixing(!S.mix); const t = b.dataset.t;
   S.off.has(t) ? S.off.delete(t) : S.off.add(t); if (S.off.size === ORDER.length) S.off.clear();
   if (S.cur >= 0 && S.off.has(E[S.cur].tier)) S.cur = -1; chips(); view.refreshAll(); draw(); });
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; marks(); view.setView(S.view); if (S.cur >= 0) view.face(S.cur); save(); });
 const marks = () => { for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === S.view); };
 // A new run: every answer hidden again, three tongues, no score.
 function deal() { S.licked.clear(); S.off.clear(); S.run = fresh(); S.reveal = false; S.last = ''; S.cur = -1; $('over').hidden = true; chips(); view.refreshAll(); draw(); save(); }
-$('blind').addEventListener('click', () => { S.blind = !S.blind; $('blind').setAttribute('aria-checked', S.blind); say(S.blind ? 'Answers hidden. You have three tongues. Lick an element to reveal it.' : 'Answers shown.'); deal(); });
+$('blind').addEventListener('click', () => { S.blind = !S.blind; if (S.mix) { S.mix = false; S.partners = S.done = null; view.unfuse?.(); } $('blind').setAttribute('aria-checked', S.blind); say(S.blind ? 'Answers hidden. You have three tongues. Lick an element to reveal it.' : 'Answers shown.'); deal(); });
 $('zoom').addEventListener('click', e => { const z = e.target.closest('button')?.dataset.z; if (z === 'in') view.zoom(.8); if (z === 'out') view.zoom(1.25); if (z === 'reset') view.reset(); });
 
 /* ---------- the card, the count and the end of a run ---------- */
 const RANKS = [[0, 'First lick, last lick'], [1, 'Curious toddler'], [6, 'Lab intern'], [16, 'Careful chemist'], [31, 'Seasoned taster'], [51, 'Periodic sommelier'], [70, 'Immortal tongue']];
 const rank = n => RANKS.filter(r => n >= r[0]).pop()[1];
 function draw() {
+  if (S.mix && !S.blind) { const m = $('mix'); if (m) m.lastChild.textContent = `${S.made.size} of ${PAIRS.length}`; $('hud').innerHTML = `<span class="said">${esc(S.last || (S.first < 0 ? 'Pick the first element.' : 'Now pick a second.'))}</span>`; return mixCard(); }
   const i = S.cur, n = S.licked.size, r = S.run;
   $('hud').innerHTML = (S.last ? `<span class="said">${esc(S.last)}</span>` : n || S.ghosts.size ? '' : '<span class="said">Tap an element to lick it. Drag to turn the view.</span>') + (S.blind
     ? `<span class="stats"><span class="tongues" role="img" aria-label="${r.lives} of 3 tongues left">${[0, 1, 2].map(k => `<i${k < r.lives ? '' : ' class="lost"'}></i>`).join('')}</span><span>Score <b>${r.score}</b></span><span>Best <b>${Math.max(S.best, r.score)}</b></span>${r.licks && !r.over ? '<button id="walk">Walk away</button>' : ''}</span>`
@@ -86,6 +109,7 @@ function draw() {
     <div class="acts"><button id="go" class="main">${S.licked.has(i) ? 'Lick it again' : 'Lick it'}</button><button id="prev">Previous</button><button id="next">Next</button><button id="share">Copy link</button></div>${medals}`;
 }
 card.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'mixagain' || b.id === 'mixclear') { S.done = null; S.last = ''; return choose(-1); } if (b.id === 'mixoff') { S.done = null; return mixing(false); }
   if (b.id === 'go') lick(S.cur); if (b.id === 'prev') step(-1); if (b.id === 'next') step(1); if (b.id === 'share') copy(b); });
 $('hud').addEventListener('click', e => { if (e.target.id === 'walk') end('walk'); });
 const say = s => { $('say').textContent = ''; setTimeout(() => { $('say').textContent = s; }, 30); };
@@ -114,6 +138,7 @@ function select(i, quiet) {
   draw(); save();
 }
 function lick(i) {
+  if (S.mix && !S.blind) { if (!S.busy) choose(i); return; }
   if (S.blind && S.run.over) return;
   if (i < 0 || (S.off.has(E[i].tier) && !S.blind)) { select(-1); return; }
   const moved = i !== S.cur; S.cur = i; if (moved) { draw(); save(); }
@@ -146,7 +171,7 @@ function column(d) {
 stage.addEventListener('keydown', e => {
   const k = e.key; if (e.target.closest('#over')) return;
   if (k === 'ArrowRight') step(1); else if (k === 'ArrowLeft') step(-1); else if (k === 'ArrowDown') column(1); else if (k === 'ArrowUp') column(-1);
-  else if ((k === 'Enter' || k === ' ') && e.target === stage) { if (S.cur < 0) select(0); else lick(S.cur); } else if (k === 'Escape') select(-1); else return;
+  else if ((k === 'Enter' || k === ' ') && e.target === stage) { if (S.cur < 0) select(0); else lick(S.cur); } else if (k === 'Escape') { if (S.mix) mixing(false); else select(-1); } else return;
   e.preventDefault();
 });
 function hover(i, ev) {
@@ -176,7 +201,7 @@ marks(); $('blind').setAttribute('aria-checked', S.blind);
 const reserve = () => sheet.matches ? { top: 196, bottom: card.offsetHeight + 22, right: 0 } : { top: document.querySelector('.lk-over').offsetHeight + 26, bottom: 70, right: stage.clientWidth - card.offsetLeft };
 try {
   if (q.flat) throw new Error('flat');
-  const { makeScene } = await import('./scene.js?v=5');
+  const { makeScene } = await import('./scene.js?v=6');
   view = makeScene({ stage, labels: $('labels'), E, S, still, manual: q.clock === 'manual', reserve, shown, onPick: i => (i < 0 ? select(-1) : lick(i)), onHover: hover });
 } catch (err) { if (err.message !== 'flat') console.warn('3D view unavailable, showing the flat table.', err); view = flat(); }
 $('msg').remove(); chips(); draw(); view.refreshAll(); view.resize();

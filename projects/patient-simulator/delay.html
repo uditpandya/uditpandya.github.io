@@ -20,8 +20,8 @@
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
 <link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=10">
-<script src="/projects/patient-simulator/delay.js?v=6" type="module"></script>
-<link rel="stylesheet" href="/projects/patient-simulator/delay.css?v=2">
+<script src="/projects/patient-simulator/delay.js?v=7" type="module"></script>
+<link rel="stylesheet" href="/projects/patient-simulator/delay.css?v=3">
 <script src="/assets/full.js?v=1" data-stage="#board" data-into=".run" defer></script>
 </head>
 <body>
@@ -40,8 +40,8 @@
     <p class="note">A result about a teaching model, not about real patients, and not medical advice. A small number here never means it is safe to wait.</p></div>
   <div class="seg"><button id="land" aria-pressed="true">Landscape</button><button id="side" aria-pressed="false">From above</button></div>
   <div class="now"><p class="kick">Treatment is late by <b id="dlab"></b></p><p class="big"><b id="half"></b> <span>of 239 conditions have already lost half or more</span></p></div>
-  <div class="run"><button id="play">Let the clock run</button><div class="slide"><input id="delay" type="range" step="1" aria-label="How late treatment is"><div class="tk" id="tk" aria-hidden="true"></div></div><button id="quiz">Test your instinct</button></div>
-  <div class="quiz" id="qz" role="dialog" aria-label="Test your instinct" hidden></div>
+  <div class="run"><button id="play">Let the clock run</button><div class="slide"><input id="delay" type="range" step="1" aria-label="How late treatment is"><div class="tk" id="tk" aria-hidden="true"></div></div><button id="quiz">Challenges</button></div>
+  <div class="quiz" id="qz" role="dialog" aria-label="Challenges" hidden></div>
 </div>
 <div class="side" id="sidebar"><div class="bar">
   <label><span>Condition</span><input id="find" list="names" autocomplete="off" spellcheck="false"></label><datalist id="names"></datalist>

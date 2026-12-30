@@ -97,6 +97,8 @@ export async function mount({ D, R, yearOf, topic, start, changed }) {
   const host = $("dots"), stage = host.closest(".dscene"), asks = $("asks"), chip = $("follow"), slider = $("upto"), play = $("play");
   let view = null, sel = null, now = null, upto = NOW, timer = 0, scene = null;
   VIEWS.forEach((v, k) => { const b = el("button", "", v.q); b.type = "button"; b.onclick = () => go(v.id); v.b = b; asks.append(b); });
+  { const b = el("button", "draw", "Draw it yourself"), FULL = NOW - Y0, ASK = ["How many ransomware victims a year?", "How many data breaches a year?", "How many software flaws used in attacks a year?", "How many hacks reported to investors a year?", "How many privacy fines a year?", "How many AI incidents a year?"]; b.type = "button"; b.setAttribute("aria-pressed", "false"); asks.append(b);
+    import("./draw.js?v=1").then(m => m.setup({ stage, open: b, y0: Y0, still, go: k => { const v = VIEWS.find(v => v.kinds.length === 1 && v.kinds[0] === k) || VIEWS[0]; go(v.id); }, series: KIND.map((ids, k) => ({ k, name: NAMES[k], ask: ASK[k], v: perYear(ids).slice(0, FULL) })).filter(s => s.v.slice(0, 3).some(n => n > 0) && Math.max(...s.v) >= 20) })); }
   slider.min = Y0; slider.max = NOW; slider.value = NOW;
   function go(id, keep) {
     const v = VIEWS.find(x => x.id === id) || VIEWS[0]; if (sel && !v.takes.includes(sel.field)) sel = null; if (sel?.field === "country" && view && view.kinds[0] !== v.kinds[0] && !keep) sel = null; view = v; stop(); upto = NOW;

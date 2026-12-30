@@ -43,7 +43,36 @@ $("play").onclick = () => {
 };
 // Test your instinct: two conditions an hour late. Which has lost more, in this model?
 let game = null, other = -9; const shut = () => { if (!game) return; game = null; other = -9; $("qz").hidden = true; redraw(); };
-$("quiz").onclick = () => { if (game) return shut(); stop(); game = { n: 0, ok: 0, used: new Set() }; ask(); };
+$("quiz").onclick = () => {
+  if (game) return shut(); stop(); game = {}; const q = $("qz"), two = el("div", "pair"); q.className = "quiz"; q.hidden = false;
+  [["Run a shift", "Five patients, one team. You choose who goes first.", () => { game = { shift: 1 }; shift(); }], ["Test your instinct", "Two conditions, an hour late. Which has lost more?", () => { game = { n: 0, ok: 0, used: new Set() }; ask(); }]].forEach(([t, d, f]) => { const b = el("button", "", t); b.type = "button"; b.append(el("small", "", d)); b.onclick = f; two.append(b); });
+  q.replaceChildren(el("h2", "", "Pick a challenge"), two, closer()); two.firstChild.focus({ preventScroll: true });
+};
+const closer = t => { const r = el("div", "qrow"), x = el("button", "", "Close"); x.type = "button"; x.onclick = shut; r.append(el("p", "", t || ""), x); return r; };
+// Run a shift: five patients, one team, 45 minutes each. Every order is worked out (there are 120), so the score is against the best one there is.
+const SLOT = .75, atH = h => { let i = 0; while (i < ND - 2 && DL[i + 1] < h) i++; return i + Math.min(1, Math.max(0, (h - DL[i]) / (DL[i + 1] - DL[i]))); }, loss = (r, h) => h <= 0 ? 0 : val(r, Math.min(ND - 1.001, atH(h)));
+const orders = a => a.length < 2 ? [a] : a.flatMap((x, i) => orders([...a.slice(0, i), ...a.slice(i + 1)]).map(o => [x, ...o])), total = o => o.reduce((s, i, k) => s + loss(R[i], k * SLOT), 0);
+function shift() {
+  const any = a => a.splice(Math.floor(Math.random() * a.length), 1)[0], is = f => R.map((r, i) => i).filter(i => f(loss(R[i], 1), loss(R[i], 3))); let P, best, worst, n = 0;
+  do { const fast = is((a, b) => a >= .3), quiet = is((a, b) => a < .12 && b >= .3), mid = is((a, b) => a >= .1 && a < .3), slow = is((a, b) => b < .08); P = [any(fast), any(quiet), any(quiet), any(mid), any(slow)].filter(i => i != null).sort(() => Math.random() - .5); const all = orders(P).map(o => [total(o), o]).sort((a, b) => a[0] - b[0]); best = all[0]; worst = all.at(-1); } while (worst[0] - best[0] < .5 && ++n < 40);
+  const q = $("qz"), pickd = [], ol = el("div", "beds"), go = el("button", "go", "Start the shift"); q.className = "quiz shift"; q.hidden = false; go.type = "button"; go.disabled = true;
+  const rows = P.map(i => { const b = el("button", "bed"); b.type = "button"; b.append(el("i", "", ""), el("span", "", R[i].l), el("em", "", sys[R[i].s]), el("b")); b.onclick = () => { const k = pickd.indexOf(i); if (k >= 0) pickd.splice(k, 1); else pickd.push(i); mark(); }; ol.append(b); return b; });
+  const mark = () => { rows.forEach((b, k) => { const n = pickd.indexOf(P[k]); b.firstChild.textContent = n < 0 ? "" : n + 1; b.setAttribute("aria-pressed", n >= 0); b.setAttribute("aria-label", `${R[P[k]].l}, ${sys[R[P[k]].s]}${n < 0 ? "" : `, treated number ${n + 1}`}`); }); go.disabled = pickd.length < P.length; };
+  const row = closer("Tap them in the order you would treat."); row.append(go); mark(); q.replaceChildren(el("h2", "", "Five patients. One team."), el("p", "", "Each treatment takes 45 minutes, so the last one waits three hours. Who goes first?"), ol, row); rows[0].focus({ preventScroll: true });
+  go.onclick = () => {
+    rows.forEach(b => b.disabled = true); go.disabled = true; const mine = total(pickd), t0 = performance.now(), T = still ? 1 : 5200, end = (P.length - 1) * SLOT, me = game;
+    const step = t => {
+      if (game !== me) return; const h = Math.max(0, Math.min(1, (t - t0) / T)) * end, k = Math.min(P.length - 1, Math.floor(h / SLOT + 1e-6)); tx = Math.max(.02, atH(h)); const d = Math.max(1, Math.round(tx)); if (d !== dl || cur !== pickd[k]) { dl = d; $("delay").value = dl; cur = pickd[k]; panel(); list(); } tell(); redraw();
+      q.querySelector("h2").textContent = h < .05 ? "The shift starts" : `${long(Math.round(h * 4) / 4).replace(/^an hour$/, "1 hour")} in`; rows.forEach((b, j) => { const n = pickd.indexOf(P[j]), v = loss(R[P[j]], Math.min(h, n * SLOT)); b.style.setProperty("--v", v); b.lastChild.textContent = h >= n * SLOT ? (v < .01 && n ? "<1" : "+" + Math.round(v * 100)) : Math.round(v * 100) || ""; b.classList.toggle("in", h >= n * SLOT); });
+      if (h < end) requestAnimationFrame(step); else done();
+    }; requestAnimationFrame(step);
+    function done() {
+      const gap = Math.round((mine - best[0]) * 100), good = gap <= 2, b1 = best[1], w = pickd.map((i, k) => [i, loss(R[i], k * SLOT) - loss(R[i], b1.indexOf(i) * SLOT)]).sort((a, b) => b[1] - a[1])[0], pct = Math.round(100 * (worst[0] - mine) / (worst[0] - best[0]));
+      q.querySelector("h2").textContent = good ? "Nobody could have ordered it better." : pct >= 80 ? "A good night." : pct >= 45 ? "It could have gone better." : "A hard night."; q.querySelector("p").textContent = `You lost ${Math.round(mine * 100)} points across the five. The best order loses ${Math.round(best[0] * 100)}, the worst ${Math.round(worst[0] * 100)}.${good ? "" : ` The costly wait was ${R[w[0]].l}: ${KIND[R[w[0]].k].toLowerCase()}.`}`;
+      const o = el("p", "best"); o.append(el("b", "", "Best order: "), b1.map(i => R[i].l).join(", then ") + "."); ol.after(o); const r = closer("Points are on each condition's own scale, in this teaching model."), a = el("button", "go", "Another shift"); a.type = "button"; a.onclick = () => { game = { shift: 1 }; shift(); }; r.append(a); q.querySelector(".qrow").replaceWith(r); a.focus({ preventScroll: true });
+    }
+  };
+}
 function ask() {
   const one = DL.indexOf(1), pool = R.map((r, i) => ({ i, c: cost(r, one) })).filter(o => !game.used.has(o.i)), hi = pool.filter(o => o.c >= .25), lo = pool.filter(o => o.c < .1 && cost(R[o.i], DL.indexOf(6)) >= .4), any = a => a[Math.floor(Math.random() * a.length)], p = [any(hi), any(lo)]; if (Math.random() < .5) p.reverse(); p.forEach(o => game.used.add(o.i)); game.p = p; game.n++;
   const q = $("qz"); q.className = "quiz"; q.hidden = false; const pair = el("div", "pair"); p.forEach((o, k) => { const b = el("button", "", R[o.i].l); b.type = "button"; b.onclick = () => answer(k); pair.append(b); });

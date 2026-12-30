@@ -233,6 +233,7 @@ try {
     if (q.get('flat')) throw new Error('flat');
     const { makeRide } = await import('./ride.js?v=3');
     ride = makeRide({ host: $('ride'), labels: $('rlabels'), small, still, onArrive: arrive, onTravel: travel }); msg.hidden = true;
+    import('./forecast.js?v=1').then(m => m.setup({ F, show: $('show'), open: $('call'), still, select: i => { if (mode !== 'ride') setMode('ride'); select(i, { frame: true }); hop(0); }, toEarth: () => { const k = ride.stops.findIndex(x => (x.name || x) === 'Earth'); if (k > 0) hop(k); } }));
   } catch (err) {
     if (err.message !== 'flat') console.warn('3D ride unavailable; the card and the list still work.', err);
     $('show').classList.add('flat'); msg.textContent = 'The 3D ride could not start on this device. Everything it shows is written out below.';

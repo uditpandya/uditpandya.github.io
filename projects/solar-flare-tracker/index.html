@@ -19,10 +19,11 @@
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
 <link rel="stylesheet" href="/assets/style.css?v=6">
 <script src="/assets/site.js?v=5" defer></script>
-<link rel="stylesheet" href="/projects/solar-flare-tracker/flares.css?v=4">
+<link rel="stylesheet" href="/projects/solar-flare-tracker/flares.css?v=5">
 <script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
-<script src="/projects/solar-flare-tracker/flares.js?v=4" type="module"></script>
+<script src="/projects/solar-flare-tracker/flares.js?v=5" type="module"></script>
 <script src="/assets/full.js?v=1" data-stage="#show" data-into=".over" defer></script>
+<link rel="stylesheet" href="/assets/panel.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -52,7 +53,7 @@
     <div class="seg mode" id="mode" role="group" aria-label="How to see it"><button data-m="ride" aria-pressed="true">Ride</button><button data-m="map" aria-pressed="false">Map</button></div>
   </div>
   <div class="third" id="third" aria-live="off"></div>
-  <div class="drive" id="drive"><button class="go" id="play" type="button">Ride the light</button><button id="back" type="button" aria-label="Previous stop">←</button><button id="on" type="button" aria-label="Next stop">→</button></div>
+  <div class="drive" id="drive"><button class="go" id="play" type="button">Ride the light</button><button id="back" type="button" aria-label="Previous stop">←</button><button id="on" type="button" aria-label="Next stop">→</button><button id="call" type="button">Forecast one</button></div>
   <ol class="rail" id="rail" aria-label="Stops on the ride"></ol>
   <div id="msg" role="status">Loading the flares</div>
 </div>

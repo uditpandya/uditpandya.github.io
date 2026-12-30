@@ -17,7 +17,7 @@
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PLAYABLE = S.ORDER.filter(function (id) { return !E.plan(S.MODELS[id]).watchOnly; });
 
-  var room = null, g = null, m = null, mode = "play", hist = [], log = [], shown = 0, busy = false, run = 0, seed = 0, known = false, failed = false, found = null, test = null, exam = false, book = false, day = 0, kin = "", base = null, other = null;       // kin: how this person differs from the typical one; other: a rare or long-term encounter, run by clinic.js
+  var room = null, g = null, m = null, mode = "play", hist = [], log = [], shown = 0, busy = false, run = 0, seed = 0, known = false, failed = false, found = null, test = null, exam = false, book = false, day = 0, kin = "", base = null, other = null, night = null, NIGHT = 5;       // kin: how this person differs from the typical one; other: a rare or long-term encounter, run by clinic.js
 
   // ---------- the clock: wall time to disease time, from what was done ----------
   function mark() { log.push({ t: g.t, tau: g.tau, sup: Object.assign({}, g.sup) }); }
@@ -236,6 +236,7 @@
       if (hist.length) { C.mine.add(m.id, done); if (!kin) C.commons.record({ id: m.id, ok: !!r.treated, sure: done.sure, wrong: wr, risk: Math.round(Math.max(0, Math.min(1, r.final)) * 100), steps: hist.map(function (x) { return x.kind === "treat" && x.arg !== m.id ? "wrong" : x.kind; }) }); }
       story = { name: null, wrong: wr.length, sure: done.sure, treated: !!r.treated, died: !!r.died, final: pct(r.final), never: pct(r.never), word: m.lab.metric.label.replace(/ without (care|treatment)/i, "").toLowerCase() };
     }
+    if (night && g.blind && !g.shift) { g.shift = true; night.list.push({ label: m.label, ok: !!r.treated && !r.died, sure: K0 ? Math.round(K0.sure * 100) : 0, wrong: hist.filter(function (x) { return x.kind === "treat" && x.arg !== m.id; }).length, final: r.final * 100, never: r.never * 100, how: r.died ? "Died" : r.treated ? { "Fast": "In time", "Some delay": "Some delay", "Late": "Late", "Very late": "Very late" }[r.grade] || "Treated" : "Never treated" }); } tellNight();
     if (K0 && r.treated && !r.died && K0.sure < 0.5) $("name").textContent += ", on a guess";
     say("It was " + low(m.label) + ". " + (r.treated ? "You started treatment " + E.fmtT(r.sinceArrival) + " after arrival." : "Treatment never started."), m.lab.metric.label.replace(/ without (care|treatment)/i, "") + ", simulated: " + pct(r.final) + " for your patient, " + pct(r.never) + " untreated.");
     if (room) { room.scan(0, true); room.twin(true); room.go("twin", 2200); } refresh(); show(from);
@@ -339,7 +340,22 @@
     var seen = g.did.key != null; if (room) { room.twin(false); room.close(); if (seen) room.scan(0); room.go(seen ? "look" : "bed", 1400); } document.body.classList.toggle("dark", seen);
     show(g.t); if (g.over) return finish(); say("You are back at " + E.fmtT(g.t - g.plan.t0) + " after arrival. You know what this is now.", "Try a different next move."); refresh();
   }
-  $("next").addEventListener("click", function () { onward(PLAYABLE); });
+  $("next").addEventListener("click", function () { if (!night) return onward(PLAYABLE); if (night.list.length >= NIGHT) return morning(); turn(); });
+  // ---------- a night shift: five strangers in a row, scored together ----------
+  function turn() { night.go = true; onward(PLAYABLE); night.go = false; tellNight(); }
+  function tellNight() { var b = $("night"); b.textContent = night ? "Patient " + Math.min(NIGHT, night.list.length + (mode === "after" ? 0 : 1)) + " of " + NIGHT : "Night shift"; b.setAttribute("aria-pressed", String(!!night)); $("next").textContent = night && night.list.length >= NIGHT ? "End of shift" : "Next patient"; }
+  $("night").addEventListener("click", function () {
+    if (busy) return; if (!$("card").hidden && opener === this) return closeCard(); var c = openCard(this, night ? "On shift" : "Night shift");
+    c.appendChild(el("p", "note", night ? night.list.length + " of " + NIGHT + " patients done. Leaving now loses the score." : "Five patients in a row, and nobody tells you what they have. At the end you see how many you caught in time, how sure you were, and what it cost to be wrong."));
+    c.appendChild(btn("btn go", night ? "Leave the shift" : "Start the shift", function () { closeCard(); if (night) { night = null; tellNight(); } else { night = { list: [] }; turn(); } })); settle(c);
+  });
+  function morning() {
+    var L = night.list, avg = function (f) { return Math.round(L.reduce(function (s, x) { return s + f(x); }, 0) / L.length); }, saved = L.filter(function (x) { return x.ok; }).length, wrong = L.reduce(function (s, x) { return s + x.wrong; }, 0), sure = avg(function (x) { return x.sure; }), mine = avg(function (x) { return x.final; }), none = avg(function (x) { return x.never; });
+    closeCard(); var c = openCard($("next"), saved + " of " + NIGHT + " treated, and alive"); c.classList.add("shift"); var dl = el("dl", "sum"); [["Harm with you", mine + "%"], ["Left untreated", none + "%"], ["How sure you were", sure + "%"], ["Wrong calls", String(wrong)]].forEach(function (x) { var d = el("div"); d.appendChild(el("dt", null, x[0])); d.appendChild(el("dd", "num", x[1])); dl.appendChild(d); }); c.appendChild(dl);
+    var ul = el("ul", "log"); L.forEach(function (x) { var li = el("li"); li.appendChild(el("b", null, x.label)); li.appendChild(el("span", null, x.how + (x.wrong ? ", " + x.wrong + (x.wrong === 1 ? " wrong call" : " wrong calls") : ""))); ul.appendChild(li); }); c.appendChild(ul);
+    c.appendChild(el("p", "note", sure < 50 && saved >= 3 ? "Good results on thin evidence. Some of that was luck." : wrong > 2 ? "Each wrong call cost time. An exam or a blood test first often pays for itself." : "Harm is the simulator's average across the five, each on its own measure."));
+    var row = el("div", "acts2"); row.appendChild(btn("btn go", "Another shift", function () { closeCard(); night = { list: [] }; turn(); })); row.appendChild(btn("btn", "Share", function () { send(this, "Night shift: " + saved + " of " + NIGHT + " treated and alive, " + sure + "% sure, " + (wrong || "no") + (wrong === 1 ? " wrong call" : " wrong calls") + ".\n", location.href.split("#")[0]); })); row.appendChild(btn("btn", "Done", function () { closeCard(); night = null; tellNight(); })); c.appendChild(row); settle(c);
+  }
   function provenance(id) { var x = window.CHECKED && window.CHECKED[id], p = el("p", "note"); if (!x) { p.textContent = "No reference article was matched to this case, and no clinician has reviewed it."; return p; } p.appendChild(document.createTextNode("Held against a reference: ")); var a = el("a", null, "StatPearls, " + x[1].replace(/ \(Archived\)$/, "")); a.href = "https://www.ncbi.nlm.nih.gov/books/n/statpearls/article-" + x[0] + "/"; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a); p.appendChild(document.createTextNode(". A machine check found " + x[2] + "% of this case's clinical words there. No clinician has reviewed it.")); return p; }
   // ---------- the chart: opens beside the beds and moves with the same time line ----------
   function moment() { return { you: yours(shown), other: theirs(shown), label: E.fmtT(shown), warn: warn }; }
@@ -382,6 +398,7 @@
   function child(s) { var y = G.age(s); return y != null && y < 16; }
   function leave() { if (!other) return; if (book) closeBook(true); other.leave(); other = null; document.body.classList.remove("other"); if (room) { room.twin(false); room.close(); } }
   async function admit(id, o) {
+    if (night && !night.go) { night = null; tellNight(); }
     if (/^[qv]-/.test(id) || (o && o.kind)) return visit(id, o);
     leave(); run++; closeCard(); $("lens").hidden = true; document.body.classList.remove("lensing"); if ($("ward").open) $("ward").close(); m = S.MODELS[id]; day = (o && o.day) || 0; kin = o && o.kin && C.kin(m, G.age(m.lab.patient)).indexOf(o.kin) >= 0 ? o.kin : ""; found = G.read(m.diff.exam); test = G.tool(m.diff.test); if (exam) standBack(true); start({ mystery: !(o && o.known) }); document.body.classList.remove("dark");
     var kid = child(m.lab.patient) ? "Adult anatomy, scaled to a child." : failed ? "This browser cannot show the 3D room. The case still plays." : "", f = bare(m) ? { text: m.diff.symptoms } : g.feed[g.feed.length - 1]; kid = (day ? "Patient of the day " + day + ". " : kin ? C.KIN[kin].line + ". " : "") + kid; say(f.text + (/[.!?]$/.test(f.text) ? "" : "."), kid); refresh(); show(g.t);
@@ -414,8 +431,18 @@
     if (wide) return y; if (/^ste|hyper/.test(code || "")) y += b(0.5, 0.08, 0.32); if (code === "std") y -= b(0.48, 0.06, 0.18);
     return y + b(0.64, 0.06, /tinv/.test(code || "") ? -0.22 : /peaked|hyper/.test(code || "") ? 0.6 : 0.2);
   }
+  // The monitor's beep: one a heartbeat, and lower as oxygen falls, as real ones have done since the 1980s. Off until asked for. It goes quiet when the patient dies.
+  var tone = null;
+  function blip() {
+    if (!tone || !tone.on || mode !== "play" || other || now.dead || !(now.hr > 0) || calls.length) return; var c = tone.ctx, t = c.currentTime, o = c.createOscillator(), v = c.createGain();
+    o.frequency.value = 880 * Math.pow(2, (Math.max(60, now.spo2) - 100) / 12); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.11, t + 0.008); v.gain.setValueAtTime(0.11, t + 0.07); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.13); o.connect(v); v.connect(c.destination); o.start(t); o.stop(t + 0.15);
+  }
+  $("sound").addEventListener("click", function () {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!tone) tone = { ctx: new AC(), on: false }; tone.on = !tone.on; if (tone.on && tone.ctx.state === "suspended") tone.ctx.resume();
+    this.setAttribute("aria-pressed", String(tone.on)); this.textContent = tone.on ? "Sound on" : "Sound off";
+  });
   function trace(t) {
-    var c = $("trace"), w = c.clientWidth, h = c.clientHeight; if (!w || document.hidden) return; var dt = Math.min(0.1, (t - lastF) / 1000); lastF = t; for (var i = 0, n = still && buf.length > 200 ? 0 : still ? 300 : Math.max(1, Math.round(dt * 110)), q = still ? WIDE / 300 : dt / n; i < n; i++) { ph += q * now.hr / 60; if (ph > 1) ph -= 1; buf.push(now.hr > 0 && !now.dead ? beat(ph, g && (g.did.bloods != null || mode !== "play") ? now.ecg : null) : 0); } while (buf.length > WIDE * 110) buf.shift();
+    var c = $("trace"), w = c.clientWidth, h = c.clientHeight; if (!w || document.hidden) return; var dt = Math.min(0.1, (t - lastF) / 1000); lastF = t; for (var i = 0, n = still && buf.length > 200 ? 0 : still ? 300 : Math.max(1, Math.round(dt * 110)), q = still ? WIDE / 300 : dt / n; i < n; i++) { var was = ph; ph += q * now.hr / 60; if (was < 0.36 && ph >= 0.36) blip(); if (ph > 1) ph -= 1; buf.push(now.hr > 0 && !now.dead ? beat(ph, g && (g.did.bloods != null || mode !== "play") ? now.ecg : null) : 0); } while (buf.length > WIDE * 110) buf.shift();
     var d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } var x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); x.beginPath();
     buf.forEach(function (v, k) { x[k ? "lineTo" : "moveTo"](w - (buf.length - k) / (WIDE * 110) * w, h * 0.72 - v * h * 0.6); }); x.strokeStyle = getComputedStyle(document.body).color; x.lineWidth = 1.6; x.lineJoin = "round"; x.stroke();
   }

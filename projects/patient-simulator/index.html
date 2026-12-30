@@ -79,6 +79,8 @@ body.busy .pin, body.busy .foot .btn { opacity: .25; pointer-events: none; }
 .tag b { display: block; font: 500 34px/1 var(--serif); } .tag span { font-size: 14px; font-weight: 550; white-space: nowrap; }
 .tag.other b { color: var(--bad); } .tag.you b { color: var(--goldt); }
 
+#sound { pointer-events: auto; display: block; margin: 0 0 6px auto; min-height: 36px; padding: 4px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--chip); color: var(--muted); font: 500 14px/1.2 var(--sans); cursor: pointer; } #sound[aria-pressed=true] { color: var(--goldt); border-color: var(--gold); } .top .btn { white-space: nowrap; } @media (max-width: 640px) { .top .btn { padding-inline: 14px; } .top { gap: 8px; } } #night[aria-pressed=true] { border-color: var(--gold); color: var(--goldt); }
+.card .note + .btn { margin-top: 14px; } .card.shift { width: min(440px, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto; box-sizing: border-box; } .sum { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 12px 0; } .sum div { display: flex; flex-direction: column-reverse; } .sum dt { font-size: 14px; color: var(--muted); } .sum dd { margin: 0; font: 500 34px/1 var(--serif); } .log { list-style: none; margin: 0 0 10px; padding: 0; } .log li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; } .log b { font-weight: 550; } .log span { color: var(--muted); text-align: right; } .acts2 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 body.done .mon, body.lensing .who, body.lensing .foot, body.lensing #pins { display: none; }
 .tag { text-align: right; }
 #wires { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; } #wires path { stroke: var(--gold); stroke-width: 1.4; } #wires circle { fill: var(--gold); stroke: var(--chip); stroke-width: 2; }
@@ -153,10 +155,10 @@ dialog input { width: 100%; height: 48px; border-radius: 24px; border: 1px solid
 </head>
 <body>
 <canvas id="gl" aria-label="A patient in a hospital bed. Drag to look around, scroll or pinch to move closer. Use the buttons to act."></canvas>
-<header class="top"><a class="brand" href="../../" aria-label="Udit Pandya, home">udit<i>.</i></a><small><a href="../" style="color:inherit">Projects</a> / Patient simulator</small><span class="sp"></span><button type="button" class="btn" id="patients">Patients</button></header>
+<header class="top"><a class="brand" href="../../" aria-label="Udit Pandya, home">udit<i>.</i></a><small><a href="../" style="color:inherit">Projects</a> / Patient simulator</small><span class="sp"></span><button type="button" class="btn" id="night" aria-pressed="false">Night shift</button><button type="button" class="btn" id="patients">Patients</button></header>
 <main>
   <section class="who"><h1 id="name">A patient is on the way</h1><p id="say" aria-live="polite">Loading the room</p><small id="sub"></small></section>
-  <section class="mon" aria-label="Monitor"><canvas id="trace" aria-hidden="true"></canvas><dl><div><dt>Pulse</dt><dd class="num" id="v-hr">0</dd></div><div><dt>Pressure</dt><dd class="num" id="v-sbp">0</dd></div><div><dt>Oxygen %</dt><dd class="num" id="v-spo2">0</dd></div><div><dt>Breaths</dt><dd class="num" id="v-rr">0</dd></div></dl></section>
+  <section class="mon" aria-label="Monitor"><button type="button" id="sound" aria-pressed="false">Sound off</button><canvas id="trace" aria-hidden="true"></canvas><dl><div><dt>Pulse</dt><dd class="num" id="v-hr">0</dd></div><div><dt>Pressure</dt><dd class="num" id="v-sbp">0</dd></div><div><dt>Oxygen %</dt><dd class="num" id="v-spo2">0</dd></div><div><dt>Breaths</dt><dd class="num" id="v-rr">0</dd></div></dl></section>
   <section class="mon" id="gauge" aria-label="The number to follow" hidden><p id="gn"></p><b class="num" id="gv"></b><small id="gt"></small><canvas id="gl2" aria-hidden="true"></canvas></section>
   <div id="pins"></div>
   <svg id="wires" aria-hidden="true"></svg><div id="finds"></div>
@@ -181,7 +183,7 @@ dialog input { width: 100%; height: 48px; border-radius: 24px; border: 1px solid
 <script src="conditions/library/heart.js"></script><script src="conditions/library/lungs.js"></script><script src="conditions/library/brain.js"></script><script src="conditions/library/gut.js"></script><script src="conditions/library/infection.js"></script><script src="conditions/library/metabolic.js"></script><script src="conditions/library/toxic.js"></script><script src="conditions/library/women.js"></script><script src="conditions/library/children.js"></script><script src="conditions/library/blood.js"></script>
 <script src="cohort.js"></script><script src="physio.js"></script><script src="chem.js"></script><script src="conditions-more.js"></script><script src="conditions-acute.js"></script><script src="conditions/acute/a.js"></script><script src="conditions/acute/b.js"></script><script src="conditions/acute/c.js"></script><script src="conditions/acute/d.js"></script><script src="micro-data.js"></script><script src="lib-engine.js"></script>
 <script src="signs.js"></script><script src="commons.js"></script><script src="reason.js"></script><script src="bedside-chart.js"></script><script src="listen.js"></script><script src="checked.js"></script><script src="long.js"></script><script src="clinic.js"></script><script src="ward.js"></script>
-<script src="bedside.js"></script>
+<script src="bedside.js?v=2"></script>
 <script type="module" src="bedside3d.js?v=3"></script>
 </body>
 </html>

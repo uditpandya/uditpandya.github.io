@@ -239,6 +239,42 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     L = { i, tier: e.tier, t0: now, cb, done: false }; R.idle = now + 6000;
   }
 
+  /* ---------- two elements put together ---------- */
+  // Both slabs fly up in front of you, circle, and meet in a flash. What they make hangs there until you move on.
+  let M = null; const meet = V(), mup = V(), mrt = V(), made = new T.Group(); made.visible = false; sc.add(made);
+  const burst = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, blending: T.AdditiveBlending, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); burst.visible = false; burst.renderOrder = 7; sc.add(burst);
+  const halo = new T.Sprite(burst.material.clone()); halo.renderOrder = 1; made.add(halo); const body = new T.Group(); made.add(body);
+  function mould(look, col) {
+    body.traverse(o => { if (o.isMesh || o.isLine || o.isSprite) { if (!o.isSprite) o.geometry.dispose(); o.material.dispose(); } }); body.clear(); const c = new T.Color(col), add = (g, m, x = 0, y = 0, z = 0) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); body.add(q); return q; }, mat = o => new T.MeshPhysicalMaterial({ color: c, fog: false, ...o }); let k = 5; const r = () => hash(k += 1.37);
+    c.multiplyScalar(.82); const wet = col === '#C9CFD8' || col === '#C4CBD6', glass = lo => { const m = mat({ transparent: true, side: T.DoubleSide, depthWrite: false, roughness: .06, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.7 }); m.onBeforeCompile = h => { h.fragmentShader = h.fragmentShader.replace('#include <opaque_fragment>', `float fr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.4), shine = dot(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(.33)); diffuseColor.a = clamp(mix(${lo.toFixed(2)}, .92, fr) + shine * .55, 0., 1.); outgoingLight = outgoingLight * .55 + diffuseColor.rgb * (.12 + fr * .5);\n#include <opaque_fragment>`); }; return m; },
+      edged = (q, o = .55) => { const l = new T.LineSegments(new T.EdgesGeometry(q.geometry, 20), new T.LineBasicMaterial({ color: new T.Color(col).lerp(new T.Color('#ffffff'), .6), transparent: true, opacity: o, fog: false })); q.add(l); return q; };
+    if (look === 'metal') { const q = add(new T.CylinderGeometry(.62, .92, .5, 4, 1).rotateY(Math.PI / 4).scale(1.5, 1, .85), mat({ color: new T.Color(col).lerp(new T.Color('#ffffff'), .12), metalness: .62, roughness: .36, clearcoat: .5, flatShading: true, envMapIntensity: .9 })); q.rotation.z = .12; }
+    else if (look === 'liquid') { const g = new T.SphereGeometry(.8, 64, 48); (add(g, wet ? mat({ color: '#D5DAE2', metalness: 1, roughness: .05, envMapIntensity: 1.8 }) : glass(.2))).name = 'drop'; for (let i = 0; i < 3; i++) { const p = add(new T.SphereGeometry(.09 + r() * .1, 24, 18), body.children[0].material, (r() - .5) * 2.3, .5 + r() * .7, (r() - .5) * 1.6); p.name = 'drop'; } }
+    else if (look === 'gas') { for (let i = 0; i < 26; i++) { const q = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: c, transparent: true, opacity: .13, depthWrite: false, fog: false })); q.scale.setScalar(1.1 + r() * 1.5); q.position.set((r() - .5) * 1.9, (r() - .5) * 1.2, (r() - .5) * 1.2); body.add(q); q.name = 'puff'; q.userData.s = r() * 6; } }
+    else if (look === 'powder') { const g = new T.ConeGeometry(1.15, .8, 160, 48), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const n = (hash(i * 3.1) - .5) * .035, y = p.getY(i), k = 1 + Math.sin(Math.atan2(p.getZ(i), p.getX(i)) * 3 + 1) * .05; p.setXYZ(i, p.getX(i) * k + n, y - Math.max(0, y - .28) * .55 + n, p.getZ(i) * k - n); } g.computeVertexNormals(); add(g, mat({ color: c.clone().multiplyScalar(.8), roughness: 1, envMapIntensity: .5 })); for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 1.08 + r() * r() * .6; add(new T.SphereGeometry(.012 + r() * .03, 6, 5), mat({ roughness: 1 }), Math.cos(a) * d, -.39, Math.sin(a) * d); } }
+    else {
+      const dull = /D9BE62|8C93A0/.test(col), m = dull ? mat({ color: new T.Color(col).lerp(new T.Color('#ffffff'), .12), metalness: .62, roughness: .3, clearcoat: .5, flatShading: true, envMapIntensity: .9 }) : glass(.3);
+      if (dull || /F4F7FF|EFEAFF|F6F2E4|EDEFF6/.test(col)) { const put = q => dull ? q : edged(q); put(add(new T.BoxGeometry(1.05, 1.05, 1.05), m)); for (let i = 0; i < 9; i++) { const s = .28 + r() * .42, f = i % 3, sg = r() < .5 ? -1 : 1, at = [(r() - .5) * .8, (r() - .5) * .8, (r() - .5) * .8]; at[f] = sg * (.52 + s * .12); put(add(new T.BoxGeometry(s, s, s), m, ...at)); } }   // cubes grown into each other, all square to one another, as salt grows
+      else for (let i = 0; i < 9; i++) { const s = i ? .26 + r() * .4 : .85, L = s * 1.5, q = edged(add(new T.CylinderGeometry(0, s * .42, s * .55, 6, 1, true).toNonIndexed().translate(0, L + s * .275, 0), m), .5); q.geometry.computeVertexNormals(); const sh = new T.Mesh(new T.CylinderGeometry(s * .42, s * .42, L, 6, 1, true).toNonIndexed().translate(0, L / 2, 0), m); sh.geometry.computeVertexNormals(); q.add(edged(sh, .5)); const a = i * 2.4; q.position.set(Math.cos(a) * (i ? .22 : 0), -.75, Math.sin(a) * (i ? .22 : 0)); q.rotation.set(Math.sin(a) * (i ? .5 : 0), r() * 3, -Math.cos(a) * (i ? .5 : 0)); }
+    }
+    body.traverse(o => { o.castShadow = look !== 'gas'; if (look === 'powder') o.receiveShadow = true; });
+  }
+  const spotFor = () => { cam.getWorldDirection(fw); mrt.crossVectors(fw, cam.up).normalize(); mup.crossVectors(mrt, fw); const d = R.dist * .55; return meet.copy(cam.position).addScaledVector(fw, d).addScaledVector(mrt, -padR / H * d * Math.tan(cam.fov * Math.PI / 360) * 0); };
+  function mixPose(t, now) {
+    const s = (now - M.t0) / 1000, sd = t.i === M.a ? 1 : -1, z = R.dist / 34; if (M.met) { M.size = 0.001; return; }
+    const u = inOut(clamp(s / .75)), w = clamp((s - .7) / .75), ang = w * w * 9, rad = 2.6 * z * (1 - w * w); spotFor(); kk.copy(meet).addScaledVector(mrt, Math.cos(ang) * rad * sd).addScaledVector(mup, Math.sin(ang) * rad * sd); t.mesh.position.lerp(kk, u); M.turn = ang * .5; M.size = 1 + .15 * u;
+  }
+  function drawMix(now, dt) {
+    if (!M) { made.visible = burst.visible = false; return; } const s = (now - M.t0) / 1000, z = R.dist / 34; spotFor();
+    if (!M.met && s > 1.45) { M.met = now; mould(M.look, M.col); M.cb(); if (M.tier === 'dead') { R.shakeAt = now; stage.classList.remove('zap'); void stage.offsetWidth; stage.classList.add('zap'); } }
+    const q = M.met ? (now - M.met) / 1000 : 0; burst.visible = !!M.met && q < 1; if (burst.visible) { burst.position.copy(meet); burst.material.color.set(TIERS[M.tier].color).lerp(cc.set('#ffffff'), .5); burst.material.opacity = Math.exp(-q * 4); const g = (3 + q * 16) * z; burst.scale.set(g, g, 1); }
+    made.visible = !!M.met; if (!made.visible) return; const g = back(clamp(q / .55)) * 1.5 * z; made.position.copy(meet).addScaledVector(mup, still ? 0 : Math.sin(now * .0016) * .12 * z); made.scale.setScalar(Math.max(.001, g)); made.quaternion.copy(cam.quaternion); body.rotation.y += still ? 0 : dt * .55; body.rotation.x = M.look === 'powder' ? .42 : M.look === 'metal' ? .5 : .3;
+    halo.material.color.set(TIERS[M.tier].color).lerp(cc.set(M.col), .35); halo.material.opacity = .42; halo.scale.set(6.4, 6.4, 1);
+    for (const o of body.children) { if (o.name === 'drop' && !still) o.scale.set(1 + Math.sin(now * .003) * .04, 1 - Math.sin(now * .003) * .05, 1 + Math.cos(now * .0024) * .04); if (o.name === 'puff' && !still) o.position.y += Math.sin(now * .001 + o.userData.s) * .0016; }
+  }
+  function fuse(a, b, look, col, tier, cb) { if (still) { M = { a, b, look, col, tier, cb() {}, t0: clock() - 5000, met: clock() - 5000 }; mould(look, col); M.size = .001; cb(); return; } M = { a, b, look, col, tier, cb, t0: clock(), met: 0 }; R.idle = clock() + 1e9; }
+  const unfuse = () => { if (M) { const n = clock(); for (const i of [M.a, M.b]) tiles[i].born = n; } M = null; R.idle = clock() + 4000; }, shrug = i => { tiles[i].shakeAt = clock(); };
+
   /* ---------- sparks off the radioactive ones ---------- */
   const hot = tiles.filter(t => t.e.hot), NP = still ? 0 : small ? 180 : 300, pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), pgeo = new T.BufferGeometry();
   pgeo.setAttribute('position', new T.BufferAttribute(pp, 3)); pgeo.setAttribute('color', new T.BufferAttribute(pc, 3));
@@ -270,7 +306,7 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
     sunDir.lerp(SUN[R.view], still ? 1 : 1 - Math.exp(-dt * 3)).normalize(); sun.position.copy(R.at).addScaledVector(sunDir, 52); sun.target.position.copy(R.at);
     const moving = now < swapAt;
     for (const t of tiles) {
-      const e = t.e, see = shown(t.i), dim = S.off.has(e.tier) && !S.blind, m = inOut((now - t.t0) / t.dur), birth = still ? 1 : back((now - t.born) / 620);
+      const e = t.e, see = shown(t.i), dim = !S.blind && (S.partners ? !S.partners.has(t.i) : S.off.has(e.tier)), m = inOut((now - t.t0) / t.dur), birth = still ? 1 : back((now - t.born) / 620);
       t.base.lerpVectors(t.p0, t.p1, m); t.quat.slerpQuaternions(t.q0, t.q1, m);
       if (m > 0 && m < 1) t.base.y += Math.sin(Math.PI * m) * 1.1;
       const hTo = see ? TIERS[e.tier].height : BLANK.height, liftTo = t.i === S.cur ? Math.max(.26, .78 - t.h) : t.i === hover ? .12 : 0;
@@ -283,13 +319,13 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
         const sh = (now - t.shakeAt) / 1000; if (sh > 0 && sh < .7) side += Math.sin(sh * 46) * .075 * (1 - sh / .7);
         if (ripple) { const rt2 = (now - ripple.t0) / 1000, d = t.base.distanceTo(ripple.o); off += Math.exp(-Math.pow((d - rt2 * 13) / 1.5, 2)) * .55 * Math.max(0, 1 - rt2 / 1.9); }
       }
-      t.mesh.position.copy(t.base).addScaledVector(nn, off); if (side) t.mesh.position.addScaledVector(ax.set(1, 0, 0).applyQuaternion(t.quat), side);
+      t.mesh.position.copy(t.base).addScaledVector(nn, off); if (M && (t.i === M.a || t.i === M.b)) mixPose(t, now); if (side) t.mesh.position.addScaledVector(ax.set(1, 0, 0).applyQuaternion(t.quat), side);
       t.mesh.quaternion.copy(t.quat);
       const wb = (now - t.wobbleAt) / 1000; if (!still && wb > 0 && wb < 1.1) t.mesh.quaternion.multiply(qa.setFromAxisAngle(ax.set(0, 1, 0), Math.sin(wb * 17) * .2 * (1 - wb / 1.1)));
       // 104 to 118 blink out for a moment, now and then: they barely exist.
       const gone = e.brief && !still && hash(Math.floor(now / 95) * 1.7 + t.i * 31.3) > .965, grow = (dim ? .86 : 1) * Math.max(.001, birth);
-      t.mesh.scale.set(grow, grow, t.h / .5);
-      const op = dim ? .07 : gone ? .1 : 1; t.op = e.brief ? op : t.op + (op - t.op) * (still ? 1 : 1 - Math.exp(-dt * 16));
+      t.mesh.scale.set(grow, grow, t.h / .5); if (M && (t.i === M.a || t.i === M.b)) { t.mesh.quaternion.multiply(qa.setFromAxisAngle(ax.set(0, 1, 0), M.turn || 0)); t.mesh.scale.multiplyScalar(M.size ?? 1); }
+      const op = dim ? (S.done ? .34 : .07) : gone ? .1 : 1; t.op = e.brief ? op : t.op + (op - t.op) * (still ? 1 : 1 - Math.exp(-dt * 16));
       const clear = t.glass || e.brief || t.op < .985; if (clear !== t.face.transparent) { t.face.transparent = clear; t.face.needsUpdate = true; }
       t.face.opacity = t.op; t.mesh.visible = t.op > .02 && birth > .01;
       // Glass plates have no body; neither does anything faded or blinked out.
@@ -307,7 +343,7 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
       ring.visible = i >= 0 && tiles[i].op > .3; if (!ring.visible) continue; const t = tiles[i];
       ring.position.copy(t.mesh.position).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h / 2 + .02); ring.quaternion.copy(t.quat);
     }
-    drawTongue(now); if (NP) sparks(now);
+    drawTongue(now); drawMix(now, dt); if (NP) sparks(now);
     // The big ghost rises out of the slab, then settles above it for good. Every slab that has killed you keeps one.
     const g = (now - ghost.at) / 1000, zoomed = R.dist / 34; ghost.m.visible = !still && g > 0 && g < 2.1; right.crossVectors(fw.set(0, 0, -1).applyQuaternion(cam.quaternion), cam.up).normalize();
     if (ghost.m.visible) { const t = tiles[ghost.i], fall = inOut((g - 1.05) / 1.05), big = 1.3 * zoomed * back(g / .35), s = big + (.7 - big) * fall;
@@ -376,6 +412,6 @@ export function makeScene({ stage, labels, E, S, still, manual, reserve, onPick,
   tongue.visible = ghost.m.visible = true; ren.compile(sc, cam); tongue.visible = ghost.m.visible = false; wake();
   // Where a slab is on the stage, in pixels: the middle of its face.
   const spot = i => { const t = tiles[i]; pv.copy(t.mesh.position).addScaledVector(nn.set(0, 0, 1).applyQuaternion(t.quat), t.h / 2).project(cam); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H]; };
-  return { setView: v => setView(v), refresh, refreshAll, lick, zoom, reset, face, resize, spot,
+  return { fuse, unfuse, shrug, setView: v => setView(v), refresh, refreshAll, lick, zoom, reset, face, resize, spot,
     step(ms = 16, n = 1) { for (let i = 0; i < n; i++) { time += ms / n; draw(time); } }, cam: R };
 }
