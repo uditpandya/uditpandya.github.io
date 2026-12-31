@@ -16,11 +16,13 @@ jobs:
         run: python3 tools/build_incidents.py
       - name: Check the data
         run: node --test tests/incidents.test.js
+      - name: Update the live numbers on the Projects page
+        run: node tools/build_now.mjs
       - name: Commit if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add projects/incident-monitor
+          git add projects/incident-monitor projects/now.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

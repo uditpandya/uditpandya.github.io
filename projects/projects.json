@@ -8,7 +8,7 @@
   },
   "projects": [
     {
-      "slug": "walk-through-history",
+      "slug": "walk-through-history", "stat": "13 walks",
       "title": "A walk through history",
       "url": "/projects/walk-through-history/",
       "tag": "13 walks, from 1860 to 1913",
@@ -29,7 +29,7 @@
       "text": "Ride the light of a solar flare, from an eruption on NASA's own photograph of the Sun, past every planet and both Voyagers, to where it is among the stars today. Covers every big flare NASA has logged since 2010. Then forecast when a real cloud reaches Earth, scored against the record."
     },
     {
-      "slug": "cost-of-an-hour",
+      "slug": "cost-of-an-hour", "stat": "239 emergencies",
       "title": "The cost of an hour",
       "url": "/projects/patient-simulator/delay.html",
       "tag": "Simulator study · 239 emergencies",
@@ -62,7 +62,7 @@
       "text": "Play the years and watch the world fill with laws on AI, privacy, security and governance. Each one raises its state or country on a globe, and gold beams mark dates landing in the next 90 days. Build your own footprint to see every law that covers you at once."
     },
     {
-      "slug": "patient-simulator",
+      "slug": "patient-simulator", "stat": "5,000+ patients",
       "title": "Synthetic patient simulator",
       "url": "/projects/patient-simulator/",
       "tag": "Open source · v0.3",
@@ -75,7 +75,7 @@
       "links": [{ "label": "Data explorer", "url": "/projects/patient-simulator/chart.html" }]
     },
     {
-      "slug": "can-i-lick-it",
+      "slug": "can-i-lick-it", "stat": "118 elements",
       "title": "Can I lick it?",
       "url": "/projects/can-i-lick-it/",
       "tag": "Just for fun · 118 elements in 3D",

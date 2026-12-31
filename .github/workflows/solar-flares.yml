@@ -20,11 +20,13 @@ jobs:
         run: |
           python3 tests/test_flares.py
           node --test tests/flares.test.mjs
+      - name: Update the live numbers on the Projects page
+        run: node tools/build_now.mjs
       - name: Commit if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add projects/solar-flare-tracker/data.json projects/solar-flare-tracker/img/sun
+          git add projects/solar-flare-tracker/data.json projects/solar-flare-tracker/img/sun projects/now.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

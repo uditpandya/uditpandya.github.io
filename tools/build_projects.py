@@ -58,6 +58,7 @@ def card(p, topics, first):
     if p.get("links"):
         links = ", ".join(f'<a href="{e(l["url"])}">{e(l["label"])}</a>' for l in p["links"])
         rows.append(f'        <p class="also">Also: {links}</p>')
+    rows.append(f'        <span class="stat" data-stat="{p["slug"]}">{e(p.get("stat", ""))}</span>')
     rows.append('        <ul class="topics">' + "".join(f"<li>{e(topics[t])}</li>" for t in p["topics"]) + "</ul>")
     return "\n".join(rows + ["      </div>", "    </li>"])
 
@@ -66,7 +67,7 @@ def daily(data):
     """Today's challenges: plain links that work without a script. today.js fills in what you have done."""
     e, ps = escape, [p for p in data["projects"] if p.get("daily")]
     rows = "".join(
-        f'<li data-slug="{p["slug"]}" data-title="{e(p["title"])}"><a href="{e(p["url"])}?today=1"><img src="/projects/thumbs/{e(p["thumb"])}" alt="" width="800" height="500" decoding="async"><span><small>{e(p["title"])}</small><b>{e(p["daily"]["do"])}</b><em>{e(p["daily"]["ask"])}</em></span></a></li>'
+        f'<li data-slug="{p["slug"]}" data-topics="{" ".join(p["topics"])}" data-title="{e(p["title"])}"><a href="{e(p["url"])}?today=1"><img src="/projects/thumbs/{e(p["thumb"])}" alt="" width="800" height="500" decoding="async"><span><small>{e(p["title"])}</small><b>{e(p["daily"]["do"])}</b><em>{e(p["daily"]["ask"])}</em></span></a></li>'
         for p in ps)
     return "\n".join([
         '  <section class="today" id="today" aria-labelledby="today-h">',
@@ -84,9 +85,11 @@ def build(data):
     chips += [f'<button type="button" class="chip" data-topic="{t}" aria-pressed="false">{escape(topics[t])} <span>{sum(t in p["topics"] for p in ps)}</span></button>' for t in used]
     return "\n".join([
         START,
+        '  <div class="tabs" id="tabs" hidden><div class="chips" role="group" aria-label="Show projects about">' + "".join(chips) + "</div></div>",
+        '  <section class="now" id="now" aria-labelledby="now-h" hidden><div class="today-top"><h2 id="now-h">Right now</h2><p>From the projects with live data.</p></div><ul id="now-list"></ul></section>',
         daily(data),
         '  <div class="gal-tools" id="tools" hidden>',
-        '    <div class="chips" role="group" aria-label="Show projects about">' + "".join(chips) + "</div>",
+        '    <h2>Every project</h2>',
         '    <label class="find"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="vh">Find a project</span><input id="find" type="search" placeholder="Find a project" autocomplete="off" spellcheck="false"></label>',
         '    <div class="gal-view" role="group" aria-label="Layout"><button type="button" data-view="grid" aria-pressed="true">Gallery</button><button type="button" data-view="list" aria-pressed="false">List</button></div>',
         "  </div>",
