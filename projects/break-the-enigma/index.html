@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break the Enigma · Udit Pandya</title>
+<meta name="description" content="A working Enigma machine in 3D. Write a secret message only a friend can read, then crack one the way the codebreakers did.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/break-the-enigma/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Break the Enigma · Udit Pandya">
+<meta property="og:description" content="A working Enigma machine in 3D. Write a secret message only a friend can read, then crack one the way the codebreakers did.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/break-the-enigma/">
+<meta property="og:image" content="https://uditpandya.github.io/projects/cards/break-the-enigma.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Break the Enigma, a project by Udit Pandya">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=7">
+<link rel="stylesheet" href="/assets/panel.css?v=4">
+<link rel="stylesheet" href="/assets/kit.css?v=1">
+<link rel="stylesheet" href="/projects/break-the-enigma/main.css?v=1">
+<script src="/assets/site.js?v=5" defer></script>
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/break-the-enigma/main.js?v=1" type="module"></script>
+<script src="/assets/full.js?v=1" data-stage="#stage" data-into="#ktop" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Break the Enigma", "url": "https://uditpandya.github.io/projects/break-the-enigma/", "description": "A working Enigma machine in 3D. Write a secret message only a friend can read, then crack one the way the codebreakers did.", "image": "https://uditpandya.github.io/projects/cards/break-the-enigma.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Udit Pandya", "url": "https://uditpandya.github.io/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="kx" style="--pop:#F2B45A">
+<div class="ks" id="stage">
+<div class="kl" id="tags" aria-hidden="true"></div>
+<div class="khead"><p class="kick">A working cipher machine from the 1930s</p><h1>Break the Enigma</h1><p id="how">Press any key. A lamp lights, but never the letter you pressed. Press it again and it is a different one.</p></div>
+<div class="ktop" id="ktop"><button class="learnb" id="learn" type="button">Learn it together</button></div>
+<aside class="kcard" id="card" aria-label="The message"><h2 id="ct">Paper tape</h2><p class="tape" id="in" role="textbox" aria-readonly="true" aria-label="What you typed"></p><p class="tape out" id="out" role="textbox" aria-readonly="true" aria-label="What came out"></p><p id="cn">Type on your keyboard, or tap the keys.</p></aside>
+<div class="kdock" id="dock"><div class="dials" id="dials" role="group" aria-label="The three secret letters"></div><button class="kb" id="xray" type="button" aria-pressed="true">See inside</button><button class="kb" id="write" type="button">Write a secret</button><button class="kb" id="read" type="button">Read a secret</button><button class="kb go" id="break" type="button">Break a code</button></div>
+<div id="msg" role="status">Oiling the wheels</div>
+</div>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+<noscript><p class="kbody">This page needs JavaScript for the hands-on part. Everything it teaches is written out below.</p></noscript>
+<div class="kbody">
+<section><h2>Teaching it</h2>
+<p>Press <b>Learn it together</b> on the picture for five questions. Then send each other secrets: <b>Write a secret</b> gives you a link, and only someone who knows your three letters can read it.</p>
+<ol class="steps3">
+<li><h3>First</h3><p>Pick three letters that only the two of you know. Whisper them. Now anyone can carry the message, and nobody else can read it.</p><ul><li>What are our three letters?</li><li>What happens if you get one wrong?</li></ul></li>
+<li><h3>Then</h3><p>Press the same key again and again. The lamp keeps changing, because a wheel turns each time. That is what made it so hard to break.</p><ul><li>How many presses until the second wheel moves?</li><li>Can you find a letter that turns into itself?</li></ul></li>
+<li><h3>One day</h3><p>No letter ever becomes itself. That one flaw let codebreakers slide a guessed phrase along a message and cross out every place it could not be.</p><ul><li>Why does the mirror at the end make that happen?</li><li>Why is a machine only as safe as the people using it?</li></ul></li>
+</ol></section>
+<div class="ktwo">
+<section><h2>What is real here</h2>
+<ul class="src">
+<li><b>The machine.</b> The wirings of its five wheels and its mirror are the real ones, and the middle wheel double-steps as the real one did. It passes a published test: with every wheel at A, typing AAAAA gives BDZGO.</li>
+<li><b>The numbers.</b> Three wheels from five, their starting letters and ten plug cables give about 159 quintillion ways to set it.</li>
+<li><b>The breaking.</b> Your browser really searches. It tries all 1,054,560 wheel settings against the guessed phrase, following what each would force until two things disagree. That is the idea of the Bombe, designed by Alan Turing and improved by Gordon Welchman. Then it tests ways to place the last cables and keeps the one that reads most like English. Nothing is looked up. Now and then a letter still comes out wrong, as it did for them.</li></ul></section>
+<section><h2>What is simpler</h2>
+<ul class="src">
+<li>The wheels had movable rings that added more settings. Here they stay at A.</li>
+<li>Real operators had no space key, and often used X. This one leaves your spaces in, so messages are easier to read.</li>
+<li>The glass is ours. The real wheels were metal and black plastic, and you could not see the wires.</li>
+<li>It is a wonderful toy and a bad lock. Anyone can break it now, as you can see. Do not use it for real secrets.</li></ul></section>
+</div>
+<section><h2>Who broke it</h2><p>Three Polish mathematicians, Marian Rejewski, Jerzy Różycki and Henryk Zygalski, broke the military Enigma first, starting in 1932. In 1939, weeks before the war, they gave everything they knew to Britain and France. At Bletchley Park thousands of people, most of them women, built on it and read messages through the war. You can see a rebuilt Bombe at <a href="https://www.tnmoc.org/">The National Museum of Computing</a>, and a real Enigma at <a href="https://bletchleypark.org.uk/">Bletchley Park</a>.</p></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>

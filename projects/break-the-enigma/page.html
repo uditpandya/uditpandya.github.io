@@ -1,0 +1,26 @@
+{"title": "Break the Enigma", "about": "A working Enigma machine in 3D. Write a secret message only a friend can read, then crack one the way the codebreakers did.", "pop": "#F2B45A", "kick": "A working cipher machine from the 1930s", "how": "Press any key. A lamp lights, but never the letter you pressed. Press it again and it is a different one.", "loading": "Oiling the wheels", "v": 1}
+---stage---
+<aside class="kcard" id="card" aria-label="The message"><h2 id="ct">Paper tape</h2><p class="tape" id="in" role="textbox" aria-readonly="true" aria-label="What you typed"></p><p class="tape out" id="out" role="textbox" aria-readonly="true" aria-label="What came out"></p><p id="cn">Type on your keyboard, or tap the keys.</p></aside>
+<div class="kdock" id="dock"><div class="dials" id="dials" role="group" aria-label="The three secret letters"></div><button class="kb" id="xray" type="button" aria-pressed="true">See inside</button><button class="kb" id="write" type="button">Write a secret</button><button class="kb" id="read" type="button">Read a secret</button><button class="kb go" id="break" type="button">Break a code</button></div>
+---body---
+<section><h2>Teaching it</h2>
+<p>Press <b>Learn it together</b> on the picture for five questions. Then send each other secrets: <b>Write a secret</b> gives you a link, and only someone who knows your three letters can read it.</p>
+<ol class="steps3">
+<li><h3>First</h3><p>Pick three letters that only the two of you know. Whisper them. Now anyone can carry the message, and nobody else can read it.</p><ul><li>What are our three letters?</li><li>What happens if you get one wrong?</li></ul></li>
+<li><h3>Then</h3><p>Press the same key again and again. The lamp keeps changing, because a wheel turns each time. That is what made it so hard to break.</p><ul><li>How many presses until the second wheel moves?</li><li>Can you find a letter that turns into itself?</li></ul></li>
+<li><h3>One day</h3><p>No letter ever becomes itself. That one flaw let codebreakers slide a guessed phrase along a message and cross out every place it could not be.</p><ul><li>Why does the mirror at the end make that happen?</li><li>Why is a machine only as safe as the people using it?</li></ul></li>
+</ol></section>
+<div class="ktwo">
+<section><h2>What is real here</h2>
+<ul class="src">
+<li><b>The machine.</b> The wirings of its five wheels and its mirror are the real ones, and the middle wheel double-steps as the real one did. It passes a published test: with every wheel at A, typing AAAAA gives BDZGO.</li>
+<li><b>The numbers.</b> Three wheels from five, their starting letters and ten plug cables give about 159 quintillion ways to set it.</li>
+<li><b>The breaking.</b> Your browser really searches. It tries all 1,054,560 wheel settings against the guessed phrase, following what each would force until two things disagree. That is the idea of the Bombe, designed by Alan Turing and improved by Gordon Welchman. Then it tests ways to place the last cables and keeps the one that reads most like English. Nothing is looked up. Now and then a letter still comes out wrong, as it did for them.</li></ul></section>
+<section><h2>What is simpler</h2>
+<ul class="src">
+<li>The wheels had movable rings that added more settings. Here they stay at A.</li>
+<li>Real operators had no space key, and often used X. This one leaves your spaces in, so messages are easier to read.</li>
+<li>The glass is ours. The real wheels were metal and black plastic, and you could not see the wires.</li>
+<li>It is a wonderful toy and a bad lock. Anyone can break it now, as you can see. Do not use it for real secrets.</li></ul></section>
+</div>
+<section><h2>Who broke it</h2><p>Three Polish mathematicians, Marian Rejewski, Jerzy Różycki and Henryk Zygalski, broke the military Enigma first, starting in 1932. In 1939, weeks before the war, they gave everything they knew to Britain and France. At Bletchley Park thousands of people, most of them women, built on it and read messages through the war. You can see a rebuilt Bombe at <a href="https://www.tnmoc.org/">The National Museum of Computing</a>, and a real Enigma at <a href="https://bletchleypark.org.uk/">Bletchley Park</a>.</p></section>

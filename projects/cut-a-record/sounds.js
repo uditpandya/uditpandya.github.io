@@ -1,0 +1,26 @@
+// Every sound on the record, made from sums of waves and noise. No recordings. One bar of 16 steps is one turn at 33 1/3 rpm: 1.8 seconds.
+export const SR = 44100, N = 79380, STEPS = 16, STEP = N / STEPS, RINGS = ['Boom', 'Clap', 'Tss', 'Ding'], KITS = ['Drums', 'Kitchen', 'Space'], NOTES = [391.995, 523.251, 659.255, 783.991], TAU = Math.PI * 2;
+const hiss = seed => { let a = seed; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 2147483648 - 1; }; };
+const make = (sec, f) => { const n = Math.round(sec * SR), o = new Float32Array(n), edge = 260; for (let i = 0; i < n; i++) o[i] = f(i / SR, i) * Math.min(1, (n - i) / edge); let m = 0; for (const v of o) m = Math.max(m, Math.abs(v)); if (m) for (let i = 0; i < n; i++) o[i] /= m; return o; };
+const sweep = (from, to, fall) => { let p = 0; return t => { p += (to + (from - to) * Math.exp(-t * fall)) / SR; return Math.sin(TAU * p); }; };
+const struck = (modes, sec, click = 0, seed = 5) => { const r = hiss(seed); return make(sec, t => { let v = click * r() * Math.exp(-t * 700); for (const [f, a, d] of modes) v += a * Math.sin(TAU * f * t) * Math.exp(-t * d); return v; }); };
+/* a simple filter: keeps what is between two pitches */
+const band = (seed, lo, hi) => { const r = hiss(seed), a = Math.exp(-TAU * hi / SR), b = Math.exp(-TAU * lo / SR); let x = 0, y = 0; return () => { x = x * a + r() * (1 - a); y = y * b + x * (1 - b); return x - y; }; };
+const BUILD = [
+  () => { const k = sweep(190, 47, 30), n = band(3, 900, 5200), h = band(9, 7200, 16000); return [make(.42, t => k(t) * Math.exp(-t * 6.4)), make(.26, t => { const b = t < .011 ? 1 - t * 60 : t < .022 ? 1 - (t - .011) * 60 : Math.exp(-(t - .022) * 21); return n() * 2.4 * b + .3 * Math.sin(TAU * 186 * t) * Math.exp(-t * 26); }), make(.11, t => h() * Math.exp(-t * 48)), ...NOTES.map(f => make(.62, t => Math.sin(TAU * f * t + 1.7 * Math.exp(-t * 13) * Math.sin(TAU * f * 3 * t)) * Math.exp(-t * 5.2)))]; },
+  () => { const s = band(21, 3800, 11000); return [struck([[118, 1, 7], [231, .7, 9], [409, .45, 15], [603, .3, 22]], .46, .2), struck([[830, 1, 46], [1462, .7, 60], [2310, .4, 90]], .14, .5, 8), make(.15, t => s() * (t < .014 ? t / .014 : Math.exp(-(t - .014) * 34))), ...NOTES.map(f => struck([[f, 1, 4.6], [f * 2.32, .5, 8], [f * 4.25, .22, 15]], .68, .05))]; },
+  () => { const k = sweep(330, 32, 12), n = band(33, 300, 7000), z = sweep(5200, 2300, 60); let p = 0; return [make(.46, t => Math.tanh(2.6 * k(t) * Math.exp(-t * 5.4))), make(.3, t => { p += (2600 * Math.exp(-t * 11) + 140) / SR; return (n() * 1.6 + .4) * Math.sin(TAU * p) * Math.exp(-t * 12); }), make(.08, t => z(t) * Math.exp(-t * 60)), ...NOTES.map(f => make(.7, t => (Math.sin(TAU * f * t + .9 * Math.sin(TAU * 6.2 * t)) + .35 * Math.sin(TAU * f * 2 * t)) * Math.min(1, t / .02) * Math.exp(-t * 4.2)))]; }];
+const made = []; export const voices = k => (made[k] ??= BUILD[k]());
+const GAIN = [.92, .6, .34, .4], PAN = [0, -.4, .5]; const sides = p => { const a = (p + 1) * Math.PI / 4; return [Math.cos(a), Math.sin(a)]; };
+/* a beat is { kit, on: four rings of 16 }. The last ring holds a note, 1 to 4. */
+export const blank = () => ({ kit: 0, on: RINGS.map(() => new Array(STEPS).fill(0)) });
+export const pack = b => b.on.slice(0, 3).map(r => parseInt(r.map(v => (v ? 1 : 0)).join(''), 2).toString(16).padStart(4, '0')).join('') + b.on[3].join('') + b.kit;
+export function unpack(s) { if (!/^[0-9a-f]{12}[0-4]{16}[0-2]$/.test(s)) return null; const b = blank(); for (let r = 0; r < 3; r++) b.on[r] = [...parseInt(s.slice(r * 4, r * 4 + 4), 16).toString(2).padStart(16, '0')].map(Number); b.on[3] = [...s.slice(12, 28)].map(Number); b.kit = +s[28]; return b; }
+/* `own` is a visitor's own sound at the four notes. It takes the place of the last ring. */
+export function mix(beat, own) {
+  const L = new Float32Array(N), R = new Float32Array(N), V = voices(beat.kit), loud = Array.from({ length: 4 }, () => new Float32Array(1024));
+  beat.on.forEach((row, r) => row.forEach((v, s) => { if (!v) return; const w = r < 3 ? V[r] : own ? own[v - 1] : V[2 + v], [l, q] = sides(r < 3 ? PAN[r] : (v - 2.5) * .24), g = GAIN[r] * 1.25, a = Math.round(s * STEP); for (let i = 0; i < w.length; i++) { const k = (a + i) % N, x = w[i] * g; L[k] += x * l; R[k] += x * q; const c = Math.floor(k / N * 1024); if (Math.abs(x) > loud[r][c]) loud[r][c] = Math.abs(x); } }));
+  for (let i = 0; i < N; i++) { L[i] = Math.tanh(L[i]); R[i] = Math.tanh(R[i]); } return { L, R, loud };
+}
+/* a recorded sound: cut the silence off both ends, keep the first bit, even out the volume, and play it at four speeds */
+export function pitched(x, rate) { let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); if (m < .015) return null; let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < m * .12) a++; while (b > a && Math.abs(x[b]) < m * .06) b--; const from = Math.max(0, a - rate * .008), len = Math.min(b - from, rate * .62); if (len < rate * .03) return null; return NOTES.map(f => { const k = f / NOTES[1] * rate / SR, n = Math.floor(len / k); return Float32Array.from({ length: n }, (_, i) => { const p = from + i * k, j = Math.floor(p), t = p - j; return (x[j] * (1 - t) + (x[j + 1] || 0) * t) / m * Math.min(1, i / 90, (n - i) / 500); }); }); }

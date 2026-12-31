@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The planet is ringing · Udit Pandya</title>
+<meta name="description" content="Real earthquakes from this week. Pick one, open up the Earth, and watch its waves travel through the middle of the planet to where you live.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/the-planet-is-ringing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The planet is ringing · Udit Pandya">
+<meta property="og:description" content="Real earthquakes from this week. Pick one, open up the Earth, and watch its waves travel through the middle of the planet to where you live.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/the-planet-is-ringing/">
+<meta property="og:image" content="https://uditpandya.github.io/projects/cards/the-planet-is-ringing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The planet is ringing, a project by Udit Pandya">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=7">
+<link rel="stylesheet" href="/assets/panel.css?v=4">
+<link rel="stylesheet" href="/assets/kit.css?v=1">
+<link rel="stylesheet" href="/projects/the-planet-is-ringing/main.css?v=1">
+<script src="/assets/site.js?v=5" defer></script>
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/the-planet-is-ringing/main.js?v=1" type="module"></script>
+<script src="/assets/full.js?v=1" data-stage="#stage" data-into="#ktop" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "The planet is ringing", "url": "https://uditpandya.github.io/projects/the-planet-is-ringing/", "description": "Real earthquakes from this week. Pick one, open up the Earth, and watch its waves travel through the middle of the planet to where you live.", "image": "https://uditpandya.github.io/projects/cards/the-planet-is-ringing.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Udit Pandya", "url": "https://uditpandya.github.io/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="kx" style="--pop:#6FD3FF">
+<div class="ks" id="stage">
+<div class="kl" id="tags" aria-hidden="true"></div>
+<div class="khead"><p class="kick">Real earthquakes, updated by the minute</p><h1>The planet is ringing</h1><p id="how">Pick a quake. The Earth opens and you can follow its waves all the way to your city.</p></div>
+<div class="ktop" id="ktop"><button class="learnb" id="learn" type="button">Learn it together</button></div>
+<aside class="kcard" id="card" aria-label="This quake" hidden></aside>
+<div class="kdock" id="dock"><label class="sr" for="pick">Pick a quake</label><select id="pick"></select><button class="kb go" id="play" type="button">Open the Earth</button><div class="scrub" id="scrub" hidden><canvas id="trace" width="900" height="96" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="2400" value="0" step="1" aria-label="Minutes since the quake"><output id="clock">0 min</output></div><button class="kb" id="shut" type="button" hidden>Whole Earth</button></div>
+<div id="msg" role="status">Listening to the Earth</div>
+</div>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+<noscript><p class="kbody">This page needs JavaScript for the hands-on part. Everything it teaches is written out below.</p></noscript>
+<div class="kbody">
+<section id="teach"><h2>Teaching it</h2>
+<p>Press <b>Learn it together</b> on the picture for five questions, each answered by the planet itself. After that, it grows with whoever is asking.</p>
+<ol class="steps3">
+<li><h3>First</h3><p>Knock on a table while someone rests an ear at the other end. The knock travels through the wood. An earthquake is a knock on the whole world.</p><ul><li>Where did the ground jump today?</li><li>Did the knock get all the way to us?</li></ul></li>
+<li><h3>Then</h3><p>Stretch a slinky between two people. Push it, and a squeeze runs along. Shake it sideways, and a wiggle follows. The push always wins.</p><ul><li>Which wave will the little house feel first?</li><li>Why does the wiggle stop at the melted part?</li></ul></li>
+<li><h3>One day</h3><p>Between about 98 and 140 degrees from a quake, stations hear no direct wave at all. That quiet ring is the shadow of the core, and its size tells you how big the core is.</p><ul><li>Could you measure the core from the shadow alone?</li><li>What would you see if the middle were solid?</li></ul></li>
+</ol></section>
+<div class="ktwo">
+<section><h2>What is real here</h2>
+<ul class="src">
+<li><b>The quakes.</b> Place, depth, time and strength come live from the <a href="https://earthquake.usgs.gov/earthquakes/feed/">US Geological Survey</a>. The famous ones are from its catalog.</li>
+<li><b>The timing.</b> Each wave is traced through IASP91, a standard model of how fast waves move at each depth. The times match an independent seismology package, ObsPy, to within a fifth of a second.</li>
+<li><b>The shadow.</b> Nobody drew it in. It appears because the core bends the waves away.</li></ul></section>
+<section><h2>What is not</h2>
+<ul class="src">
+<li><b>The colors.</b> No one has seen the inside of the Earth. The glow is a painter's guess.</li>
+<li><b>The size of the shaking.</b> Far from a quake the ground moves less than the width of a hair. Here it is stretched so you can see it.</li>
+<li><b>The wiggly line.</b> It is drawn from the arrival times, not recorded by a machine.</li>
+<li><b>Echoes.</b> Real waves also bounce and change type, and faint ones do leak into the shadow. This shows the first direct ones, plus the slow roll along the surface at about 3.7 km a second.</li></ul></section>
+</div>
+<section><h2>Behind each dot</h2><p>These are real places, and strong quakes hurt people. This page shows how the waves travel. For what to do in one, see the <a href="https://www.ready.gov/earthquakes">US guide to staying safe</a>. It is not a warning system.</p></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>

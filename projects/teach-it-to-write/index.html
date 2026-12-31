@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach it to write · Udit Pandya</title>
+<meta name="description" content="A tiny AI that starts out knowing nothing and learns to write in front of you. Teach it dinosaurs and it invents new ones. It runs entirely in your browser.">
+<link rel="canonical" href="https://uditpandya.github.io/projects/teach-it-to-write/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Teach it to write · Udit Pandya">
+<meta property="og:description" content="A tiny AI that starts out knowing nothing and learns to write in front of you. Teach it dinosaurs and it invents new ones. It runs entirely in your browser.">
+<meta property="og:url" content="https://uditpandya.github.io/projects/teach-it-to-write/">
+<meta property="og:image" content="https://uditpandya.github.io/projects/cards/teach-it-to-write.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Teach it to write, a project by Udit Pandya">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/udit.jpg">
+<link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
+<link rel="stylesheet" href="/assets/style.css?v=7">
+<link rel="stylesheet" href="/assets/panel.css?v=4">
+<link rel="stylesheet" href="/assets/kit.css?v=1">
+<link rel="stylesheet" href="/projects/teach-it-to-write/main.css?v=1">
+<script src="/assets/site.js?v=5" defer></script>
+<script type="importmap">{"imports":{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}</script>
+<script src="/projects/teach-it-to-write/main.js?v=1" type="module"></script>
+<script src="/assets/full.js?v=1" data-stage="#stage" data-into="#ktop" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Teach it to write", "url": "https://uditpandya.github.io/projects/teach-it-to-write/", "description": "A tiny AI that starts out knowing nothing and learns to write in front of you. Teach it dinosaurs and it invents new ones. It runs entirely in your browser.", "image": "https://uditpandya.github.io/projects/cards/teach-it-to-write.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Udit Pandya", "url": "https://uditpandya.github.io/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="Udit Pandya, home">udit<span>.</span></a>
+  <nav aria-label="Site"><a href="/writing/">Writing</a><a href="/work/">Work</a><a href="/projects/" aria-current="page">Projects</a><a href="/mentoring/">Mentoring</a><a href="/about/">About</a></nav>
+  <a class="search-link" href="/search/" title="Search (Ctrl or Cmd K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Search</span><kbd hidden></kbd></a>
+</div></header>
+
+<main id="main" class="kx" style="--pop:#FFC24B">
+<div class="ks" id="stage">
+<div class="kl" id="tags" aria-hidden="true"></div>
+<div class="khead"><p class="kick">A real AI, small enough to watch</p><h1>Teach it to write</h1><p id="how">Right now it knows nothing. Press Teach it and watch the letters find their places.</p></div>
+<div class="ktop" id="ktop"><button class="learnb" id="learn" type="button">Learn it together</button></div>
+<aside class="kcard" id="card" aria-label="What it writes"></aside>
+<div class="word" id="word" aria-hidden="true"></div>
+<div class="kdock" id="dock"><label class="sr" for="from">Teach it from</label><select id="from"><option value="dinos">Dinosaurs</option><option value="names">First names</option><option value="alice">Alice in Wonderland</option><option value="own">Your own words</option></select><button class="kb go" id="teach" type="button">Teach it</button><button class="kb" id="make" type="button">Make one</button><label class="start"><span>You start</span><input id="start" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tri"></label><label class="heat"><span>Careful</span><input id="heat" type="range" min="30" max="160" value="80" aria-label="How wild it is allowed to be"><span>Wild</span></label></div>
+<div id="msg" role="status">Waking it up</div>
+</div>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+<noscript><p class="kbody">This page needs JavaScript for the hands-on part. Everything it teaches is written out below.</p></noscript>
+<div class="kbody">
+<section><h2>Teaching it</h2>
+<p>Press <b>Learn it together</b> on the picture for five questions. Then give the machine something of your own to learn from.</p>
+<ol class="steps3">
+<li><h3>First</h3><p>Play it out loud. Say a word and stop before the last letter, and let someone finish it. That is the only thing this machine ever does.</p><ul><li>What letter comes next?</li><li>How did you know?</li></ul></li>
+<li><h3>Then</h3><p>Teach it dinosaurs, then first names. It is the same machine both times. Only what it was shown is different.</p><ul><li>Why does it never say a name after dinosaurs?</li><li>What happens if you teach it just ten words?</li></ul></li>
+<li><h3>One day</h3><p>The big chatbots learn the same way: guess the next piece, check, adjust. They see far more, and are built from vastly more numbers, but they too are drawn to what sounds right.</p><ul><li>How would you check whether something it wrote is true?</li><li>What would it learn from only your side of a story?</li></ul></li>
+</ol></section>
+<div class="ktwo">
+<section><h2>What is real here</h2>
+<ul class="src">
+<li><b>All of it runs in your browser.</b> The machine has 6,300 numbers inside, all random to begin with. Every press of Teach it trains them from nothing.</li>
+<li><b>Where the letters float is what it thinks.</b> It describes each letter with three numbers, and those three numbers are the letter's place in the room. Letters it treats alike drift together. They are nudged apart a little so none overlap.</li>
+<li><b>The size of a block is its bet</b> on the next letter.</li>
+<li><b>Nothing you type leaves this page.</b></li></ul></section>
+<section><h2>What it cannot do</h2>
+<ul class="src">
+<li>It only sees five letters back, so it forgets how a long word began.</li>
+<li>It has no idea what a dinosaur is. It has never seen a bone, only spelling.</li>
+<li>Sometimes it writes a real one. It did not remember a fact. It landed on a spelling it had seen, or one that just happens to exist.</li></ul></section>
+</div>
+<section><h2>Where the words come from</h2><p>1,387 dinosaur names from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_dinosaur_genera">list of dinosaur genera</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), checked against more from <a href="https://www.wikidata.org/">Wikidata</a>. First names are from the list used in Andrej Karpathy's teaching project <a href="https://github.com/karpathy/makemore">makemore</a>, which inspired this one. Words from <i>Alice's Adventures in Wonderland</i> are from <a href="https://www.gutenberg.org/ebooks/11">Project Gutenberg</a>.</p></section>
+</div>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Product leader for privacy, data, and AI, building on trust by design.</p>
+  <p><a href="https://www.linkedin.com/in/udit-a-pandya/">LinkedIn</a><a href="https://github.com/uditpandya">GitHub</a><a href="mailto:pandyaua@gmail.com">Email</a><a href="/feed.xml">RSS</a></p>
+  <p>© Udit Pandya 2026 · Personal views. Always building.</p>
+</div></footer>
+</body>
+</html>
