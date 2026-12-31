@@ -71,7 +71,7 @@ function learn() {
 /* ---------- go ---------- */
 $('teach').onclick = () => teach(); $('make').onclick = () => finish(); $('start').oninput = aim; $('start').onkeydown = e => { if (e.key === 'Enter') finish(); }; $('from').onchange = e => { if (e.target.value === 'own') mine(); else pick(e.target.value); }; $('learn').onclick = learn;
 (async () => {
-  try { const j = await fetch('words.json?v=1').then(r => (r.ok ? r.json() : Promise.reject(r.status))); for (const k in j) W[k] = j[k].split(' '); } catch { Play.fail(host, 'The word lists'); return; }
+  try { const j = await fetch('words.json?v=2').then(r => (r.ok ? r.json() : Promise.reject(r.status))); for (const k in j) W[k] = j[k].split(' '); } catch { Play.fail(host, 'The word lists'); return; }
   known = new Set([...W.dinos, ...W.more]); own = K.get('own', []); pick('dinos'); try { await document.fonts.load('800 128px "Hanken Grotesk"'); } catch { /* the fallback is fine */ }
   try { build(); } catch (e) { console.warn(e); host.classList.add('flat'); $('msg').textContent = 'The 3D view needs WebGL, which this browser has turned off. The idea is written out below.'; return; }
   card();
