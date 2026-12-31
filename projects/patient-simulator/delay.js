@@ -1,5 +1,5 @@
 // The cost of an hour: 239 conditions as rows, treatment delay as columns, harm added as height. Data: delay.json (tools/build_delay.js).
-import * as THREE from "./vendor/three.min.js"; import * as Play from "/assets/play.js?v=2";
+import * as THREE from "./vendor/three.min.js"; import * as Play from "/assets/play.js?v=3";
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const D = await (await fetch(new URL("delay.json", import.meta.url), { cache: "no-cache" }).catch(e => { Play.fail(document.getElementById("board"), "The simulator results"); throw e; })).json();

@@ -1,7 +1,7 @@
 // AI, automated decision, privacy, security and governance law, on a globe (globe.js) or a timeline (scene, below).
 // stateOn() comes from stage.js. rules.json is built weekly from the Federal Register; laws.json is kept by hand.
 import * as share from '../../assets/share.js';
-import * as Play from '/assets/play.js?v=2'; import { setup as ordering } from './order.js?v=1';
+import * as Play from '/assets/play.js?v=3'; import { setup as ordering } from './order.js?v=1';
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TOPICS = { AI: 'AI', ADMT: 'Automated decisions (ADMT)', Privacy: 'Privacy', Security: 'Security', Governance: 'Governance' };
 const STAGES = { proposed: 'Proposed', adopted: 'Adopted, not yet in effect', phasing: 'In effect, more dates ahead', live: 'In effect', paused: 'Paused or lapsed', ended: 'Withdrawn, repealed or struck down' };
@@ -40,11 +40,12 @@ async function start() {
   $('year').innerHTML = '<option value="">Started in any year</option>' + later.map(y => `<option>${y}</option>`).join('') + '<option value="old">Before 2010</option>';
   Object.assign($('day'), { min: A, max: B, value: st.day }); past(); spread(); load(); ready = true;
   update();
+  import('/assets/facts.js?v=1').then(m => m.show($('shows'), m.laws(items, TODAY)));
   { let guide = null; const which = ordering({ stage: $('view'), items, day: TODAY, esc, nice, Play, slug: 'regulation-tracker', guide: () => guide, open: r => { st.sel = r.id; if (!shown.some(o => o.r.id === r.id)) { for (const i of ['stagef', 'year', 'q']) $(i).value = ''; Object.assign(st, { tp: '', stage: '', year: '', q: '' }); } go('place', r.w); } });
     const was = Play.keep('regulation-tracker').get('last'), moved = was ? items.filter(r => r.e.some(e => e.d && e.d > was && e.d <= TODAY)).length : 0;
     guide = Play.mount({ slug: 'regulation-tracker', name: 'Regulation tracker', stage: '#view', about: 'Laws on AI, automated decisions, privacy, security and governance, and when each one lands.',
       daily: { ask: 'Five laws. Which came first?', run: d => { if (timer) stop(); which(d); } }, back: () => (moved ? `${moved} ${moved === 1 ? 'law has' : 'laws have'} moved since your last visit.` : ''), onBack: () => { st.sort = 'last'; st.down = true; list(); $('lh').scrollIntoView({ behavior: 'smooth' }); },
-      games: [['My footprint', mineOpen], ['Which came first?', () => { if (timer) stop(); which(); }]],
+      facts: true, games: [['My footprint', mineOpen], ['Which came first?', () => { if (timer) stop(); which(); }]],
       tour: [['#globe', 'The globe', 'Height and light count the laws in effect. Tap a state or country to see its list. Gold beams have a date within 90 days.'], ['#play', 'Play the years', 'Watch the world fill up with rules, or drag to any day, past or future.'], ['#mineb', 'My footprint', 'Pick every place and topic that applies to you and see only what covers you.'], ['#topics', 'One topic at a time', 'AI, automated decisions, privacy, security or governance.']],
       keys: [['← → ↑ ↓', 'Turn the globe'], ['+ −', 'Zoom'], ['Esc', 'Close a panel']] }); }
   try {

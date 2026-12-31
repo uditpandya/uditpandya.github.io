@@ -1,9 +1,10 @@
-import * as Play from '../../assets/play.js?v=2';
+import * as Play from '../../assets/play.js?v=3';
 // Call the arrival: a real cloud has left the Sun. When does it hit Earth? Scored against the shock NASA recorded.
 const AU = 149597870.7, FROM = 21.5 * 695700, LO = 12, HI = 120, ROUNDS = 5, PRO = 13; // PRO: mean absolute error, in hours, of the best models in Riley et al. 2018
 const RAD = Math.PI / 180, hrs = h => `${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`;
 export const straight = speed => (AU - FROM) / speed / 3600;
 export const off = c => Math.acos(Math.cos(c.lat * RAD) * Math.cos(c.lon * RAD)) / RAD;
+const mid = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 export const pool = F => F.map((f, i) => ({ i, f, h: f.cloud && f.cloud.shock ? (f.cloud.shock - f.cloud.t) / 36e5 : 0 })).filter(o => o.h > 15 && o.h < 110);
 export function setup({ F, show, open, select, toEarth, still, onClose, share }) {
   const box = document.createElement('section'); box.className = 'pl fc'; box.hidden = true; box.setAttribute('aria-label', 'Call the arrival'); show.append(box);
@@ -19,7 +20,7 @@ export function setup({ F, show, open, select, toEarth, still, onClose, share })
     const r = q('input'), put = () => { q('.big').textContent = hrs(+r.value); r.setAttribute('aria-valuetext', hrs(+r.value)); q('#fme').setAttribute('transform', `translate(${x(+r.value)} 0)`); }; r.oninput = put; put(); q('.x').onclick = close; q('.go').onclick = () => land(+r.value); r.focus({ preventScroll: true });
   }
   function land(me) {
-    const { h, f } = g.o, line = straight(f.cloud.speed), miss = Math.abs(me - h); g.miss.push(miss); q('input').disabled = true; q('.go').disabled = true; const t0 = performance.now(), T = still ? 1 : 900 + h * 14;
+    const { h, f } = g.o, line = straight(f.cloud.speed), miss = Math.abs(me - h); g.miss.push(miss); const flat = Math.round(mid(all.filter(o => o.i !== g.o.i).map(o => o.h))); (g.flat ??= []).push(Math.abs(flat - h)); g.guess = flat; q('input').disabled = true; q('.go').disabled = true; const t0 = performance.now(), T = still ? 1 : 900 + h * 14;
     const go = t => { const k = Math.max(0, Math.min(1, (t - t0) / T)), at = k * h; q('#fcl').setAttribute('transform', `translate(${at < LO ? 40 + at / LO * 20 : x(at)} 38) scale(${1 + k * .5})`); if (k < 1) raf = requestAnimationFrame(go); else done(); }; raf = requestAnimationFrame(go);
     function done() {
       toEarth(); const avg = g.miss.reduce((a, b) => a + b, 0) / g.miss.length, end = g.n >= ROUNDS || !!g.day, text = `called a real solar storm ${miss < .5 ? 'to the hour' : `within ${hrs(miss)}`}`, lx = Math.min(560, x(line)), kp = f.cloud.kp;
@@ -29,7 +30,7 @@ export function setup({ F, show, open, select, toEarth, still, onClose, share })
       box.innerHTML = `<div class="top"><div><small>${g.day ? 'Today’s cloud' : `Cloud ${g.n} of ${ROUNDS}`}</small><h2>${v}</h2></div><button class="x" type="button" aria-label="Close">×</button></div>${q('svg').outerHTML}
         <ul class="fkey"><li style="--c:#F0A63C">You <b>${hrs(me)}</b></li><li style="--c:#9BF0BE">Recorded <b>${hrs(h)}</b></li><li style="--c:#C9CBE0">At constant speed <b>${hrs(line)}</b></li></ul>
         <p>You were ${hrs(miss)} ${miss < .5 ? 'out' : me > h ? 'late' : 'early'}. ${line < h - 6 ? 'The solar wind slowed the cloud down on the way.' : line > h + 6 ? 'The solar wind swept the cloud along faster than it set out.' : 'It kept close to its starting speed.'}${kp >= 5 ? ` The magnetic storm that followed reached Kp ${Math.round(kp)} of 9.` : ''}</p>
-        ${end && !g.day ? `<p><b>Your average miss is ${hrs(avg)}.</b> The best forecasting models average about ${PRO}, in <a href="https://doi.org/10.1029/2018SW001962" target="_blank" rel="noopener">a study of six years of forecasts</a>. ${avg <= PRO ? 'You kept up, on five clouds.' : 'This is a hard problem, even for them.'}</p>` : ''}
+        ${end && !g.day ? `<p><b>Your average miss is ${hrs(avg)}.</b> The best forecasting models average about ${PRO}, in <a href="https://doi.org/10.1029/2018SW001962" target="_blank" rel="noopener">a study of six years of forecasts</a>. Always answering ${g.guess} hours would have missed by ${hrs(g.flat.reduce((a, b) => a + b, 0) / g.flat.length)} on these. ${avg <= PRO ? 'You kept up with the models, on five clouds.' : 'This is a hard problem, even for them.'}</p>` : ''}
         <div class="row"><small>${g.day ? `The best models miss by about ${PRO} hours on average.` : end ? '' : `Average miss so far: ${hrs(avg)}. The best models: about ${PRO}.`}</small><span>${g.day ? '<button class="sh" type="button">Share</button> ' : ''}<button class="go" type="button">${end ? 'Five more' : 'Next cloud'}</button></span></div>`;
       if (g.day) q('.sh').onclick = e => share(e.target, text); q('.x').onclick = close; q('.go').onclick = () => (end ? start() : ask()); q('.go').focus({ preventScroll: true });
     }

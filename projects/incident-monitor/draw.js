@@ -1,4 +1,4 @@
-import * as Play from '../../assets/play.js?v=2';
+import * as Play from '../../assets/play.js?v=3';
 // Draw it yourself: you sketch the line you expect, then the real one is drawn over it. Whole years only, from the same records as the towers.
 export const score = (mine, real) => { const e = mine.reduce((s, v, i) => s + Math.abs(v - real[i]), 0) / real.reduce((s, v) => s + v, 0); return Math.max(0, Math.round(100 * (1 - e))); };
 export function setup({ stage, open, series, y0, go, still, share }) {

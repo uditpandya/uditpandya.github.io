@@ -1,5 +1,5 @@
 // Solar flare tracker: the page. Loads NASA's flare records, works out each flare's journey with sky.js, and wires the map, the card and the list.
-import * as Play from '/assets/play.js?v=2';
+import * as Play from '/assets/play.js?v=3';
 import { journey, aim, flux, grade, far, span, squash, len, planet, LANDMARKS, LIGHT, LY, craftNote } from './sky.js?v=2';
 
 const $ = id => document.getElementById(id);
@@ -234,11 +234,12 @@ try {
     if (q.get('flat')) throw new Error('flat');
     const { makeRide } = await import('./ride.js?v=4');
     ride = makeRide({ host: $('ride'), labels: $('rlabels'), small, still, onArrive: arrive, onTravel: travel }); msg.hidden = true;
-    import('./forecast.js?v=3').then(m => { let guide = null; const G = m.setup({ share: (b, t) => guide.share(b, t), F, show: $('show'), open: $('call'), still, select: i => { if (mode !== 'ride') setMode('ride'); select(i, { frame: true }); hop(0); }, toEarth: () => { const k = ride.stops.findIndex(x => (x.name || x) === 'Earth'); if (k > 0) hop(k); } });
+    import('/assets/facts.js?v=1').then(m => m.show($('shows'), m.solar(F)));
+    import('./forecast.js?v=4').then(m => { let guide = null; const G = m.setup({ share: (b, t) => guide.share(b, t), F, show: $('show'), open: $('call'), still, select: i => { if (mode !== 'ride') setMode('ride'); select(i, { frame: true }); hop(0); }, toEarth: () => { const k = ride.stops.findIndex(x => (x.name || x) === 'Earth'); if (k > 0) hop(k); } });
       guide = Play.mount({ slug: 'solar-flare-tracker', name: 'Solar flare tracker', stage: '#show', about: 'Every big flare NASA has logged since 2010, and how far its light has got.',
         daily: { ask: 'A real cloud has left the Sun. When does it hit Earth?', run: G.daily },
         back: () => { const was = Play.keep('solar-flare-tracker').get('last'), n = was ? F.filter(f => f.t > Date.parse(was + 'T23:59:59Z')).length : 0; return n ? `${n} new ${n === 1 ? 'flare' : 'flares'} since your last visit.` : ''; },
-        games: [['Forecast five clouds', G.start], ['Open the map', () => setMode('map')]],
+        facts: true, games: [['Forecast five clouds', G.start], ['Open the map', () => setMode('map')]],
         tour: [['#play', 'Ride the light', 'Leave the Sun at the speed of light and pass every planet on the way out.'], ['#rail, .rail', 'Jump to any stop', 'Each dot is a world or a probe, with how long the light took to get there.'], ['#which', 'Pick another flare', 'The strongest and the newest are all here.'], ['#call', 'Forecast one', 'Guess when a real cloud reached Earth, then see what was recorded.'], ['#mode', 'Ride or map', 'The map shows every flare at once, spreading into the galaxy.']],
         keys: [['← →', 'Last or next stop'], ['Space', 'Ride or pause']] }); });
   } catch (err) {

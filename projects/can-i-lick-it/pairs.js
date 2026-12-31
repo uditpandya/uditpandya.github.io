@@ -23,7 +23,7 @@ export const PAIRS = [
   ['C N', 'Cyanogen', '(CN)2', 'dead', 'gas', '#DCD3E8', 'Soot and air, both harmless. Joined this way, a relative of cyanide.'],
   ['S O', 'Sulfur dioxide', 'SO2', 'dont', 'gas', '#EFE7B4', 'The sting of a struck match. Tiny amounts keep dried apricots orange.'],
   ['Cl O', 'Chlorine dioxide', 'ClO2', 'dont', 'gas', '#E6D34A', 'Bleaches paper pulp. Explodes if it gets too concentrated.'],
-  ['O F', 'Dioxygen difluoride', 'O2F2', 'dead', 'gas', '#F0B27A', 'Chemists call it FOOF, after its shape and after what it does.'],
+  ['O F', 'Oxygen difluoride', 'OF2', 'dead', 'gas', '#EFE3B0', 'Bent just like a water molecule, and nothing like water. With moisture it can explode.'],
   ['Xe F', 'Xenon difluoride', 'XeF2', 'dead', 'crystal', '#EAF6FF', 'Proof that a noble gas can be talked into it. With water it gives off hydrogen fluoride.'],
   ['N I', 'Nitrogen triiodide', 'NI3', 'dead', 'powder', '#3B2A3E', 'Once dry, the touch of a feather sets it off. A tongue is heavier than a feather.'],
   ['Si O', 'Quartz', 'SiO2', 'yes', 'crystal', '#E9F2FA', 'Sand, glass and amethyst. You have eaten this at every beach picnic.'],
@@ -74,6 +74,6 @@ export const PAIRS = [
   ['Ga In', 'Gallium indium', 'Ga + In', 'maybe', 'liquid', '#C4CBD6', 'Another pair that melts by meeting. It will stain your tongue silver.'],
   ['Sm Co', 'Samarium cobalt', 'SmCo5', 'yes', 'metal', '#8B93A1', 'A very strong magnet. Lick one. Never swallow two.'],
   ['Ce Fe', 'Ferrocerium', 'Ce + Fe', 'yes', 'metal', '#77736C', 'The "flint" in a lighter. The sparks are the metal itself burning.'],
-  ['Po Be', 'A neutron source', 'Po + Be', 'dead', 'metal', '#7C8088', 'A ball of these two started the chain reaction in the first atomic bombs.'],
+  ['Po Be', 'A neutron source', 'Po + Be', 'dead', 'metal', '#7C8088', 'A ball of these two started the chain reaction in the first plutonium bombs.'],
 ];
 export const FLIPS = 'He Ne Ar Kr Rn Og';   // the loners: they make almost nothing with anyone

@@ -1,7 +1,7 @@
 // The Projects gallery: filter by topic, find by word, switch between gallery and list.
 // The cards are plain HTML written by tools/build_projects.py, so the page reads the same with this file missing.
 // Every choice lives in the address (?topic=health&q=fines&view=list), so it can be shared. Today's results come from play.js and stay in this browser.
-import { result, streak, send, clearAll, days } from "/assets/play.js?v=2";
+import { result, streak, send, clearAll, days } from "/assets/play.js?v=3";
 
 const box = document.getElementById("gallery"), tools = document.getElementById("tools");
 const cards = [...document.querySelectorAll("#gal .proj")], chips = [...tools.querySelectorAll(".chip")], views = [...tools.querySelectorAll("[data-view]")];

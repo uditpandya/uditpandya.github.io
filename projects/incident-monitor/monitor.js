@@ -36,12 +36,13 @@ const $ = id => document.getElementById(id), el = (t, c, x) => { const e = docum
 const fmt = n => n.toLocaleString("en-US"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sum = a => a.reduce((s, x) => s + (x || 0), 0);
 
-const [D, R] = await Promise.all(["data.json", "records.json"].map(async f => (await fetch(new URL(f, import.meta.url), { cache: "no-cache" })).json())).catch(async e => { (await import("/assets/play.js?v=2")).fail(document.querySelector(".dscene"), "The records"); throw e; });
+const [D, R] = await Promise.all(["data.json", "records.json"].map(async f => (await fetch(new URL(f, import.meta.url), { cache: "no-cache" })).json())).catch(async e => { (await import("/assets/play.js?v=3")).fail(document.querySelector(".dscene"), "The records"); throw e; });
 const T = 104, start = new Date(D.start + "T12:00:00"); let off = D.weeks - T;   // the window starts at week "off"
 const day = (w, o = 0) => { const d = new Date(start); d.setDate(d.getDate() + (w + off) * 7 + o); return d; };
 const dm = (d, y) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(y ? { year: "numeric" } : {}) }), on = s => dm(new Date(s + "T12:00:00"), 1);
 const weekOf = s => Math.floor(Math.round((new Date(s + "T12:00:00") - start) / 864e5) / 7);
 const money = n => n >= 1e9 ? `${(n / 1e9).toFixed(1)} billion` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".0", "")} million` : n.toLocaleString("en-US");
+import("/assets/facts.js?v=1").then(m => m.show($("shows"), m.incidents(R)));
 const size = r => r[4] == null ? "" : r[0] === 0 ? `${money(r[4])} ${r[4] === 1 ? "victim" : "victims"}` : r[0] === 1 ? `${money(r[4])} accounts` : `€${money(r[4])}`;
 LAYERS.forEach((l, i) => { Object.assign(l, D.layers[l.id], { on: true, all: D.layers[l.id].n, by: {} }); if (i) for (const r of R) if (r[0] === i) (l.by[weekOf(r[1])] ??= []).push(r); });
 const slice = () => LAYERS.forEach(l => { l.n = l.all.slice(off, off + T); l.max = Math.max(1, ...l.n); });
@@ -365,7 +366,7 @@ let showKind = () => {}, topicId = "ransomware";
 }
 
 /* ---------- the dots at the top of the page ---------- */
-import("./dots.js?v=7").then(m => m.mount({ D, R, topic: id => topic(id), start: ASK, changed: id => { if (id && id !== topicId) topic(id); else remember(); }, yearOf: r => new Date(+start + (weekOf(r[1]) * 7 + 3) * 864e5).getFullYear() })).then(d => { dots = d; remember(); }).catch(e => { console.warn("The dots could not be drawn.", e); document.querySelector(".dscene").remove(); });
+import("./dots.js?v=8").then(m => m.mount({ D, R, topic: id => topic(id), start: ASK, changed: id => { if (id && id !== topicId) topic(id); else remember(); }, yearOf: r => new Date(+start + (weekOf(r[1]) * 7 + 3) * 864e5).getFullYear() })).then(d => { dots = d; remember(); }).catch(e => { console.warn("The dots could not be drawn.", e); document.querySelector(".dscene").remove(); });
 { // A link that names a week, a filter or a section opens the fold that holds it.
   const q = new URLSearchParams(FIRST), open = id => { const d = $(id); if (d?.matches("details.fold")) { d.open = true; d.scrollIntoView(); } };
   if (q.get("week") || q.get("from")) open("weeks"); if (["type", "cat", "year", "q", "all", "sort"].some(k => q.get(k))) open("all"); const jump = () => open(location.hash.slice(1)); jump(); addEventListener("hashchange", jump);

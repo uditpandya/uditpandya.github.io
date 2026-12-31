@@ -104,7 +104,7 @@
 #list tbody tr { cursor: pointer; transition: background .2s; } #list tbody tr:hover { background: color-mix(in srgb, var(--surface) 80%, transparent); } #list tr.on { background: color-mix(in srgb, var(--gold) 10%, transparent); }
 #list button { border: 0; background: none; padding: 0; color: var(--fg); font: inherit; cursor: pointer; text-align: left; } #list tr:hover button, #list tr.on button { color: var(--gold-text); }
 #list .x { color: var(--x); font-weight: 600; } #list .m { color: var(--m); } #list small { color: var(--low); margin-left: 6px; }
-:root[data-theme="light"] #list .m, :root[data-theme="light"] .sf-card h2 b { filter: brightness(.8); }
+:root[data-theme="light"] .sf-card h2 b { filter: brightness(.8); } :root[data-theme="light"] #list .m { color: #1D66C9; } :root[data-theme="light"] #list .x { color: #A8480A; } @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) #list .m { color: #1D66C9; } :root:not([data-theme="dark"]) #list .x { color: #A8480A; } } .sf-body :is(p, li) a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .more { display: flex; gap: 16px; align-items: center; margin: 14px 0 0; font-size: 14px; color: var(--low); } #more { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-strong); background: none; color: var(--fg); }
 .src { margin: 0; padding: 0; list-style: none; } .src li { padding: 12px 0; border-top: 1px solid var(--rule); color: var(--muted); max-width: 90ch; } .src b { color: var(--fg); font-weight: 600; }
 

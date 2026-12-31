@@ -1,7 +1,7 @@
 // The page around the 3D view: what you picked, what you have licked, the game, and a flat table for browsers that cannot draw 3D.
 import { TIERS, ORDER, ROWS, elements } from './elements.js';
-import * as Play from '/assets/play.js?v=2';
-import { PAIRS, FLIPS } from './pairs.js?v=1'; const LONERS = FLIPS.split(' ');
+import * as Play from '/assets/play.js?v=3';
+import { PAIRS, FLIPS } from './pairs.js?v=2'; const LONERS = FLIPS.split(' ');
 import { face } from './faces.js';
 import { read, write, copy } from '/assets/share.js';
 

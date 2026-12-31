@@ -1,0 +1,11 @@
+// The findings: the real data still supports each one, and the arithmetic is right on cases worked by hand.
+import t from 'node:test'; import a from 'node:assert'; import { readFileSync } from 'node:fs'; import { angle, arrivals, drag, incidents, laws, oneNumber, solar } from '../assets/facts.js';
+const J = f => JSON.parse(readFileSync(new URL('../projects/' + f, import.meta.url)));
+const flares = J('solar-flare-tracker/data.json').flares.map(r => ({ t: r[0] * 6e4, cls: r[1], cloud: r[6] ? { t: r[6][0] * 6e4, speed: r[6][1], half: r[6][2], lat: r[6][3], lon: r[6][4], shock: r[6][5] * 6e4, kp: r[6][6] } : null }));
+const sane = f => { a.ok(f.big && f.title && f.how && f.bars.length > 1, f.title); a.ok(!/NaN|undefined|Infinity|\u2014|\u2013/.test(JSON.stringify(f)), JSON.stringify(f)); a.ok(f.bars.some(b => b[3]), 'a bar to look at first'); };
+t('worked by hand: a shock keeps its fastest cloud, and the fixed guess learns only from other years', () => { const c = (y, h, v, k = 0) => ({ t: Date.UTC(y, 0, 1), cloud: { t: Date.UTC(y, 0, 1), speed: v, lat: 0, lon: 0, shock: Date.UTC(y, 0, 1) + h * 36e5 + k } }); const A = arrivals([c(2020, 40, 900), c(2020, 40, 1100), c(2021, 60, 700), c(2022, 80, 600), c(2022, 200, 300)]); a.equal(A.length, 3); a.equal(A[0].v, 1100); a.deepEqual(oneNumber(A), [30, 0, 30]); });
+t('worked by hand: the drag model leaves a cloud at wind speed alone and slows a fast one', () => { const line = v => (149597870.7 - 21.5 * 695700) / v / 3600; a.ok(Math.abs(drag(450) - line(450)) < .1); a.ok(drag(2000) > line(2000)); a.ok(drag(300) < line(300)); a.equal(Math.round(angle({ lat: 0, lon: 90 })), 90); });
+t('solar: three findings', () => { const f = solar(flares); f.forEach(sane); a.ok(f.length >= 2, String(f.length)); });
+t('incidents: three findings', () => { const f = incidents(J('incident-monitor/records.json')); f.forEach(sane); a.ok(f.length >= 2, String(f.length)); });
+t('laws: three findings', () => { const today = new Date().toISOString().slice(0, 10), f = laws(J('regulation-tracker/laws.json').laws, today); f.forEach(sane); a.ok(f.length >= 2, String(f.length)); });
+t('a finding the data no longer supports is dropped', () => { a.deepEqual(solar(flares.slice(0, 20)), []); a.deepEqual(incidents([]), []); a.deepEqual(laws([], '2026-12-30'), []); });
