@@ -62,7 +62,7 @@ def head(title, about, path, picture, css, scripts):
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/udit.jpg">
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css?v=6">
+<link rel="stylesheet" href="/assets/style.css?v=7">
 <script src="/assets/site.js?v=5" defer></script>
 {chr(10).join(f'<link rel="stylesheet" href="{HUB}{c}">' for c in css)}
 <script type="importmap">{{"imports":{{"three":"/projects/patient-simulator/vendor/three.min.js","three/addons/":"/projects/patient-simulator/vendor/addons/"}}}}</script>

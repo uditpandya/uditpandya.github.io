@@ -1,5 +1,5 @@
 // Solar flare tracker: the page. Loads NASA's flare records, works out each flare's journey with sky.js, and wires the map, the card and the list.
-import * as Play from '/assets/play.js?v=3';
+import * as Play from '/assets/play.js?v=4';
 import { journey, aim, flux, grade, far, span, squash, len, planet, LANDMARKS, LIGHT, LY, craftNote } from './sky.js?v=2';
 
 const $ = id => document.getElementById(id);

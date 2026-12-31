@@ -1,6 +1,6 @@
 // One dot is one public record. Pick a question and the same dots rearrange into its answer.
 // Every arrangement is written once into buffers; the vertex shader flies each dot from the last one to the next.
-import * as Play from "/assets/play.js?v=3";
+import * as Play from "/assets/play.js?v=4";
 import * as THREE from "../patient-simulator/vendor/three.min.js";
 
 export async function mount({ D, R, yearOf, topic, start, changed }) {

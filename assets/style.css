@@ -245,3 +245,6 @@ footer.site a { display: inline-block; padding: 8px 0; margin-right: 18px; }
 .fig .head-accent { fill: var(--accent); }
 .fig .head-warn { fill: var(--warn); }
 .fig .t-title { font-weight: 700; font-size: 15px; }
+
+/* the story behind a project: one short paragraph, set larger than the notes around it */
+.story:not([hidden]) { display: block; } main .story.story > p { max-width: 34em; margin: 10px 0 0; font: 400 clamp(19px, 1.7vw, 23px)/1.5 var(--serif); color: var(--fg); }

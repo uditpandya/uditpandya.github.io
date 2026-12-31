@@ -36,7 +36,7 @@ const $ = id => document.getElementById(id), el = (t, c, x) => { const e = docum
 const fmt = n => n.toLocaleString("en-US"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sum = a => a.reduce((s, x) => s + (x || 0), 0);
 
-const [D, R] = await Promise.all(["data.json", "records.json"].map(async f => (await fetch(new URL(f, import.meta.url), { cache: "no-cache" })).json())).catch(async e => { (await import("/assets/play.js?v=3")).fail(document.querySelector(".dscene"), "The records"); throw e; });
+const [D, R] = await Promise.all(["data.json", "records.json"].map(async f => (await fetch(new URL(f, import.meta.url), { cache: "no-cache" })).json())).catch(async e => { (await import("/assets/play.js?v=4")).fail(document.querySelector(".dscene"), "The records"); throw e; });
 const T = 104, start = new Date(D.start + "T12:00:00"); let off = D.weeks - T;   // the window starts at week "off"
 const day = (w, o = 0) => { const d = new Date(start); d.setDate(d.getDate() + (w + off) * 7 + o); return d; };
 const dm = (d, y) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(y ? { year: "numeric" } : {}) }), on = s => dm(new Date(s + "T12:00:00"), 1);

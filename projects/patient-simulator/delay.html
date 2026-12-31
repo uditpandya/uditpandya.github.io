@@ -20,13 +20,13 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/udit.jpg">
 <link rel="alternate" type="application/rss+xml" title="Udit Pandya" href="/feed.xml">
-<link rel="stylesheet" href="/assets/style.css?v=6">
+<link rel="stylesheet" href="/assets/style.css?v=7">
 <script src="/assets/site.js?v=5" defer></script>
 <link rel="stylesheet" href="/projects/incident-monitor/monitor.css?v=13">
 <script src="/projects/patient-simulator/delay.js?v=10" type="module"></script>
 <link rel="stylesheet" href="/projects/patient-simulator/delay.css?v=4">
 <script src="/assets/full.js?v=1" data-stage="#board" data-into=".run" defer></script>
-<link rel="stylesheet" href="/assets/panel.css?v=3">
+<link rel="stylesheet" href="/assets/panel.css?v=4">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "The cost of an hour", "url": "https://uditpandya.github.io/projects/patient-simulator/delay.html", "description": "An hour of delay, measured across 239 simulated emergencies: which ones cannot wait, which look calm and then collapse, and how 26 of them were checked against published patient data.", "image": "https://uditpandya.github.io/projects/cards/cost-of-an-hour.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Udit Pandya", "url": "https://uditpandya.github.io/"}}</script>
 </head>
 <body>
@@ -88,7 +88,8 @@
 <tr><td>Aortic dissection</td><td data-l="Study">23.7% had died at 48 hours when managed without surgery, about 0.5% an hour. <a href="https://doi.org/10.1001/jamacardio.2022.2718">Source</a></td><td data-l="Simulator" id="ck4"></td><td>Harsher, partly because the study patients still had medicine.</td></tr></tbody></table>
   </details>
     <div class="two">
-    <section><h2>How it was worked out</h2>
+    <section class="story" id="story" aria-labelledby="story-h"><h2 id="story-h">Why I made this</h2><p>The patient simulator shows one patient at a time. I wanted to ask it something bigger: across every emergency it knows, where does an hour’s delay cost the most?</p></section>
+<section><h2>How it was worked out</h2>
       <p>The simulator's own engine was run for 239 of its 240 conditions, with treatment starting at 20 different delays. Mitral valve prolapse is left out because it unfolds over decades.</p>
       <p>One scripted patient has one scripted moment of death, which would make the hour before it look like the worst of all. So each result is an average over 41 patients whose illness runs faster or slower than the script.</p>
       <p>Then every condition was tested 400 times with its timing and its treatment effect both changed. The panel shows how often it stayed in the same group. Below about 70%, treat its place as a guess.</p>
