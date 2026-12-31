@@ -15,7 +15,7 @@ The 3D bodies in the patient simulator (`anatomy-male.glb`, `anatomy-female.glb`
 
 ## Changes made for the simulator
 
-The model files are not modified. At run time the simulator:
+`anatomy-male.glb` and `anatomy-female.glb` are not modified. `anatomy-male-lite.glb` and `anatomy-female-lite.glb`, which phones load, are made from them by `tools/lite_body.mjs`: every named structure is kept, with fewer triangles and recomputed surface directions. At run time the simulator:
 
 - Colours each structure, gives the organs a disease touches a glossy tissue material, and dims the rest. It darkens and lights those organs to show how much harm has been done and cools them as treatment works.
 - Hides the muscles, the smaller vessels and the nerves unless a condition involves them, and draws the skeleton and the skin as faint shells.

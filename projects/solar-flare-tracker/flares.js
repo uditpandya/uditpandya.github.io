@@ -130,7 +130,7 @@ async function setMode(m) {
   mode = m; stop(); hush(); $('show').dataset.mode = m; for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m === m); $('stage').hidden = m !== 'map'; $('ride').hidden = m === 'map'; if (ride) ride.on = m === 'ride';
   if (m === 'map' && !view) {
     msg.hidden = false; msg.textContent = 'Drawing the map';
-    try { const { makeScene } = await import('./scene.js?v=4');
+    try { const { makeScene } = await import('./scene.js?v=5');
       view = makeScene({ stage, labels: $('labels'), small, still, clock, onFrame: frame, onHover: hover, onPick: at => { if (at.world) return visit(at.world); const i = nearest(at); if (i >= 0) select(i); } });
       view.setFlares(F.map(f => ({ t: f.left, lon: f.elon, span: f.span, k: f.k })), built); view.setClouds(clouds); view.minK = S.xonly ? 1 : 0; aimMap(); msg.hidden = true; window.__flares.view = view;
     } catch (err) { console.warn('map unavailable', err); msg.textContent = 'The map could not start on this device.'; }
@@ -232,7 +232,7 @@ try {
   { const now = clock(); clouds = F.filter(f => f.cloud && now - f.cloud.t < 600 * 864e5).map(f => { const d = aim(f.cloud.lat, f.cloud.lon, f.cloud.t); return { t: f.cloud.t, speed: f.cloud.speed, lon: Math.atan2(d[1], d[0]), half: f.cloud.half * Math.PI / 180 }; }); }
   try {
     if (q.get('flat')) throw new Error('flat');
-    const { makeRide } = await import('./ride.js?v=4');
+    const { makeRide } = await import('./ride.js?v=5');
     ride = makeRide({ host: $('ride'), labels: $('rlabels'), small, still, onArrive: arrive, onTravel: travel }); msg.hidden = true;
     import('/assets/facts.js?v=1').then(m => m.show($('shows'), m.solar(F)));
     import('./forecast.js?v=4').then(m => { let guide = null; const G = m.setup({ share: (b, t) => guide.share(b, t), F, show: $('show'), open: $('call'), still, select: i => { if (mode !== 'ride') setMode('ride'); select(i, { frame: true }); hop(0); }, toEarth: () => { const k = ride.stops.findIndex(x => (x.name || x) === 'Earth'); if (k > 0) hop(k); } });

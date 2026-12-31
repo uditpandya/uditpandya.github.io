@@ -12,6 +12,8 @@ import { STARS, aim, planet, spin, eq } from './sky.js?v=2';
 
 const V = (a, o = new T.Vector3()) => o.set(a[0], a[2], -a[1]);          // the plane of Earth's orbit lies flat
 const UP = new T.Vector3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - (1 - x) ** 3, soft = x => x * x * (3 - 2 * x);
+// Phones and data savers get smaller copies of the big pictures; ?pics=full keeps the originals.
+const LIGHT = new Set((matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700 || navigator.connection?.saveData) && !location.search.includes('pics=full') ? ['sky', 'clouds', 'earth', 'jupiter', 'mars', 'mercury', 'night', 'sunmap'].map(n => n + '.webp') : []);
 export const NOISE = `
   float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -51,7 +53,7 @@ export function makeRide({ host, labels, small, still, onArrive, onTravel }) {
   const bloom = new UnrealBloomPass(new T.Vector2(4, 4), .5, .55, 1.0); comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass());
   const base = new URL('.', import.meta.url), tl = new T.TextureLoader(), pics = new Map();
   const blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
-  const pic = (name, color = true) => { if (!pics.has(name)) pics.set(name, tl.loadAsync(new URL('img/' + name, base).href).then(t => { t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = small ? 4 : 8; return t; }).catch(() => blank)); return pics.get(name); };
+  const pic = (name, color = true) => { if (!pics.has(name)) pics.set(name, tl.loadAsync(new URL('img/' + (LIGHT.has(name) ? 'small/' : '') + name, base).href).then(t => { t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = small ? 4 : 8; return t; }).catch(() => blank)); return pics.get(name); };
   const time = { value: 0 }, add = { transparent: true, depthWrite: false, blending: T.AdditiveBlending };
   const glowMap = glare(false), burstMap = glare(true);
 

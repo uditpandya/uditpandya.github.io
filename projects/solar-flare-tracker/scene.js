@@ -10,7 +10,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { PLANETS, CRAFTS, STARS, body, squash, cloudAt, spin, eq, LY, AU_DAY } from './sky.js?v=2';
-import { NOISE, FIRE, glare } from './ride.js?v=3';
+import { NOISE, FIRE, glare } from './ride.js?v=5';
 
 // Space to map. The map is flat: a thing is drawn at its true distance from the Sun, in the direction it lies around Earth's orbit.
 const put = (v, out = new T.Vector3()) => { const s = squash(Math.hypot(v[0], v[1], v[2])) / (Math.hypot(v[0], v[1]) || 1e-9); return out.set(v[0] * s, 0, -v[1] * s); };
@@ -52,6 +52,8 @@ const CLOUD_FS = NOISE + `uniform float uDim, uTime; varying float vU, vV, vF, v
     float a = smoothstep(0.0, .45, d) * smoothstep(.34, .75, n + .12); gl_FragColor = vec4(mix(vec3(.5, .78, 1.25), vec3(1.3, .72, .42), smoothstep(.5, .72, n)), a * .13 * vF * uDim); }`;
 const BALL_VS = 'varying vec3 vN; varying vec3 vP; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
 
+// Phones and data savers get smaller copies of the big pictures; ?pics=full keeps the originals.
+const LIGHT = new Set((matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700 || navigator.connection?.saveData) && !location.search.includes('pics=full') ? ['sky', 'clouds', 'earth', 'jupiter', 'mars', 'mercury', 'night', 'sunmap'].map(n => n + '.webp') : []);
 export function makeScene({ stage, labels, small, still, clock, onPick, onHover, onFrame }) {
   const ren = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75)); ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; stage.prepend(ren.domElement);
@@ -60,7 +62,7 @@ export function makeScene({ stage, labels, small, still, clock, onPick, onHover,
   const comp = new EffectComposer(ren, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: small ? 2 : 4 })), bloom = new UnrealBloomPass(new T.Vector2(4, 4), .3, .5, 1.05);
   comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass());
   const base = new URL('.', import.meta.url), tl = new T.TextureLoader(), blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true; const grey = new T.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); grey.needsUpdate = true;
-  const pic = (name, then, color = true) => tl.load(new URL('img/' + name, base).href, t => { t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 4; then(t); });
+  const pic = (name, then, color = true) => tl.load(new URL('img/' + (LIGHT.has(name) ? 'small/' : '') + name, base).href, t => { t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 4; then(t); });
   const glowMap = glare(false), add = { blending: T.AdditiveBlending, transparent: true, depthWrite: false };
   const ctl = new OrbitControls(cam, ren.domElement);
   Object.assign(ctl, { enableDamping: !still, dampingFactor: 0.08, enablePan: false, minDistance: 1.1, maxDistance: 60, minPolarAngle: 0.12, maxPolarAngle: 1.52, autoRotateSpeed: .16, zoomSpeed: 0.9, rotateSpeed: 0.6 });

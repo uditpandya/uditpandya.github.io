@@ -13,7 +13,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-const MODELS = { m: "./models/body/anatomy-male.glb", f: "./models/body/anatomy-female.glb" };
+// Phones and data savers get the light body: the same named parts at about a fifth of the triangles, 0.8 MB on the wire instead of 6.5. ?body=full or ?body=lite forces one.
+const ASK = new URLSearchParams(location.search).get("body"), LITE = ASK ? ASK === "lite" : !!navigator.connection?.saveData || matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700;
+const MODELS = { m: "./models/body/anatomy-male" + (LITE ? "-lite" : "") + ".glb", f: "./models/body/anatomy-female" + (LITE ? "-lite" : "") + ".glb" };
 const HIDE = new Set(["breast_l", "breast_r", "vagina", "salivary_glands", "reproductive", "prostate", "uterus", "ovary_l", "ovary_r", "fallopian_tubes", "pituitary", "thymus"]);
 const TISSUE = {
   brain: 0xd9aaa6, cerebellum: 0xc9938f, brainstem: 0xc99a90, heart: 0xa3262a, liver: 0x7b2c20, lung_l: 0xd49a9c, lung_r: 0xd49a9c,
